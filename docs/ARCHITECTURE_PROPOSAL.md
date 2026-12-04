@@ -8,7 +8,7 @@ Use a React frontend and Express backend with TypeScript and local JSON narrativ
 
 ## Ownership
 
-A: apps/web, apps/api, packages/shared, build configuration and validator. B: content, narrative fixtures, requirements mapping and independent browser/API playtests. Both may propose changes anywhere, but coordinate overlapping edits first. B reviews A implementation; A reviews B content and tests. Shared contract changes need explicit agreement by both.
+A: apps/web, apps/api, packages/shared, build configuration and validator. B: content, narrative fixtures, validator negative fixtures (duplicate IDs, missing targets and reachable conditional dead ends), requirements mapping and independent browser/API playtests. Both may propose changes anywhere, but coordinate overlapping edits first. B reviews A implementation; A reviews B content and tests. Shared contract changes need explicit agreement by both.
 
 ## Shared narrative contract
 
@@ -16,13 +16,15 @@ An episode has schemaVersion, id, startNodeId and nodes keyed by stable identifi
 
 Do not allow JavaScript evaluation, arbitrary property paths or commands in narrative content. Validate duplicate IDs before constructing maps, target existence, stat keys, operator types, value ranges, ending reachability and references. Structural graph reachability alone is not proof that conditional paths or endings can actually be reached. Use explicit bounded state exploration for the initial slice and retain concrete test paths to each supported ending.
 
-B review needed: sufficient condition/effect operators for the first encounter, stat names and ranges, save semantics and conditional dead-end examples. Do not write a large episode until this contract is agreed.
+Accepted from B for the first encounter: integer stats favour 0–10 (initial 5), suspicion 0–10 (initial 2), composure 0–5 (initial 3). Each episode declares stat ranges/initials and flag IDs; undeclared references fail validation. Conditions support all, any, not, stat comparisons gte/lte/eq, and flag equality. Effects support stat add/set and flag set, applied in order once, with explicit clamping after each stat effect. Reject ambiguous effect objects or invalid operands. Bound condition depth and content size. No visited-node operator yet.
+
+Concrete dead-end rule: every non-ending node has an unconditional choice, or bounded exploration must prove every reachable state has at least one eligible choice. The build fails if exploration finds a dead end or cannot finish within configured limits. For example, favour 5/suspicion 4 with only favour >= 7 and suspicion <= 3 choices is a failing fixture. Conditions must be validated even on unreachable content.
 
 ## Backend and session contract
 
 GET /api/episodes returns episode metadata. POST /api/sessions starts an episode and returns an opaque session ID, revision and visible node. GET /api/sessions/:id returns its current state. POST /api/sessions/:id/choices accepts choiceId, expectedRevision and requestId. The server owns the transition: it checks the current node and conditions, applies effects once and increments revision. Stale requests return conflict; a repeated requestId with the same body returns its previous result without applying effects again. An identical requestId with different data is rejected. Never trust a client-provided target node or new stats.
 
-Persist sessions and idempotency results in SQLite using a transaction for each choice. A saved session records schema/content version; unsupported versions return a clear recovery/reset response, not a silently altered story. Session IDs use sufficient randomness, are not logged in screenshots, and are treated as bearer secrets for the coursework scope. No account system or public deployment is claimed. Express serves the production React build on the same origin; development proxies /api to Express.
+Hide storage behind SessionStore operations create, get and applyChoice; applyChoice atomically checks revision, transitions state and records the replay result. Persist sessions and idempotency results in SQLite using a transaction for each choice. Key idempotency by (sessionId, requestId), retain a canonical request fingerprint and exact prior response body/status, and commit these with the state change. Concurrent duplicate requests must not apply effects twice. A saved session records schemaVersion and an episode content hash; unsupported versions return a clear recovery/reset response, not a silently altered story. Session IDs use sufficient randomness, are not logged in screenshots, and are treated as bearer secrets for the coursework scope. No account system or public deployment is claimed. Express serves the production React build on the same origin; development proxies /api to Express.
 
 ## Frontend behaviour
 
@@ -37,3 +39,11 @@ Record failures and fixes as they happen. Screenshots must show actual observed 
 ## Trade-offs for B to challenge
 
 SQLite adds a native dependency and setup cost, but provides explicit durable transactions and avoids misleading save claims. A smaller fixture limits narrative breadth while making meaningful branch coverage feasible. Server-owned state creates real backend integration and tamper checks, but requires offline/error handling. Proposed endpoints and declarative conditions are deliberately small and should change if B demonstrates a concrete narrative need.
+
+## Proposed pinned toolchain
+
+Node.js 26.14.0 LTS and npm 11.19.0, with npm workspaces apps/web, apps/api and packages/shared. Record the exact Node pin in .nvmrc and .node-version and npm in packageManager, then verify both on A and B before implementation checks. Use React with Vite, Express, TypeScript strict mode, Vitest, Supertest, ESLint flat config and typescript-eslint. Pin exact dependency versions and commit package-lock.json during scaffold creation, after checking compatibility; no floating version claim is made here. Planned root scripts: typecheck, lint, test:unit, test:api, validate:content, build and test:e2e. Browser checks use Playwright.
+
+Prefer built-in node:sqlite behind SessionStore to avoid a separately compiled native add-on, subject to an actual smoke test on pinned Node on both devices. Module presence on A’s current Node is not a test of the pinned runtime or B’s Windows environment. If that test fails, revisit the adapter with B rather than silently changing persistence. SQLite API stability and support must be recorded accurately.
+
+Sources checked 4 December 2026: https://nodejs.org/en/about/previous-releases and https://nodejs.org/api/sqlite.html . Node 26 is listed as LTS; the documentation currently identifies 26.14.0.
