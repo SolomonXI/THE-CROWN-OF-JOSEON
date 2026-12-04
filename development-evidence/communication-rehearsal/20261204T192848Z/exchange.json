@@ -1,0 +1,12 @@
+{
+  "protocol": 1,
+  "task": "communication-rehearsal",
+  "A": {
+    "status": "ready",
+    "request": "B fetch, validate, acknowledge"
+  },
+  "B": {
+    "status": "pending",
+    "note": "No B response has been observed yet."
+  }
+}
