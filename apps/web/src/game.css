@@ -378,6 +378,16 @@ textarea:focus-visible {
   width: 28px;
   height: 28px;
 }
+.speaker-context {
+  color: #e3c68f;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+}
+.active-speaker {
+  color: #fff2dc;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
 .speaker-line i {
   width: 26px;
   height: 1px;

@@ -563,8 +563,21 @@ function App() {
             >
               <div className="speaker-line">
                 <Seal />
-                <span>COURT CONVERSATION</span>
+                <span className="speaker-context">NOW SPEAKING</span>
                 <i aria-hidden="true" />
+                <motion.strong
+                  key={session.scene.speaker}
+                  className="active-speaker"
+                  initial={reducedMotion ? false : { opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: reducedMotion ? 0 : 0.24,
+                    ease: "easeOut",
+                  }}
+                  aria-live="polite"
+                >
+                  {session.scene.speaker}
+                </motion.strong>
                 <small>{routeNames[currentRoute]}</small>
               </div>
               <div
@@ -574,13 +587,27 @@ function App() {
                 aria-live="polite"
               >
                 {chat.map((line, index) => (
-                  <div
+                  <motion.div
                     className={`chat-line ${line.speaker === "player" ? "from-player" : "from-character"}`}
                     key={`${index}-${line.speaker}`}
+                    initial={
+                      reducedMotion
+                        ? false
+                        : {
+                            opacity: 0,
+                            x: line.speaker === "player" ? 8 : -8,
+                            y: 4,
+                          }
+                    }
+                    animate={{ opacity: 1, x: 0, y: 0 }}
+                    transition={{
+                      duration: reducedMotion ? 0 : 0.22,
+                      ease: "easeOut",
+                    }}
                   >
                     <span className="chat-speaker">{line.name}</span>
                     <p>{line.text}</p>
-                  </div>
+                  </motion.div>
                 ))}
                 {busy && (
                   <p className="typing-indicator" role="status">

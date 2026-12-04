@@ -48,6 +48,7 @@ try {
 
   const input = page.getByRole("textbox", { name: /Write your message/ });
   assert.equal(await input.getAttribute("maxlength"), "240");
+  assert.equal(await page.locator(".active-speaker").innerText(), "Attendant");
   const send = page.getByRole("button", { name: "Send phrase" });
   const sendBox = await send.boundingBox();
   assert.ok(sendBox && sendBox.width >= 44 && sendBox.height >= 44);
@@ -56,6 +57,26 @@ try {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
     "The mobile layout must not overflow horizontally.",
+  );
+
+  await input.fill("I can bring the ledger");
+  await send.click();
+  await page.getByText("What can you show me?").waitFor();
+  assert.equal(
+    await page.locator(".active-speaker").innerText(),
+    "The King",
+    "The in-scene speaker label must change when the authored story changes speaker.",
+  );
+  assert.equal(
+    (
+      await page
+        .locator(".chat-line.from-character")
+        .last()
+        .locator(".chat-speaker")
+        .innerText()
+    ).toLowerCase(),
+    "the king",
+    "The new character's reply must be attributed to the speaker in the returned scene.",
   );
 
   await page.getByRole("button", { name: "Pause game" }).click();
@@ -191,7 +212,7 @@ try {
     `The browser reported an unexpected runtime error: ${errors.join("; ")}`,
   );
   console.log(
-    "PASS: typed-only mobile flow, save recovery, modal focus, in-flight draft retention, reduced-motion scene, gentle character idle, and pause interruption.",
+    "PASS: typed-only mobile flow, character handoff, save recovery, modal focus, in-flight draft retention, reduced-motion scene, gentle character idle, and pause interruption.",
   );
   await context.close();
 } finally {
