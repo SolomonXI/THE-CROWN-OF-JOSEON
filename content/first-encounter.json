@@ -21,10 +21,10 @@
   },
   "flags": ["toldTruth", "coveredForJunior"],
   "help": {
-    "help": "Pick one of the suggested replies, or type something close to one. You can also ask: who am i, where am i, what do i do, who is she, who is the other trainee. Asking never changes how anyone sees you.",
+    "help": "Type what you want to say or do in your own words, in 240 characters or fewer. You can also ask: who am i, where am i, what do i do, who is she, who is the other trainee. Asking never changes how anyone sees you.",
     "who am i": "You are a new trainee in the palace kitchen, on your first morning. You are a fictional character.",
     "where am i": "The Sojubang, the royal kitchen, where court ladies cooked the daily meals of the king and queen.",
-    "what do i do": "Listen to the senior court lady and answer her. Your choices change what she says later and how the morning ends.",
+    "what do i do": "Listen to the senior court lady and answer her. What you say and do changes what she says later and how the morning ends.",
     "who is she": "The senior court lady who runs this part of the kitchen. She is a fictional character.",
     "who is the other trainee": "Another trainee, a little older than you, who has been here one season longer. She is a fictional character."
   },
@@ -37,29 +37,46 @@
         {
           "id": "ask_task",
           "text": "Ask how to keep the fire even",
-          "aliases": ["ask how", "how do i keep the fire even", "ask about the fire"],
+          "aliases": [
+            "ask how",
+            "ask her how",
+            "how do i keep the fire even",
+            "how do i keep it even",
+            "how should i keep the fire even",
+            "ask about the fire",
+            "ask how to keep the fire even",
+            "how do i tend the fire",
+            "can you show me how",
+            "please show me how",
+            "my lady how do i keep the fire even",
+            "i ask how to do it"
+          ],
+          "memory": "You asked how to keep the fire even. Speaking up raised your nerve by 1. Her trust did not change.",
           "targetNodeId": "n02_broth",
-          "effects": [
-            {
-              "stat": "nerve",
-              "add": 1
-            }
-          ]
+          "effects": [{ "stat": "nerve", "add": 1 }]
         },
         {
           "id": "wait_quietly",
           "text": "Bow and take your place without a word",
-          "aliases": ["bow", "take my place", "say nothing and bow"],
+          "aliases": [
+            "bow",
+            "i bow",
+            "bow and take my place",
+            "take my place",
+            "go to the stove",
+            "stand by the stove",
+            "say nothing and bow",
+            "bow without a word",
+            "do as i am told",
+            "yes my lady",
+            "yes",
+            "i understand"
+          ],
+          "memory": "You bowed and took your place without a word. Her trust rose by 1 and your nerve fell by 1.",
           "targetNodeId": "n02_broth",
           "effects": [
-            {
-              "stat": "trust",
-              "add": 1
-            },
-            {
-              "stat": "nerve",
-              "add": -1
-            }
+            { "stat": "trust", "add": 1 },
+            { "stat": "nerve", "add": -1 }
           ]
         }
       ]
@@ -72,57 +89,75 @@
         {
           "id": "tell_what_happened",
           "text": "Say you turned to the firewood and did not see who salted it",
-          "aliases": ["tell the truth", "i did not see", "i was at the firewood"],
+          "aliases": [
+            "tell the truth",
+            "i tell the truth",
+            "i did not see",
+            "i did not see who salted it",
+            "i did not see who did it",
+            "i did not salt it",
+            "it was not me",
+            "i was at the firewood",
+            "i was getting firewood",
+            "i had my back to the pot",
+            "my lady i did not see",
+            "i turned to the firewood and did not see",
+            "i do not know who salted it"
+          ],
+          "memory": "You told her you were at the firewood and did not see who salted the pot. Her trust and your nerve each rose by 1.",
           "targetNodeId": "n03_truth",
           "effects": [
-            {
-              "flag": "toldTruth",
-              "set": true
-            },
-            {
-              "stat": "trust",
-              "add": 1
-            },
-            {
-              "stat": "nerve",
-              "add": 1
-            }
+            { "flag": "toldTruth", "set": true },
+            { "stat": "trust", "add": 1 },
+            { "stat": "nerve", "add": 1 }
           ]
         },
         {
           "id": "take_blame",
           "text": "Say you salted it",
-          "aliases": ["i salted it", "it was me", "take the blame"],
+          "aliases": [
+            "i salted it",
+            "i salted the pot",
+            "i salted the broth",
+            "it was me",
+            "it was my fault",
+            "i did it",
+            "take the blame",
+            "i take the blame",
+            "blame me",
+            "the mistake was mine",
+            "my lady it was me",
+            "cover for the other trainee"
+          ],
+          "memory": "You said you salted the pot, covering for the other trainee. Her trust fell by 1 and your nerve rose by 1.",
           "targetNodeId": "n03_covered",
           "effects": [
-            {
-              "flag": "coveredForJunior",
-              "set": true
-            },
-            {
-              "stat": "trust",
-              "add": -1
-            },
-            {
-              "stat": "nerve",
-              "add": 1
-            }
+            { "flag": "coveredForJunior", "set": true },
+            { "stat": "trust", "add": -1 },
+            { "stat": "nerve", "add": 1 }
           ]
         },
         {
           "id": "stay_silent",
           "text": "Lower your eyes and say nothing",
-          "aliases": ["say nothing", "stay silent", "keep quiet"],
+          "aliases": [
+            "say nothing",
+            "i say nothing",
+            "stay silent",
+            "remain silent",
+            "keep quiet",
+            "stay quiet",
+            "lower my eyes",
+            "i lower my eyes",
+            "look at the floor",
+            "do not answer",
+            "silence"
+          ],
+          "memory": "You lowered your eyes and gave no answer. Her trust and your nerve each fell by 1.",
           "targetNodeId": "n03_silent",
           "effects": [
-            {
-              "stat": "trust",
-              "add": -1
-            },
-            {
-              "stat": "nerve",
-              "add": -1
-            }
+            { "stat": "trust", "add": -1 },
+            { "stat": "nerve", "add": -1 }
           ]
         }
       ]
@@ -135,29 +170,44 @@
         {
           "id": "fetch_water",
           "text": "Fetch fresh water and keep your eyes on the fire",
-          "aliases": ["fetch water", "get the water", "start again"],
+          "aliases": [
+            "fetch water",
+            "fetch fresh water",
+            "i fetch the water",
+            "get the water",
+            "bring fresh water",
+            "start again",
+            "i will start again",
+            "watch the fire",
+            "keep my eyes on the fire",
+            "yes my lady",
+            "yes"
+          ],
+          "memory": "You fetched fresh water and watched the fire. Her trust rose by 1. Your nerve did not change.",
           "targetNodeId": "n04_tasting",
-          "effects": [
-            {
-              "stat": "trust",
-              "add": 1
-            }
-          ]
+          "effects": [{ "stat": "trust", "add": 1 }]
         },
         {
           "id": "ask_salt",
           "text": "Ask her to show you how much salt the broth takes",
-          "aliases": ["ask about the salt", "how much salt", "show me the salt"],
+          "aliases": [
+            "ask about the salt",
+            "how much salt",
+            "how much salt does it take",
+            "how much salt should it have",
+            "show me the salt",
+            "show me how much salt",
+            "can you show me how much salt",
+            "please show me how much salt",
+            "ask her to show me",
+            "teach me the salt",
+            "my lady how much salt"
+          ],
+          "memory": "You asked her to show you how much salt the broth takes. Her trust and your nerve each rose by 1.",
           "targetNodeId": "n04_tasting",
           "effects": [
-            {
-              "stat": "trust",
-              "add": 1
-            },
-            {
-              "stat": "nerve",
-              "add": 1
-            }
+            { "stat": "trust", "add": 1 },
+            { "stat": "nerve", "add": 1 }
           ]
         }
       ]
@@ -170,33 +220,45 @@
         {
           "id": "remake_broth",
           "text": "Make the broth again without a word",
-          "aliases": ["make it again", "remake the broth", "get to work"],
+          "aliases": [
+            "make it again",
+            "i will make it again",
+            "make the broth again",
+            "remake the broth",
+            "cook it again",
+            "get to work",
+            "start the broth",
+            "i will not leave until it is right",
+            "accept it",
+            "yes my lady",
+            "yes"
+          ],
+          "memory": "You made the broth again and kept to your story. Your nerve rose by 1. Her trust did not change.",
           "targetNodeId": "n04_tasting",
-          "effects": [
-            {
-              "stat": "nerve",
-              "add": 1
-            }
-          ]
+          "effects": [{ "stat": "nerve", "add": 1 }]
         },
         {
           "id": "admit_cover",
           "text": "Admit you did not salt it",
-          "aliases": ["admit it", "i did not salt it", "it was not me"],
+          "aliases": [
+            "admit it",
+            "i did not salt it",
+            "it was not me",
+            "i did not do it",
+            "i lied",
+            "i was not telling the truth",
+            "tell the truth",
+            "i was at the woodpile",
+            "you are right i was at the woodpile",
+            "confess that i did not salt it",
+            "my lady i did not salt it"
+          ],
+          "memory": "You admitted you had not salted the pot, taking back your cover for the other trainee. Her trust rose by 1. Your nerve did not change.",
           "targetNodeId": "n04_tasting",
           "effects": [
-            {
-              "flag": "coveredForJunior",
-              "set": false
-            },
-            {
-              "flag": "toldTruth",
-              "set": true
-            },
-            {
-              "stat": "trust",
-              "add": 1
-            }
+            { "flag": "coveredForJunior", "set": false },
+            { "flag": "toldTruth", "set": true },
+            { "stat": "trust", "add": 1 }
           ]
         }
       ]
@@ -209,23 +271,43 @@
         {
           "id": "carry_water",
           "text": "Carry water as you are told",
-          "aliases": ["carry water", "go to the jars", "do as she says"],
+          "aliases": [
+            "carry water",
+            "carry the water",
+            "i carry water",
+            "go to the jars",
+            "go to the water jars",
+            "do as she says",
+            "do as i am told",
+            "obey her",
+            "get the water",
+            "yes my lady",
+            "yes"
+          ],
+          "memory": "You carried water as she told you, and the other trainee kept the ladle. Her trust and your nerve did not change.",
           "targetNodeId": "n04_tasting"
         },
         {
           "id": "speak_late",
           "text": "Tell her now that you turned away from the fire",
-          "aliases": ["tell her now", "speak up", "i turned away"],
+          "aliases": [
+            "tell her now",
+            "speak up",
+            "i speak up",
+            "i turned away",
+            "i turned away from the fire",
+            "i was at the firewood",
+            "i did not see who salted it",
+            "tell her the truth",
+            "tell the truth",
+            "wait my lady",
+            "my lady i turned away"
+          ],
+          "memory": "You told her, late, that you had turned away from the fire. Your nerve rose by 1. Her trust did not change.",
           "targetNodeId": "n04_tasting",
           "effects": [
-            {
-              "flag": "toldTruth",
-              "set": true
-            },
-            {
-              "stat": "nerve",
-              "add": 1
-            }
+            { "flag": "toldTruth", "set": true },
+            { "stat": "nerve", "add": 1 }
           ]
         }
       ]
@@ -238,45 +320,70 @@
         {
           "id": "bow_and_wait",
           "text": "Bow and wait for her decision",
-          "aliases": ["bow and wait", "wait for her decision", "wait"],
+          "aliases": [
+            "bow and wait",
+            "wait",
+            "i wait",
+            "bow",
+            "i bow",
+            "wait for her decision",
+            "wait for her to speak",
+            "say nothing and wait",
+            "stand and wait",
+            "lower my head and wait",
+            "yes my lady"
+          ],
+          "memory": "You bowed and waited for her decision. Her trust and your nerve did not change.",
           "targetNodeId": "end_reassigned"
         },
         {
           "id": "ask_to_stay",
           "text": "Ask to keep your place at the stove",
-          "aliases": ["ask to stay", "let me stay", "keep my place"],
+          "aliases": [
+            "ask to stay",
+            "ask to stay at the stove",
+            "let me stay",
+            "please let me stay",
+            "may i stay",
+            "may i stay at the stove",
+            "keep my place",
+            "i want to stay",
+            "i want to keep my place",
+            "can i stay here",
+            "my lady may i stay"
+          ],
+          "memory": "You asked to keep your place at the stove, relying on the trust you had earned. Her trust and your nerve did not change.",
           "targetNodeId": "end_kept_on",
           "condition": {
             "all": [
-              {
-                "flag": "toldTruth",
-                "is": true
-              },
-              {
-                "stat": "trust",
-                "op": "gte",
-                "value": 3
-              }
+              { "flag": "toldTruth", "is": true },
+              { "stat": "trust", "op": "gte", "value": 3 }
             ]
           }
         },
         {
           "id": "step_forward",
           "text": "Step forward when a stranger in the doorway asks who made the broth",
-          "aliases": ["step forward", "i made it", "answer the stranger"],
+          "aliases": [
+            "step forward",
+            "i step forward",
+            "i made it",
+            "i made the broth",
+            "i cooked it",
+            "it was me who made it",
+            "answer the stranger",
+            "answer him",
+            "answer the person at the door",
+            "speak to the stranger",
+            "that was me"
+          ],
+          "memory": "A stranger asked who made the broth and you stepped forward, using the nerve you had built. Her trust and your nerve did not change.",
           "targetNodeId": "end_summoned",
           "routes": ["drama"],
           "condition": {
             "all": [
-              {
-                "flag": "coveredForJunior",
-                "is": true
-              },
-              {
-                "stat": "nerve",
-                "op": "gte",
-                "value": 4
-              }
+              { "flag": "coveredForJunior", "is": true },
+              { "stat": "nerve", "op": "gte", "value": 4 }
             ]
           }
         }

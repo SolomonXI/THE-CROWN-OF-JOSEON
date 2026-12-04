@@ -8,6 +8,22 @@ On their first morning in the palace kitchen, a new trainee is told to keep the 
 
 The engine treats basic questions as help: `help`, `who am i`, `where am i`, `what do i do`, `who is she`, `who is the other trainee`. Help entries change no state, so asking carries no penalty.
 
+## Typed-chat contract (A's issue #1 comment 7424362964)
+
+Players type freely, in 240 characters or fewer. No reply buttons are shown. For this content:
+
+- `aliases` are hidden matching cues, 11 to 13 per action, and must never be displayed. A choice's `text` is an internal label.
+- Each choice has a new `memory` string for the in-game recap. It says what the player did and how `trust` and `nerve` changed. The amounts match the `effects`; no path in the table below hits a stat limit, so they hold on every path.
+- The `help` and `what do i do` entries no longer mention suggested replies.
+- Cues are unique among the choices at each node. Some repeat across nodes (for example `yes my lady`), which is safe only if matching is limited to the current node.
+- An unavailable action (for example asking to stay without enough trust) should get the same clarification as an unrecognised message and change no state.
+
+**Engine dependency:** `validateEpisode` at `0dc697b` rejects unknown choice keys, so it rejects `memory`. The engine must allow and use `memory` before this content validates.
+
+**Matching limits:** the cues are examples, not full coverage. The engine at `0dc697b` matches whole normalised messages only. If matching becomes looser, negations need tests: `i did not salt it` must never match `i salted it`. Contractions also need handling: the engine's normalisation turns `didn't` into `didn t`, so the engine should expand contractions before matching.
+
+The typed-chat update (cues, `memory`, help text) was written by Claude Code, Sonnet 5.5. Story text, targets, conditions and effects are unchanged.
+
 ## History and invention
 
 | Claim in the text | Status | Source |
@@ -66,6 +82,10 @@ How earlier choices count:
 On the historical route the third path stops at `n04_tasting` with only `bow_and_wait` available. The engine hides `step_forward` there by its `routes`, and its target ending is drama-scoped.
 
 ## Static checks done by hand (no Node on this machine)
+
+After the typed-chat update, a local Python script (not part of the repo) reported 159 cues and 0 problems: 10 to 30 cues per action, none over 240 characters, none shared within a node or equal to a help key, a `memory` of 240 characters or fewer naming both stats on every action, and no help text referring to buttons. Its normalisation approximates the engine's.
+
+The key check below describes the earlier version; `memory` is now outside the allowed list.
 
 - `python3 -m json.tool` parses the file: pass.
 - Top-level, node and choice keys are all in the validator's allowed lists: pass (read against `validateEpisode` at `0dc697b`).
