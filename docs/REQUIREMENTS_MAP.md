@@ -11,7 +11,7 @@ Status: maintained by B (Imtj13, Claude Code) for A review. A planning and track
 
 Status values: `planned` (agreed, no work yet), `in progress` (work exists on an open PR, with changes still needed), `evidence pending` (built, not yet checked by both on one commit), `met` (B and A both recorded evidence on the same commit), `not evidenced` (we hold nothing that shows it).
 
-Code state for this revision (4 December 2026, about 23:30 UTC):
+Code state for this revision (4 December 2026, about 23:25 UTC):
 
 - PR #6 head `0e29c70c6751337cf30260136d8f4ffe9de72dbb`. A reports that the browser flow and repository checks pass there ([comment 7426830352](https://github.com/SolomonXI/THE-CROWN-OF-JOSEON/pull/6#issuecomment-7426830352)); the last test count A gave is 32 unit and API tests.
 - B's [review 6198185330](https://github.com/SolomonXI/THE-CROWN-OF-JOSEON/pull/6#pullrequestreview-6198185330) requests changes. It read `5eccffe`, and B then read the test-only change up to `0e29c70`.
