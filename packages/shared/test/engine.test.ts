@@ -1,0 +1,127 @@
+import { describe, it, expect } from "vitest";
+import { validateEpisode, initialState, turn, explore } from "../src/engine.js";
+import { fixture } from "./fixture.js";
+describe("authored engine", () => {
+  it("applies ordered effects, clamps and exposes all reachable endings", () => {
+    const e = validateEpisode(fixture());
+    const a = turn(e, initialState(e, "historical"), { text: "BRING IT!" });
+    expect(a.state.stats.favour).toBe(10);
+    expect(a.state.flags.ledger).toBe(true);
+    expect(a.state.nodeId).toBe("audience");
+    expect(explore(e, "historical").endings.sort()).toEqual([
+      "parting",
+      "protector",
+    ]);
+  });
+  it("help, unknown input and ambiguous aliases never mutate story", () => {
+    const f = fixture();
+    f.nodes[0]!.choices![1]!.aliases = ["bring it"];
+    const e = validateEpisode(f);
+    const s = initialState(e, "drama");
+    for (const text of ["who am i?", "unrecognised", "bring it"]) {
+      const result = turn(e, s, { text });
+      expect(result.state).toEqual(s);
+      expect(result.kind).not.toBe("commitment");
+    }
+  });
+  it("does not use substring matching or guess a hidden choice", () => {
+    const e = validateEpisode(fixture());
+    const s = initialState(e, "historical");
+    expect(turn(e, s, { text: "do not take the ledger" }).kind).toBe(
+      "clarification",
+    );
+    expect(() => turn(e, s, { choiceId: "show" })).toThrow();
+  });
+  it("respects route restrictions and rejects invalid routes", () => {
+    const f: any = fixture();
+    f.nodes[1].choices[0].routes = ["drama"];
+    const e = validateEpisode(f);
+    const a = turn(e, initialState(e, "historical"), { choiceId: "take" });
+    expect(() => turn(e, a.state, { choiceId: "show" })).toThrow();
+    expect(() => initialState(e, "other" as any)).toThrow();
+  });
+  it.each([
+    "duplicate",
+    "target",
+    "stat",
+    "flag",
+    "shape",
+    "prototype",
+    "speaker",
+  ])("rejects malformed %s content", (kind) => {
+    const f: any = fixture();
+    if (kind === "duplicate") f.nodes.push({ ...f.nodes[0] });
+    if (kind === "target") f.nodes[0].choices[0].targetNodeId = "missing";
+    if (kind === "stat")
+      f.nodes[0].choices[0].effects = [{ stat: "unknown", add: 1 }];
+    if (kind === "flag")
+      f.nodes[0].choices[0].condition = { flag: "ledger", is: "true" };
+    if (kind === "shape")
+      f.nodes[0].choices[0].condition = {
+        all: [],
+        not: { flag: "ledger", is: true },
+      };
+    if (kind === "prototype")
+      f.stats = JSON.parse('{"__proto__":{"min":0,"max":1,"initial":0}}');
+    if (kind === "speaker") f.nodes[0].speaker = "missing";
+    expect(() => validateEpisode(f)).toThrow();
+  });
+  it("detects reachable conditional dead ends and exhausted proof budgets", () => {
+    const f: any = fixture();
+    f.nodes[0].choices = f.nodes[0].choices.slice(1);
+    f.nodes[1].choices = f.nodes[1].choices.slice(0, 1);
+    const e = validateEpisode(f);
+    expect(() => explore(e, "historical")).toThrow(/dead end/);
+    expect(() =>
+      explore(validateEpisode(fixture()), "historical", {
+        maxStates: 1,
+        maxTransitions: 10,
+      }),
+    ).toThrow(/limit/);
+  });
+  it("rejects deeply nested conditions and choices on ending nodes", () => {
+    const f: any = fixture();
+    let c: any = { flag: "ledger", is: true };
+    for (let i = 0; i < 20; i++) c = { not: c };
+    f.nodes[0].choices[0].condition = c;
+    expect(() => validateEpisode(f)).toThrow();
+    const g: any = fixture();
+    g.nodes[2].choices = [];
+    expect(() => validateEpisode(g)).toThrow();
+  });
+});
+it("rejects ending-free loops and reachable trap cycles", () => {
+  const f: any = fixture();
+  f.nodes = [
+    {
+      id: "arrival",
+      speaker: "attendant",
+      text: "Loop",
+      choices: [
+        {
+          id: "again",
+          text: "Again",
+          aliases: ["again"],
+          targetNodeId: "arrival",
+        },
+      ],
+    },
+  ];
+  expect(() => explore(validateEpisode(f), "drama")).toThrow(/ending/);
+  const g: any = fixture();
+  g.nodes.push({
+    id: "trap",
+    speaker: "attendant",
+    text: "Trap",
+    choices: [
+      { id: "loop", text: "Again", aliases: ["again"], targetNodeId: "trap" },
+    ],
+  });
+  g.nodes[0].choices.push({
+    id: "enter-trap",
+    text: "Enter",
+    aliases: ["enter"],
+    targetNodeId: "trap",
+  });
+  expect(() => explore(validateEpisode(g), "drama")).toThrow(/ending/);
+});

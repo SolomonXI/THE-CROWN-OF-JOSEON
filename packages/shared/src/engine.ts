@@ -1,0 +1,345 @@
+import type {
+  Episode,
+  Condition,
+  Route,
+  StoryState,
+  TurnResult,
+  SceneView,
+  Choice,
+} from "./types.js";
+export type { Episode, StoryState, Route } from "./types.js";
+const bad = (message: string): never => {
+  throw new Error(message);
+};
+const object = (v: unknown): Record<string, any> =>
+  v !== null && typeof v === "object" && !Array.isArray(v)
+    ? (v as Record<string, any>)
+    : bad("Expected object");
+const keys = (v: Record<string, any>, allowed: string[]) => {
+  if (Object.keys(v).some((k) => !allowed.includes(k)))
+    bad("Unknown or ambiguous key");
+};
+const id = (v: unknown): string =>
+  typeof v === "string" &&
+  /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(v) &&
+  !["constructor", "prototype", "__proto__"].includes(v)
+    ? v
+    : bad("Invalid identifier");
+const text = (v: unknown, max = 4000): string =>
+  typeof v === "string" && v.trim().length > 0 && v.length <= max
+    ? v
+    : bad("Invalid text");
+const integer = (v: unknown): number =>
+  Number.isSafeInteger(v) && Math.abs(v as number) <= 100000
+    ? (v as number)
+    : bad("Invalid bounded integer");
+const array = (v: unknown, max = 1000): any[] =>
+  Array.isArray(v) && v.length <= max ? v : bad("Invalid array");
+const own = (o: object, k: string) => Object.hasOwn(o, k);
+export const normalise = (v: string) =>
+  v
+    .toLocaleLowerCase("en-GB")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+function condition(v: unknown, e: Episode, depth = 0): void {
+  if (depth > 12) bad("Condition depth limit");
+  const c = object(v);
+  const names = Object.keys(c);
+  if (names.length === 1 && (own(c, "all") || own(c, "any"))) {
+    const list = array(c.all ?? c.any, 50);
+    if (!list.length) bad("Empty logical condition");
+    list.forEach((x) => condition(x, e, depth + 1));
+    return;
+  }
+  if (names.length === 1 && own(c, "not")) {
+    condition(c.not, e, depth + 1);
+    return;
+  }
+  if (own(c, "stat")) {
+    keys(c, ["stat", "op", "value"]);
+    if (
+      names.length !== 3 ||
+      !own(e.stats, id(c.stat)) ||
+      !["gte", "lte", "eq"].includes(c.op)
+    )
+      bad("Invalid stat condition");
+    integer(c.value);
+    return;
+  }
+  keys(c, ["flag", "is"]);
+  if (
+    names.length !== 2 ||
+    !e.flags.includes(id(c.flag)) ||
+    typeof c.is !== "boolean"
+  )
+    bad("Invalid flag condition");
+}
+function effect(v: unknown, e: Episode): void {
+  const a = object(v);
+  if (Object.keys(a).length !== 2) bad("Ambiguous effect");
+  if (own(a, "stat")) {
+    keys(a, ["stat", "add", "set"]);
+    if (!own(e.stats, id(a.stat))) bad("Undeclared stat");
+    integer(own(a, "add") ? a.add : a.set);
+  } else {
+    keys(a, ["flag", "set"]);
+    if (!e.flags.includes(id(a.flag)) || typeof a.set !== "boolean")
+      bad("Invalid flag effect");
+  }
+}
+export function validateEpisode(input: unknown): Episode {
+  const size = JSON.stringify(input);
+  if (!size || size.length > 500000) bad("Content size limit");
+  const e = object(input) as unknown as Episode;
+  keys(e as any, [
+    "schemaVersion",
+    "id",
+    "title",
+    "startNodeId",
+    "speakers",
+    "stats",
+    "flags",
+    "help",
+    "nodes",
+  ]);
+  if (e.schemaVersion !== 1) bad("Unsupported schema");
+  id(e.id);
+  text(e.title);
+  id(e.startNodeId);
+  Object.entries(object(e.speakers)).forEach(([k, v]) => {
+    id(k);
+    text(v, 100);
+  });
+  if (!Object.keys(e.speakers).length) bad("No speakers");
+  if (Object.keys(object(e.stats)).length > 12) bad("Stat count limit");
+  for (const [name, value] of Object.entries(e.stats)) {
+    id(name);
+    const s = object(value);
+    keys(s, ["min", "max", "initial"]);
+    integer(s.min);
+    integer(s.max);
+    integer(s.initial);
+    if (s.min > s.max || s.initial < s.min || s.initial > s.max)
+      bad("Stat range");
+  }
+  array(e.flags, 24).forEach(id);
+  if (new Set(e.flags).size !== e.flags.length) bad("Duplicate flag");
+  const helps = new Set<string>();
+  for (const [k, v] of Object.entries(object(e.help))) {
+    text(k, 1000);
+    text(v);
+    const n = normalise(k);
+    if (!n || helps.has(n)) bad("Duplicate help alias");
+    helps.add(n);
+  }
+  const nodes = array(e.nodes);
+  if (!nodes.length) bad("No nodes");
+  const ids = new Set<string>();
+  const choices = new Set<string>();
+  for (const n of nodes) {
+    object(n);
+    keys(n, ["id", "speaker", "text", "choices", "ending"]);
+    id(n.id);
+    if (ids.has(n.id)) bad("Duplicate node");
+    ids.add(n.id);
+    if (!own(e.speakers, id(n.speaker))) bad("Unknown speaker");
+    text(n.text);
+    if (own(n, "ending")) {
+      id(n.ending);
+      if (own(n, "choices")) bad("Ending has choices");
+      continue;
+    }
+    const cs = array(n.choices, 50);
+    if (!cs.length) bad("Non-ending has no choices");
+    for (const c of cs) {
+      object(c);
+      keys(c, [
+        "id",
+        "text",
+        "aliases",
+        "targetNodeId",
+        "condition",
+        "effects",
+        "routes",
+      ]);
+      id(c.id);
+      if (choices.has(c.id)) bad("Duplicate choice");
+      choices.add(c.id);
+      text(c.text, 500);
+      id(c.targetNodeId);
+      array(c.aliases, 30).forEach((a) => {
+        if (!normalise(text(a, 1000))) bad("Empty alias");
+      });
+      if (own(c, "condition")) condition(c.condition, e);
+      if (own(c, "effects")) array(c.effects, 30).forEach((x) => effect(x, e));
+      if (own(c, "routes")) {
+        const routes = array(c.routes, 2);
+        if (
+          !routes.length ||
+          new Set(routes).size !== routes.length ||
+          routes.some((r) => r !== "historical" && r !== "drama")
+        )
+          bad("Invalid routes");
+      }
+    }
+  }
+  if (!ids.has(e.startNodeId)) bad("Unknown start");
+  for (const n of nodes)
+    for (const c of n.choices ?? [])
+      if (!ids.has(c.targetNodeId)) bad("Unknown target");
+  return structuredClone(e);
+}
+function test(c: Condition, s: StoryState): boolean {
+  if ("all" in c) return c.all.every((x) => test(x, s));
+  if ("any" in c) return c.any.some((x) => test(x, s));
+  if ("not" in c) return !test(c.not, s);
+  if ("flag" in c) return s.flags[c.flag] === c.is;
+  const v = s.stats[c.stat]!;
+  return c.op === "gte"
+    ? v >= c.value
+    : c.op === "lte"
+      ? v <= c.value
+      : v === c.value;
+}
+function node(e: Episode, s: StoryState) {
+  return e.nodes.find((n) => n.id === s.nodeId) ?? bad("Unknown saved node");
+}
+function eligible(e: Episode, s: StoryState): Choice[] {
+  return (node(e, s).choices ?? []).filter(
+    (c) =>
+      (!c.routes || c.routes.includes(s.route)) &&
+      (!c.condition || test(c.condition, s)),
+  );
+}
+export function initialState(e: Episode, route: Route): StoryState {
+  if (route !== "historical" && route !== "drama") bad("Invalid route");
+  return {
+    route,
+    nodeId: e.startNodeId,
+    revision: 0,
+    stats: Object.fromEntries(
+      Object.entries(e.stats).map(([k, v]) => [k, v.initial]),
+    ),
+    flags: Object.fromEntries(e.flags.map((k) => [k, false])),
+  };
+}
+export function view(e: Episode, s: StoryState): SceneView {
+  const n = node(e, s);
+  return {
+    route: s.route,
+    revision: s.revision,
+    nodeId: s.nodeId,
+    speaker: e.speakers[n.speaker]!,
+    text: n.text,
+    ...(n.ending ? { ending: n.ending } : {}),
+    stats: { ...s.stats },
+    choices: eligible(e, s).map((c) => ({ id: c.id, text: c.text })),
+  };
+}
+function apply(e: Episode, s: StoryState, c: Choice): StoryState {
+  const next = structuredClone(s);
+  for (const a of c.effects ?? []) {
+    if ("flag" in a) next.flags[a.flag] = a.set;
+    else {
+      const range = e.stats[a.stat]!;
+      const value = "add" in a ? next.stats[a.stat]! + a.add : a.set;
+      next.stats[a.stat] = Math.max(range.min, Math.min(range.max, value));
+    }
+  }
+  next.nodeId = c.targetNodeId;
+  next.revision++;
+  return next;
+}
+export function turn(
+  e: Episode,
+  s: StoryState,
+  input: { text?: string; choiceId?: string },
+): TurnResult {
+  if ((input.text === undefined) === (input.choiceId === undefined))
+    bad("Provide text or choiceId");
+  let choice: Choice | undefined;
+  const available = eligible(e, s);
+  const result = (
+    kind: TurnResult["kind"],
+    reply: string,
+    state = s,
+  ): TurnResult => ({
+    kind,
+    reply,
+    state: structuredClone(state),
+    scene: view(e, state),
+  });
+  if (input.text !== undefined) {
+    const query = normalise(text(input.text, 1000));
+    const help = Object.entries(e.help).find(([k]) => normalise(k) === query);
+    if (help) return result("help", help[1]);
+    const matches = available.filter((c) =>
+      c.aliases.some((a) => normalise(a) === query),
+    );
+    if (matches.length !== 1)
+      return result(
+        "clarification",
+        matches.length
+          ? "That could mean more than one action. Please choose what you intend."
+          : "I did not recognise that. You can ask for help or choose a suggested reply.",
+      );
+    choice = matches[0];
+  } else {
+    choice = available.find((c) => c.id === input.choiceId);
+    if (!choice) bad("Choice is not available");
+  }
+  const next = apply(e, s, choice!);
+  return result("commitment", node(e, next).text, next);
+}
+export function explore(
+  e: Episode,
+  route: Route,
+  limits = { maxStates: 100000, maxTransitions: 1000000 },
+): { states: number; transitions: number; endings: string[] } {
+  const queue = [initialState(e, route)];
+  const seen = new Set<string>();
+  const endings = new Set<string>();
+  const reverse = new Map<string, Set<string>>();
+  const terminalKeys: string[] = [];
+  let transitions = 0;
+  const keyOf = (s: StoryState) => JSON.stringify([s.nodeId, s.stats, s.flags]);
+  for (let cursor = 0; cursor < queue.length; cursor++) {
+    const s = queue[cursor]!;
+    const key = keyOf(s);
+    if (seen.has(key)) continue;
+    if (seen.size >= limits.maxStates) bad("State exploration limit");
+    seen.add(key);
+    const n = node(e, s);
+    if (n.ending) {
+      endings.add(n.ending);
+      terminalKeys.push(key);
+      continue;
+    }
+    const choices = eligible(e, s);
+    if (!choices.length) bad("Reachable dead end: " + n.id);
+    for (const c of choices) {
+      if (transitions >= limits.maxTransitions)
+        bad("Transition exploration limit");
+      transitions++;
+      const next = apply(e, s, c);
+      const target = keyOf(next);
+      if (!reverse.has(target)) reverse.set(target, new Set());
+      reverse.get(target)!.add(key);
+      queue.push(next);
+    }
+  }
+  if (!endings.size) bad("No reachable ending");
+  const canFinish = new Set(terminalKeys);
+  const frontier = [...terminalKeys];
+  for (let i = 0; i < frontier.length; i++)
+    for (const parent of reverse.get(frontier[i]!) ?? [])
+      if (!canFinish.has(parent)) {
+        canFinish.add(parent);
+        frontier.push(parent);
+      }
+  if ([...seen].some((key) => !canFinish.has(key)))
+    bad("Reachable state has no path to an ending");
+  const declared = e.nodes.filter((n) => n.ending).map((n) => n.ending!);
+  if (declared.some((x) => !endings.has(x))) bad("Unreachable ending");
+  return { states: seen.size, transitions, endings: [...endings] };
+}
