@@ -59,6 +59,20 @@ try {
   const input = page.getByRole("textbox", { name: /Write your message/ });
   assert.equal(await input.getAttribute("maxlength"), "240");
   assert.equal(await page.locator(".active-speaker").innerText(), "Attendant");
+  await input.fill("x".repeat(241));
+  assert.equal(
+    (await input.inputValue()).length,
+    240,
+    "The composer must stop input at 240 characters.",
+  );
+  assert.equal(await page.locator(".character-count").innerText(), "240/240");
+  await input.fill("Wait");
+  await input.press("Shift+Enter");
+  assert.equal(
+    await input.inputValue(),
+    "Wait\n",
+    "Shift+Enter must let the player continue a draft on a new line.",
+  );
   const send = page.getByRole("button", { name: "Send phrase" });
   const sendBox = await send.boundingBox();
   assert.ok(sendBox && sendBox.width >= 44 && sendBox.height >= 44);
@@ -70,7 +84,7 @@ try {
   );
 
   await input.fill("I can bring the ledger");
-  await send.click();
+  await input.press("Enter");
   await page.getByText("What can you show me?").waitFor();
   assert.equal(
     await page.locator(".active-speaker").innerText(),
@@ -260,7 +274,7 @@ try {
     `The browser reported an unexpected runtime error: ${errors.join("; ")}`,
   );
   console.log(
-    "PASS: typed-only mobile flow, character handoff, save recovery, modal focus, in-flight draft retention, reduced-motion scene, gentle character idle, and pause interruption.",
+    "PASS: typed-only mobile flow, 240-character composer, Enter/Shift+Enter input, character handoff, saved decision recap, modal focus, in-flight draft retention, reduced-motion scene, gentle character idle, and pause interruption.",
   );
   await context.close();
 } finally {
