@@ -14,9 +14,7 @@
       "initial": 5
     }
   },
-  "flags": [
-    "ledger"
-  ],
+  "flags": ["ledger"],
   "help": {
     "who am i": "You are a fictional newcomer.",
     "can you help me understand what to do": "You are a fictional newcomer in a royal court. Type what you want to say; the story will ask you to clarify if it cannot understand."
