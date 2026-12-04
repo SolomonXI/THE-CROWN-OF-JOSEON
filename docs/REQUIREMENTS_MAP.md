@@ -13,7 +13,7 @@ Status values: `planned` (agreed, no work yet), `in progress`, `evidence pending
 | R1 | React frontend | apps/web, React + Vite, renders nodes and eligible choices from the API | Production build passes; browser screenshot of a real node rendered from API data | A | planned |
 | R2 | Express backend | apps/api, Express, owns session transitions | `test:api` (Supertest) passes; browser network log shows real `/api` calls | A | planned |
 | R3 | JavaScript or TypeScript | TypeScript strict mode across workspaces | `typecheck` passes on the pinned toolchain on both A and B | A | planned |
-| R4 | Structured data controls the conversation | Episode JSON (nodes, choices, declarative conditions/effects); no logic in content | `validate:content` passes on the first encounter; negative fixtures fail for the right reason | B content, A validator | planned |
+| R4 | Structured data controls the conversation | Episode JSON (nodes, choices, declarative conditions/effects); no executable code in content; declarative branching conditions/effects are allowed | `validate:content` passes on the first encounter; negative fixtures fail for the right reason | B content, A validator | planned |
 | R5 | Meaningful choices | Choices change stats/flags and which choices and endings are reachable | Concrete play paths to every ending (see `FIRST_ENCOUNTER_OUTLINE.md`), replayed in browser and via API | B | planned |
 | R6 | Responsive UI | Layout usable at narrow and desktop widths; keyboard focus preserved; reduced motion respected | Labelled screenshots at mobile and desktop widths of actual states; keyboard-only playthrough noted | A build, B playtest | planned |
 | R7 | Meaningful frontend/backend integration | Server-owned state, revisions, idempotent choice requests, saved sessions | API tests for stale revision, repeated and conflicting request IDs, restart recovery; browser check of save/resume | A | planned |
@@ -29,7 +29,7 @@ Status values: `planned` (agreed, no work yet), `in progress`, `evidence pending
 | U3 | Accessibility standard (for example a specific WCAG level) | We plan keyboard focus and reduced motion; no conformance claim | unknown |
 | U4 | Deployment or hosting | No public deployment is planned or claimed | unknown |
 | U5 | Required report, video or presentation format | Not supplied | unknown |
-| U6 | Historical accuracy expectations | Content uses fictional characters in a Joseon court setting; see research notes in the outline | unknown |
+| U6 | Historical accuracy expectations | Technical-slice fixture uses fictional characters as a provisional framing; final historical framing (the reference proposes Yeonsangun) is decided after research | unknown |
 
 ## B-owned Stage 1 deliverables
 
