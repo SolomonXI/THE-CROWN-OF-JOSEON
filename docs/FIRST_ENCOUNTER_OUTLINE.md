@@ -1,6 +1,8 @@
 # First encounter outline: "The Relief Memorial"
 
-Status: proposed by B (Imtj13, Claude Code) for A review. Outline only; the JSON content file is written after the scaffold and schema exist. Uses the agreed contract in `docs/ARCHITECTURE_PROPOSAL.md` (PR #2 head `e32966dd9262dc008749d20b623fc2436a52e036`).
+Status: earlier planning outline, kept for its worked state checks. It is not the content being built: the current first encounter is the palace kitchen scene in PR #5 (`content/first-encounter.json`). Uses the agreed contract in [`docs/ARCHITECTURE_PROPOSAL.md` at `61ce011`](https://github.com/SolomonXI/THE-CROWN-OF-JOSEON/blob/61ce011206c9bd9fef0030f123999b3641779035/docs/ARCHITECTURE_PROPOSAL.md) (PR #2, open).
+
+**Interaction:** the action labels and IDs below are internal authored intents. They are not displayed as selectable replies. The player types their own message, up to 240 characters.
 
 ## Premise
 
