@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T22:07:11.767Z",
+  "author": "SolomonXI",
+  "scene": "interaction-fixes-desktop-title",
+  "why": "Confirms the desktop title screen still renders after the interaction and focus-management fixes.",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "9bf0e89",
+  "workingTree": "has uncommitted changes",
+  "screenshot": "development-evidence/gameplay/20261204T220710Z-solomonxi-interaction-fixes-desktop-title-1440x900.png"
+}

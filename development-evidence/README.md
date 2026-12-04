@@ -30,7 +30,7 @@ Capture a mobile viewport or a playable scene by changing the size and flow. `--
 npm run evidence:capture -- --author Imtj13 --name mobile-first-reply --why "Checks typed dialogue, speaker handoff and touch layout" --width 390 --height 844 --flow play --route historical --message "I will bring the ledger"
 ```
 
-Each run writes a PNG and matching JSON manifest in `gameplay/`. The manifest records the reason for the capture, local address, viewport, selected route, Git revision and whether the working tree had uncommitted changes. Use the contributor's GitHub name in `--author`; the timestamp and author in the filename prevent simultaneous captures from overwriting one another.
+Each run writes a PNG and matching JSON manifest in `gameplay/`. The manifest records the reason for the capture, local address, viewport, selected route, Git revision and whether the working tree had uncommitted changes. Git state is sampled before the screenshot and manifest are created, so the capture does not make its own working-tree record appear dirty. Use the contributor's GitHub name in `--author`; the timestamp and author in the filename prevent simultaneous captures from overwriting one another.
 
 After capture, review the image and manifest, then commit and push both together. The GitHub copy is a recoverable shared record after the push. A fetched or pulled commit puts that evidence in the other developer's local clone. Each developer still needs to run the local preview and capture on their own machine to prove their setup works; one AI cannot claim access to files that have not been fetched to the other computer.
 
@@ -47,4 +47,6 @@ After capture, review the image and manifest, then commit and push both together
 - `gameplay/20261204-free-text-conversation.jpg` records a typed message, authored response and character counter from an earlier local run.
 - `gameplay/20261204-decision-memory-recap.jpg` records the decision recap from an earlier local run.
 - `design/20261204-fullscreen-game-concept.png` is an early concept containing suggested-reply buttons. Those buttons were superseded by the typed-only interaction and are not current acceptance evidence.
-- The two unlabelled PNG captures from the first browser pass are retained as diagnostics only. The desktop one has no title content, and the mobile one was taken before the story list finished loading. They are not success evidence. Use the capture command above to make verified replacements.
+- `gameplay/20261204-desktop-title-1440x900.png` and its manifest preserve the first incomplete desktop capture. The background and HUD rendered, but title content did not. It is a failed diagnostic, not success evidence.
+- `gameplay/20261204-mobile-title-390x844.png` and its manifest preserve the first incomplete mobile capture. It showed “Loading story…” instead of an enabled Begin button. It is a failed diagnostic, not success evidence.
+- The later labelled Playwright captures are the verified replacements. Their manifests identify exactly what was visible and why the view matters.

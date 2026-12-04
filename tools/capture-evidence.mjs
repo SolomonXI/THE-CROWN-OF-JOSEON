@@ -31,6 +31,22 @@ if (!["historical", "drama"].includes(route)) {
   throw new Error("--route must be either historical or drama.");
 }
 
+// Read Git state before this capture creates its own untracked evidence files.
+let revision = "unknown";
+let workingTree = "unknown";
+try {
+  revision = execFileSync("git", ["rev-parse", "--short", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
+  workingTree = execFileSync("git", ["status", "--porcelain"], {
+    encoding: "utf8",
+  }).trim()
+    ? "has uncommitted changes"
+    : "clean";
+} catch {
+  workingTree = "Git metadata unavailable";
+}
+
 const slug = (value) =>
   value
     .normalize("NFKD")
@@ -133,21 +149,6 @@ try {
   }
 
   await page.screenshot({ path: screenshotPath, animations: "disabled" });
-
-  let revision = "unknown";
-  let workingTree = "unknown";
-  try {
-    revision = execFileSync("git", ["rev-parse", "--short", "HEAD"], {
-      encoding: "utf8",
-    }).trim();
-    workingTree = execFileSync("git", ["status", "--porcelain"], {
-      encoding: "utf8",
-    }).trim()
-      ? "has uncommitted changes"
-      : "clean";
-  } catch {
-    workingTree = "Git metadata unavailable";
-  }
 
   const manifest = {
     capturedAt: new Date().toISOString(),
