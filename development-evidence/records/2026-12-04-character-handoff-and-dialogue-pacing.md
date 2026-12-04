@@ -34,3 +34,7 @@ The capture manifests identify the typed action, viewport, purpose, and source r
 ## Historical reference
 
 - [National Palace Museum of Korea, Joseon royal court attire](https://gogung.go.kr/gogungEn/main/contents.do?menuNo=1000021)
+
+## Exact-head verification at 2026-12-04 23:07 UTC
+
+At source commit `40ebba519f691a52968760a32dbffc791843e807`, I reran `npm test` (32 tests across two files), `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run validate:content`, and `npm run build`. Every check passed. The content validator confirmed six states and five transitions on each route. This is a fresh verification record; it does not replace the separate browser and visual checks above.
