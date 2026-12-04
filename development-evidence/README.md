@@ -53,4 +53,6 @@ After capture, review the image and manifest, then commit and push both together
 - `gameplay/20261204-mobile-title-390x844.png` and its manifest preserve the first incomplete mobile capture. It showed “Loading story…” instead of an enabled Begin button. It is a failed diagnostic, not success evidence.
 - `gameplay/20261204T221231Z-solomonxi-verified-desktop-title-after-fixes-1440x900.png` shows the loaded title and route controls at 1440×900.
 - `gameplay/20261204T221230Z-solomonxi-verified-mobile-dialogue-after-fixes-390x844.png` shows an authored response to a typed message at 390×844.
+- `gameplay/20261204T222433Z-solomonxi-yeonsangun-route-prototype-mobile-390x844.png` shows typed dialogue while clearly labelling the current historical path as a prototype.
+- `gameplay/20261204T222435Z-solomonxi-prototype-disclosure-desktop-1440x900.png` shows the same prototype disclosure on the desktop title screen.
 - The earlier labelled Playwright captures remain in the history. Their manifests identify the exact code revision and whether it had uncommitted changes.
