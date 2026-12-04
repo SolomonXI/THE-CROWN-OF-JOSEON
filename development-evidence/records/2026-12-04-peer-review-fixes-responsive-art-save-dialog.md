@@ -15,7 +15,9 @@
 - `npm run test:api`: 5 API tests passed.
 - `npm run test:browser`: passed. It covers the title collision checks, mobile composer and 44px controls, paraphrased help and action questions, authored portraits, save-error/cancel behaviour, successful resume focus and Tab navigation, saved decision history, reduced motion and pause interruption.
 - `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run validate:content`, `npm run build` and `git diff --check`: passed.
-- Official screenshots and manifests are being captured after the source commit so each manifest records a clean revision.
+- I inspected the refreshed title at 844 × 390 and the typed conversation and character handoff at 390 × 844. The HUD no longer covers the title; the mobile scene keeps the active character, transcript and composer visible.
+- Landscape screenshot: [`20261204T235622Z-solomonxi-short-landscape-title-no-overlap-844x390.png`](../gameplay/20261204T235622Z-solomonxi-short-landscape-title-no-overlap-844x390.png). Its manifest records source `8165d3c` and a clean working tree.
+- Mobile scene screenshot: [`20261204T235644Z-solomonxi-mobile-authored-character-chat-390x844.png`](../gameplay/20261204T235644Z-solomonxi-mobile-authored-character-chat-390x844.png). Its manifest records source `9e97f4e` and a clean working tree.
 
 ## Failures and fixes
 

@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T23:56:45.470Z",
+  "author": "SolomonXI",
+  "scene": "mobile-authored-character-chat",
+  "why": "Shows a typed choice moving the conversation from the attendant to the king on a 390 by 844 phone viewport; verifies content-selected portraits, speaker handoff and mobile chat layout.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "9e97f4e",
+  "workingTree": "clean",
+  "screenshot": "development-evidence/gameplay/20261204T235644Z-solomonxi-mobile-authored-character-chat-390x844.png"
+}
