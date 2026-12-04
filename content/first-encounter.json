@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "first_encounter",
+  "id": "first-encounter",
   "title": "First morning in the kitchen",
   "startNodeId": "n01_arrival",
   "speakers": {
@@ -127,7 +127,7 @@
             "blame me",
             "the mistake was mine",
             "my lady it was me",
-            "cover for the other trainee"
+            "i will cover for her"
           ],
           "memory": "You said you salted the pot, covering for the other trainee. Her trust fell by 1 and your nerve rose by 1.",
           "targetNodeId": "n03_covered",
