@@ -1,6 +1,8 @@
 # Content review: `content/first-encounter.json`
 
-Author: [Imtj13] (Claude Code, Opus 5.5). Branch `content/first-encounter-kitchen`, based on PR #4 head `0dc697b7e88fc41d610c66455f9d800a2244ae3e`. Engine and API files are unchanged.
+**Current status (4 December 2026):** this kitchen scene is a fictional technical fixture. It is not the first playable historical story. A reports that the owner chose Yeonsangun for that story, and the draft for it is in PR #7. PR #5 now targets `feat/typed-chat-game-slice` (PR #6, head `0e29c70c6751337cf30260136d8f4ffe9de72dbb` at the time of this update), whose engine accepts `memory`. A reports that the combined candidate validated at `e15ac5f`; B has not run it. The merge rule is disputed between the PR #2 and PR #6 agreement texts and needs the humans; B does not merge.
+
+Author: [Imtj13] (Claude Code, Opus 5.5). Written on branch `content/first-encounter-kitchen` when it was based on PR #4 head `0dc697b7e88fc41d610c66455f9d800a2244ae3e`. Engine and API files are unchanged. The notes below describe that earlier base.
 
 ## Scene
 
