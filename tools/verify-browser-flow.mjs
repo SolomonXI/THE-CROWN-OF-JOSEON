@@ -7,6 +7,19 @@ const health = await fetch(healthUrl);
 assert.equal(health.status, 200, "The Express API must be running.");
 assert.deepEqual(await health.json(), { status: "ok" });
 
+async function pinTechnicalEpisode(page) {
+  await page.route("**/api/episodes", async (route) => {
+    const response = await route.fetch();
+    const episodes = await response.json();
+    const technical = episodes.find((episode) => episode.id === "technical");
+    assert.ok(
+      technical,
+      "The deterministic technical test episode must exist.",
+    );
+    await route.fulfill({ response, json: [technical] });
+  });
+}
+
 const browser = await chromium.launch({ headless: true });
 try {
   const context = await browser.newContext({
@@ -16,6 +29,7 @@ try {
     reducedMotion: "reduce",
   });
   const page = await context.newPage();
+  await pinTechnicalEpisode(page);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
@@ -23,6 +37,7 @@ try {
   });
 
   await page.goto(appUrl, { waitUntil: "networkidle" });
+  await page.setViewportSize({ width: 844, height: 390 });
   assert.equal(
     await page
       .locator(".world-scene")
@@ -34,6 +49,16 @@ try {
     name: /Historical path \(prototype\)/,
   });
   await historicalRoute.waitFor();
+  const beginButton = page.getByRole("button", { name: "Begin journey" });
+  await beginButton.scrollIntoViewIfNeeded();
+  assert.ok(
+    await beginButton.evaluate((button) => {
+      const bounds = button.getBoundingClientRect();
+      return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+    }),
+    "The title screen must keep the Begin button reachable on a short landscape viewport.",
+  );
+  await page.setViewportSize({ width: 360, height: 640 });
   assert.match(
     await historicalRoute.innerText(),
     /Yeonsangun story and source checks are in progress/i,
@@ -180,7 +205,11 @@ try {
       status: 409,
       contentType: "application/json",
       body: JSON.stringify({
-        error: { code: "content_changed", message: "The saved story changed." },
+        error: {
+          code: "content_changed",
+          message:
+            "This story changed. Start a new session; your previous save is retained.",
+        },
       }),
     });
   });
@@ -211,11 +240,107 @@ try {
     "The browser must keep the saved session ID for recovery.",
   );
 
+  const retainedSessionId = await page.evaluate(() =>
+    localStorage.getItem("joseon-game-session"),
+  );
+  await page.unroute("**/api/sessions/*");
+  await page.route("**/api/sessions/*/turns", async (route) => {
+    await route.fulfill({
+      status: 409,
+      contentType: "application/json",
+      body: JSON.stringify({
+        error: {
+          code: "stale_revision",
+          message: "The conversation changed. Reload before choosing.",
+        },
+      }),
+    });
+  });
+  await input.fill("I have changed my mind");
+  await send.click();
+  await page.getByRole("alert").waitFor();
+  assert.match(
+    await page.getByRole("alert").innerText(),
+    /conversation changed.*reload before choosing/i,
+    "A successfully restored stale conversation must still explain why the turn was rejected.",
+  );
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("joseon-game-session")),
+    retainedSessionId,
+    "Conflict recovery must keep the original saved session.",
+  );
+  await page.unroute("**/api/sessions/*/turns");
+
+  let releaseSaveCheck;
+  const saveCheckGate = new Promise((resolve) => {
+    releaseSaveCheck = resolve;
+  });
+  await page.route("**/api/sessions/*", async (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    await saveCheckGate;
+    await route.fulfill({
+      status: 409,
+      contentType: "application/json",
+      body: JSON.stringify({
+        error: {
+          code: "content_changed",
+          message:
+            "This story changed. Start a new session; your previous save is retained.",
+        },
+      }),
+    });
+  });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator(".title-screen").waitFor();
+  const beginWhileChecking = page.getByRole("button", {
+    name: "Checking saved journey…",
+  });
+  await beginWhileChecking.waitFor();
+  assert.equal(
+    await beginWhileChecking.isDisabled(),
+    true,
+    "Starting a new journey must wait for the existing save check to finish.",
+  );
+  releaseSaveCheck();
+  await page
+    .getByRole("button", { name: "Resume your saved journey" })
+    .waitFor();
+  const originalSaveId = await page.evaluate(() =>
+    localStorage.getItem("joseon-game-session"),
+  );
+  await page.getByRole("button", { name: "Begin journey" }).click();
+  const replaceDialog = page.getByRole("dialog", {
+    name: "Your last decision is still saved.",
+  });
+  await replaceDialog.waitFor();
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("joseon-game-session")),
+    originalSaveId,
+    "Opening the new-journey prompt must not replace the existing save.",
+  );
+  await page.getByRole("button", { name: "Resume my saved journey" }).click();
+  await replaceDialog.waitFor();
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("joseon-game-session")),
+    originalSaveId,
+    "A failed resume must leave the existing save available.",
+  );
+  await page
+    .getByRole("button", { name: "Replace it with a new journey" })
+    .click();
+  await page.locator(".dialogue-scene").waitFor();
+  assert.notEqual(
+    await page.evaluate(() => localStorage.getItem("joseon-game-session")),
+    originalSaveId,
+    "The old save may be replaced only after explicit confirmation.",
+  );
+
   const motionContext = await browser.newContext({
     viewport: { width: 1280, height: 800 },
     reducedMotion: "no-preference",
   });
   const motionPage = await motionContext.newPage();
+  await pinTechnicalEpisode(motionPage);
   const motionErrors = [];
   motionPage.on("pageerror", (error) => motionErrors.push(error.message));
   motionPage.on("console", (message) => {
@@ -274,7 +399,7 @@ try {
     `The browser reported an unexpected runtime error: ${errors.join("; ")}`,
   );
   console.log(
-    "PASS: typed-only mobile flow, 240-character composer, Enter/Shift+Enter input, character handoff, saved decision recap, modal focus, in-flight draft retention, reduced-motion scene, gentle character idle, and pause interruption.",
+    "PASS: short-landscape title, typed-only mobile flow, 240-character composer, Enter/Shift+Enter input, question/refusal clarification, character handoff, saved decision recap, save conflict recovery, modal focus, in-flight draft retention, reduced-motion scene, gentle character idle, and pause interruption.",
   );
   await context.close();
 } finally {

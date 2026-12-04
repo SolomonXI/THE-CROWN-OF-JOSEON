@@ -52,7 +52,11 @@ export const fixture = () => ({
         {
           id: "show",
           text: "Show the ledger",
-          aliases: ["show it", "I want the king to see the record"],
+          aliases: [
+            "show it",
+            "show the ledger",
+            "I want the king to see the record",
+          ],
           memory:
             "You showed the ledger to the king and put the witness account before him.",
           condition: { flag: "ledger", is: true },

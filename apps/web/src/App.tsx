@@ -158,13 +158,17 @@ function App() {
   const [error, setError] = useState("");
   const [paused, setPaused] = useState(false);
   const [hasSave, setHasSave] = useState(false);
+  const [checkingSave, setCheckingSave] = useState(true);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [confirmReplaceSave, setConfirmReplaceSave] = useState(false);
   const reducedMotion = useReducedMotion();
   const transcriptEnd = useRef<HTMLDivElement>(null);
   const memoryDialog = useRef<HTMLDivElement>(null);
   const pauseDialog = useRef<HTMLDivElement>(null);
+  const replaceSaveDialog = useRef<HTMLDivElement>(null);
   const memoryTrigger = useRef<HTMLButtonElement>(null);
   const pauseTrigger = useRef<HTMLButtonElement>(null);
+  const beginTrigger = useRef<HTMLButtonElement>(null);
 
   const currentRoute = session?.scene.route ?? route;
   const closeMemory = useCallback(() => setShowMemory(false), []);
@@ -172,12 +176,22 @@ function App() {
     setPaused(false);
     setConfirmLeave(false);
   }, []);
+  const closeReplaceSave = useCallback(() => setConfirmReplaceSave(false), []);
   useModalKeyboard(showMemory, memoryDialog, memoryTrigger, closeMemory);
   useModalKeyboard(paused, pauseDialog, pauseTrigger, closePause);
+  useModalKeyboard(
+    confirmReplaceSave,
+    replaceSaveDialog,
+    beginTrigger,
+    closeReplaceSave,
+  );
 
-  const restore = useCallback(async () => {
+  const restore = useCallback(async (): Promise<boolean> => {
     const id = localStorage.getItem(SAVE_KEY);
-    if (!id) return;
+    if (!id) {
+      setCheckingSave(false);
+      return false;
+    }
     try {
       const saved = await request<Session>(`/api/sessions/${id}`);
       setSession(saved);
@@ -205,6 +219,8 @@ function App() {
       }
       setHasSave(true);
       setError("");
+      setCheckingSave(false);
+      return true;
     } catch (caught) {
       if (
         caught instanceof GameRequestError &&
@@ -227,6 +243,8 @@ function App() {
           "Your saved journey could not be reached. It is still stored on this device; try again when the connection is available.",
         );
       }
+      setCheckingSave(false);
+      return false;
     }
   }, []);
 
@@ -265,10 +283,13 @@ function App() {
     setChat([]);
     setShowMemory(false);
     try {
+      const previousId = localStorage.getItem(SAVE_KEY);
       const created = await request<Session>("/api/sessions", {
         method: "POST",
         body: JSON.stringify({ episodeId, route: newRoute }),
       });
+      if (previousId && previousId !== created.id)
+        localStorage.removeItem(`${CHAT_KEY}:${previousId}`);
       localStorage.setItem(SAVE_KEY, created.id);
       setSession(created);
       setRoute(newRoute);
@@ -330,13 +351,19 @@ function App() {
       });
       return true;
     } catch (caught) {
-      setError(
+      const message =
         caught instanceof Error
           ? caught.message
-          : "That action could not be recorded.",
-      );
-      if (caught instanceof GameRequestError && caught.status === 409) {
-        await restore();
+          : "That action could not be recorded.";
+      setError(message);
+      if (
+        caught instanceof GameRequestError &&
+        caught.code === "content_changed"
+      ) {
+        setHasSave(true);
+      } else if (caught instanceof GameRequestError && caught.status === 409) {
+        const restored = await restore();
+        if (restored) setError(message);
       }
       return false;
     } finally {
@@ -545,15 +572,21 @@ function App() {
               <button
                 className="begin-button"
                 type="button"
-                disabled={busy || !episodeId}
-                onClick={() => void start(route)}
+                ref={beginTrigger}
+                disabled={busy || checkingSave || !episodeId}
+                onClick={() => {
+                  if (hasSave) setConfirmReplaceSave(true);
+                  else void start(route);
+                }}
               >
                 <span>
                   {busy
                     ? "Preparing the scene…"
-                    : episodeId
-                      ? "Begin journey"
-                      : "Loading story…"}
+                    : checkingSave
+                      ? "Checking saved journey…"
+                      : episodeId
+                        ? "Begin journey"
+                        : "Loading story…"}
                 </span>
                 <span aria-hidden="true">↗</span>
               </button>
@@ -687,6 +720,45 @@ function App() {
             </motion.section>
           )}
         </AnimatePresence>
+
+        {confirmReplaceSave && !session && (
+          <div
+            ref={replaceSaveDialog}
+            className="pause-shade"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="replace-save-title"
+            tabIndex={-1}
+          >
+            <div className="pause-menu">
+              <Seal />
+              <h2 id="replace-save-title">
+                Your last decision is still saved.
+              </h2>
+              <p>
+                Starting a new journey will replace that saved progress. Would
+                you like to resume it or begin again?
+              </p>
+              <button
+                className="begin-button"
+                type="button"
+                onClick={() => void restore()}
+              >
+                Resume my saved journey
+              </button>
+              <button
+                className="pause-link"
+                type="button"
+                onClick={() => {
+                  closeReplaceSave();
+                  void start(route);
+                }}
+              >
+                Replace it with a new journey
+              </button>
+            </div>
+          </div>
+        )}
 
         {paused && session && (
           <div

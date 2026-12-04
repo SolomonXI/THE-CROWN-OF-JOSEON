@@ -78,6 +78,10 @@ const ignoredWords = new Set(
 );
 const negationWords = new Set([
   "cant",
+  "decline",
+  "declined",
+  "declines",
+  "declining",
   "refuse",
   "refuses",
   "refused",
@@ -396,43 +400,67 @@ export function turn(
       ([alias]) => normalise(alias) === normalise(query),
     );
     if (exactHelp) return result("help", exactHelp[1]);
-    const ranked = [
-      ...available.map((candidate) => ({
-        kind: "choice" as const,
-        candidate,
-        score: Math.max(
-          ...candidate.aliases.map((alias) => intentScore(query, alias)),
-        ),
-      })),
-      ...Object.entries(e.help)
-        .filter(([alias]) => {
-          const contentCount = normalise(alias)
-            .split(" ")
-            .filter(
-              (word) => !ignoredWords.has(word) && !negationWords.has(word),
-            ).length;
-          return contentCount >= 2;
-        })
-        .map(([alias, reply]) => ({
-          kind: "help" as const,
-          reply,
-          score: intentScore(query, alias),
-        })),
-    ].sort((left, right) => right.score - left.score);
-    const best = ranked[0];
-    const runnerUp = ranked[1];
-    if (!best || best.score < 0.63)
-      return result(
-        "clarification",
-        "I could not make out what you mean. Please say it another way, or type help.",
-      );
-    if (runnerUp && best.score - runnerUp.score < 0.13)
+    const exactChoices = available.filter((candidate) =>
+      candidate.aliases.some((alias) => normalise(alias) === normalise(query)),
+    );
+    if (exactChoices.length > 1) {
       return result(
         "clarification",
         "I am not sure which action you mean. Could you explain what you intend?",
       );
-    if (best.kind === "help") return result("help", best.reply);
-    choice = best.candidate;
+    }
+    if (exactChoices.length === 1) {
+      choice = exactChoices[0]!;
+    } else if (
+      /\?\s*$/.test(query) ||
+      /^(who|what|when|where|why|how|am|is|are|was|were|do|does|did|can|could|would|will|should|may|might|have|has|had)\b/.test(
+        normalise(query),
+      )
+    ) {
+      return result(
+        "clarification",
+        "It sounds like you are asking a question. I will not choose an action for you. Tell me what you would like to do.",
+      );
+    }
+    if (!choice) {
+      const ranked = [
+        ...available.map((candidate) => ({
+          kind: "choice" as const,
+          candidate,
+          score: Math.max(
+            ...candidate.aliases.map((alias) => intentScore(query, alias)),
+          ),
+        })),
+        ...Object.entries(e.help)
+          .filter(([alias]) => {
+            const contentCount = normalise(alias)
+              .split(" ")
+              .filter(
+                (word) => !ignoredWords.has(word) && !negationWords.has(word),
+              ).length;
+            return contentCount >= 2;
+          })
+          .map(([alias, reply]) => ({
+            kind: "help" as const,
+            reply,
+            score: intentScore(query, alias),
+          })),
+      ].sort((left, right) => right.score - left.score);
+      const best = ranked[0];
+      const runnerUp = ranked[1];
+      if (!best || best.score < 0.63)
+        return result(
+          "clarification",
+          "I could not make out what you mean. Please say it another way, or type help.",
+        );
+      if (runnerUp && best.score - runnerUp.score < 0.13)
+        return result(
+          "clarification",
+          "I am not sure which action you mean. Could you explain what you intend?",
+        );
+      if (best.kind === "help") return result("help", best.reply);
+      choice = best.candidate;
+    }
   } else {
     choice = available.find((c) => c.id === input.choiceId);
     if (!choice) throw new ChoiceUnavailableError();

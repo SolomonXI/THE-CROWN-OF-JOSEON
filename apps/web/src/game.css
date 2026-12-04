@@ -990,6 +990,51 @@ textarea:focus-visible {
   }
 }
 
+@media (max-height: 500px) and (orientation: landscape) {
+  .game-shell.is-title {
+    height: auto;
+    min-height: max(100svh, 100dvh);
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .game-shell.is-title .title-screen {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: min(760px, calc(100% - 3rem));
+    margin-inline: auto;
+    padding: 0.75rem 0 1.5rem;
+  }
+  .game-shell.is-title .title-emblem {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 0.55rem;
+  }
+  .game-shell.is-title .title-emblem .game-seal {
+    width: 29px;
+    height: 29px;
+  }
+  .game-shell.is-title .title-screen h1 {
+    font-size: clamp(2.2rem, 7.5vh, 3.2rem);
+  }
+  .game-shell.is-title .title-line {
+    margin: 0.4rem 0 0.65rem;
+    font-size: 0.92rem;
+  }
+  .game-shell.is-title .route-choice {
+    min-height: 52px;
+    padding-block: 0.4rem;
+  }
+  .game-shell.is-title .begin-button,
+  .game-shell.is-title .resume-button {
+    min-height: 44px;
+    margin-top: 0.5rem;
+  }
+  .game-shell.is-title .route-note {
+    margin-top: 0.4rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

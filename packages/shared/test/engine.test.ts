@@ -85,6 +85,33 @@ describe("authored engine", () => {
     }
     expect(turn(e, start, { text: "help" }).kind).toBe("help");
   });
+  it("does not treat questions or a refusal as a choice, while keeping exact aliases usable", () => {
+    const e = validateEpisode(fixture());
+    const arrival = initialState(e, "historical");
+    for (const text of [
+      "I decline to take the ledger",
+      "I decline to take the ledger.",
+    ]) {
+      const result = turn(e, arrival, { text });
+      expect(result.kind).toBe("clarification");
+      expect(result.state).toEqual(arrival);
+    }
+
+    const audience = turn(e, arrival, { text: "bring it" }).state;
+    for (const text of [
+      "Should I show the ledger?",
+      "Why would I show the ledger?",
+      "I decline to show it",
+    ]) {
+      const result = turn(e, audience, { text });
+      expect(result.kind).toBe("clarification");
+      expect(result.state).toEqual(audience);
+    }
+
+    expect(turn(e, audience, { text: "show the ledger?" }).kind).toBe(
+      "commitment",
+    );
+  });
   it("respects route restrictions and rejects invalid routes", () => {
     const f: any = fixture();
     f.nodes[1].choices[0].routes = ["drama"];
