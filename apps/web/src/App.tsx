@@ -365,7 +365,9 @@ function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className={`game-shell ${session ? "is-playing" : "is-title"}`}>
+      <main
+        className={`game-shell ${session ? "is-playing" : "is-title"} ${paused ? "is-paused" : ""}`}
+      >
         <div className="world-scene" aria-hidden="true" />
         <div className="world-shade" aria-hidden="true" />
         {session && !session.scene.ending && (
@@ -373,9 +375,34 @@ function App() {
             className="matron-sprite"
             src="/assets/kitchen-matron.webp"
             alt=""
+            style={{ transformOrigin: "bottom center" }}
             initial={reducedMotion ? false : { opacity: 0, x: 28, scale: 0.98 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ duration: 0.42, ease: [0.2, 0.75, 0.25, 1] }}
+            animate={
+              reducedMotion || paused
+                ? { opacity: 1, x: 0, y: 0, scale: 1 }
+                : {
+                    opacity: 1,
+                    x: 0,
+                    y: [0, -1.5, 0],
+                    scale: [1, 1.006, 1],
+                  }
+            }
+            transition={
+              reducedMotion
+                ? { duration: 0 }
+                : paused
+                  ? { duration: 0.16, ease: "easeOut" }
+                  : {
+                      opacity: { duration: 0.42, ease: [0.2, 0.75, 0.25, 1] },
+                      x: { duration: 0.42, ease: [0.2, 0.75, 0.25, 1] },
+                      y: { duration: 5.2, ease: "easeInOut", repeat: Infinity },
+                      scale: {
+                        duration: 5.2,
+                        ease: "easeInOut",
+                        repeat: Infinity,
+                      },
+                    }
+            }
           />
         )}
 

@@ -23,6 +23,13 @@ try {
   });
 
   await page.goto(appUrl, { waitUntil: "networkidle" });
+  assert.equal(
+    await page
+      .locator(".world-scene")
+      .evaluate((scene) => getComputedStyle(scene).animationName),
+    "none",
+    "The scene camera must stop moving when reduced motion is requested.",
+  );
   const historicalRoute = page.getByRole("button", {
     name: /Historical path \(prototype\)/,
   });
@@ -121,6 +128,60 @@ try {
     "The browser must keep the saved session ID for recovery.",
   );
 
+  const motionContext = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+    reducedMotion: "no-preference",
+  });
+  const motionPage = await motionContext.newPage();
+  const motionErrors = [];
+  motionPage.on("pageerror", (error) => motionErrors.push(error.message));
+  motionPage.on("console", (message) => {
+    if (message.type() === "error") motionErrors.push(message.text());
+  });
+  await motionPage.goto(appUrl, { waitUntil: "networkidle" });
+  await motionPage.getByRole("button", { name: "Begin journey" }).click();
+  const character = motionPage.locator(".matron-sprite");
+  await character.waitFor();
+  await motionPage.waitForTimeout(1400);
+  const firstFrame = await character.boundingBox();
+  await motionPage.waitForTimeout(700);
+  const secondFrame = await character.boundingBox();
+  assert.ok(firstFrame && secondFrame);
+  assert.ok(
+    Math.abs(firstFrame.y - secondFrame.y) > 0.05 ||
+      Math.abs(firstFrame.height - secondFrame.height) > 0.05,
+    "The character must show a gentle idle movement when motion is allowed.",
+  );
+  await motionPage.getByRole("button", { name: "Pause game" }).click();
+  assert.ok(
+    await motionPage
+      .locator(".game-shell")
+      .evaluate((shell) => shell.classList.contains("is-paused")),
+  );
+  assert.equal(
+    await motionPage
+      .locator(".world-scene")
+      .evaluate((scene) => getComputedStyle(scene).animationPlayState),
+    "paused",
+    "The scene camera must pause with the game.",
+  );
+  await motionPage.waitForTimeout(250);
+  const pausedFrame = await character.boundingBox();
+  await motionPage.waitForTimeout(450);
+  const stillFrame = await character.boundingBox();
+  assert.ok(pausedFrame && stillFrame);
+  assert.ok(
+    Math.abs(pausedFrame.y - stillFrame.y) < 0.05 &&
+      Math.abs(pausedFrame.height - stillFrame.height) < 0.05,
+    "The character must settle and stop moving when the game is paused.",
+  );
+  assert.deepEqual(
+    motionErrors,
+    [],
+    "Motion must not introduce browser errors.",
+  );
+  await motionContext.close();
+
   assert.ok(
     errors.every(
       (message) =>
@@ -130,7 +191,7 @@ try {
     `The browser reported an unexpected runtime error: ${errors.join("; ")}`,
   );
   console.log(
-    "PASS: prototype route disclosure, typed-only mobile flow, 240-character limit, 44px send target, no horizontal overflow, dialog focus, in-flight draft retention, and changed-story save retention.",
+    "PASS: typed-only mobile flow, save recovery, modal focus, in-flight draft retention, reduced-motion scene, gentle character idle, and pause interruption.",
   );
   await context.close();
 } finally {

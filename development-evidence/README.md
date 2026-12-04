@@ -18,7 +18,7 @@ The same project commands work in PowerShell on Windows after Node is installed.
 
 The preview is `http://127.0.0.1:5173/` on that computer. A localhost address belongs to the computer running the server. Developer A and Developer B can run it at the same time on their own computers; their localhost links do not collide or expose one machine to the other.
 
-With `npm run dev` still running, execute `npm run test:browser` in another terminal for the repeatable 360×640 browser check. It verifies the prototype route disclosure, typed-only input, character cap, mobile send target and horizontal fit, dialog focus, and preservation of a newer draft while a reply is pending. The test checks the Express health endpoint and should be run separately on each developer's machine.
+With `npm run dev` still running, execute `npm run test:browser` in another terminal for the repeatable 360×640 browser check. It verifies the prototype route disclosure, typed-only input, character cap, mobile send target and horizontal fit, dialog focus, preservation of a newer draft while a reply is pending, and changed-story save retention. It also checks the scene's reduced-motion behaviour, character idle movement, and pause interruption on desktop. The test checks the Express health endpoint and should be run separately on each developer's machine.
 
 In a second terminal, capture a labelled title screen:
 
@@ -55,4 +55,6 @@ After capture, review the image and manifest, then commit and push both together
 - `gameplay/20261204T221230Z-solomonxi-verified-mobile-dialogue-after-fixes-390x844.png` shows an authored response to a typed message at 390×844.
 - `gameplay/20261204T222433Z-solomonxi-yeonsangun-route-prototype-mobile-390x844.png` shows typed dialogue while clearly labelling the current historical path as a prototype.
 - `gameplay/20261204T222435Z-solomonxi-prototype-disclosure-desktop-1440x900.png` shows the same prototype disclosure on the desktop title screen.
+- `gameplay/20261204T224233Z-solomonxi-character-idle-pause-motion-1440x900.webm` records the first idle-motion pass and preserves the desktop top-edge crop found during visual review. Its JSON manifest labels the problem and why the clip matters.
+- `gameplay/20261204T224352Z-solomonxi-character-idle-pause-motion-retest-1440x900.webm` records the corrected character scale, idle movement and pause interruption after retest. Its JSON manifest identifies the revised state.
 - The earlier labelled Playwright captures remain in the history. Their manifests identify the exact code revision and whether it had uncommitted changes.
