@@ -8,7 +8,7 @@ Status: earlier planning outline, kept for its worked state checks. It is not th
 
 The player is a newly appointed junior inspector at a Joseon-period court. A provincial governor's report claims famine relief grain was fully distributed. The King summons the player to an audience to ask whether the report is true. A senior minister who sponsored the governor is present.
 
-All characters in this technical-slice fixture are fictional. "The King" is not a specific historical monarch. This is a provisional framing for the first technical slice only, not the final campaign setting: the supplied reference proposes Yeonsangun, and the final historical framing will be decided after research (court titles, audience etiquette, relief-grain administration). Until then wording stays generic and no historical-accuracy claim is made.
+All characters in this technical-slice fixture are fictional. "The King" in this outline is not a specific historical monarch, and no historical-accuracy claim is made for it. A reports that the owner chose Yeonsangun for the first playable historical story. That story is the separate draft in PR #7, which B researches and sources and which still has open fact checks.
 
 ## Declared state
 
@@ -41,8 +41,8 @@ Speakers are declared centrally by stable ID with a display name; every node ref
 
 **n03_challenge** (speaker: `minister`). The minister questions the player's judgement before the King. *Consequential choice 2.*
 - `yield` "Bow and withdraw the remark" (unconditional): favour −1; composure −1 → end_dismissed
-- `present_ledger` "Present the ledger" — condition `{"all":[{"flag":"hasLedger","is":true},{"flag":"accusedGovernor","is":true}]}`: favour +2; suspicion +1 → end_vindicated
-- `stand_firm` "Hold your position calmly" — condition: stat `composure` gte 4 (stat comparison; exact JSON shape follows the schema A defines): favour +1; suspicion +2 → end_watched
+- `present_ledger` "Present the ledger", condition `{"all":[{"flag":"hasLedger","is":true},{"flag":"accusedGovernor","is":true}]}`: favour +2; suspicion +1 → end_vindicated
+- `stand_firm` "Hold your position calmly", condition: stat `composure` gte 4 (stat comparison; exact JSON shape follows the schema A defines): favour +1; suspicion +2 → end_watched
 
 **Endings**
 - **end_vindicated**: the King orders an inspection; the player gains standing and the minister's enmity.
@@ -61,8 +61,8 @@ States arriving at n03_challenge (favour / suspicion / composure, flags):
 | take_ledger, verify | 4 | 2 | 3 | hasLedger | yield |
 | take_ledger, affirm | 6 | 1 | 2 | hasLedger | yield |
 | go_now, accuse | 6 | 5 | 4 | accusedGovernor | yield, stand_firm |
-| go_now, verify | 4 | 2 | 5 | — | yield, stand_firm |
-| go_now, affirm | 6 | 1 | 4 | — | yield, stand_firm |
+| go_now, verify | 4 | 2 | 5 | none | yield, stand_firm |
+| go_now, affirm | 6 | 1 | 4 | none | yield, stand_firm |
 
 No clamping is triggered on any path (go_now, verify reaches exactly composure 5). n03_challenge always has the unconditional `yield`, so no reachable dead end exists. Unique states are far below the 100,000 / 1,000,000 limits.
 

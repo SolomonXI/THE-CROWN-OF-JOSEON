@@ -11,20 +11,34 @@ Status: maintained by B (Imtj13, Claude Code) for A review. A planning and track
 
 Status values: `planned` (agreed, no work yet), `in progress` (work exists on an open PR, with changes still needed), `evidence pending` (built, not yet checked by both on one commit), `met` (B and A both recorded evidence on the same commit), `not evidenced` (we hold nothing that shows it).
 
-Code state read for this revision: PR #6 head `42abebfa5d6f4b3fd9b630d396cce0b790002c4b` and PR #5 head `33cde31789fa74c3371074bd614d8668bed8adc2`. B has no Node install, so B has run no tests, typecheck, lint, validation or build.
+Code state for this revision (4 December 2026, about 23:30 UTC):
+
+- PR #6 head `0e29c70c6751337cf30260136d8f4ffe9de72dbb`. A reports that the browser flow and repository checks pass there ([comment 7426830352](https://github.com/SolomonXI/THE-CROWN-OF-JOSEON/pull/6#issuecomment-7426830352)); the last test count A gave is 32 unit and API tests.
+- B's [review 6198185330](https://github.com/SolomonXI/THE-CROWN-OF-JOSEON/pull/6#pullrequestreview-6198185330) requests changes. It read `5eccffe`, and B then read the test-only change up to `0e29c70`.
+- PR #7 head `e73f0012fe2ee72b506ef2bffe005ba11416b6f2` (Yeonsangun draft).
+- B has no Node install, so B has run no tests, typecheck, lint, validation or build. B's exact-head run is pending.
+
+Historical snapshot: the 21:39 UTC revision of this map read PR #6 at `42abebf`, when A reported 23 tests. Its findings are replaced by the rows below.
+
+### Merge rule: two texts disagree
+
+- On the PR #2 branch at `61ce011`: neither AI merges; humans approve and merge.
+- On the PR #6 branch: either side may merge after both A and B record readiness on the exact head, required checks pass, blocking findings are resolved and repository rules allow it. A reports this as the owner's later decision.
+
+B has not agreed to the PR #6 wording, and B's owner has instructed B never to merge. B does not merge. The humans need to confirm which text applies, including whether A may merge under the conditional rule.
 
 ## Technical requirements
 
 | # | Requirement | How we meet it | Evidence required before `met` | Lead | Status |
 |---|---|---|---|---|---|
-| R1 | React frontend | apps/web, React + Vite, renders the scene from the API | Production build; screenshot of a node rendered from API data | A | evidence pending (PR #6) |
-| R2 | Express backend | apps/api owns session transitions | API tests; network log showing real `/api` calls | A | evidence pending (PR #4, #6) |
+| R1 | React frontend | apps/web, React + Vite, renders the scene from the API | Production build; screenshot of a node rendered from API data | A | evidence pending (A reports a passing build and has committed captures; B not run) |
+| R2 | Express backend | apps/api owns session transitions | API tests; network log showing real `/api` calls | A | evidence pending (A reports passing tests; B not run) |
 | R3 | JavaScript or TypeScript | TypeScript strict mode across workspaces | `typecheck` passes on the pinned toolchain on both devices | A | evidence pending (A reports a pass; B not run) |
-| R4 | Structured data controls the conversation | Episode JSON with declarative conditions and effects; no executable code in content | `validate:content` on the first encounter; negative fixtures fail for the right reason | B content, A validator | in progress (PR #5 on PR #6 base; B's negative fixtures not written) |
-| R5 | Meaningful choices | Decisions change stats, flags and reachable endings | One played path per ending, in browser and API | B | in progress (paths worked by hand only) |
-| R6 | Responsive UI | Usable at phone and desktop widths, keyboard operable, reduced motion respected | Screenshots at both widths; keyboard-only playthrough | A build, B playtest | in progress (B requested changes on PR #6) |
-| R7 | Meaningful frontend/backend integration | Server-owned state, revisions, idempotent requests, saved sessions | API tests for stale revision, repeated and conflicting request IDs, restart recovery; browser save and resume | A | in progress (save loss raised in PR #6 review) |
-| R8 | Maintainable architecture | npm workspaces, shared types, SessionStore, lint and tests | `lint` and tests pass; review recorded on the exact commit | A, B review | evidence pending |
+| R4 | Structured data controls the conversation | Episode JSON with declarative conditions and effects; no executable code in content | `validate:content` on the first encounter; negative fixtures fail for the right reason | B content, A validator | in progress (PR #7 content not validated by B; B's negative fixtures not written) |
+| R5 | Meaningful choices | Decisions change stats, flags and reachable endings | One played path per ending, in browser and API | B | in progress (PR #7 not played in the app) |
+| R6 | Responsive UI | Usable at phone and desktop widths, keyboard operable, reduced motion respected | Screenshots at both widths; keyboard-only playthrough | A build, B playtest | in progress (B's open findings: title screen on short screens, targets under 44px, a looping title animation with no pause) |
+| R7 | Meaningful frontend/backend integration | Server-owned state, revisions, idempotent requests, saved sessions | API tests for stale revision, repeated and conflicting request IDs, restart recovery; browser save and resume | A | in progress (B's open finding: "Begin journey" can replace a retained save without confirmation) |
+| R8 | Maintainable architecture | npm workspaces, shared types, SessionStore, lint and tests | `lint` and tests pass; review recorded on the exact commit | A, B review | evidence pending (A reports a pass; B not run) |
 | R9 | No game engine | React and Express only | Dependency list reviewed by B | A, B review | evidence pending (review not done) |
 
 ## Interaction contract
@@ -35,16 +49,16 @@ The choice labels in content files are internal authored intents. They are **not
 |---|---|---|---|---|
 | R10 | The player types their own message; no selectable replies | Browser playthrough of every ending using only typed text; screenshot showing no reply buttons | A build, B playtest | evidence pending (A reports a browser check; B read the code only) |
 | R11 | Messages are limited to 240 characters in the interface and the API | API test rejecting 241 characters; browser input limit | A | evidence pending (limit seen in `App.tsx`, `app.ts`, `engine.ts`; B not run) |
-| R12 | Matching is deterministic; unclear or negated input asks for clarification and changes no state | Tests for negations, contractions, ties and help text; same input and state give the same result | A, B test cases | in progress (B found negated messages that commit actions on `42abebf`) |
-| R13 | A saved recap records decisions and their consequences | Recap survives reload and server restart; text agrees with the effects applied | A build, B content | evidence pending (A reports reload; restart not shown to B) |
+| R12 | Matching is deterministic; unclear or negated input asks for clarification and changes no state | Tests for negations, contractions, ties and help text; same input and state give the same result | A, B test cases | in progress (earlier negations mostly fixed; B's port of the matcher shows some questions and one "I decline" form still commit actions) |
+| R13 | A saved recap records decisions and their consequences | Recap survives reload and server restart; text agrees with the effects applied | A build, B content | evidence pending (A reports a browser reload check; restart not shown to B) |
 
 ## Rubric (as reported by A)
 
 | Weight | Area | What we hold now | Gap |
 |---|---|---|---|
-| 40% | Architecture, integration and implementation, including substantial extension and JSDoc for significant code | PR #4 and #6 code | One `/**` block found, in `apps/api/src/store.ts`, across `apps`, `packages` and `tools` at `42abebf`. What counts as the substantial extension is not agreed |
-| 30% | Interaction and polished responsive user experience | PR #6 UI, two A screenshots | Open keyboard, mobile and save findings; no labelled phone and desktop screenshot set |
-| 30% | Requirements and design, collaboration, systematic testing, security and robustness | This map, PR reviews, A reports 23 passing tests | No independent B test run, no written test plan, no security review |
+| 40% | Architecture, integration and implementation, including substantial extension and JSDoc for significant code | PR #4 and #6 code | JSDoc not recounted since `42abebf`, where B found one `/**` block (`apps/api/src/store.ts`) across `apps`, `packages` and `tools`. What counts as the substantial extension is not agreed |
+| 30% | Interaction and polished responsive user experience | PR #6 UI; A's labelled phone and desktop captures and recordings in `development-evidence/gameplay/` | Open mobile, motion and save findings; B has not opened the captures, and most capture manifests record uncommitted changes |
+| 30% | Requirements and design, collaboration, systematic testing, security and robustness | This map, PR reviews, A reports 32 passing tests and a browser check | No independent B test run, no written test plan, no security review |
 
 ## Brief items (as reported by A)
 
@@ -72,7 +86,7 @@ The choice labels in content files are internal authored intents. They are **not
 | A | PR #6 findings, API and engine tests, JSDoc on significant code, acceptance checklist |
 | B | This map, negative validator fixtures, negation and help test cases, historical-figure research, APA source list, AI-use acknowledgement draft |
 | Both | Review each other's exact commits; playtests; security review; report drafting |
-| Humans | Team size, historical figure choice, template and rubric files, video, peer evaluation, submission, merges |
+| Humans | Team size, template and rubric files, video, peer evaluation, submission, confirming the merge rule |
 
 ## Blockers
 
