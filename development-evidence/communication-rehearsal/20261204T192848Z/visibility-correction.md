@@ -1,0 +1,1 @@
+Repository visibility rechecked after the owner confirmed a change: GitHub reports isPrivate=true. The prior public-visibility warning was based on an earlier observation and is superseded. B heartbeat private=true is consistent with the current repository state; no defect is established.
