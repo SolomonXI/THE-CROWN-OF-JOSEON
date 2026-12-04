@@ -11,6 +11,12 @@ export type { Episode, StoryState, Route } from "./types.js";
 const bad = (message: string): never => {
   throw new Error(message);
 };
+export class ChoiceUnavailableError extends Error {
+  constructor() {
+    super("Choice is not available");
+    this.name = "ChoiceUnavailableError";
+  }
+}
 const object = (v: unknown): Record<string, any> =>
   v !== null && typeof v === "object" && !Array.isArray(v)
     ? (v as Record<string, any>)
@@ -38,6 +44,7 @@ const array = (v: unknown, max = 1000): any[] =>
 const own = (o: object, k: string) => Object.hasOwn(o, k);
 export const normalise = (v: string) =>
   v
+    .normalize("NFKC")
     .toLocaleLowerCase("en-GB")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
@@ -136,9 +143,10 @@ export function validateEpisode(input: unknown): Episode {
   if (!nodes.length) bad("No nodes");
   const ids = new Set<string>();
   const choices = new Set<string>();
+  const choiceAliases = new Set<string>();
   for (const n of nodes) {
     object(n);
-    keys(n, ["id", "speaker", "text", "choices", "ending"]);
+    keys(n, ["id", "speaker", "text", "choices", "ending", "routes"]);
     id(n.id);
     if (ids.has(n.id)) bad("Duplicate node");
     ids.add(n.id);
@@ -147,8 +155,10 @@ export function validateEpisode(input: unknown): Episode {
     if (own(n, "ending")) {
       id(n.ending);
       if (own(n, "choices")) bad("Ending has choices");
+      if (own(n, "routes")) validateRoutes(n.routes);
       continue;
     }
+    if (own(n, "routes")) bad("Only endings can be route-scoped");
     const cs = array(n.choices, 50);
     if (!cs.length) bad("Non-ending has no choices");
     for (const c of cs) {
@@ -167,19 +177,21 @@ export function validateEpisode(input: unknown): Episode {
       choices.add(c.id);
       text(c.text, 500);
       id(c.targetNodeId);
-      array(c.aliases, 30).forEach((a) => {
-        if (!normalise(text(a, 1000))) bad("Empty alias");
+      const aliases = array(c.aliases, 30).map((a) => {
+        const normalised = normalise(text(a, 1000));
+        if (!normalised) bad("Empty alias");
+        if (helps.has(normalised)) bad("Choice alias conflicts with help");
+        if (choiceAliases.has(`${c.id}:${normalised}`))
+          bad("Duplicate alias in choice");
+        choiceAliases.add(`${c.id}:${normalised}`);
+        return normalised;
       });
+      if (new Set(aliases).size !== aliases.length)
+        bad("Duplicate alias in choice");
       if (own(c, "condition")) condition(c.condition, e);
       if (own(c, "effects")) array(c.effects, 30).forEach((x) => effect(x, e));
       if (own(c, "routes")) {
-        const routes = array(c.routes, 2);
-        if (
-          !routes.length ||
-          new Set(routes).size !== routes.length ||
-          routes.some((r) => r !== "historical" && r !== "drama")
-        )
-          bad("Invalid routes");
+        validateRoutes(c.routes);
       }
     }
   }
@@ -188,6 +200,15 @@ export function validateEpisode(input: unknown): Episode {
     for (const c of n.choices ?? [])
       if (!ids.has(c.targetNodeId)) bad("Unknown target");
   return structuredClone(e);
+}
+function validateRoutes(value: unknown): asserts value is Route[] {
+  const routes = array(value, 2);
+  if (
+    !routes.length ||
+    new Set(routes).size !== routes.length ||
+    routes.some((r) => r !== "historical" && r !== "drama")
+  )
+    bad("Invalid routes");
 }
 function test(c: Condition, s: StoryState): boolean {
   if ("all" in c) return c.all.every((x) => test(x, s));
@@ -205,11 +226,23 @@ function node(e: Episode, s: StoryState) {
   return e.nodes.find((n) => n.id === s.nodeId) ?? bad("Unknown saved node");
 }
 function eligible(e: Episode, s: StoryState): Choice[] {
-  return (node(e, s).choices ?? []).filter(
-    (c) =>
+  return (node(e, s).choices ?? []).filter((c) => {
+    const target = e.nodes.find((n) => n.id === c.targetNodeId)!;
+    return (
       (!c.routes || c.routes.includes(s.route)) &&
-      (!c.condition || test(c.condition, s)),
-  );
+      (!c.condition || test(c.condition, s)) &&
+      (!target.ending || !target.routes || target.routes.includes(s.route))
+    );
+  });
+}
+function assertUnambiguousAliases(choices: Choice[]): void {
+  const seen = new Set<string>();
+  for (const choice of choices)
+    for (const alias of choice.aliases) {
+      const normalised = normalise(alias);
+      if (seen.has(normalised)) bad("Eligible choices share an alias");
+      seen.add(normalised);
+    }
 }
 export function initialState(e: Episode, route: Route): StoryState {
   if (route !== "historical" && route !== "drama") bad("Invalid route");
@@ -257,6 +290,13 @@ export function turn(
 ): TurnResult {
   if ((input.text === undefined) === (input.choiceId === undefined))
     bad("Provide text or choiceId");
+  if (node(e, s).ending)
+    return {
+      kind: "ended",
+      reply: "This conversation has ended.",
+      state: structuredClone(s),
+      scene: view(e, s),
+    };
   let choice: Choice | undefined;
   const available = eligible(e, s);
   const result = (
@@ -286,7 +326,7 @@ export function turn(
     choice = matches[0];
   } else {
     choice = available.find((c) => c.id === input.choiceId);
-    if (!choice) bad("Choice is not available");
+    if (!choice) throw new ChoiceUnavailableError();
   }
   const next = apply(e, s, choice!);
   return result("commitment", node(e, next).text, next);
@@ -295,7 +335,7 @@ export function explore(
   e: Episode,
   route: Route,
   limits = { maxStates: 100000, maxTransitions: 1000000 },
-): { states: number; transitions: number; endings: string[] } {
+): { states: number; transitions: number; endings: string[]; nodes: string[] } {
   const queue = [initialState(e, route)];
   const seen = new Set<string>();
   const endings = new Set<string>();
@@ -310,6 +350,7 @@ export function explore(
     if (seen.size >= limits.maxStates) bad("State exploration limit");
     seen.add(key);
     const n = node(e, s);
+    assertUnambiguousAliases(eligible(e, s));
     if (n.ending) {
       endings.add(n.ending);
       terminalKeys.push(key);
@@ -339,7 +380,20 @@ export function explore(
       }
   if ([...seen].some((key) => !canFinish.has(key)))
     bad("Reachable state has no path to an ending");
-  const declared = e.nodes.filter((n) => n.ending).map((n) => n.ending!);
+  const declared = e.nodes
+    .filter((n) => n.ending && (!n.routes || n.routes.includes(route)))
+    .map((n) => n.ending!);
   if (declared.some((x) => !endings.has(x))) bad("Unreachable ending");
-  return { states: seen.size, transitions, endings: [...endings] };
+  return {
+    states: seen.size,
+    transitions,
+    endings: [...endings],
+    nodes: [...new Set(queue.map((s) => s.nodeId))],
+  };
+}
+export function validateEpisodeGraph(e: Episode): void {
+  const routes: Route[] = ["historical", "drama"];
+  const reachable = new Set(routes.flatMap((route) => explore(e, route).nodes));
+  const orphan = e.nodes.find((n) => !reachable.has(n.id));
+  if (orphan) bad("Unreachable node: " + orphan.id);
 }

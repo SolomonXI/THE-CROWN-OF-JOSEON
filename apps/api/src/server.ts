@@ -2,14 +2,14 @@ import { readFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   validateEpisode,
-  explore,
+  validateEpisodeGraph,
 } from "../../../packages/shared/src/engine.js";
 import { SessionStore } from "./store.js";
 import { createApp } from "./app.js";
 const episode = validateEpisode(
   JSON.parse(readFileSync(resolve("content/technical-encounter.json"), "utf8")),
 );
-for (const route of ["historical", "drama"] as const) explore(episode, route);
+validateEpisodeGraph(episode);
 mkdirSync("data", { recursive: true });
 const store = new SessionStore("data/sessions.sqlite");
 const server = createApp(store, [episode]).listen(3001, "127.0.0.1", () =>

@@ -174,3 +174,52 @@ it("idempotency is scoped per session and malformed sessions cannot be created",
     store.close();
   }
 });
+it("returns a finished scene after an ending and treats corrupt saved state as a server error", async () => {
+  const { store, app } = setup();
+  try {
+    const created = await request(app)
+      .post("/api/sessions")
+      .send({ episodeId: "technical", route: "historical" });
+    const id = created.body.id;
+    for (const [choiceId, expectedRevision] of [
+      ["take", 0],
+      ["show", 1],
+    ] as const) {
+      const response = await request(app)
+        .post(`/api/sessions/${id}/turns`)
+        .send({ choiceId, expectedRevision, requestId: choiceId });
+      expect(response.status).toBe(200);
+    }
+    const ended = await request(app)
+      .post(`/api/sessions/${id}/turns`)
+      .send({ text: "anything", expectedRevision: 2, requestId: "after-end" });
+    expect(ended.status).toBe(200);
+    expect(ended.body.kind).toBe("ended");
+    expect(ended.body.scene.ending).toBe("protector");
+    expect(ended.body).not.toHaveProperty("state");
+
+    const corrupt = await request(app)
+      .post("/api/sessions")
+      .send({ episodeId: "technical", route: "historical" });
+    const database = (
+      store as unknown as { db: import("node:sqlite").DatabaseSync }
+    ).db;
+    database.prepare("UPDATE sessions SET state=? WHERE id=?").run(
+      JSON.stringify({
+        route: "historical",
+        nodeId: "missing",
+        revision: 0,
+        stats: { favour: 5 },
+        flags: { ledger: false },
+      }),
+      corrupt.body.id,
+    );
+    const failed = await request(app)
+      .post(`/api/sessions/${corrupt.body.id}/turns`)
+      .send({ text: "who am i", expectedRevision: 0, requestId: "corrupt" });
+    expect(failed.status).toBe(500);
+    expect(failed.body.error.code).toBe("internal_error");
+  } finally {
+    store.close();
+  }
+});

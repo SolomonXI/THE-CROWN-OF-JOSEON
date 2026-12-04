@@ -24,6 +24,7 @@ export interface Node {
   text: string;
   choices?: Choice[];
   ending?: string;
+  routes?: Route[];
 }
 export interface Episode {
   schemaVersion: 1;
@@ -54,7 +55,7 @@ export interface SceneView {
   choices: { id: string; text: string }[];
 }
 export interface TurnResult {
-  kind: "help" | "clarification" | "commitment";
+  kind: "help" | "clarification" | "commitment" | "ended";
   reply: string;
   state: StoryState;
   scene: SceneView;

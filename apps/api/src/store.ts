@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { createHash, randomUUID } from "node:crypto";
 import {
+  ChoiceUnavailableError,
   initialState,
   view,
   turn,
@@ -111,7 +112,8 @@ export class SessionStore {
             ? { text: command.text }
             : { choiceId: command.choiceId }),
         });
-      } catch {
+      } catch (error) {
+        if (!(error instanceof ChoiceUnavailableError)) throw error;
         throw new ApiError(
           400,
           "invalid_choice",

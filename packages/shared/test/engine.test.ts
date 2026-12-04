@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { validateEpisode, initialState, turn, explore } from "../src/engine.js";
+import {
+  validateEpisode,
+  validateEpisodeGraph,
+  initialState,
+  turn,
+  explore,
+} from "../src/engine.js";
 import { fixture } from "./fixture.js";
 describe("authored engine", () => {
   it("applies ordered effects, clamps and exposes all reachable endings", () => {
@@ -39,6 +45,82 @@ describe("authored engine", () => {
     const a = turn(e, initialState(e, "historical"), { choiceId: "take" });
     expect(() => turn(e, a.state, { choiceId: "show" })).toThrow();
     expect(() => initialState(e, "other" as any)).toThrow();
+  });
+  it("allows endings to belong to one route and requires every node to be reachable somewhere", () => {
+    const f: any = fixture();
+    f.nodes[1].choices[0].routes = ["drama"];
+    f.nodes[2].routes = ["drama"];
+    const e = validateEpisode(f);
+    expect(explore(e, "historical").endings).toEqual(["parting"]);
+    expect(explore(e, "drama").endings.sort()).toEqual([
+      "parting",
+      "protector",
+    ]);
+    expect(() => validateEpisodeGraph(e)).not.toThrow();
+
+    f.nodes.push({
+      id: "orphan",
+      speaker: "attendant",
+      text: "This scene cannot be reached.",
+      choices: [
+        {
+          id: "orphan-exit",
+          text: "Leave",
+          aliases: ["leave"],
+          targetNodeId: "parting",
+        },
+      ],
+    });
+    expect(() => validateEpisodeGraph(validateEpisode(f))).toThrow(
+      /Unreachable node: orphan/,
+    );
+  });
+  it("matches canonically equivalent Unicode and reports ended conversations", () => {
+    const f: any = fixture();
+    f.nodes[0].choices[0].aliases = ["한"];
+    const e = validateEpisode(f);
+    const first = turn(e, initialState(e, "historical"), { text: "한" });
+    expect(first.kind).toBe("commitment");
+    const ending = turn(e, first.state, { choiceId: "show" });
+    const afterText = turn(e, ending.state, { text: "leave" });
+    const afterChoice = turn(e, ending.state, { choiceId: "withdraw" });
+    expect(afterText.kind).toBe("ended");
+    expect(afterText.reply).toBe("This conversation has ended.");
+    expect(afterChoice.kind).toBe("ended");
+    expect(afterChoice.state).toEqual(ending.state);
+  });
+  it("rejects help collisions and duplicate aliases that are active in the same state", () => {
+    const helpCollision: any = fixture();
+    helpCollision.nodes[0].choices[0].aliases = ["who am I?"];
+    expect(() => validateEpisode(helpCollision)).toThrow(/conflicts with help/);
+
+    const duplicates: any = fixture();
+    duplicates.nodes[0].choices[1].aliases = ["bring it"];
+    const duplicateEpisode = validateEpisode(duplicates);
+    expect(() => explore(duplicateEpisode, "historical")).toThrow(
+      /share an alias/,
+    );
+
+    const disjoint: any = fixture();
+    disjoint.nodes[0].choices[0].aliases = ["choose"];
+    disjoint.nodes[0].choices[0].condition = {
+      stat: "favour",
+      op: "gte",
+      value: 5,
+    };
+    disjoint.nodes[0].choices[1].aliases = ["choose"];
+    disjoint.nodes[0].choices[1].condition = {
+      stat: "favour",
+      op: "lte",
+      value: 4,
+    };
+    expect(() =>
+      explore(validateEpisode(disjoint), "historical"),
+    ).not.toThrow();
+
+    const repeated: any = fixture();
+    repeated.nodes[0].choices[0].aliases = ["Bow", "bow!"];
+    expect(() => validateEpisode(repeated)).toThrow(/Duplicate alias/);
   });
   it.each([
     "duplicate",
