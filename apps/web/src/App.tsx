@@ -214,6 +214,12 @@ function App() {
         setError(
           "This saved journey is no longer available. You can begin a new one.",
         );
+      } else if (
+        caught instanceof GameRequestError &&
+        caught.code === "content_changed"
+      ) {
+        setHasSave(true);
+        setError(caught.message);
       } else {
         setHasSave(true);
         setError(

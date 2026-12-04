@@ -85,9 +85,52 @@ try {
     "A later draft must survive the earlier request's response.",
   );
 
-  assert.deepEqual(errors, [], "The browser must not report runtime errors.");
+  await page.route("**/api/sessions/*/turns", async (route) => {
+    await route.fulfill({
+      status: 409,
+      contentType: "application/json",
+      body: JSON.stringify({
+        error: { code: "content_changed", message: "The saved story changed." },
+      }),
+    });
+  });
+  await page.route("**/api/sessions/*", async (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    await route.fulfill({
+      status: 409,
+      contentType: "application/json",
+      body: JSON.stringify({
+        error: {
+          code: "content_changed",
+          message:
+            "This story changed. Start a new session; your previous save is retained.",
+        },
+      }),
+    });
+  });
+  await input.fill("Let me continue the story");
+  await send.click();
+  await page.getByRole("alert").waitFor();
+  assert.match(
+    await page.getByRole("alert").innerText(),
+    /previous save is retained/i,
+    "A changed story must explain that the existing save is retained.",
+  );
+  assert.ok(
+    await page.evaluate(() => localStorage.getItem("joseon-game-session")),
+    "The browser must keep the saved session ID for recovery.",
+  );
+
+  assert.ok(
+    errors.every(
+      (message) =>
+        message.includes("Failed to load resource") &&
+        message.includes("409 (Conflict)"),
+    ),
+    `The browser reported an unexpected runtime error: ${errors.join("; ")}`,
+  );
   console.log(
-    "PASS: prototype route disclosure, typed-only mobile flow, 240-character limit, 44px send target, no horizontal overflow, dialog focus, and in-flight draft retention.",
+    "PASS: prototype route disclosure, typed-only mobile flow, 240-character limit, 44px send target, no horizontal overflow, dialog focus, in-flight draft retention, and changed-story save retention.",
   );
   await context.close();
 } finally {
