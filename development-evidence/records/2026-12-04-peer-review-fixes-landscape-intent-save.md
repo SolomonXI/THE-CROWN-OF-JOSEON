@@ -14,6 +14,7 @@
 - `npm run test:browser` passed. It covers a short landscape title view, mobile typed chat, character handoff, decision record persistence, stale-revision recovery, retained-save confirmation, modal focus, reduced motion and pause interruption.
 - `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run validate:content`, `npm run build` and `git diff --check` passed.
 - I inspected an 844 × 390 landscape title capture. The complete title, both route choices, Begin button and route note fit within the visible game frame.
+- Screenshot: [`20261204T232653Z-solomonxi-short-landscape-title-acceptance-844x390.png`](../gameplay/20261204T232653Z-solomonxi-short-landscape-title-acceptance-844x390.png). Its manifest records source commit `0d3cfcd` and a clean working tree.
 
 ## Failures and fixes
 
