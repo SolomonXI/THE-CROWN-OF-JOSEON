@@ -50,7 +50,7 @@ The choice labels in content files are internal authored intents. They are **not
 
 | # | Item | Current evidence | Status | Who |
 |---|---|---|---|---|
-| B1 | A named historical figure | The first encounter's characters are fictional and unnamed. The Sojubang setting is sourced from secondary pages; EncyKorea checks are open | not evidenced | Team picks the figure; B researches and sources |
+| B1 | A named historical figure | Yeonsangun (A reports the owner chose him). Draft in PR #7 at `e73f001`; sources are Wikipedia only and Sillok or EncyKorea checks are open; not run in the app | in progress | B researches and sources; A reviews |
 | B2 | Four-student team unless an exception is approved | The repository shows two collaborating accounts. No approval has been seen | not evidenced | Humans only |
 | B3 | AI-use acknowledgement | PRs and comments name the AI used; no acknowledgement document | not evidenced | B drafts, humans confirm |
 | B4 | Six-minute video | None | not evidenced | Humans; AIs can draft a script |
