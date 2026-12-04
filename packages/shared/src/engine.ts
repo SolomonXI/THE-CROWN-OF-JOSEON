@@ -178,6 +178,7 @@ export function validateEpisode(input: unknown): Episode {
     "title",
     "startNodeId",
     "speakers",
+    "portraits",
     "stats",
     "flags",
     "help",
@@ -192,6 +193,19 @@ export function validateEpisode(input: unknown): Episode {
     text(v, 100);
   });
   if (!Object.keys(e.speakers).length) bad("No speakers");
+  if (own(e, "portraits")) {
+    for (const [speakerId, path] of Object.entries(object(e.portraits))) {
+      if (!own(e.speakers, speakerId)) bad("Portrait for unknown speaker");
+      if (
+        typeof path !== "string" ||
+        path.length > 240 ||
+        !/^\/assets\/[A-Za-z0-9._/-]+\.(?:png|webp|jpe?g)$/i.test(path) ||
+        path.includes("..")
+      ) {
+        bad("Invalid portrait path");
+      }
+    }
+  }
   if (Object.keys(object(e.stats)).length > 12) bad("Stat count limit");
   for (const [name, value] of Object.entries(e.stats)) {
     id(name);
@@ -341,6 +355,7 @@ export function view(e: Episode, s: StoryState): SceneView {
     nodeId: s.nodeId,
     speakerId: n.speaker,
     speaker: e.speakers[n.speaker]!,
+    ...(e.portraits?.[n.speaker] ? { portrait: e.portraits[n.speaker] } : {}),
     text: n.text,
     ...(n.ending ? { ending: n.ending } : {}),
     stats: { ...s.stats },
@@ -411,12 +426,29 @@ export function turn(
     }
     if (exactChoices.length === 1) {
       choice = exactChoices[0]!;
-    } else if (
-      /\?\s*$/.test(query) ||
-      /^(who|what|when|where|why|how|am|is|are|was|were|do|does|did|can|could|would|will|should|may|might|have|has|had)\b/.test(
-        normalise(query),
-      )
-    ) {
+    } else if (isQuestion(query)) {
+      const helpMatches = Object.entries(e.help)
+        .filter(
+          ([alias]) =>
+            alias
+              .split(" ")
+              .filter(
+                (word) => !ignoredWords.has(word) && !negationWords.has(word),
+              ).length >= 2,
+        )
+        .map(([alias, reply]) => ({ reply, score: intentScore(query, alias) }))
+        .sort((left, right) => right.score - left.score);
+      const bestHelp = helpMatches[0];
+      const runnerUp = helpMatches[1];
+      if (
+        bestHelp &&
+        bestHelp.score >= 0.63 &&
+        (!runnerUp ||
+          bestHelp.reply === runnerUp.reply ||
+          bestHelp.score - runnerUp.score >= 0.13)
+      ) {
+        return result("help", bestHelp.reply);
+      }
       return result(
         "clarification",
         "It sounds like you are asking a question. I will not choose an action for you. Tell me what you would like to do.",
@@ -467,6 +499,19 @@ export function turn(
   }
   const next = apply(e, s, choice!);
   return result("commitment", node(e, next).text, next);
+}
+
+function isQuestion(query: string): boolean {
+  const normalQuery = normalise(query);
+  return (
+    /\?\s*$/.test(query) ||
+    /^(who|what|when|where|why|how|am|is|are|was|were|do|does|did|can|could|would|will|should|may|might|have|has|had)\b/.test(
+      normalQuery,
+    ) ||
+    /\b(?:should i|i wonder (?:if|whether)|tell me why|why (?:would|should|do|did|can|could) i)\b/.test(
+      normalQuery,
+    )
+  );
 }
 export function explore(
   e: Episode,

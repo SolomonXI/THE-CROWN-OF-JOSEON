@@ -20,6 +20,7 @@ type Scene = {
   nodeId: string;
   speakerId: string;
   speaker: string;
+  portrait?: string;
   text: string;
   ending?: string;
   stats: Record<string, number>;
@@ -161,11 +162,15 @@ function App() {
   const [checkingSave, setCheckingSave] = useState(true);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [confirmReplaceSave, setConfirmReplaceSave] = useState(false);
+  const [replaceSaveError, setReplaceSaveError] = useState("");
   const reducedMotion = useReducedMotion();
   const transcriptEnd = useRef<HTMLDivElement>(null);
   const memoryDialog = useRef<HTMLDivElement>(null);
   const pauseDialog = useRef<HTMLDivElement>(null);
   const replaceSaveDialog = useRef<HTMLDivElement>(null);
+  const replaceSaveDialogOpen = useRef(false);
+  const phraseInput = useRef<HTMLTextAreaElement>(null);
+  const focusComposerAfterRestore = useRef(false);
   const memoryTrigger = useRef<HTMLButtonElement>(null);
   const pauseTrigger = useRef<HTMLButtonElement>(null);
   const beginTrigger = useRef<HTMLButtonElement>(null);
@@ -176,7 +181,11 @@ function App() {
     setPaused(false);
     setConfirmLeave(false);
   }, []);
-  const closeReplaceSave = useCallback(() => setConfirmReplaceSave(false), []);
+  const closeReplaceSave = useCallback(() => {
+    replaceSaveDialogOpen.current = false;
+    setConfirmReplaceSave(false);
+    setReplaceSaveError("");
+  }, []);
   useModalKeyboard(showMemory, memoryDialog, memoryTrigger, closeMemory);
   useModalKeyboard(paused, pauseDialog, pauseTrigger, closePause);
   useModalKeyboard(
@@ -194,6 +203,7 @@ function App() {
     }
     try {
       const saved = await request<Session>(`/api/sessions/${id}`);
+      focusComposerAfterRestore.current = true;
       setSession(saved);
       setRoute(saved.scene.route);
       const savedChat = localStorage.getItem(`${CHAT_KEY}:${id}`);
@@ -220,29 +230,33 @@ function App() {
       setHasSave(true);
       setError("");
       setCheckingSave(false);
+      replaceSaveDialogOpen.current = false;
+      setConfirmReplaceSave(false);
+      setReplaceSaveError("");
       return true;
     } catch (caught) {
+      let restoreMessage = "";
       if (
         caught instanceof GameRequestError &&
         caught.code === "session_not_found"
       ) {
         localStorage.removeItem(SAVE_KEY);
         setHasSave(false);
-        setError(
-          "This saved journey is no longer available. You can begin a new one.",
-        );
+        restoreMessage =
+          "This saved journey is no longer available. You can begin a new one.";
       } else if (
         caught instanceof GameRequestError &&
         caught.code === "content_changed"
       ) {
         setHasSave(true);
-        setError(caught.message);
+        restoreMessage = caught.message;
       } else {
         setHasSave(true);
-        setError(
-          "Your saved journey could not be reached. It is still stored on this device; try again when the connection is available.",
-        );
+        restoreMessage =
+          "Your saved journey could not be reached. It is still stored on this device; try again when the connection is available.";
       }
+      setError(restoreMessage);
+      if (replaceSaveDialogOpen.current) setReplaceSaveError(restoreMessage);
       setCheckingSave(false);
       return false;
     }
@@ -258,6 +272,24 @@ function App() {
   useEffect(() => {
     void restore();
   }, [restore]);
+
+  useEffect(() => {
+    if (focusComposerAfterRestore.current && session) {
+      let attempts = 0;
+      const focusWhenReady = () => {
+        if (phraseInput.current) {
+          focusComposerAfterRestore.current = false;
+          phraseInput.current.focus();
+        } else if (attempts < 30) {
+          attempts++;
+          requestAnimationFrame(focusWhenReady);
+        } else {
+          focusComposerAfterRestore.current = false;
+        }
+      };
+      requestAnimationFrame(focusWhenReady);
+    }
+  }, [session?.id]);
 
   useEffect(() => {
     void request<Episode[]>("/api/episodes")
@@ -398,54 +430,48 @@ function App() {
       >
         <div className="world-scene" aria-hidden="true" />
         <div className="world-shade" aria-hidden="true" />
-        {session &&
-          !session.scene.ending &&
-          session.scene.speakerId !== "narrator" && (
-            <motion.img
-              className="character-sprite"
-              key={session.scene.speakerId}
-              src={
-                /^(king|yeonsangun)$/i.test(session.scene.speakerId)
-                  ? "/assets/joseon-king-interpretive.png"
-                  : "/assets/kitchen-matron.webp"
-              }
-              alt=""
-              style={{ transformOrigin: "bottom center" }}
-              initial={
-                reducedMotion ? false : { opacity: 0, x: 28, scale: 0.98 }
-              }
-              animate={
-                reducedMotion || paused
-                  ? { opacity: 1, x: 0, y: 0, scale: 1 }
+        {session && !session.scene.ending && session.scene.portrait && (
+          <motion.img
+            className="character-sprite"
+            key={session.scene.speakerId}
+            src={session.scene.portrait}
+            width={1024}
+            height={1536}
+            alt=""
+            style={{ transformOrigin: "bottom center" }}
+            initial={reducedMotion ? false : { opacity: 0, x: 28, scale: 0.98 }}
+            animate={
+              reducedMotion || paused
+                ? { opacity: 1, x: 0, y: 0, scale: 1 }
+                : {
+                    opacity: 1,
+                    x: 0,
+                    y: [0, -1.5, 0],
+                    scale: [1, 1.006, 1],
+                  }
+            }
+            transition={
+              reducedMotion
+                ? { duration: 0 }
+                : paused
+                  ? { duration: 0.16, ease: "easeOut" }
                   : {
-                      opacity: 1,
-                      x: 0,
-                      y: [0, -1.5, 0],
-                      scale: [1, 1.006, 1],
+                      opacity: { duration: 0.42, ease: [0.2, 0.75, 0.25, 1] },
+                      x: { duration: 0.42, ease: [0.2, 0.75, 0.25, 1] },
+                      y: {
+                        duration: 5.2,
+                        ease: "easeInOut",
+                        repeat: Infinity,
+                      },
+                      scale: {
+                        duration: 5.2,
+                        ease: "easeInOut",
+                        repeat: Infinity,
+                      },
                     }
-              }
-              transition={
-                reducedMotion
-                  ? { duration: 0 }
-                  : paused
-                    ? { duration: 0.16, ease: "easeOut" }
-                    : {
-                        opacity: { duration: 0.42, ease: [0.2, 0.75, 0.25, 1] },
-                        x: { duration: 0.42, ease: [0.2, 0.75, 0.25, 1] },
-                        y: {
-                          duration: 5.2,
-                          ease: "easeInOut",
-                          repeat: Infinity,
-                        },
-                        scale: {
-                          duration: 5.2,
-                          ease: "easeInOut",
-                          repeat: Infinity,
-                        },
-                      }
-              }
-            />
-          )}
+            }
+          />
+        )}
 
         <div className="game-hud" aria-label="Game status">
           <div className="chapter-mark">
@@ -575,8 +601,11 @@ function App() {
                 ref={beginTrigger}
                 disabled={busy || checkingSave || !episodeId}
                 onClick={() => {
-                  if (hasSave) setConfirmReplaceSave(true);
-                  else void start(route);
+                  if (hasSave) {
+                    setReplaceSaveError("");
+                    replaceSaveDialogOpen.current = true;
+                    setConfirmReplaceSave(true);
+                  } else void start(route);
                 }}
               >
                 <span>
@@ -682,6 +711,7 @@ function App() {
                         Write your message to {session.scene.speaker}
                       </label>
                       <textarea
+                        ref={phraseInput}
                         id="player-phrase"
                         value={message}
                         onChange={(event) => setMessage(event.target.value)}
@@ -739,6 +769,11 @@ function App() {
                 Starting a new journey will replace that saved progress. Would
                 you like to resume it or begin again?
               </p>
+              {replaceSaveError && (
+                <p className="game-error" role="alert">
+                  {replaceSaveError}
+                </p>
+              )}
               <button
                 className="begin-button"
                 type="button"
@@ -755,6 +790,13 @@ function App() {
                 }}
               >
                 Replace it with a new journey
+              </button>
+              <button
+                className="pause-link"
+                type="button"
+                onClick={closeReplaceSave}
+              >
+                Cancel and keep my save
               </button>
             </div>
           </div>

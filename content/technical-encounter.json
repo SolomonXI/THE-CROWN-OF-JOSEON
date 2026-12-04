@@ -7,6 +7,10 @@
     "attendant": "Attendant",
     "king": "The King"
   },
+  "portraits": {
+    "attendant": "/assets/kitchen-matron.webp",
+    "king": "/assets/joseon-king-interpretive.png"
+  },
   "stats": {
     "favour": {
       "min": 0,
@@ -17,6 +21,7 @@
   "flags": ["ledger"],
   "help": {
     "who am i": "You are a fictional newcomer.",
+    "could you help me understand this": "You are a fictional newcomer in a royal court. Type what you want to say; the story will ask you to clarify if it cannot understand.",
     "can you help me understand what to do": "You are a fictional newcomer in a royal court. Type what you want to say; the story will ask you to clarify if it cannot understand."
   },
   "nodes": [
