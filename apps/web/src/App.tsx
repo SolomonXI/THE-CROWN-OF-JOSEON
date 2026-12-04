@@ -18,6 +18,7 @@ type Scene = {
   route: Route;
   revision: number;
   nodeId: string;
+  speakerId: string;
   speaker: string;
   text: string;
   ending?: string;
@@ -370,41 +371,54 @@ function App() {
       >
         <div className="world-scene" aria-hidden="true" />
         <div className="world-shade" aria-hidden="true" />
-        {session && !session.scene.ending && (
-          <motion.img
-            className="matron-sprite"
-            src="/assets/kitchen-matron.webp"
-            alt=""
-            style={{ transformOrigin: "bottom center" }}
-            initial={reducedMotion ? false : { opacity: 0, x: 28, scale: 0.98 }}
-            animate={
-              reducedMotion || paused
-                ? { opacity: 1, x: 0, y: 0, scale: 1 }
-                : {
-                    opacity: 1,
-                    x: 0,
-                    y: [0, -1.5, 0],
-                    scale: [1, 1.006, 1],
-                  }
-            }
-            transition={
-              reducedMotion
-                ? { duration: 0 }
-                : paused
-                  ? { duration: 0.16, ease: "easeOut" }
+        {session &&
+          !session.scene.ending &&
+          session.scene.speakerId !== "narrator" && (
+            <motion.img
+              className="character-sprite"
+              key={session.scene.speakerId}
+              src={
+                /^(king|yeonsangun)$/i.test(session.scene.speakerId)
+                  ? "/assets/joseon-king-interpretive.png"
+                  : "/assets/kitchen-matron.webp"
+              }
+              alt=""
+              style={{ transformOrigin: "bottom center" }}
+              initial={
+                reducedMotion ? false : { opacity: 0, x: 28, scale: 0.98 }
+              }
+              animate={
+                reducedMotion || paused
+                  ? { opacity: 1, x: 0, y: 0, scale: 1 }
                   : {
-                      opacity: { duration: 0.42, ease: [0.2, 0.75, 0.25, 1] },
-                      x: { duration: 0.42, ease: [0.2, 0.75, 0.25, 1] },
-                      y: { duration: 5.2, ease: "easeInOut", repeat: Infinity },
-                      scale: {
-                        duration: 5.2,
-                        ease: "easeInOut",
-                        repeat: Infinity,
-                      },
+                      opacity: 1,
+                      x: 0,
+                      y: [0, -1.5, 0],
+                      scale: [1, 1.006, 1],
                     }
-            }
-          />
-        )}
+              }
+              transition={
+                reducedMotion
+                  ? { duration: 0 }
+                  : paused
+                    ? { duration: 0.16, ease: "easeOut" }
+                    : {
+                        opacity: { duration: 0.42, ease: [0.2, 0.75, 0.25, 1] },
+                        x: { duration: 0.42, ease: [0.2, 0.75, 0.25, 1] },
+                        y: {
+                          duration: 5.2,
+                          ease: "easeInOut",
+                          repeat: Infinity,
+                        },
+                        scale: {
+                          duration: 5.2,
+                          ease: "easeInOut",
+                          repeat: Infinity,
+                        },
+                      }
+              }
+            />
+          )}
 
         <div className="game-hud" aria-label="Game status">
           <div className="chapter-mark">

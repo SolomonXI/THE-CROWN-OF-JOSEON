@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T23:02:02.668Z",
+  "author": "SolomonXI",
+  "scene": "speaker-handoff-king-sprite-mobile-retest",
+  "why": "Retest after reducing the mobile sprite size: the King now replaces the attendant without overlapping status controls, and the speaker label matches the reply.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "75825eb",
+  "workingTree": "has uncommitted changes",
+  "screenshot": "development-evidence/gameplay/20261204T230201Z-solomonxi-speaker-handoff-king-sprite-mobile-retest-390x844.png"
+}

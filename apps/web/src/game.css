@@ -98,7 +98,7 @@ textarea:focus-visible {
   pointer-events: none;
 }
 
-.matron-sprite {
+.character-sprite {
   position: absolute;
   z-index: 0;
   right: clamp(1.5rem, 8vw, 10rem);
@@ -744,7 +744,7 @@ textarea:focus-visible {
 }
 
 @media (max-width: 820px) {
-  .matron-sprite {
+  .character-sprite {
     right: 2vw;
     bottom: 43vh;
     height: 53vh;
@@ -890,10 +890,10 @@ textarea:focus-visible {
     height: 44px;
     margin-left: 0;
   }
-  .matron-sprite {
+  .character-sprite {
     right: -5vw;
     bottom: 49vh;
-    height: 47vh;
+    height: 39vh;
     max-width: 70vw;
   }
   .title-screen {

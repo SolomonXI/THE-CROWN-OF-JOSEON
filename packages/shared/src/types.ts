@@ -50,6 +50,7 @@ export interface SceneView {
   route: Route;
   revision: number;
   nodeId: string;
+  speakerId: string;
   speaker: string;
   text: string;
   ending?: string;

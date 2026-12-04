@@ -45,6 +45,16 @@ try {
     0,
     "The conversation must not expose suggested-reply buttons.",
   );
+  const initialSpriteBox = await page
+    .locator(".character-sprite")
+    .boundingBox();
+  const mobileHudBox = await page.locator(".game-hud").boundingBox();
+  assert.ok(
+    initialSpriteBox &&
+      mobileHudBox &&
+      initialSpriteBox.y > mobileHudBox.y + mobileHudBox.height,
+    "The mobile character must remain clear of the status controls.",
+  );
 
   const input = page.getByRole("textbox", { name: /Write your message/ });
   assert.equal(await input.getAttribute("maxlength"), "240");
@@ -66,6 +76,18 @@ try {
     await page.locator(".active-speaker").innerText(),
     "The King",
     "The in-scene speaker label must change when the authored story changes speaker.",
+  );
+  const kingSprite = page.locator(".character-sprite");
+  assert.equal(
+    await kingSprite.getAttribute("src"),
+    "/assets/joseon-king-interpretive.png",
+    "The scene must replace the attendant art when the king takes the conversation.",
+  );
+  assert.ok(
+    await kingSprite.evaluate(
+      (image) => image.complete && image.naturalWidth > 0,
+    ),
+    "The interpretive king sprite must load successfully.",
   );
   assert.equal(
     (
@@ -161,7 +183,7 @@ try {
   });
   await motionPage.goto(appUrl, { waitUntil: "networkidle" });
   await motionPage.getByRole("button", { name: "Begin journey" }).click();
-  const character = motionPage.locator(".matron-sprite");
+  const character = motionPage.locator(".character-sprite");
   await character.waitFor();
   await motionPage.waitForTimeout(1400);
   const firstFrame = await character.boundingBox();

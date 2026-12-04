@@ -335,6 +335,7 @@ export function view(e: Episode, s: StoryState): SceneView {
     route: s.route,
     revision: s.revision,
     nodeId: s.nodeId,
+    speakerId: n.speaker,
     speaker: e.speakers[n.speaker]!,
     text: n.text,
     ...(n.ending ? { ending: n.ending } : {}),
