@@ -32,5 +32,6 @@ Fresh current-tree visual captures and their JSON labels:
 
 - `../gameplay/20261204T220708Z-solomonxi-interaction-fixes-mobile-dialogue-390x844.png` shows a player-typed line and the authored response at a mobile viewport. It helps review responsive dialogue presentation, but does not prove the delayed-draft case by itself.
 - `../gameplay/20261204T220710Z-solomonxi-interaction-fixes-desktop-title-1440x900.png` shows the loaded desktop title screen after the same UI changes.
+- After committing the fixes and capture-tool metadata correction at `0ef2c49`, I captured `../gameplay/20261204T221230Z-solomonxi-verified-mobile-dialogue-after-fixes-390x844.png` and `../gameplay/20261204T221231Z-solomonxi-verified-desktop-title-after-fixes-1440x900.png`. Both manifests name code revision `0ef2c49`; the mobile capture records a clean tree, while the desktop capture correctly notes the earlier capture files had been generated but were not yet committed.
 
 The current local verification also passed: Prettier check, TypeScript typecheck, ESLint, 32 unit tests, validation of both authored routes, production build, and `git diff --check`. The Express health endpoint returned `{"status":"ok"}`. These are A-side results only. B-side runtime, historical content, and exact-head review are still pending.

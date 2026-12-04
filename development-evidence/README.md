@@ -49,4 +49,6 @@ After capture, review the image and manifest, then commit and push both together
 - `design/20261204-fullscreen-game-concept.png` is an early concept containing suggested-reply buttons. Those buttons were superseded by the typed-only interaction and are not current acceptance evidence.
 - `gameplay/20261204-desktop-title-1440x900.png` and its manifest preserve the first incomplete desktop capture. The background and HUD rendered, but title content did not. It is a failed diagnostic, not success evidence.
 - `gameplay/20261204-mobile-title-390x844.png` and its manifest preserve the first incomplete mobile capture. It showed “Loading story…” instead of an enabled Begin button. It is a failed diagnostic, not success evidence.
-- The later labelled Playwright captures are the verified replacements. Their manifests identify exactly what was visible and why the view matters.
+- `gameplay/20261204T221231Z-solomonxi-verified-desktop-title-after-fixes-1440x900.png` shows the loaded title and route controls at 1440×900.
+- `gameplay/20261204T221230Z-solomonxi-verified-mobile-dialogue-after-fixes-390x844.png` shows an authored response to a typed message at 390×844.
+- The earlier labelled Playwright captures remain in the history. Their manifests identify the exact code revision and whether it had uncommitted changes.

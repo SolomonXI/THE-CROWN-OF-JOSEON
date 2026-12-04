@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T22:12:32.968Z",
+  "author": "SolomonXI",
+  "scene": "verified-desktop-title-after-fixes",
+  "why": "Shows the loaded title and route controls on desktop from a clean, exact code commit.",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "0ef2c49",
+  "workingTree": "has uncommitted changes",
+  "screenshot": "development-evidence/gameplay/20261204T221231Z-solomonxi-verified-desktop-title-after-fixes-1440x900.png"
+}
