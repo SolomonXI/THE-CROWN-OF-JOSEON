@@ -54,6 +54,37 @@ describe("authored engine", () => {
     expect(negated.kind).toBe("clarification");
     expect(negated.state).toEqual(start);
   });
+  it.each([
+    "don't take the ledger",
+    "dont take the ledger",
+    "I won't bring the ledger",
+    "I refuse to take the ledger",
+    "I didn't see who salted it",
+    "I don't know who salted it",
+    "I wouldn't say I salted it",
+    "I won't make it again",
+  ])("does not turn negated free text into the opposite action: %s", (text) => {
+    const e = validateEpisode(fixture());
+    const start = initialState(e, "historical");
+    const result = turn(e, start, { text });
+    expect(result.kind).toBe("clarification");
+    expect(result.state).toEqual(start);
+  });
+  it("matches an authored negative intent without allowing short help words to capture chat", () => {
+    const e = validateEpisode(fixture());
+    const start = initialState(e, "historical");
+    const leave = turn(e, start, {
+      text: "I don't want to carry the ledger",
+    });
+    expect(leave.kind).toBe("commitment");
+    expect(leave.state.nodeId).toBe("audience");
+    for (const text of ["I am scared", "Is she angry?"]) {
+      const result = turn(e, start, { text });
+      expect(result.kind).toBe("clarification");
+      expect(result.state).toEqual(start);
+    }
+    expect(turn(e, start, { text: "help" }).kind).toBe("help");
+  });
   it("respects route restrictions and rejects invalid routes", () => {
     const f: any = fixture();
     f.nodes[1].choices[0].routes = ["drama"];
@@ -214,7 +245,13 @@ it("rejects ending-free loops and reachable trap cycles", () => {
     speaker: "attendant",
     text: "Trap",
     choices: [
-      { id: "loop", text: "Again", aliases: ["again"], memory: "You remain trapped.", targetNodeId: "trap" },
+      {
+        id: "loop",
+        text: "Again",
+        aliases: ["again"],
+        memory: "You remain trapped.",
+        targetNodeId: "trap",
+      },
     ],
   });
   g.nodes[0].choices.push({

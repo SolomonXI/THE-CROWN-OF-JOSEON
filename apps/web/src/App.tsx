@@ -4,7 +4,14 @@ import {
   motion,
   useReducedMotion,
 } from "motion/react";
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import {
+  FormEvent,
+  RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 type Route = "historical" | "drama";
 type Scene = {
@@ -42,11 +49,90 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   });
   const payload = await response.json();
   if (!response.ok) {
-    throw new Error(
+    throw new GameRequestError(
       payload.error?.message ?? "The story could not be reached.",
+      payload.error?.code,
+      response.status,
     );
   }
   return payload as T;
+}
+
+class GameRequestError extends Error {
+  constructor(
+    message: string,
+    public code?: string,
+    public status?: number,
+  ) {
+    super(message);
+    this.name = "GameRequestError";
+  }
+}
+
+/** Keeps keyboard focus inside an open game dialog and returns it to its trigger. */
+function useModalKeyboard(
+  open: boolean,
+  dialogRef: RefObject<HTMLDivElement | null>,
+  triggerRef: RefObject<HTMLButtonElement | null>,
+  close: () => void,
+) {
+  useEffect(() => {
+    if (!open) return;
+    const dialog = dialogRef.current;
+    const previousFocus =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    const focusable = () => [
+      ...(dialog?.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      ) ?? []),
+    ];
+    const initialItems = focusable();
+    (initialItems[0] ?? dialog)?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (!items.length) {
+        event.preventDefault();
+        dialog?.focus();
+        return;
+      }
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      const focusEscaped = !dialog?.contains(document.activeElement);
+      if (
+        event.shiftKey &&
+        (document.activeElement === first ||
+          document.activeElement === dialog ||
+          focusEscaped)
+      ) {
+        event.preventDefault();
+        last.focus();
+      } else if (
+        !event.shiftKey &&
+        (document.activeElement === last ||
+          document.activeElement === dialog ||
+          focusEscaped)
+      ) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      if (triggerRef.current?.isConnected) triggerRef.current.focus();
+      else previousFocus?.focus();
+    };
+  }, [close, dialogRef, open, triggerRef]);
 }
 
 function Seal() {
@@ -71,11 +157,22 @@ function App() {
   const [error, setError] = useState("");
   const [paused, setPaused] = useState(false);
   const [hasSave, setHasSave] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const reducedMotion = useReducedMotion();
   const transcriptEnd = useRef<HTMLDivElement>(null);
+  const memoryDialog = useRef<HTMLDivElement>(null);
+  const pauseDialog = useRef<HTMLDivElement>(null);
+  const memoryTrigger = useRef<HTMLButtonElement>(null);
+  const pauseTrigger = useRef<HTMLButtonElement>(null);
 
   const currentRoute = session?.scene.route ?? route;
-  const favour = session?.scene.stats.favour ?? 5;
+  const closeMemory = useCallback(() => setShowMemory(false), []);
+  const closePause = useCallback(() => {
+    setPaused(false);
+    setConfirmLeave(false);
+  }, []);
+  useModalKeyboard(showMemory, memoryDialog, memoryTrigger, closeMemory);
+  useModalKeyboard(paused, pauseDialog, pauseTrigger, closePause);
 
   const restore = useCallback(async () => {
     const id = localStorage.getItem(SAVE_KEY);
@@ -89,21 +186,48 @@ function App() {
         try {
           setChat(JSON.parse(savedChat) as ChatLine[]);
         } catch {
-          const firstLine = { speaker: "character" as const, name: saved.scene.speaker, text: saved.scene.text };
+          const firstLine = {
+            speaker: "character" as const,
+            name: saved.scene.speaker,
+            text: saved.scene.text,
+          };
           setChat([firstLine]);
         }
       } else {
-        setChat([{ speaker: "character", name: saved.scene.speaker, text: saved.scene.text }]);
+        setChat([
+          {
+            speaker: "character",
+            name: saved.scene.speaker,
+            text: saved.scene.text,
+          },
+        ]);
       }
       setHasSave(true);
-    } catch {
-      localStorage.removeItem(SAVE_KEY);
-      setHasSave(false);
+      setError("");
+    } catch (caught) {
+      if (
+        caught instanceof GameRequestError &&
+        caught.code === "session_not_found"
+      ) {
+        localStorage.removeItem(SAVE_KEY);
+        setHasSave(false);
+        setError(
+          "This saved journey is no longer available. You can begin a new one.",
+        );
+      } else {
+        setHasSave(true);
+        setError(
+          "Your saved journey could not be reached. It is still stored on this device; try again when the connection is available.",
+        );
+      }
     }
   }, []);
 
   useEffect(() => {
-    transcriptEnd.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "end" });
+    transcriptEnd.current?.scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth",
+      block: "end",
+    });
   }, [chat, busy, reducedMotion]);
 
   useEffect(() => {
@@ -141,9 +265,16 @@ function App() {
       localStorage.setItem(SAVE_KEY, created.id);
       setSession(created);
       setRoute(newRoute);
-      const firstLine: ChatLine = { speaker: "character", name: created.scene.speaker, text: created.scene.text };
+      const firstLine: ChatLine = {
+        speaker: "character",
+        name: created.scene.speaker,
+        text: created.scene.text,
+      };
       setChat([firstLine]);
-      localStorage.setItem(`${CHAT_KEY}:${created.id}`, JSON.stringify([firstLine]));
+      localStorage.setItem(
+        `${CHAT_KEY}:${created.id}`,
+        JSON.stringify([firstLine]),
+      );
       setPaused(false);
       setHasSave(true);
     } catch (caught) {
@@ -155,10 +286,8 @@ function App() {
     }
   };
 
-  const makeTurn = async (
-    turn: { text: string },
-  ) => {
-    if (!session || busy) return;
+  const makeTurn = async (turn: { text: string }): Promise<boolean> => {
+    if (!session || busy) return false;
     setBusy(true);
     setError("");
     try {
@@ -174,10 +303,17 @@ function App() {
         },
       );
       setSession({ id: session.id, scene: result.scene });
-      const playerLine: ChatLine = { speaker: "player", name: "You", text: turn.text };
+      const playerLine: ChatLine = {
+        speaker: "player",
+        name: "You",
+        text: turn.text,
+      };
       const replyLine: ChatLine = {
         speaker: "character",
-        name: result.kind === "commitment" ? result.scene.speaker : session.scene.speaker,
+        name:
+          result.kind === "commitment"
+            ? result.scene.speaker
+            : session.scene.speaker,
         text: result.reply,
       };
       setChat((previous) => {
@@ -185,13 +321,17 @@ function App() {
         localStorage.setItem(`${CHAT_KEY}:${session.id}`, JSON.stringify(next));
         return next;
       });
+      return true;
     } catch (caught) {
       setError(
         caught instanceof Error
           ? caught.message
           : "That action could not be recorded.",
       );
-      await restore();
+      if (caught instanceof GameRequestError && caught.status === 409) {
+        await restore();
+      }
+      return false;
     } finally {
       setBusy(false);
     }
@@ -202,8 +342,11 @@ function App() {
     const text = message.trim();
     if (!text) return;
     if (text.length > MESSAGE_LIMIT) return;
-    setMessage("");
-    void makeTurn({ text });
+    void makeTurn({ text }).then((sent) => {
+      if (sent) {
+        setMessage((current) => (current.trim() === text ? "" : current));
+      }
+    });
   };
 
   const backToTitle = () => {
@@ -241,38 +384,41 @@ function App() {
             </div>
           </div>
           {session && (
-            <div
-              className="favour-meter"
-              aria-label={`Favour ${favour} out of 10`}
-            >
-              <span className="hud-caption">FAVOUR</span>
-              <div className="favour-track" aria-hidden="true">
-                <motion.span
-                  animate={{
-                    width: `${Math.max(0, Math.min(100, favour * 10))}%`,
-                  }}
-                  transition={{ duration: reducedMotion ? 0 : 0.42 }}
-                />
-              </div>
-              <strong>{favour.toString().padStart(2, "0")}</strong>
+            <div className="stat-strip" aria-label="Character standing">
+              {Object.entries(session.scene.stats).map(([name, value]) => (
+                <span
+                  className="stat-value"
+                  key={name}
+                  aria-label={`${name}: ${value}`}
+                >
+                  <span className="hud-caption">
+                    {name.replaceAll("_", " ").toUpperCase()}
+                  </span>
+                  <strong>{String(value).padStart(2, "0")}</strong>
+                </span>
+              ))}
             </div>
           )}
           {session && (
             <button
               className="memory-button"
               type="button"
+              ref={memoryTrigger}
               aria-label={`Open decision record, ${session.scene.memories.length} decisions`}
               onClick={() => setShowMemory(true)}
             >
               <span aria-hidden="true">▤</span>
               <span>RECORD</span>
-              <strong>{String(session.scene.memories.length).padStart(2, "0")}</strong>
+              <strong>
+                {String(session.scene.memories.length).padStart(2, "0")}
+              </strong>
             </button>
           )}
           {session && (
             <button
               className="pause-button"
               type="button"
+              ref={pauseTrigger}
               aria-label={paused ? "Resume game" : "Pause game"}
               onClick={() => setPaused((value) => !value)}
             >
@@ -373,13 +519,12 @@ function App() {
             </motion.section>
           ) : (
             <motion.section
-              key={`scene-${session.scene.nodeId}-${session.scene.revision}`}
+              key="dialogue"
               className={`dialogue-scene ${session.scene.ending ? "is-ending" : ""}`}
               initial={reducedMotion ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reducedMotion ? undefined : { opacity: 0, y: 8 }}
               transition={{ duration: 0.28, ease: "easeOut" }}
-              aria-live="polite"
             >
               <div className="speaker-line">
                 <Seal />
@@ -387,14 +532,26 @@ function App() {
                 <i aria-hidden="true" />
                 <small>{routeNames[currentRoute]}</small>
               </div>
-              <div className="chat-transcript" role="log" aria-label="Conversation history" aria-live="polite">
+              <div
+                className="chat-transcript"
+                role="log"
+                aria-label="Conversation history"
+                aria-live="polite"
+              >
                 {chat.map((line, index) => (
-                  <div className={`chat-line ${line.speaker === "player" ? "from-player" : "from-character"}`} key={`${index}-${line.speaker}`}>
+                  <div
+                    className={`chat-line ${line.speaker === "player" ? "from-player" : "from-character"}`}
+                    key={`${index}-${line.speaker}`}
+                  >
                     <span className="chat-speaker">{line.name}</span>
                     <p>{line.text}</p>
                   </div>
                 ))}
-                {busy && <p className="typing-indicator" role="status">The court is considering your words…</p>}
+                {busy && (
+                  <p className="typing-indicator" role="status">
+                    The court is considering your words…
+                  </p>
+                )}
                 <div ref={transcriptEnd} />
               </div>
               {session.scene.ending ? (
@@ -429,9 +586,10 @@ function App() {
                         rows={1}
                         placeholder="Write what you want to say…"
                         autoComplete="off"
-                        disabled={busy}
                       />
-                      <span className="character-count" aria-live="off">{message.length}/{MESSAGE_LIMIT}</span>
+                      <span className="character-count" aria-live="off">
+                        {message.length}/{MESSAGE_LIMIT}
+                      </span>
                       <button
                         type="submit"
                         disabled={busy || !message.trim()}
@@ -456,10 +614,12 @@ function App() {
 
         {paused && session && (
           <div
+            ref={pauseDialog}
             className="pause-shade"
             role="dialog"
             aria-modal="true"
             aria-labelledby="pause-title"
+            tabIndex={-1}
           >
             <div className="pause-menu">
               <Seal />
@@ -467,36 +627,86 @@ function App() {
               <button
                 className="begin-button"
                 type="button"
-                onClick={() => setPaused(false)}
+                onClick={closePause}
               >
                 Continue story
               </button>
-              <button
-                className="pause-link"
-                type="button"
-                onClick={backToTitle}
-              >
-                Leave this journey
-              </button>
+              {confirmLeave ? (
+                <div
+                  className="leave-confirmation"
+                  role="group"
+                  aria-label="Confirm leaving this journey"
+                >
+                  <p>
+                    Leave this journey? Its saved progress on this device will
+                    be removed.
+                  </p>
+                  <button
+                    className="pause-link"
+                    type="button"
+                    onClick={() => setConfirmLeave(false)}
+                  >
+                    Keep playing
+                  </button>
+                  <button
+                    className="pause-link"
+                    type="button"
+                    onClick={backToTitle}
+                  >
+                    Leave and delete save
+                  </button>
+                </div>
+              ) : (
+                <button
+                  className="pause-link"
+                  type="button"
+                  onClick={() => setConfirmLeave(true)}
+                >
+                  Leave this journey
+                </button>
+              )}
             </div>
           </div>
         )}
         {showMemory && session && (
-          <div className="memory-shade" role="dialog" aria-modal="true" aria-labelledby="memory-title">
+          <div
+            ref={memoryDialog}
+            className="memory-shade"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="memory-title"
+            tabIndex={-1}
+          >
             <section className="memory-book">
-              <div className="memory-book-top"><Seal /><span>THE COURT'S RECORD</span></div>
+              <div className="memory-book-top">
+                <Seal />
+                <span>THE COURT'S RECORD</span>
+              </div>
               <h2 id="memory-title">What they remember</h2>
-              <p className="memory-intro">Your past decisions and the impression they left are kept here.</p>
+              <p className="memory-intro">
+                Your past decisions and the impression they left are kept here.
+              </p>
               {session.scene.memories.length ? (
                 <ol className="memory-list">
                   {session.scene.memories.map((memory, index) => (
-                    <li key={`${index}-${memory}`}><span>{String(index + 1).padStart(2, "0")}</span><p>{memory}</p></li>
+                    <li key={`${index}-${memory}`}>
+                      <span>{String(index + 1).padStart(2, "0")}</span>
+                      <p>{memory}</p>
+                    </li>
                   ))}
                 </ol>
               ) : (
-                <p className="memory-empty">The court has not yet formed an impression of you.</p>
+                <p className="memory-empty">
+                  The court has not yet formed an impression of you.
+                </p>
               )}
-              <button className="begin-button" type="button" onClick={() => setShowMemory(false)}>Return to the conversation <span aria-hidden="true">↗</span></button>
+              <button
+                className="begin-button"
+                type="button"
+                onClick={closeMemory}
+              >
+                Return to the conversation <span aria-hidden="true">↗</span>
+              </button>
             </section>
           </div>
         )}

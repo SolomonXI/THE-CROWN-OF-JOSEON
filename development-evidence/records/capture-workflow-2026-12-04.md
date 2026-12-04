@@ -21,3 +21,16 @@ Developer A verified the new capture command on the current local preview at `ht
 ## Remaining limitation
 
 The mobile capture currently displays the kitchen encounter and a King response. It is a technical proof of typed dialogue and responsive layout, not proof of the agreed Yeonsangun historical story, character-specific pacing or final narrative quality. Those remain content work and must be reviewed separately.
+
+## UI regression recheck, 22:07 London
+
+While fixing B's current PR #6 findings, I found two additional interaction risks: a delayed reply could erase a newer draft typed while the request was in flight, and a dialog could leave keyboard focus outside after its focused action was replaced. I kept the input available while a reply is pending and made the dialog refocus within its current actions when Tab is pressed after focus escapes.
+
+I exercised both cases in a real headless Chromium run against the local React and Express servers. The pause dialog focused its first action, kept focus inside after the leave-confirmation controls changed, and returned focus when closed with Escape. With the turn endpoint delayed by 800 ms, a second draft remained in the input after the earlier reply returned. Both checks passed. The one-off browser probe is not yet part of the committed automated test suite, so repeatable browser regression coverage remains open.
+
+Fresh current-tree visual captures and their JSON labels:
+
+- `../gameplay/20261204T220708Z-solomonxi-interaction-fixes-mobile-dialogue-390x844.png` shows a player-typed line and the authored response at a mobile viewport. It helps review responsive dialogue presentation, but does not prove the delayed-draft case by itself.
+- `../gameplay/20261204T220710Z-solomonxi-interaction-fixes-desktop-title-1440x900.png` shows the loaded desktop title screen after the same UI changes.
+
+The current local verification also passed: Prettier check, TypeScript typecheck, ESLint, 32 unit tests, validation of both authored routes, production build, and `git diff --check`. The Express health endpoint returned `{"status":"ok"}`. These are A-side results only. B-side runtime, historical content, and exact-head review are still pending.

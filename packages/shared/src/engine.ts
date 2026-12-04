@@ -42,10 +42,33 @@ const integer = (v: unknown): number =>
 const array = (v: unknown, max = 1000): any[] =>
   Array.isArray(v) && v.length <= max ? v : bad("Invalid array");
 const own = (o: object, k: string) => Object.hasOwn(o, k);
+/** Expands common English negation contractions before punctuation is removed. */
 export const normalise = (v: string) =>
   v
     .normalize("NFKC")
     .toLocaleLowerCase("en-GB")
+    .replace(/[’']/g, "'")
+    .replace(/\bwon't\b/g, "will not")
+    .replace(/\bwont\b/g, "will not")
+    .replace(/\bcan't\b/g, "can not")
+    .replace(/\bcant\b/g, "can not")
+    .replace(/\bshan't\b/g, "shall not")
+    .replace(/\bain't\b/g, "is not")
+    .replace(/\bdont\b/g, "do not")
+    .replace(/\bdidnt\b/g, "did not")
+    .replace(/\bdoesnt\b/g, "does not")
+    .replace(/\bwouldnt\b/g, "would not")
+    .replace(/\bcouldnt\b/g, "could not")
+    .replace(/\bshouldnt\b/g, "should not")
+    .replace(/\bisnt\b/g, "is not")
+    .replace(/\barent\b/g, "are not")
+    .replace(/\bwasnt\b/g, "was not")
+    .replace(/\bwerent\b/g, "were not")
+    .replace(/\bhasnt\b/g, "has not")
+    .replace(/\bhavent\b/g, "have not")
+    .replace(/\bhadnt\b/g, "had not")
+    .replace(/\bmustnt\b/g, "must not")
+    .replace(/\b([a-z]+)n't\b/g, "$1 not")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 const ignoredWords = new Set(
@@ -55,6 +78,10 @@ const ignoredWords = new Set(
 );
 const negationWords = new Set([
   "cant",
+  "refuse",
+  "refuses",
+  "refused",
+  "refusing",
   "cannot",
   "dont",
   "never",
@@ -73,12 +100,19 @@ function intentScore(query: string, phrase: string): number {
   const queryNegated = queryWords.some((word) => negationWords.has(word));
   const phraseNegated = phraseWords.some((word) => negationWords.has(word));
   if (queryNegated !== phraseNegated) return 0;
-  const contentWords = (words: string[]) =>
-    [...new Set(words.filter((word) => !ignoredWords.has(word) && !negationWords.has(word)))];
+  const contentWords = (words: string[]) => [
+    ...new Set(
+      words.filter(
+        (word) => !ignoredWords.has(word) && !negationWords.has(word),
+      ),
+    ),
+  ];
   const queryContent = contentWords(queryWords);
   const phraseContent = contentWords(phraseWords);
   if (!queryContent.length || !phraseContent.length) return 0;
-  const matched = phraseContent.filter((word) => queryContent.includes(word)).length;
+  const matched = phraseContent.filter((word) =>
+    queryContent.includes(word),
+  ).length;
   const coverage = matched / phraseContent.length;
   const precision = matched / queryContent.length;
   if (coverage < 0.67 || precision < 0.18) return 0;
@@ -340,7 +374,7 @@ export function turn(
     };
   let choice: Choice | undefined;
   const available = eligible(e, s);
-const result = (
+  const result = (
     kind: TurnResult["kind"],
     reply: string,
     state = s,
@@ -352,6 +386,11 @@ const result = (
   });
   if (input.text !== undefined) {
     const query = text(input.text, 240);
+    if (normalise(query) === "help")
+      return result(
+        "help",
+        "Type a short message saying what you want to do. If your meaning is uncertain, I will ask you to clarify.",
+      );
     const exactHelp = Object.entries(e.help).find(
       ([alias]) => normalise(alias) === normalise(query),
     );
@@ -360,13 +399,24 @@ const result = (
       ...available.map((candidate) => ({
         kind: "choice" as const,
         candidate,
-        score: Math.max(...candidate.aliases.map((alias) => intentScore(query, alias))),
+        score: Math.max(
+          ...candidate.aliases.map((alias) => intentScore(query, alias)),
+        ),
       })),
-      ...Object.entries(e.help).map(([alias, reply]) => ({
-        kind: "help" as const,
-        reply,
-        score: intentScore(query, alias),
-      })),
+      ...Object.entries(e.help)
+        .filter(([alias]) => {
+          const contentCount = normalise(alias)
+            .split(" ")
+            .filter(
+              (word) => !ignoredWords.has(word) && !negationWords.has(word),
+            ).length;
+          return contentCount >= 2;
+        })
+        .map(([alias, reply]) => ({
+          kind: "help" as const,
+          reply,
+          score: intentScore(query, alias),
+        })),
     ].sort((left, right) => right.score - left.score);
     const best = ranked[0];
     const runnerUp = ranked[1];
