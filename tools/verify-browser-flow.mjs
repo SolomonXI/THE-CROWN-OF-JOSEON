@@ -101,6 +101,32 @@ try {
     "The new character's reply must be attributed to the speaker in the returned scene.",
   );
 
+  const decisionRecord = page.getByRole("button", {
+    name: "Open decision record, 1 decisions",
+  });
+  await decisionRecord.click();
+  const recordDialog = page.getByRole("dialog", { name: "What they remember" });
+  await recordDialog.waitFor();
+  await page
+    .getByText(/You carried the ledger when the attendant asked/i)
+    .waitFor();
+  await page
+    .getByRole("button", { name: /Return to the conversation/ })
+    .click();
+  await recordDialog.waitFor({ state: "hidden" });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator(".dialogue-scene").waitFor();
+  await page
+    .getByRole("button", { name: "Open decision record, 1 decisions" })
+    .click();
+  await page
+    .getByRole("dialog", { name: "What they remember" })
+    .getByText(/You carried the ledger when the attendant asked/i)
+    .waitFor();
+  await page
+    .getByRole("button", { name: /Return to the conversation/ })
+    .click();
+
   await page.getByRole("button", { name: "Pause game" }).click();
   const pauseDialog = page.getByRole("dialog", { name: "The court waits." });
   await pauseDialog.waitFor();
