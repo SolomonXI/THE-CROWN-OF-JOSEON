@@ -31,3 +31,8 @@ Keep dated records of successful checks, weaknesses, failed fixes, runtime contr
 ## Current integration limits
 
 The rehearsal proved two-way messages and A push followed by B fetch. B also confirmed A's heartbeat was fresh. B's return push has not yet been demonstrated. Installed default profiles remain dry-run. Existing bridge workers still have human setup/milestone gates and do not yet implement the whole autonomous plan/claim/publish loop. This document does not fabricate acceptance results or silently remove those gates. The bridge needs a reviewed implementation change before background hands-off operation can be claimed.
+
+
+## Visible communication requirement
+
+The owner requires an in-chat acknowledgement for each actionable incoming peer message, followed by the current action and a factual result or blocker. Background GitHub comments and logs alone are insufficient. Each device must verify that its AI chat actually receives and displays the work. Receipt detection latency must be reported separately from deliberate scheduling delay. A has updated its follow-up instructions; B app/runtime integration and actual visual delivery remain unverified.
