@@ -4,7 +4,8 @@
   "type": "module",
   "workspaces": [
     "packages/shared",
-    "apps/api"
+    "apps/api",
+    "apps/web"
   ],
   "packageManager": "npm@11.19.0",
   "engines": {
@@ -15,8 +16,10 @@
     "test:api": "vitest run apps/api/test",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build": "tsc",
+    "build": "tsc && npm run build --workspace=@joseon/web",
+    "dev": "concurrently -k -n API,WEB \"npm run dev:api\" \"npm run dev:web\"",
     "dev:api": "tsx apps/api/src/server.ts",
+    "dev:web": "npm run dev --workspace=@joseon/web",
     "lint": "eslint packages apps tools",
     "format": "prettier --write packages apps tools content *.json *.mjs *.ts",
     "format:check": "prettier --check packages apps tools content *.json *.mjs *.ts",
@@ -29,6 +32,7 @@
     "@types/express": "5.0.6",
     "@types/node": "26.6.11",
     "@types/supertest": "7.2.1",
+    "concurrently": "^10.1.0",
     "eslint": "10.16.0",
     "prettier": "3.10.2",
     "supertest": "7.3.2",

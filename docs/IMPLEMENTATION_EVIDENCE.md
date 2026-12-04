@@ -1,29 +1,33 @@
-# First core slice evidence
+# First playable slice evidence
 
-Checked on 4 December 2026. This is a shared-engine/Express API slice. React UI, historical campaign, browser screenshots and two-device executable acceptance are not complete.
+Checked on 4 December 2026. This is a working local candidate for a React and Express narrative game. It is not merged or complete, and the exact UI candidate still needs an independent review from Developer B.
 
-## Checks actually performed
+## Checks completed on this machine
 
-- Node 26.14.0 installed under this chat’s work directory; no global runtime changed. npm 11.19.0.
-- 22 meaningful source tests pass: strict content validation, transitions/clamping, help/unknown/ambiguous input, Unicode normalisation, route-scoped endings, orphan detection, dead ends and limits, loops/traps, API validation, scoped idempotency, stale revisions, restart recovery and content mismatch.
-- ESLint, strict TypeScript check, content validation on both routes and production compilation pass.
-- Built API started on loopback; actual HTTP metadata, session creation and text commitment succeeded. Session ID excluded from evidence.
-- Fresh reviewer found ending-free loops incorrectly accepted. A failing regression reproduced this; reverse reachability now rejects any reachable state without a path to an ending. Recheck passed.
-- B's independent review found route-only endings, help/choice alias collisions, Unicode normalisation, eligible duplicate aliases, orphan nodes, post-ending copy and overly broad engine error handling. Those findings were reproduced, corrected and retested in the current candidate.
+- Node 26.14.0 and npm 11.19.0 are installed under this chat's work directory; no global runtime was changed.
+- 23 tests pass across the deterministic conversation engine and Express API.
+- ESLint, strict TypeScript checking, content-graph validation on both routes and the production build pass.
+- The browser run verified typed free-text input, a paraphrase matching an authored intent, a resulting story-state change and a decision recap that remains after reload.
+- The UI has no suggested-reply buttons. The player types a message up to 240 characters; uncertain or negated input asks for clarification without committing a story choice.
+- Screenshots show the typed conversation and the persistent decision recap. Their labels and relevance are recorded in `development-evidence/README.md`.
+- B's earlier review of the engine and API identified seven blocking findings. A corrected them and B re-reviewed exact commit `0dc697b7e88fc41d610c66455f9d800a2244ae3e`, confirming those findings resolved. B could not run the Node suite because Node is not installed on B's device.
 
-## Failures and corrections
+## Recorded failures and fixes
 
-- Initial unit/API runs failed because implementation modules did not exist (test-first red phase).
-- Review found non-finishing loops could pass validation; fixed and retested.
-- Review found a route-only ending could be rejected for being unreachable on the other route. Ending nodes now support explicit route scope, while shared endings remain required on both routes. A combined graph check confirms every declared node is reachable on at least one route.
-- Review found aliases could shadow help text, collide after punctuation/case folding, or fail for canonically equivalent Hangul input. The validator now rejects help collisions and duplicate aliases within a choice; route/state exploration rejects aliases that are simultaneously eligible. Matching now applies Unicode NFKC normalisation. Tests cover each case, including aliases separated by conditions.
-- Review found input after an ending returned misleading choice guidance. Both text and choice submissions now return an explicit ended result without changing state; an API test covers the finished response.
-- Review found all engine failures were being reported as an unavailable choice. Only the typed unavailable-choice error maps to a client error; a corrupted saved node now produces a generic server error, verified through the API.
-- A new API test found internal story state exposed in turn responses; stripped internal state from public responses and retained exact replay semantics. Retest passed.
-- Production build output caused duplicate test discovery; restricted Vitest to source test folders.
-- TypeScript 7.0.2 conflicted with typescript-eslint’s supported peer range. Pinned compatible TypeScript 6.0.3 without forcing dependency resolution.
-- Lint found one unused type import; removed.
+- Initial unit/API runs failed because implementation modules did not exist. The failing test-first stage was followed by the engine and API implementation.
+- Review found non-finishing loops could pass validation. A failing regression reproduced this; reverse reachability now rejects any reachable state without a path to an ending.
+- Review found route-only endings could be rejected for being unreachable on the other route. Ending nodes now support explicit route scope, and the combined graph check confirms every declared node is reachable on at least one route.
+- Review found aliases could shadow help text, collide after punctuation/case folding, or fail for canonically equivalent Hangul input. Validation and Unicode NFKC matching now cover these cases, including aliases separated by conditions.
+- Review found input after an ending returned misleading choice guidance. Text and choice submissions now return an explicit ended result without changing state.
+- Review found engine failures were being reported as an unavailable choice. Only the typed unavailable-choice error maps to a client error; a corrupted saved node produces a generic server error through the API.
+- An API test found internal story state exposed in turn responses. The public response now omits it while preserving replay semantics.
+- Free-text matching and the decision journal are now exercised by the local browser run. They remain subject to independent review and wider play testing.
 
-## Remaining uncertainty
+## Current limits and open checks
 
-B has no Node/npm toolchain yet, so independent execution there remains pending. Route selection is immutable but both routes deliberately use the same fictional technical content; this is not a completed historical/fantasy campaign. Matching supports exact normalised authored aliases, not general language understanding. No UI or screenshot evidence is claimed. The existing bridge setup checklist has not been fabricated or marked passed.
+- This candidate is local and uncommitted at the time this evidence was written. It has not yet been reviewed by B as a complete UI/API/gameplay commit.
+- B has no Node/npm toolchain yet, so independent execution there remains pending.
+- Both routes currently use the same fictional technical encounter. This is a prototype, not a completed historical campaign. The generated kitchen art is also fictional atmosphere, not historically verified imagery.
+- Matching is deterministic and limited to authored examples. It accepts some clear paraphrases but is not open-ended language understanding. Weak matches, ties and polarity conflicts should clarify without changing state.
+- The older visual concept image includes selectable reply options. That part is superseded; the playable UI uses typed dialogue only.
+- Device-to-device setup checks, final responsive QA, historical source verification and the final milestone work remain open.

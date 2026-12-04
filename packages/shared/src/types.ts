@@ -13,6 +13,7 @@ export interface Choice {
   id: string;
   text: string;
   aliases: string[];
+  memory: string;
   targetNodeId: string;
   condition?: Condition;
   effects?: Effect[];
@@ -43,6 +44,7 @@ export interface StoryState {
   stats: Record<string, number>;
   flags: Record<string, boolean>;
   revision: number;
+  memories: string[];
 }
 export interface SceneView {
   route: Route;
@@ -52,6 +54,7 @@ export interface SceneView {
   text: string;
   ending?: string;
   stats: Record<string, number>;
+  memories: string[];
   choices: { id: string; text: string }[];
 }
 export interface TurnResult {

@@ -38,6 +38,22 @@ describe("authored engine", () => {
     );
     expect(() => turn(e, s, { choiceId: "show" })).toThrow();
   });
+  it("understands varied typed wording, blocks negated guesses and saves a short recap", () => {
+    const e = validateEpisode(fixture());
+    const start = initialState(e, "historical");
+    const understood = turn(e, start, {
+      text: "I suppose I should bring the ledger with me.",
+    });
+    expect(understood.kind).toBe("commitment");
+    expect(understood.state.nodeId).toBe("audience");
+    expect(understood.state.memories).toEqual([
+      "You brought the ledger. The attendant trusts you with the evidence, and your favour rises.",
+    ]);
+    expect(understood.scene.memories).toEqual(understood.state.memories);
+    const negated = turn(e, start, { text: "Please do not bring the ledger." });
+    expect(negated.kind).toBe("clarification");
+    expect(negated.state).toEqual(start);
+  });
   it("respects route restrictions and rejects invalid routes", () => {
     const f: any = fixture();
     f.nodes[1].choices[0].routes = ["drama"];
@@ -67,6 +83,7 @@ describe("authored engine", () => {
           id: "orphan-exit",
           text: "Leave",
           aliases: ["leave"],
+          memory: "You left the audience.",
           targetNodeId: "parting",
         },
       ],
@@ -184,6 +201,7 @@ it("rejects ending-free loops and reachable trap cycles", () => {
           id: "again",
           text: "Again",
           aliases: ["again"],
+          memory: "You chose to remain here.",
           targetNodeId: "arrival",
         },
       ],
@@ -196,13 +214,14 @@ it("rejects ending-free loops and reachable trap cycles", () => {
     speaker: "attendant",
     text: "Trap",
     choices: [
-      { id: "loop", text: "Again", aliases: ["again"], targetNodeId: "trap" },
+      { id: "loop", text: "Again", aliases: ["again"], memory: "You remain trapped.", targetNodeId: "trap" },
     ],
   });
   g.nodes[0].choices.push({
     id: "enter-trap",
     text: "Enter",
     aliases: ["enter"],
+    memory: "You entered the trap.",
     targetNodeId: "trap",
   });
   expect(() => explore(validateEpisode(g), "drama")).toThrow(/ending/);

@@ -48,6 +48,42 @@ export const normalise = (v: string) =>
     .toLocaleLowerCase("en-GB")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
+const ignoredWords = new Set(
+  "a an and are as at be but by can could did do does for from had has have he her here how i in is it its me might my of on or our please should that the their them there they this to was we were what when where which who will with would you your".split(
+    " ",
+  ),
+);
+const negationWords = new Set([
+  "cant",
+  "cannot",
+  "dont",
+  "never",
+  "no",
+  "not",
+  "without",
+  "wont",
+]);
+function intentScore(query: string, phrase: string): number {
+  const normalQuery = normalise(query);
+  const normalPhrase = normalise(phrase);
+  if (!normalQuery || !normalPhrase) return 0;
+  if (normalQuery === normalPhrase) return 1;
+  const queryWords = normalQuery.split(" ");
+  const phraseWords = normalPhrase.split(" ");
+  const queryNegated = queryWords.some((word) => negationWords.has(word));
+  const phraseNegated = phraseWords.some((word) => negationWords.has(word));
+  if (queryNegated !== phraseNegated) return 0;
+  const contentWords = (words: string[]) =>
+    [...new Set(words.filter((word) => !ignoredWords.has(word) && !negationWords.has(word)))];
+  const queryContent = contentWords(queryWords);
+  const phraseContent = contentWords(phraseWords);
+  if (!queryContent.length || !phraseContent.length) return 0;
+  const matched = phraseContent.filter((word) => queryContent.includes(word)).length;
+  const coverage = matched / phraseContent.length;
+  const precision = matched / queryContent.length;
+  if (coverage < 0.67 || precision < 0.18) return 0;
+  return coverage * 0.72 + precision * 0.28;
+}
 function condition(v: unknown, e: Episode, depth = 0): void {
   if (depth > 12) bad("Condition depth limit");
   const c = object(v);
@@ -167,6 +203,7 @@ export function validateEpisode(input: unknown): Episode {
         "id",
         "text",
         "aliases",
+        "memory",
         "targetNodeId",
         "condition",
         "effects",
@@ -176,6 +213,7 @@ export function validateEpisode(input: unknown): Episode {
       if (choices.has(c.id)) bad("Duplicate choice");
       choices.add(c.id);
       text(c.text, 500);
+      text(c.memory, 240);
       id(c.targetNodeId);
       const aliases = array(c.aliases, 30).map((a) => {
         const normalised = normalise(text(a, 1000));
@@ -254,6 +292,7 @@ export function initialState(e: Episode, route: Route): StoryState {
       Object.entries(e.stats).map(([k, v]) => [k, v.initial]),
     ),
     flags: Object.fromEntries(e.flags.map((k) => [k, false])),
+    memories: [],
   };
 }
 export function view(e: Episode, s: StoryState): SceneView {
@@ -266,6 +305,7 @@ export function view(e: Episode, s: StoryState): SceneView {
     text: n.text,
     ...(n.ending ? { ending: n.ending } : {}),
     stats: { ...s.stats },
+    memories: [...s.memories],
     choices: eligible(e, s).map((c) => ({ id: c.id, text: c.text })),
   };
 }
@@ -279,6 +319,7 @@ function apply(e: Episode, s: StoryState, c: Choice): StoryState {
       next.stats[a.stat] = Math.max(range.min, Math.min(range.max, value));
     }
   }
+  next.memories.push(c.memory);
   next.nodeId = c.targetNodeId;
   next.revision++;
   return next;
@@ -299,7 +340,7 @@ export function turn(
     };
   let choice: Choice | undefined;
   const available = eligible(e, s);
-  const result = (
+const result = (
     kind: TurnResult["kind"],
     reply: string,
     state = s,
@@ -310,20 +351,37 @@ export function turn(
     scene: view(e, state),
   });
   if (input.text !== undefined) {
-    const query = normalise(text(input.text, 1000));
-    const help = Object.entries(e.help).find(([k]) => normalise(k) === query);
-    if (help) return result("help", help[1]);
-    const matches = available.filter((c) =>
-      c.aliases.some((a) => normalise(a) === query),
+    const query = text(input.text, 240);
+    const exactHelp = Object.entries(e.help).find(
+      ([alias]) => normalise(alias) === normalise(query),
     );
-    if (matches.length !== 1)
+    if (exactHelp) return result("help", exactHelp[1]);
+    const ranked = [
+      ...available.map((candidate) => ({
+        kind: "choice" as const,
+        candidate,
+        score: Math.max(...candidate.aliases.map((alias) => intentScore(query, alias))),
+      })),
+      ...Object.entries(e.help).map(([alias, reply]) => ({
+        kind: "help" as const,
+        reply,
+        score: intentScore(query, alias),
+      })),
+    ].sort((left, right) => right.score - left.score);
+    const best = ranked[0];
+    const runnerUp = ranked[1];
+    if (!best || best.score < 0.63)
       return result(
         "clarification",
-        matches.length
-          ? "That could mean more than one action. Please choose what you intend."
-          : "I did not recognise that. You can ask for help or choose a suggested reply.",
+        "I could not make out what you mean. Please say it another way, or type help.",
       );
-    choice = matches[0];
+    if (runnerUp && best.score - runnerUp.score < 0.13)
+      return result(
+        "clarification",
+        "I am not sure which action you mean. Could you explain what you intend?",
+      );
+    if (best.kind === "help") return result("help", best.reply);
+    choice = best.candidate;
   } else {
     choice = available.find((c) => c.id === input.choiceId);
     if (!choice) throw new ChoiceUnavailableError();

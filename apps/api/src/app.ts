@@ -1,5 +1,7 @@
 import express from "express";
 import type { ErrorRequestHandler } from "express";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import type { Episode, Route } from "../../../packages/shared/src/types.js";
 import { SessionStore, ApiError } from "./store.js";
 const invalid = (): never => {
@@ -61,7 +63,7 @@ export function createApp(store: SessionStore, episodes: Episode[]) {
       requestId: string(v.requestId, 128),
       expectedRevision: v.expectedRevision as number,
       ...(v.text !== undefined
-        ? { text: string(v.text, 1000) }
+        ? { text: string(v.text, 240) }
         : { choiceId: string(v.choiceId, 64) }),
     };
     const { state: _state, ...response } = store.applyTurn(
@@ -71,6 +73,15 @@ export function createApp(store: SessionStore, episodes: Episode[]) {
     );
     res.json(response);
   });
+  const gameBuild = resolve("apps/web/dist");
+  if (existsSync(gameBuild)) {
+    app.use(express.static(gameBuild, { index: false }));
+    app.get("/", (_req, res, next) => {
+      const entry = resolve(gameBuild, "index.html");
+      if (existsSync(entry)) res.sendFile(entry);
+      else next();
+    });
+  }
   app.use((_req, _res, next) =>
     next(new ApiError(404, "not_found", "Not found.")),
   );
