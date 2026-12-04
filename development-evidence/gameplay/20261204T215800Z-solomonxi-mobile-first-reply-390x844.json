@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T21:58:01.529Z",
+  "author": "SolomonXI",
+  "scene": "mobile-first-reply",
+  "why": "Checks touch-sized dialogue controls and a real authored reply on mobile",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I will bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "42abebf",
+  "workingTree": "has uncommitted changes",
+  "screenshot": "development-evidence/gameplay/20261204T215800Z-solomonxi-mobile-first-reply-390x844.png"
+}
