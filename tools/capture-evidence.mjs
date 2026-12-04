@@ -99,7 +99,10 @@ try {
       .waitFor({ state: "visible", timeout: 15_000 });
   } else {
     const routeButton = page.getByRole("button", {
-      name: route === "historical" ? /Historical record/ : /Dramatic retelling/,
+      name:
+        route === "historical"
+          ? /Historical path \(prototype\)/
+          : /Dramatic retelling/,
     });
     await routeButton.click();
     await page.locator(".begin-button:not(:disabled)").click();

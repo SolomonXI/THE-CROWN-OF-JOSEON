@@ -18,6 +18,7 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc && npm run build --workspace=@joseon/web",
     "dev": "concurrently -k -n API,WEB \"npm run dev:api\" \"npm run dev:web\"",
+    "test:browser": "node tools/verify-browser-flow.mjs",
     "dev:api": "tsx apps/api/src/server.ts",
     "dev:web": "npm run dev --workspace=@joseon/web",
     "evidence:capture": "node tools/capture-evidence.mjs",

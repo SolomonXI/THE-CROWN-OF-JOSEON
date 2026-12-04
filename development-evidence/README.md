@@ -18,6 +18,8 @@ The same project commands work in PowerShell on Windows after Node is installed.
 
 The preview is `http://127.0.0.1:5173/` on that computer. A localhost address belongs to the computer running the server. Developer A and Developer B can run it at the same time on their own computers; their localhost links do not collide or expose one machine to the other.
 
+With `npm run dev` still running, execute `npm run test:browser` in another terminal for the repeatable 360×640 browser check. It verifies the prototype route disclosure, typed-only input, character cap, mobile send target and horizontal fit, dialog focus, and preservation of a newer draft while a reply is pending. The test checks the Express health endpoint and should be run separately on each developer's machine.
+
 In a second terminal, capture a labelled title screen:
 
 ```sh

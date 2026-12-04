@@ -38,7 +38,7 @@ const CHAT_KEY = "joseon-game-chat";
 const MESSAGE_LIMIT = 240;
 type ChatLine = { speaker: "player" | "character"; name: string; text: string };
 const routeNames: Record<Route, string> = {
-  historical: "Historical record",
+  historical: "Historical prototype",
   drama: "Dramatic retelling",
 };
 
@@ -466,8 +466,10 @@ function App() {
                 >
                   <span className="route-index">I</span>
                   <span>
-                    <strong>Historical record</strong>
-                    <small>Follow the documented course of events.</small>
+                    <strong>Historical path (prototype)</strong>
+                    <small>
+                      The Yeonsangun story and source checks are in progress.
+                    </small>
                   </span>
                 </button>
                 <button

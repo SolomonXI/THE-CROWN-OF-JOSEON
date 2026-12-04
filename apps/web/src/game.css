@@ -757,7 +757,7 @@ textarea:focus-visible {
     min-width: 2rem;
   }
   .stat-value .hud-caption {
-    font-size: 0.45rem;
+    font-size: 0.58rem;
   }
   .pause-button {
     width: 40px;
@@ -840,7 +840,7 @@ textarea:focus-visible {
     font-size: 0.7rem;
   }
   .chapter-mark .hud-caption {
-    font-size: 0.48rem;
+    font-size: 0.58rem;
   }
   .stat-strip {
     display: grid;
@@ -950,7 +950,7 @@ textarea:focus-visible {
   }
   .game-choice {
     grid-template-columns: 28px 1fr 16px;
-    min-height: 42px;
+    min-height: 46px;
     padding-block: 0.45rem;
     font-size: 0.82rem;
   }

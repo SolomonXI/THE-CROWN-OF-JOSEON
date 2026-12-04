@@ -39,3 +39,9 @@ The current local verification also passed: Prettier check, TypeScript typecheck
 ## Exact-head repeat, 22:14 London
 
 I reran the complete check set after the screenshot-tool and evidence updates. The first repeat stopped at the root format check because the starter encounter JSON in the base branch itself was not Prettier-formatted. I made a formatting-only change to that file, then reran the suite successfully: format checks, typecheck, lint, all 32 tests, both-route content validation, production build and whitespace checks. The passing run used the same application code as `4a4dacb`; the only extra local difference during the run was the starter JSON formatting cleanup. I will include that cleanup in the next commit. The focused Chromium checks for modal focus and draft retention also passed on that application code. These are still A-side checks; B has not independently run them.
+
+## Route and browser coverage follow-up, 22:23 London
+
+The review audit found that the route selector still promised a “documented course of events” although the current encounter is fictional. I changed the label to “Historical path (prototype)” and state that the Yeonsangun story and source checks are still in progress. The playable content itself remains unchanged and is still not historically accurate.
+
+I added `npm run test:browser`, a reusable Playwright check for the 360×640 mobile flow. It verifies the route disclosure, absence of suggested-reply buttons, the 240-character limit, 44px send target, no horizontal overflow, dialog focus behaviour, and preservation of a newer draft during a delayed reply. The browser test passed. TypeScript, ESLint, 32 unit tests, both-route validation and the production build also passed; the existing capture command now targets the renamed route. Screenshots for this specific copy change still need a fresh labelled capture after the commit.
