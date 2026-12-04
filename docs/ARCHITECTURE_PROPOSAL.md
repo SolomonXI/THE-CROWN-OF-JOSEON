@@ -1,6 +1,6 @@
 # Stage 1 architecture proposal
 
-Status: proposed by A, awaiting independent B review. No application implementation is authorised by this document alone.
+Status: A and B agree the planning direction and task split. B recorded agreement on exact head e32966d; this subsequent documentation update records that decision. Application implementation remains subject to the stated setup and visual review gates.
 
 ## Requirements and scope
 
@@ -16,7 +16,7 @@ An episode has schemaVersion, id, startNodeId and nodes keyed by stable identifi
 
 Do not allow JavaScript evaluation, arbitrary property paths or commands in narrative content. Validate duplicate IDs before constructing maps, target existence, stat keys, operator types, value ranges, ending reachability and references. Structural graph reachability alone is not proof that conditional paths or endings can actually be reached. Use explicit bounded state exploration for the initial slice and retain concrete test paths to each supported ending.
 
-Accepted from B for the first encounter: integer stats favour 0–10 (initial 5), suspicion 0–10 (initial 2), composure 0–5 (initial 3). Each episode declares stat ranges/initials and boolean-only flag IDs; undeclared references fail validation. Conditions support all, any, not, stat comparisons gte/lte/eq, and flag equality. Effects support stat add/set and flag set, applied in order once, with explicit clamping after each stat effect. Reject ambiguous effect objects or invalid operands. Bound condition depth and content size. No visited-node operator yet.
+Accepted from B for the first encounter: integer stats favour 0–10 (initial 5), suspicion 0–10 (initial 2), composure 0–5 (initial 3). Each episode declares stat ranges/initials and boolean-only flag IDs; undeclared references fail validation. Conditions support all, any, not, stat comparisons gte/lte/eq, and flag equality. Effects support stat add/set and flag set, applied in order once, with explicit clamping after each stat effect. Evaluate the next node’s choice conditions only after all effects of the accepted choice have completed. Reject ambiguous effect objects or invalid operands. Bound condition depth and content size. No visited-node operator yet.
 
 Concrete dead-end rule: every non-ending node has an unconditional choice, or bounded exploration must prove every reachable state has at least one eligible choice. The build fails if exploration finds a dead end or cannot finish within a maximum of 100,000 unique states or 1,000,000 explored transitions. Reaching either limit without completing the proof is a validation failure, never a pass. Each state identity includes node ID, all stat values and all boolean flags. For example, favour 5/suspicion 4 with only favour >= 7 and suspicion <= 3 choices is a failing fixture. Conditions must be validated even on unreachable content.
 
