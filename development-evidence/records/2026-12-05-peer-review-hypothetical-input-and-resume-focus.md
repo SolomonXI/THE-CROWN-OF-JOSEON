@@ -16,6 +16,7 @@ Imtj13 re-reviewed the next PR #6 head, `f41d0fc7fe81c9c1e571f88ce46ae4a9cade10a
 - Starting a new journey clears any pending resume-focus request, including after a saved journey that had already ended.
 - Corrected the matcher comment to describe common uncertainty wording rather than promise that every uncertain phrase can never be mistaken for a choice.
 - Added regression coverage for hypothetical statements about showing the ledger and admitting to salting the pot, including B's additional examples, plus checks that exact authored commands still work.
+- Renamed the player-facing route from “Historical path” to “History-inspired fiction” so the invented encounter is not presented as a documented historical event. Updated the automated browser and evidence-capture selectors to match.
 
 ## Verification
 

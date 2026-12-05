@@ -101,7 +101,7 @@ try {
     const routeButton = page.getByRole("button", {
       name:
         route === "historical"
-          ? /Historical path \(prototype\)/
+          ? /History-inspired fiction \(prototype\)/
           : /Dramatic retelling/,
     });
     await routeButton.click();
