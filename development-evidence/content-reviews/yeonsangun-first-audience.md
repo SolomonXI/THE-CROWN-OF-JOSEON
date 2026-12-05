@@ -44,9 +44,9 @@ The eunuch is hushed and practical and wants both of you to stay safe. The king 
 
 ## Checks
 
-- Combined head: merge commit `0544b765a946e05ee8ed9fb2fbd701d8f3657745`, joining story head `b7c5464` with `feat/typed-chat-game-slice` at `1dd257e`. The commit that records this note comes after it and changes this file only.
-- Run by B on the merge: no conflicts; `git diff --check` passed; `content/` and this note were unchanged from `b7c5464`; every other file matched `1dd257e`.
-- A's results, review 6198916239: on `b7c5464`, 36 unit and 5 API tests, typecheck, lint, format, content validation, build and browser flow passed (historical 44 states and 44 transitions, drama 49 and 50). With the story placed on `816ec72`, content validation and browser flow passed. `1dd257e` adds only evidence files to `816ec72`.
+- Combined head: merge commit `f31ca5b50967d9d4103d08a826be6ab4904c8e9d`, which contains story head `b7c5464` and `feat/typed-chat-game-slice` at `2592ac2`. The commit that records this note comes after it and changes this file only.
+- Run by B on the merges: no conflicts; `git diff --check` passed; apart from `content/first-encounter.json` and this note, every file matched `2592ac2`.
+- A's results, review 6198916239: on `b7c5464`, 36 unit and 5 API tests, typecheck, lint, format, content validation, build and browser flow passed (historical 44 states and 44 transitions, drama 49 and 50). With the story placed on `816ec72`, content validation and browser flow passed. `2592ac2` came later and changes the route subtitle and the browser test that reads it.
 - No project check has been run by either side on the combined head itself, as far as B has observed.
 - Run by B on the first draft: a Python port of the earlier matcher and a graph walk found no dead ends, orphans, shared aliases or unreachable endings. It was not rerun against the current engine.
 - Not run by B: `npm test`, `validate:content`, `format:check`, `test:browser`, any play in a browser. This device has no Node.
