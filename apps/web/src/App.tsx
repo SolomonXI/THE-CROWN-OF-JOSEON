@@ -562,8 +562,7 @@ function App() {
                   <span>
                     <strong>History-inspired fiction (prototype)</strong>
                     <small>
-                      Play a fictional court scene while the Yeonsangun story is
-                      in progress.
+                      A fictional audience set in Yeonsangun's reign.
                     </small>
                   </span>
                 </button>
