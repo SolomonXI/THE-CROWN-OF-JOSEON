@@ -34,17 +34,55 @@ if (!["historical", "drama"].includes(route)) {
 // Read Git state before this capture creates its own untracked evidence files.
 let revision = "unknown";
 let workingTree = "unknown";
+let applicationWorkingTree = "unknown";
+let pendingEvidenceFiles = 0;
 try {
-  revision = execFileSync("git", ["rev-parse", "--short", "HEAD"], {
+  revision = execFileSync("git", ["rev-parse", "HEAD"], {
     encoding: "utf8",
   }).trim();
-  workingTree = execFileSync("git", ["status", "--porcelain"], {
-    encoding: "utf8",
-  }).trim()
-    ? "has uncommitted changes"
-    : "clean";
+  const status = execFileSync(
+    "git",
+    ["status", "--porcelain", "--untracked-files=all"],
+    {
+      encoding: "utf8",
+    },
+  )
+    .trim()
+    .split("\n")
+    .filter(Boolean);
+  const changedPaths = status.map((line) => line.slice(3).split(" -> ").at(-1));
+  workingTree = status.length ? "has uncommitted changes" : "clean";
+  const applicationPaths = [
+    "apps/",
+    "packages/",
+    "content/",
+    "tools/",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.base.json",
+    "eslint.config.js",
+    "eslint.config.mjs",
+    "playwright.config.ts",
+    "vitest.config.ts",
+  ];
+  applicationWorkingTree = changedPaths.some(
+    (changedPath) =>
+      changedPath &&
+      applicationPaths.some(
+        (applicationPath) =>
+          changedPath === applicationPath ||
+          changedPath.startsWith(applicationPath),
+      ),
+  )
+    ? "has uncommitted application or configuration changes"
+    : "application source matches code revision";
+  pendingEvidenceFiles = changedPaths.filter((changedPath) =>
+    changedPath?.startsWith("development-evidence/"),
+  ).length;
 } catch {
   workingTree = "Git metadata unavailable";
+  applicationWorkingTree = "Git metadata unavailable";
 }
 
 const slug = (value) =>
@@ -165,6 +203,8 @@ try {
     viewport: { width, height, mobileEmulation: width <= 600 },
     codeRevision: revision,
     workingTree,
+    applicationWorkingTree,
+    pendingEvidenceFiles,
     screenshot: path.relative(process.cwd(), screenshotPath),
   };
   await writeFile(

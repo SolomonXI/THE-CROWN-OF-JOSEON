@@ -24,6 +24,7 @@ At 00:31 UTC, B also noted that the kitchen background does not fit the court au
 - Added regression coverage for hypothetical statements about showing the ledger and admitting to salting the pot, including B's additional examples, plus checks that exact authored commands still work.
 - Renamed the player-facing route from “Historical path” to “History-inspired fiction” so the invented encounter is not presented as a documented historical event. Updated the automated browser and evidence-capture selectors to match.
 - The subtitle identifies the story as “A fictional audience set in Yeonsangun's reign.” This remains accurate when B's Yeonsangun content is integrated.
+- The screenshot capture manifest now records the full Git commit and distinguishes application-source changes from pending evidence files, so sequential desktop and mobile captures do not make the source revision ambiguous.
 
 ## Verification
 
