@@ -5,7 +5,7 @@
   "startNodeId": "n01_door",
   "speakers": {
     "narrator": "Narrator",
-    "attendant": "Palace attendant",
+    "attendant": "Palace eunuch",
     "yeonsangun": "King Yeonsangun"
   },
   "stats": {
@@ -27,8 +27,8 @@
     "where am i": "A palace in Hanseong, the Joseon capital, in 1504. The room and the meeting are invented.",
     "what do i do": "Answer the people in front of you, then decide what goes into your record.",
     "who is the king": "Yeonsangun, who ruled Joseon until he was deposed in 1506. He was a real person. His lines here are invented.",
-    "what is the token": "Yeonsangun ordered officials to wear a sign warning them to guard their speech. The attendant and this moment are invented.",
-    "what is real": "The king, the 1498 and 1504 purges, the warning sign and his 1506 removal come from reference sources. You, the attendant, this meeting and every spoken line are invented."
+    "what is the token": "In 1504 Yeonsangun ordered the palace eunuchs to wear a wooden plaque warning them to guard their speech. This eunuch and this moment are invented.",
+    "what is real": "The king, the 1498 and 1504 purges, the eunuchs' warning plaque and his 1506 removal come from reference sources. You, the eunuch, this meeting, the king asking to read your draft and every spoken line are invented."
   },
   "nodes": [
     {
@@ -50,7 +50,7 @@
             "keep silent",
             "i understand"
           ],
-          "memory": "You told the attendant you would hold your tongue. The king's favour did not change.",
+          "memory": "You told the eunuch you would hold your tongue. The king's favour did not change.",
           "targetNodeId": "n02_room"
         },
         {
@@ -66,7 +66,7 @@
             "i will do my duty",
             "i will write the truth"
           ],
-          "memory": "You told the attendant you were there to record. Your honesty rose by 1.",
+          "memory": "You told the eunuch you were there to record. Your honesty rose by 1.",
           "targetNodeId": "n02_room",
           "effects": [
             {
@@ -607,14 +607,14 @@
       "speaker": "narrator",
       "routes": ["drama"],
       "ending": "summoned_again",
-      "text": "Invented ending. Before the ink dries, the attendant returns. The king has asked for you by name, and for your brush."
+      "text": "Invented ending. Before the ink dries, the eunuch returns. The king has asked for you by name, and for your brush."
     },
     {
       "id": "end_brief_drama",
       "speaker": "narrator",
       "routes": ["drama"],
       "ending": "kept_close",
-      "text": "Invented ending. The king keeps you at his side as a recorder who knows what to leave out. The attendant will not meet your eyes."
+      "text": "Invented ending. The king keeps you at his side as a recorder who knows what to leave out. The eunuch will not meet your eyes."
     },
     {
       "id": "end_copy_drama",
