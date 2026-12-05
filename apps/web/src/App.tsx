@@ -195,70 +195,81 @@ function App() {
     closeReplaceSave,
   );
 
-  const restore = useCallback(async (): Promise<boolean> => {
-    const id = localStorage.getItem(SAVE_KEY);
-    if (!id) {
-      setCheckingSave(false);
-      return false;
-    }
-    try {
-      const saved = await request<Session>(`/api/sessions/${id}`);
-      focusComposerAfterRestore.current = true;
-      setSession(saved);
-      setRoute(saved.scene.route);
-      const savedChat = localStorage.getItem(`${CHAT_KEY}:${id}`);
-      if (savedChat) {
-        try {
-          setChat(JSON.parse(savedChat) as ChatLine[]);
-        } catch {
-          const firstLine = {
-            speaker: "character" as const,
-            name: saved.scene.speaker,
-            text: saved.scene.text,
-          };
-          setChat([firstLine]);
+  const restore = useCallback(
+    async (options: { focusComposer?: boolean } = {}): Promise<boolean> => {
+      const id = localStorage.getItem(SAVE_KEY);
+      if (!id) {
+        setCheckingSave(false);
+        return false;
+      }
+      try {
+        const saved = await request<Session>(`/api/sessions/${id}`);
+        focusComposerAfterRestore.current = options.focusComposer === true;
+        setSession(saved);
+        setRoute(saved.scene.route);
+        const savedChat = localStorage.getItem(`${CHAT_KEY}:${id}`);
+        if (savedChat) {
+          try {
+            setChat(JSON.parse(savedChat) as ChatLine[]);
+          } catch {
+            const firstLine = {
+              speaker: "character" as const,
+              name: saved.scene.speaker,
+              text: saved.scene.text,
+            };
+            setChat([firstLine]);
+          }
+        } else {
+          setChat([
+            {
+              speaker: "character",
+              name: saved.scene.speaker,
+              text: saved.scene.text,
+            },
+          ]);
         }
-      } else {
-        setChat([
-          {
-            speaker: "character",
-            name: saved.scene.speaker,
-            text: saved.scene.text,
-          },
-        ]);
-      }
-      setHasSave(true);
-      setError("");
-      setCheckingSave(false);
-      replaceSaveDialogOpen.current = false;
-      setConfirmReplaceSave(false);
-      setReplaceSaveError("");
-      return true;
-    } catch (caught) {
-      let restoreMessage = "";
-      if (
-        caught instanceof GameRequestError &&
-        caught.code === "session_not_found"
-      ) {
-        localStorage.removeItem(SAVE_KEY);
-        setHasSave(false);
-        restoreMessage =
-          "This saved journey is no longer available. You can begin a new one.";
-      } else if (
-        caught instanceof GameRequestError &&
-        caught.code === "content_changed"
-      ) {
         setHasSave(true);
-        restoreMessage = caught.message;
-      } else {
-        setHasSave(true);
-        restoreMessage =
-          "Your saved journey could not be reached. It is still stored on this device; try again when the connection is available.";
+        setError("");
+        setCheckingSave(false);
+        replaceSaveDialogOpen.current = false;
+        setConfirmReplaceSave(false);
+        setReplaceSaveError("");
+        return true;
+      } catch (caught) {
+        let restoreMessage = "";
+        if (
+          caught instanceof GameRequestError &&
+          caught.code === "session_not_found"
+        ) {
+          localStorage.removeItem(SAVE_KEY);
+          setHasSave(false);
+          restoreMessage =
+            "This saved journey is no longer available. You can begin a new one.";
+        } else if (
+          caught instanceof GameRequestError &&
+          caught.code === "content_changed"
+        ) {
+          setHasSave(true);
+          restoreMessage = caught.message;
+        } else {
+          setHasSave(true);
+          restoreMessage =
+            "Your saved journey could not be reached. It is still stored on this device; try again when the connection is available.";
+        }
+        setError(restoreMessage);
+        if (replaceSaveDialogOpen.current) setReplaceSaveError(restoreMessage);
+        setCheckingSave(false);
+        return false;
       }
-      setError(restoreMessage);
-      if (replaceSaveDialogOpen.current) setReplaceSaveError(restoreMessage);
-      setCheckingSave(false);
-      return false;
+    },
+    [],
+  );
+
+  const setPhraseInput = useCallback((input: HTMLTextAreaElement | null) => {
+    phraseInput.current = input;
+    if (input && focusComposerAfterRestore.current) {
+      focusComposerAfterRestore.current = false;
+      input.focus();
     }
   }, []);
 
@@ -272,24 +283,6 @@ function App() {
   useEffect(() => {
     void restore();
   }, [restore]);
-
-  useEffect(() => {
-    if (focusComposerAfterRestore.current && session) {
-      let attempts = 0;
-      const focusWhenReady = () => {
-        if (phraseInput.current) {
-          focusComposerAfterRestore.current = false;
-          phraseInput.current.focus();
-        } else if (attempts < 30) {
-          attempts++;
-          requestAnimationFrame(focusWhenReady);
-        } else {
-          focusComposerAfterRestore.current = false;
-        }
-      };
-      requestAnimationFrame(focusWhenReady);
-    }
-  }, [session?.id]);
 
   useEffect(() => {
     void request<Episode[]>("/api/episodes")
@@ -590,7 +583,7 @@ function App() {
                   className="resume-button"
                   type="button"
                   disabled={busy}
-                  onClick={() => void restore()}
+                  onClick={() => void restore({ focusComposer: true })}
                 >
                   Resume your saved journey
                 </button>
@@ -711,7 +704,7 @@ function App() {
                         Write your message to {session.scene.speaker}
                       </label>
                       <textarea
-                        ref={phraseInput}
+                        ref={setPhraseInput}
                         id="player-phrase"
                         value={message}
                         onChange={(event) => setMessage(event.target.value)}
@@ -777,7 +770,7 @@ function App() {
               <button
                 className="begin-button"
                 type="button"
-                onClick={() => void restore()}
+                onClick={() => void restore({ focusComposer: true })}
               >
                 Resume my saved journey
               </button>

@@ -170,6 +170,29 @@ describe("authored engine", () => {
       expect(turn(e, audience, { text }).kind).toBe("clarification");
     }
   });
+  it("clarifies hypothetical wording instead of committing an action", () => {
+    const e = validateEpisode(fixture());
+    const arrival = initialState(e, "historical");
+    const audience = turn(e, arrival, { text: "bring it" }).state;
+    for (const [state, text] of [
+      [audience, "If I show the ledger what happens"],
+      [audience, "I am wondering if I should show the ledger"],
+      [audience, "Explain why I would show the ledger"],
+      [audience, "Maybe I show the ledger"],
+      [arrival, "Perhaps I bring the ledger"],
+      [arrival, "I wonder if I salted the pot"],
+      [arrival, "Maybe I salted the pot"],
+    ] as const) {
+      const result = turn(e, state, { text });
+      expect(result.kind, text).toBe("clarification");
+      expect(result.state, text).toEqual(state);
+    }
+
+    // A deliberate authored command remains available verbatim.
+    expect(turn(e, audience, { text: "show the ledger" }).kind).toBe(
+      "commitment",
+    );
+  });
   it("respects route restrictions and rejects invalid routes", () => {
     const f: any = fixture();
     f.nodes[1].choices[0].routes = ["drama"];

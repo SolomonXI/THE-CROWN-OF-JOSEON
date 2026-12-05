@@ -430,7 +430,7 @@ export function turn(
       const helpMatches = Object.entries(e.help)
         .filter(
           ([alias]) =>
-            alias
+            normalise(alias)
               .split(" ")
               .filter(
                 (word) => !ignoredWords.has(word) && !negationWords.has(word),
@@ -504,6 +504,9 @@ export function turn(
 function isQuestion(query: string): boolean {
   const normalQuery = normalise(query);
   return (
+    // Uncertain or hypothetical wording must never be mistaken for a choice.
+    // Exact authored aliases are handled before this guard in turn().
+    /\b(?:if|maybe|perhaps|wonder(?:ing)?|explain)\b/.test(normalQuery) ||
     /\?\s*$/.test(query) ||
     /^(who|what|when|where|why|how|am|is|are|was|were|do|does|did|can|could|would|will|should|may|might|have|has|had)\b/.test(
       normalQuery,
