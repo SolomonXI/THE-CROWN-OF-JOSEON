@@ -44,10 +44,13 @@ The eunuch is hushed and practical and wants both of you to stay safe. The king 
 
 ## Checks
 
-- This branch now contains `feat/typed-chat-game-slice` at `f41d0fc`.
-- A's runs on the earlier head `e73f001`: unit, API, typecheck, lint, format, content validation and build passed; the browser test failed there and passed when the story was placed on `f41d0fc`. Those are A's results, and they predate this revision.
-- Run by B on the first draft: a Python port of the matcher and graph walk found no dead ends, orphans, shared aliases or unreachable endings (historical 44 states, drama 49). This revision changes display text only, not choices, aliases or targets.
+- Combined head: merge commit `0544b765a946e05ee8ed9fb2fbd701d8f3657745`, joining story head `b7c5464` with `feat/typed-chat-game-slice` at `1dd257e`. The commit that records this note comes after it and changes this file only.
+- Run by B on the merge: no conflicts; `git diff --check` passed; `content/` and this note were unchanged from `b7c5464`; every other file matched `1dd257e`.
+- A's results, review 6198916239: on `b7c5464`, 36 unit and 5 API tests, typecheck, lint, format, content validation, build and browser flow passed (historical 44 states and 44 transitions, drama 49 and 50). With the story placed on `816ec72`, content validation and browser flow passed. `1dd257e` adds only evidence files to `816ec72`.
+- No project check has been run by either side on the combined head itself, as far as B has observed.
+- Run by B on the first draft: a Python port of the earlier matcher and a graph walk found no dead ends, orphans, shared aliases or unreachable endings. It was not rerun against the current engine.
 - Not run by B: `npm test`, `validate:content`, `format:check`, `test:browser`, any play in a browser. This device has no Node.
+- The app now labels the historical route "History-inspired fiction", which matches the invented material above.
 
 ## Known problems
 
