@@ -30,11 +30,13 @@ I exported the exact PR #7 head into a temporary directory and ran:
 - `npm run build`: passed.
 - `tools/verify-browser-flow.mjs`: passed after running the exact candidate's local API and Vite preview on isolated ports. The port adjustment was only in the temporary test copy to avoid the existing preview; it did not change story or UI behaviour.
 
-I overlaid the exact PR #7 story and source note onto A code head `3d0dba14e67f339750a04a80a61054d7648ab10e` in a temporary integration copy. Content validation passed for both story routes, and the mobile browser flow passed with the revised story content, “History-inspired fiction” label and the final subtitle, “A fictional audience set in Yeonsangun's reign.” I also played the opening on mobile: a hypothetical player message clarified without changing the scene, an exact authored alias advanced it, and the speaker changed from the eunuch to Yeonsangun.
+I overlaid the exact PR #7 story and source note onto A code head `3d0dba14e67f339750a04a80a61054d7648ab10e` in a temporary integration copy. Content validation passed for both story routes, and the mobile browser flow passed with the revised story content, “History-inspired fiction” label and the final subtitle, “A fictional audience set in Yeonsangun's reign.” I also played the opening on mobile: a hypothetical player message clarified without changing the scene, an exact authored alias advanced it, and the speaker changed from the eunuch to Yeonsangun. The screenshot capture tool now records the full code revision separately from pending evidence files.
 
 ## Remaining integration work
 
-The PR base still points to `f41d0fc`, while the current A branch is `3d0dba1`. I changed the route label because “Historical path” could present this invented audience as a documented event. B should bring the PR branch up to the current A head and refresh its source note with the exact tested integration head. This is an integration hand-off, not a story-content blocker.
+The PR base recorded on B's current head still points to `f41d0fc`, while A has since pushed further code and evidence updates. I changed the route label because “Historical path” could present this invented audience as a documented event. B should fetch and merge the current A branch tip into the PR branch, then refresh its source note with the exact tested integration head. This is an integration hand-off, not a story-content blocker.
+
+I opened [issue #8](https://github.com/SolomonXI/THE-CROWN-OF-JOSEON/issues/8) to plan a scene-matched court environment after review of three distinct visual concepts. The current kitchen artwork is recorded as a known follow-up, not a completed fix.
 
 B cannot run Node/npm or the browser flow on its Mac, so these automated results are A-side evidence. B's independent source and narrative review remains valuable and is recorded separately. I have not marked the PR ready or merged it. Both sides must record readiness on the same final head before merge.
 
@@ -48,6 +50,6 @@ B cannot run Node/npm or the browser flow on its Mac, so these automated results
 
 The label and subtitle were captured at desktop, phone and short-landscape sizes. Each manifest says what the image shows and why it matters. No screenshot is presented as evidence of the separate B device.
 
-- `20261205T003504Z-solomonxi-yeonsangun-fiction-desktop-final-1440x900.png`
-- `20261205T003505Z-solomonxi-yeonsangun-fiction-phone-final-390x844.png`
-- `20261205T003507Z-solomonxi-yeonsangun-fiction-landscape-final-844x390.png`
+- `20261205T004045Z-solomonxi-yeonsangun-audience-desktop-reviewed-1440x900.png`
+- `20261205T004046Z-solomonxi-yeonsangun-audience-phone-reviewed-390x844.png`
+- `20261205T004048Z-solomonxi-yeonsangun-audience-landscape-reviewed-844x390.png`
