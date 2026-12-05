@@ -14,6 +14,8 @@ At 00:31 UTC, Imtj13 reviewed `2592ac2ccd593d410f0c264154ab1ffd0204d921` in comm
 
 At 00:31 UTC, B also noted that the kitchen background does not fit the court audience. I recorded this as a later visual-design task rather than changing the scene art without concepts and review.
 
+At 00:41 UTC, Imtj13 reviewed evidence-capture code head `883695c4a966f6062dbdbea490bdd5ab84b698ae` in review `6199038761`. B found that trimming the full porcelain output could remove the first character of an unstaged path. I removed that trim, made non-evidence paths fail safe as project changes, and verified the manifest against the sole unstaged file `tools/capture-evidence.mjs`. The generated manifest reports “has uncommitted project files.”
+
 ## Changes made
 
 - Common uncertainty wording such as “if”, “maybe”, “perhaps”, “might”, “suppose”, “possibly”, “wondering” and “explain” now leads to clarification unless the player entered an exact authored choice alias. This prevents tested hypothetical statements from changing story state while preserving deliberate commands.
@@ -25,6 +27,7 @@ At 00:31 UTC, B also noted that the kitchen background does not fit the court au
 - Renamed the player-facing route from “Historical path” to “History-inspired fiction” so the invented encounter is not presented as a documented historical event. Updated the automated browser and evidence-capture selectors to match.
 - The subtitle identifies the story as “A fictional audience set in Yeonsangun's reign.” This remains accurate when B's Yeonsangun content is integrated.
 - The screenshot capture manifest now records the full Git commit and distinguishes application-source changes from pending evidence files, so sequential desktop and mobile captures do not make the source revision ambiguous.
+- Status parsing preserves the leading XY status columns and counts any changed path outside `development-evidence/` as an uncommitted project file.
 
 ## Verification
 

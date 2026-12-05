@@ -47,36 +47,16 @@ try {
       encoding: "utf8",
     },
   )
-    .trim()
     .split("\n")
     .filter(Boolean);
   const changedPaths = status.map((line) => line.slice(3).split(" -> ").at(-1));
   workingTree = status.length ? "has uncommitted changes" : "clean";
-  const applicationPaths = [
-    "apps/",
-    "packages/",
-    "content/",
-    "tools/",
-    "package.json",
-    "package-lock.json",
-    "tsconfig.json",
-    "tsconfig.base.json",
-    "eslint.config.js",
-    "eslint.config.mjs",
-    "playwright.config.ts",
-    "vitest.config.ts",
-  ];
   applicationWorkingTree = changedPaths.some(
     (changedPath) =>
-      changedPath &&
-      applicationPaths.some(
-        (applicationPath) =>
-          changedPath === applicationPath ||
-          changedPath.startsWith(applicationPath),
-      ),
+      changedPath && !changedPath.startsWith("development-evidence/"),
   )
-    ? "has uncommitted application or configuration changes"
-    : "application source matches code revision";
+    ? "has uncommitted project files"
+    : "project files match code revision";
   pendingEvidenceFiles = changedPaths.filter((changedPath) =>
     changedPath?.startsWith("development-evidence/"),
   ).length;

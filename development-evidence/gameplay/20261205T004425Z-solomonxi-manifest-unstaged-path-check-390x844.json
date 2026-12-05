@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-05T00:44:26.081Z",
+  "author": "SolomonXI",
+  "scene": "manifest-unstaged-path-check",
+  "why": "Verifies the evidence manifest reports the uncommitted source file instead of treating the code revision as clean.",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "b732aeb4f13124e26e8bdcb4a7596f23986711f9",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted project files",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261205T004425Z-solomonxi-manifest-unstaged-path-check-390x844.png"
+}
