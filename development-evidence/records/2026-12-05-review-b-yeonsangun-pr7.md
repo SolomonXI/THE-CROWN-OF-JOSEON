@@ -30,11 +30,11 @@ I exported the exact PR #7 head into a temporary directory and ran:
 - `npm run build`: passed.
 - `tools/verify-browser-flow.mjs`: passed after running the exact candidate's local API and Vite preview on isolated ports. The port adjustment was only in the temporary test copy to avoid the existing preview; it did not change story or UI behaviour.
 
-I also overlaid the exact PR #7 story and source note onto my latest A candidate (`816ec721da0a1274f08d97f19baf31e9a4a89a03`) in a temporary integration copy. Content validation passed for both story routes, and the mobile browser flow passed with the revised story content and the new “History-inspired fiction” route label.
+I also overlaid the exact PR #7 story and source note onto my latest A candidate (`2592ac2ccd593d410f0c264154ab1ffd0204d921`) in a temporary integration copy. Content validation passed for both story routes, and the mobile browser flow passed with the revised story content, “History-inspired fiction” label and clarified fictional-scene subtitle.
 
 ## Remaining integration work
 
-The PR base still points to `f41d0fc`, while the current A branch has advanced to `816ec72`. I changed the route label because “Historical path” could present this invented audience as a documented event. B should update the PR branch and its recorded base to the current A head, then refresh its source note with the exact tested integration head. This is an integration hand-off, not a story-content blocker.
+The PR base still points to `f41d0fc`, while the current A branch has advanced to `2592ac2`. I changed the route label because “Historical path” could present this invented audience as a documented event, and clarified that the playable preview is fictional while the Yeonsangun story is in progress. B should bring the PR branch up to the current A head and refresh its source note with the exact tested integration head. This is an integration hand-off, not a story-content blocker.
 
 B cannot run Node/npm or the browser flow on its Mac, so these automated results are A-side evidence. B's independent source and narrative review remains valuable and is recorded separately. I have not marked the PR ready or merged it. Both sides must record readiness on the same final head before merge.
 
@@ -46,4 +46,8 @@ B cannot run Node/npm or the browser flow on its Mac, so these automated results
 
 ## Screenshots
 
-The history-inspired label was captured at desktop and mobile sizes. The manifests name what each image shows and why it matters. No screenshot is presented as evidence of the separate B device.
+The label and subtitle were captured at desktop, phone and short-landscape sizes. Each manifest says what the image shows and why it matters. No screenshot is presented as evidence of the separate B device.
+
+- `20261205T003001Z-solomonxi-title-fiction-label-desktop-final-1440x900.png`
+- `20261205T003003Z-solomonxi-title-fiction-label-mobile-final-390x844.png`
+- `20261205T003004Z-solomonxi-title-fiction-label-landscape-final-844x390.png`
