@@ -504,14 +504,16 @@ export function turn(
 function isQuestion(query: string): boolean {
   const normalQuery = normalise(query);
   return (
-    // Uncertain or hypothetical wording must never be mistaken for a choice.
+    // Common uncertainty markers ask for clarification instead of guessing.
     // Exact authored aliases are handled before this guard in turn().
-    /\b(?:if|maybe|perhaps|wonder(?:ing)?|explain)\b/.test(normalQuery) ||
+    /\b(?:if|maybe|perhaps|possibly|might|suppos(?:e|ing)|wonder(?:ing)?|explain)\b/.test(
+      normalQuery,
+    ) ||
     /\?\s*$/.test(query) ||
     /^(who|what|when|where|why|how|am|is|are|was|were|do|does|did|can|could|would|will|should|may|might|have|has|had)\b/.test(
       normalQuery,
     ) ||
-    /\b(?:should i|i wonder (?:if|whether)|tell me why|why (?:would|should|do|did|can|could) i)\b/.test(
+    /\b(?:i think|i could|should i|i wonder (?:if|whether)|tell me why|why (?:would|should|do|did|can|could) i)\b/.test(
       normalQuery,
     )
   );

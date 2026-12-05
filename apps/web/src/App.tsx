@@ -40,7 +40,7 @@ const CHAT_KEY = "joseon-game-chat";
 const MESSAGE_LIMIT = 240;
 type ChatLine = { speaker: "player" | "character"; name: string; text: string };
 const routeNames: Record<Route, string> = {
-  historical: "Historical prototype",
+  historical: "History-inspired fiction",
   drama: "Dramatic retelling",
 };
 
@@ -303,6 +303,7 @@ function App() {
   }, []);
 
   const start = async (newRoute: Route) => {
+    focusComposerAfterRestore.current = false;
     setBusy(true);
     setError("");
     setChat([]);
@@ -559,7 +560,7 @@ function App() {
                 >
                   <span className="route-index">I</span>
                   <span>
-                    <strong>Historical path (prototype)</strong>
+                    <strong>History-inspired fiction (prototype)</strong>
                     <small>
                       The Yeonsangun story and source checks are in progress.
                     </small>

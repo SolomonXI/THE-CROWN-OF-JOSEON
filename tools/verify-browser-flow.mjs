@@ -46,7 +46,7 @@ try {
     "The scene camera must stop moving when reduced motion is requested.",
   );
   const historicalRoute = page.getByRole("button", {
-    name: /Historical path \(prototype\)/,
+    name: /History-inspired fiction \(prototype\)/,
   });
   await historicalRoute.waitFor();
   const beginButton = page.getByRole("button", { name: "Begin journey" });

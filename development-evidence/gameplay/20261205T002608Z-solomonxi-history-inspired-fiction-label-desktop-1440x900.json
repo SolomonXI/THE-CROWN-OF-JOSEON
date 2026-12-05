@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-05T00:26:09.683Z",
+  "author": "SolomonXI",
+  "scene": "history-inspired-fiction-label-desktop",
+  "why": "Confirms the opening screen labels the Yeonsangun scenario as history-inspired fiction, so the invented audience is not presented as recorded fact.",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "816ec72",
+  "workingTree": "clean",
+  "screenshot": "development-evidence/gameplay/20261205T002608Z-solomonxi-history-inspired-fiction-label-desktop-1440x900.png"
+}

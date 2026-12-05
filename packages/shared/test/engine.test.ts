@@ -73,7 +73,7 @@ describe("authored engine", () => {
     const e = validateEpisode(fixture());
     const start = initialState(e, "historical");
     const understood = turn(e, start, {
-      text: "I suppose I should bring the ledger with me.",
+      text: "I intend to bring the ledger with me.",
     });
     expect(understood.kind).toBe("commitment");
     expect(understood.state.nodeId).toBe("audience");
@@ -182,14 +182,28 @@ describe("authored engine", () => {
       [arrival, "Perhaps I bring the ledger"],
       [arrival, "I wonder if I salted the pot"],
       [arrival, "Maybe I salted the pot"],
+      [arrival, "I might have salted the pot"],
+      [arrival, "Suppose I salted the pot"],
+      [arrival, "Supposing I salted the pot"],
+      [arrival, "I suppose I should bring the ledger with me"],
+      [arrival, "Possibly I salted the pot"],
+      [arrival, "I think I salted the pot"],
+      [arrival, "I could have salted the pot"],
+      [audience, "Suppose I show the ledger"],
+      [audience, "I might show the ledger"],
+      [audience, "Possibly I show the ledger"],
     ] as const) {
       const result = turn(e, state, { text });
       expect(result.kind, text).toBe("clarification");
       expect(result.state, text).toEqual(state);
     }
 
-    // A deliberate authored command remains available verbatim.
+    // Deliberate authored commands still work, even if punctuation makes them
+    // look like a question.
     expect(turn(e, audience, { text: "show the ledger" }).kind).toBe(
+      "commitment",
+    );
+    expect(turn(e, audience, { text: "show the ledger?" }).kind).toBe(
       "commitment",
     );
   });
