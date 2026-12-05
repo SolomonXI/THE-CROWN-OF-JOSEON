@@ -94,7 +94,7 @@ try {
   await page.setViewportSize({ width: 360, height: 640 });
   assert.match(
     await historicalRoute.innerText(),
-    /Yeonsangun story and source checks are in progress/i,
+    /Play a fictional court scene while the Yeonsangun story is in progress/i,
   );
   await page.getByRole("button", { name: "Begin journey" }).click();
   await page.locator(".dialogue-scene").waitFor();
