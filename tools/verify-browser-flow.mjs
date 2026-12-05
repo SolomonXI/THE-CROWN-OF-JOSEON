@@ -7,6 +7,19 @@ const health = await fetch(healthUrl);
 assert.equal(health.status, 200, "The Express API must be running.");
 assert.deepEqual(await health.json(), { status: "ok" });
 
+async function pinTechnicalEpisode(page) {
+  await page.route("**/api/episodes", async (route) => {
+    const response = await route.fetch();
+    const episodes = await response.json();
+    const technical = episodes.find((episode) => episode.id === "technical");
+    assert.ok(
+      technical,
+      "The deterministic technical test episode must exist.",
+    );
+    await route.fulfill({ response, json: [technical] });
+  });
+}
+
 const browser = await chromium.launch({ headless: true });
 try {
   const context = await browser.newContext({
@@ -16,6 +29,7 @@ try {
     reducedMotion: "reduce",
   });
   const page = await context.newPage();
+  await pinTechnicalEpisode(page);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
@@ -23,6 +37,7 @@ try {
   });
 
   await page.goto(appUrl, { waitUntil: "networkidle" });
+  await page.setViewportSize({ width: 844, height: 390 });
   assert.equal(
     await page
       .locator(".world-scene")
@@ -34,6 +49,49 @@ try {
     name: /Historical path \(prototype\)/,
   });
   await historicalRoute.waitFor();
+  const beginButton = page.getByRole("button", { name: "Begin journey" });
+  for (const viewport of [
+    { width: 844, height: 390 },
+    { width: 1024, height: 560 },
+    { width: 1024, height: 600 },
+  ]) {
+    await page.setViewportSize(viewport);
+    assert.equal(
+      await page
+        .locator(".game-shell")
+        .evaluate((shell) => getComputedStyle(shell).overflowY),
+      "auto",
+      `Short landscape title content must be scrollable at ${viewport.height}px.`,
+    );
+    assert.equal(
+      await page
+        .locator(".game-hud")
+        .evaluate((hud) => getComputedStyle(hud).display),
+      "none",
+      "The title HUD must not overlap the title on a short landscape screen.",
+    );
+    assert.ok(
+      await page.evaluate(() => {
+        const heading = document
+          .querySelector("#game-title")
+          .getBoundingClientRect();
+        const subtitle = document
+          .querySelector(".title-line")
+          .getBoundingClientRect();
+        return heading.bottom <= subtitle.top;
+      }),
+      "The game title and subtitle must not collide.",
+    );
+    await beginButton.scrollIntoViewIfNeeded();
+    assert.ok(
+      await beginButton.evaluate((button) => {
+        const bounds = button.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      }),
+      `The Begin button must be reachable at ${viewport.width}×${viewport.height}.`,
+    );
+  }
+  await page.setViewportSize({ width: 360, height: 640 });
   assert.match(
     await historicalRoute.innerText(),
     /Yeonsangun story and source checks are in progress/i,
@@ -48,6 +106,11 @@ try {
   const initialSpriteBox = await page
     .locator(".character-sprite")
     .boundingBox();
+  assert.equal(
+    await page.locator(".character-sprite").getAttribute("src"),
+    "/assets/kitchen-matron.webp",
+    "The attendant portrait must come from episode content.",
+  );
   const mobileHudBox = await page.locator(".game-hud").boundingBox();
   assert.ok(
     initialSpriteBox &&
@@ -83,6 +146,10 @@ try {
     "The mobile layout must not overflow horizontally.",
   );
 
+  await input.fill("Can you help me understand?");
+  await input.press("Enter");
+  await page.getByText(/Type what you want to say/).waitFor();
+  assert.equal(await page.locator(".active-speaker").innerText(), "Attendant");
   await input.fill("I can bring the ledger");
   await input.press("Enter");
   await page.getByText("What can you show me?").waitFor();
@@ -102,6 +169,14 @@ try {
       (image) => image.complete && image.naturalWidth > 0,
     ),
     "The interpretive king sprite must load successfully.",
+  );
+  await input.fill("I wonder if I should show the ledger");
+  await input.press("Enter");
+  await page.getByText(/It sounds like you are asking a question/).waitFor();
+  assert.equal(
+    await page.locator(".active-speaker").innerText(),
+    "The King",
+    "Question-shaped text must not commit an authored choice.",
   );
   assert.equal(
     (
@@ -141,9 +216,52 @@ try {
     .getByRole("button", { name: /Return to the conversation/ })
     .click();
 
+  for (const viewport of [
+    { width: 360, height: 640 },
+    { width: 768, height: 1024 },
+  ]) {
+    await page.setViewportSize(viewport);
+    for (const target of [
+      page.getByRole("button", { name: "Pause game" }),
+      page.getByRole("button", { name: /Open decision record/ }),
+    ]) {
+      const bounds = await target.boundingBox();
+      assert.ok(
+        bounds && bounds.width >= 44 && bounds.height >= 44,
+        `Interactive controls must provide 44px touch targets at ${viewport.width}px.`,
+      );
+    }
+    assert.ok(
+      Number(
+        await page
+          .locator(".hud-caption")
+          .first()
+          .evaluate((label) =>
+            Number.parseFloat(getComputedStyle(label).fontSize),
+          ),
+      ) >= 10.5,
+      "Important HUD labels must remain readable on mobile and tablet.",
+    );
+  }
+  await page.setViewportSize({ width: 360, height: 640 });
   await page.getByRole("button", { name: "Pause game" }).click();
   const pauseDialog = page.getByRole("dialog", { name: "The court waits." });
   await pauseDialog.waitFor();
+  const leaveJourney = page.getByRole("button", { name: "Leave this journey" });
+  for (const viewport of [
+    { width: 360, height: 640 },
+    { width: 768, height: 1024 },
+  ]) {
+    await page.setViewportSize(viewport);
+    for (const target of [leaveJourney]) {
+      const bounds = await target.boundingBox();
+      assert.ok(
+        bounds && bounds.width >= 44 && bounds.height >= 44,
+        `Interactive controls must provide 44px touch targets at ${viewport.width}px.`,
+      );
+    }
+  }
+  await page.setViewportSize({ width: 360, height: 640 });
   assert.equal(
     await page.evaluate(() => document.activeElement?.textContent?.trim()),
     "Continue story",
@@ -180,7 +298,11 @@ try {
       status: 409,
       contentType: "application/json",
       body: JSON.stringify({
-        error: { code: "content_changed", message: "The saved story changed." },
+        error: {
+          code: "content_changed",
+          message:
+            "This story changed. Start a new session; your previous save is retained.",
+        },
       }),
     });
   });
@@ -211,11 +333,208 @@ try {
     "The browser must keep the saved session ID for recovery.",
   );
 
+  const retainedSessionId = await page.evaluate(() =>
+    localStorage.getItem("joseon-game-session"),
+  );
+  await page.unroute("**/api/sessions/*");
+  await page.route("**/api/sessions/*/turns", async (route) => {
+    await route.fulfill({
+      status: 409,
+      contentType: "application/json",
+      body: JSON.stringify({
+        error: {
+          code: "stale_revision",
+          message: "The conversation changed. Reload before choosing.",
+        },
+      }),
+    });
+  });
+  await input.fill("I have changed my mind");
+  await send.click();
+  await page.getByRole("alert").waitFor();
+  assert.match(
+    await page.getByRole("alert").innerText(),
+    /conversation changed.*reload before choosing/i,
+    "A successfully restored stale conversation must still explain why the turn was rejected.",
+  );
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("joseon-game-session")),
+    retainedSessionId,
+    "Conflict recovery must keep the original saved session.",
+  );
+  await page.unroute("**/api/sessions/*/turns");
+
+  let releaseSaveCheck;
+  const saveCheckGate = new Promise((resolve) => {
+    releaseSaveCheck = resolve;
+  });
+  await page.route("**/api/sessions/*", async (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    await saveCheckGate;
+    await route.fulfill({
+      status: 409,
+      contentType: "application/json",
+      body: JSON.stringify({
+        error: {
+          code: "content_changed",
+          message:
+            "This story changed. Start a new session; your previous save is retained.",
+        },
+      }),
+    });
+  });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator(".title-screen").waitFor();
+  const beginWhileChecking = page.getByRole("button", {
+    name: "Checking saved journey…",
+  });
+  await beginWhileChecking.waitFor();
+  assert.equal(
+    await beginWhileChecking.isDisabled(),
+    true,
+    "Starting a new journey must wait for the existing save check to finish.",
+  );
+  releaseSaveCheck();
+  await page
+    .getByRole("button", { name: "Resume your saved journey" })
+    .waitFor();
+  const originalSaveId = await page.evaluate(() =>
+    localStorage.getItem("joseon-game-session"),
+  );
+  await page.getByRole("button", { name: "Begin journey" }).click();
+  const replaceDialog = page.getByRole("dialog", {
+    name: "Your last decision is still saved.",
+  });
+  await replaceDialog.waitFor();
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("joseon-game-session")),
+    originalSaveId,
+    "Opening the new-journey prompt must not replace the existing save.",
+  );
+  await page.getByRole("button", { name: "Resume my saved journey" }).click();
+  await replaceDialog.waitFor();
+  await replaceDialog
+    .getByRole("alert")
+    .getByText(/previous save is retained/i)
+    .waitFor();
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("joseon-game-session")),
+    originalSaveId,
+    "A failed resume must leave the existing save available.",
+  );
+  const cancelSave = page.getByRole("button", {
+    name: "Cancel and keep my save",
+  });
+  const cancelSaveBounds = await cancelSave.boundingBox();
+  assert.ok(
+    cancelSaveBounds &&
+      cancelSaveBounds.width >= 44 &&
+      cancelSaveBounds.height >= 44,
+    "The saved-journey cancel action must be easy to tap.",
+  );
+  await cancelSave.click();
+  await replaceDialog.waitFor({ state: "hidden" });
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("joseon-game-session")),
+    originalSaveId,
+    "Cancelling the save prompt must retain the saved journey.",
+  );
+  await page.getByRole("button", { name: "Begin journey" }).click();
+  await replaceDialog.waitFor();
+  await page
+    .getByRole("button", { name: "Replace it with a new journey" })
+    .click();
+  await page.locator(".dialogue-scene").waitFor();
+  assert.notEqual(
+    await page.evaluate(() => localStorage.getItem("joseon-game-session")),
+    originalSaveId,
+    "The old save may be replaced only after explicit confirmation.",
+  );
+
+  const resumeContext = await browser.newContext({
+    viewport: { width: 360, height: 640 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const resumePage = await resumeContext.newPage();
+  await pinTechnicalEpisode(resumePage);
+  let resumeChecks = 0;
+  await resumePage.addInitScript(() =>
+    localStorage.setItem("joseon-game-session", "saved-for-resume"),
+  );
+  await resumePage.route("**/api/sessions/saved-for-resume", async (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    resumeChecks += 1;
+    if (resumeChecks <= 2) {
+      return route.fulfill({
+        status: 409,
+        contentType: "application/json",
+        body: JSON.stringify({
+          error: {
+            code: "content_changed",
+            message:
+              "This story changed. Start a new session; your previous save is retained.",
+          },
+        }),
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        id: "saved-for-resume",
+        scene: {
+          route: "historical",
+          revision: 0,
+          nodeId: "arrival",
+          speakerId: "attendant",
+          speaker: "Attendant",
+          portrait: "/assets/kitchen-matron.webp",
+          text: "Will you bring the ledger?",
+          stats: { favour: 5 },
+          memories: [],
+          choices: [],
+        },
+      }),
+    });
+  });
+  await resumePage.goto(appUrl, { waitUntil: "networkidle" });
+  await resumePage.locator(".title-screen").waitFor();
+  await resumePage
+    .getByRole("button", { name: "Resume your saved journey" })
+    .waitFor();
+  await resumePage
+    .locator(".title-screen .begin-button:not(:disabled)")
+    .waitFor();
+  await resumePage.locator(".title-screen .begin-button").click();
+  const resumedDialog = resumePage.getByRole("dialog", {
+    name: "Your last decision is still saved.",
+  });
+  await resumedDialog.waitFor();
+  await resumePage
+    .getByRole("button", { name: "Resume my saved journey" })
+    .click();
+  await resumedDialog.waitFor({ state: "hidden" });
+  await resumePage.locator(".dialogue-scene").waitFor();
+  await resumePage.waitForFunction(
+    () => document.activeElement?.id === "player-phrase",
+  );
+  await resumePage.keyboard.press("Tab");
+  assert.ok(
+    await resumePage.evaluate(
+      () =>
+        document.activeElement?.isConnected &&
+        !document.activeElement.closest('[role="dialog"]'),
+    ),
+    "Tab must move focus after resuming without leaving a trap on the removed dialog.",
+  );
+
   const motionContext = await browser.newContext({
     viewport: { width: 1280, height: 800 },
     reducedMotion: "no-preference",
   });
   const motionPage = await motionContext.newPage();
+  await pinTechnicalEpisode(motionPage);
   const motionErrors = [];
   motionPage.on("pageerror", (error) => motionErrors.push(error.message));
   motionPage.on("console", (message) => {
@@ -274,7 +593,7 @@ try {
     `The browser reported an unexpected runtime error: ${errors.join("; ")}`,
   );
   console.log(
-    "PASS: typed-only mobile flow, 240-character composer, Enter/Shift+Enter input, character handoff, saved decision recap, modal focus, in-flight draft retention, reduced-motion scene, gentle character idle, and pause interruption.",
+    "PASS: non-colliding short-landscape title at 390/560/600px, typed-only mobile flow, 240-character composer, 44px phone/tablet controls, question/help clarification, content-authored portraits, character handoff, saved decision recap, save conflict recovery and cancel, keyboard-safe resume, in-flight draft retention, reduced-motion scene, gentle character idle, and pause interruption.",
   );
   await context.close();
 } finally {

@@ -33,6 +33,7 @@ export interface Episode {
   title: string;
   startNodeId: string;
   speakers: Record<string, string>;
+  portraits?: Record<string, string>;
   stats: Record<string, { min: number; max: number; initial: number }>;
   flags: string[];
   help: Record<string, string>;
@@ -52,6 +53,7 @@ export interface SceneView {
   nodeId: string;
   speakerId: string;
   speaker: string;
+  portrait?: string;
   text: string;
   ending?: string;
   stats: Record<string, number>;

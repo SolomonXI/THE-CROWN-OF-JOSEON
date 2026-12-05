@@ -141,7 +141,7 @@ textarea:focus-visible {
 }
 .hud-caption {
   color: #e0bb82;
-  font-size: 0.62rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.2em;
 }
@@ -180,12 +180,12 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: 0.42rem;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0.4rem 0.65rem;
   border: 1px solid rgb(233 204 163 / 42%);
   background: rgb(15 15 19 / 48%);
   color: #dfc08f;
-  font-size: 0.59rem;
+  font-size: 0.7rem;
   letter-spacing: 0.1em;
   cursor: pointer;
 }
@@ -529,13 +529,18 @@ textarea:focus-visible {
 }
 .help-button,
 .pause-link {
-  padding: 0.4rem 0;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem 0.25rem;
   border: 0;
   background: transparent;
   color: #d0ac76;
   font-size: 0.75rem;
   cursor: pointer;
-  white-space: nowrap;
+  text-align: center;
+  white-space: normal;
 }
 .help-button:hover,
 .pause-link:hover {
@@ -771,7 +776,7 @@ textarea:focus-visible {
     font-size: 0.9rem;
   }
   .hud-caption {
-    font-size: 0.55rem;
+    font-size: 0.68rem;
   }
   .stat-strip {
     gap: 0.35rem;
@@ -781,11 +786,11 @@ textarea:focus-visible {
     min-width: 2rem;
   }
   .stat-value .hud-caption {
-    font-size: 0.58rem;
+    font-size: 0.68rem;
   }
   .pause-button {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     margin-left: 0.15rem;
   }
   .title-screen {
@@ -864,7 +869,7 @@ textarea:focus-visible {
     font-size: 0.7rem;
   }
   .chapter-mark .hud-caption {
-    font-size: 0.58rem;
+    font-size: 0.68rem;
   }
   .stat-strip {
     display: grid;
@@ -880,7 +885,7 @@ textarea:focus-visible {
     min-height: 44px;
     gap: 0.2rem;
     padding: 0.25rem;
-    font-size: 0.52rem;
+    font-size: 0.68rem;
   }
   .memory-button > span:nth-child(2) {
     display: none;
@@ -927,7 +932,7 @@ textarea:focus-visible {
     font-size: 0.92rem;
   }
   .route-choice small {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
   }
   .begin-button,
   .resume-button {
@@ -936,7 +941,7 @@ textarea:focus-visible {
   }
   .route-note {
     margin-top: 0.5rem;
-    font-size: 0.64rem;
+    font-size: 0.72rem;
   }
   .dialogue-scene {
     max-height: min(63vh, calc(100dvh - 100px));
@@ -987,6 +992,55 @@ textarea:focus-visible {
   .phrase-form button {
     width: 44px;
     flex-basis: 44px;
+  }
+}
+
+@media (max-height: 600px) and (orientation: landscape) {
+  .game-shell.is-title {
+    height: auto;
+    min-height: max(100svh, 100dvh);
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .game-shell.is-title .title-screen {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: min(760px, calc(100% - 3rem));
+    margin-inline: auto;
+    padding: 0.75rem 0 1.5rem;
+  }
+  .game-shell.is-title .game-hud {
+    display: none;
+  }
+  .game-shell.is-title .title-emblem {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 0.55rem;
+  }
+  .game-shell.is-title .title-emblem .game-seal {
+    width: 29px;
+    height: 29px;
+  }
+  .game-shell.is-title .title-screen h1 {
+    font-size: clamp(2.2rem, 7.5vh, 3.2rem);
+    line-height: 1.08;
+  }
+  .game-shell.is-title .title-line {
+    margin: 0.4rem 0 0.65rem;
+    font-size: 0.92rem;
+  }
+  .game-shell.is-title .route-choice {
+    min-height: 52px;
+    padding-block: 0.4rem;
+  }
+  .game-shell.is-title .begin-button,
+  .game-shell.is-title .resume-button {
+    min-height: 44px;
+    margin-top: 0.5rem;
+  }
+  .game-shell.is-title .route-note {
+    margin-top: 0.4rem;
   }
 }
 
