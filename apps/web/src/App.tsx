@@ -303,6 +303,7 @@ function App() {
   }, []);
 
   const start = async (newRoute: Route) => {
+    focusComposerAfterRestore.current = false;
     setBusy(true);
     setError("");
     setChat([]);
