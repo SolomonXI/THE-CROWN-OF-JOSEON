@@ -46,19 +46,25 @@ The eunuch is hushed and practical and wants both of you to stay safe. The king 
 
 ## Checks
 
-- Combined head: merge commit `a45ce1b20a3ab37bb99c6bd9b8edaba5d60d5fc6`, which contains the earlier story merge `2d008cc` and `feat/typed-chat-game-slice` at `0a26ec1`. The commit that records this note comes after it and changes this file only.
-- Run by B on the merge: no conflicts; the diff from `2d008cc` to the merge touches nothing under `content/`.
-- A's results, review 6198916239: on `b7c5464`, 36 unit and 5 API tests, typecheck, lint, format, content validation, build and browser flow passed (historical 44 states and 44 transitions, drama 49 and 50). With the story placed on `816ec72`, content validation and browser flow passed. `2592ac2` came later and changes the route subtitle and the browser test that reads it.
-- No project check has been run by either side on the combined head itself, as far as B has observed.
+- Candidate head: `070f3d0953217e4df05e4027db431c84c733840c` on `content/yeonsangun-first-audience` (PR #7), which includes `feat/typed-chat-game-slice` at `92c56da`. This note was updated afterwards and changes docs only.
+- Run by B on `070f3d0`, in a detached checkout with Node 26.14.0: `typecheck`, `lint`, `format:check`, `validate:content`, `test` (40/40) and `build` passed. `tools/verify-browser-flow.mjs` against a local dev server on that checkout printed both PASS lines (Developer B's Mac, macOS 13: Google Chrome via a local Playwright channel helper).
+- Run by A on `070f3d0` (A's PR #6 record `2026-12-06-a-review-imtj13-pr7-070f3d0.md`, commit `c8e0c70`): the same checks in an isolated checkout with its own API (port 3317) and web preview (port 5178). 40/40 tests passed; content validation covered 44/44 historical and 49/50 drama states and transitions; the browser flow passed, including the Yeonsangun hand-off at phone, short-phone and landscape sizes, the 240-character composer, the saved four-choice recap and the ending. A's first run used an older preview and skipped the story scenario; A reran it on the isolated servers and does not count the first run.
+- Later commits on this branch changed docs and evidence only, so the code checks above were not rerun on them.
 - Run by B on the first draft: a Python port of the earlier matcher and a graph walk found no dead ends, orphans, shared aliases or unreachable endings. It was not rerun against the current engine.
-- Not run by B: `npm test`, `validate:content`, `format:check`, `test:browser`, any play in a browser. This device has no Node.
-- The app now labels the historical route "History-inspired fiction", which matches the invented material above.
+- The app labels the historical route "History-inspired fiction", which matches the invented material above.
+- Not done by anyone: a review of the Korean and classical Chinese originals by a Korean reader.
 
 ## Known problems
 
-1. No portrait is declared for the eunuch, so none is shown for that speaker.
-2. The kitchen background and any "kitchen" interface copy do not fit this story.
+Resolved at `070f3d0`:
+
+1. The eunuch now has a declared portrait, as does the king, and both files exist under `apps/web/public/assets/`.
+2. The story uses the palace threshold background on the door scene instead of the kitchen one.
+
+Still open:
+
 3. The schema has no field for citations, so sources live in this file and in two help answers.
+4. No Korean reader has reviewed the sources or the Korean names and terms in the story.
 
 ## antislop report (text only)
 
