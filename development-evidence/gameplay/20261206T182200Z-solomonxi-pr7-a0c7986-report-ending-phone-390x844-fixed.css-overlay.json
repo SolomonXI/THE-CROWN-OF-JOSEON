@@ -1,0 +1,19 @@
+{
+  "capturedAt": "2026-12-06T18:22:00Z",
+  "author": "SolomonXI",
+  "candidate": "Imtj13 PR #7 with A's uncommitted ending-action CSS fix overlaid for verification",
+  "storyHeadSha": "a0c79866b14765f478e7542dc2c88e2b01806ac1",
+  "viewport": { "width": 390, "height": 844, "deviceScaleFactor": 1 },
+  "route": "History-inspired fiction",
+  "typedTurns": [
+    "Your Majesty, I come to report.",
+    "Say you wrote the hour and who attended",
+    "Hand him the draft",
+    "Record what was said and done"
+  ],
+  "result": "The historical ending rendered with no page errors. The title-screen action measured 328.8 CSS pixels wide and its label occupied one line.",
+  "scope": "This image verifies the CSS fix in A's working tree over B's exact story head. It is not a screenshot of B's unmodified PR candidate.",
+  "artifacts": [
+    "20261206T182200Z-solomonxi-pr7-a0c7986-report-ending-phone-390x844-fixed.css-overlay.png"
+  ]
+}

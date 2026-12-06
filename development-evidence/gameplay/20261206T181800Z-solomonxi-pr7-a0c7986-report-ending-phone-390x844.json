@@ -1,0 +1,19 @@
+{
+  "capturedAt": "2026-12-06T18:18:00Z",
+  "author": "SolomonXI",
+  "candidate": "Imtj13 PR #7",
+  "headSha": "a0c79866b14765f478e7542dc2c88e2b01806ac1",
+  "viewport": { "width": 390, "height": 844, "deviceScaleFactor": 1 },
+  "route": "History-inspired fiction",
+  "typedTurns": [
+    "Your Majesty, I come to report.",
+    "Say you wrote the hour and who attended",
+    "Hand him the draft",
+    "Record what was said and done"
+  ],
+  "result": "The expected historical ending rendered and the browser recorded no page errors.",
+  "finding": "The ending action is visibly broken at phone width. Its label is placed in the first narrow column of the dialogue choice grid and wraps vertically.",
+  "artifacts": [
+    "20261206T181800Z-solomonxi-pr7-a0c7986-report-ending-phone-390x844.png"
+  ]
+}

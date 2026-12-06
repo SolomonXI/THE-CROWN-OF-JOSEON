@@ -616,7 +616,9 @@ textarea:focus-visible {
   font-size: 1.24rem;
 }
 .ending-actions .game-choice {
+  grid-template-columns: minmax(0, 1fr);
   width: min(500px, 100%);
+  text-align: center;
 }
 .game-version {
   position: absolute;

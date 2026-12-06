@@ -719,7 +719,7 @@ try {
     await storyInput.fill("Hand him the draft");
     await storyInput.press("Enter");
     await storyPage.getByText(/Bring the page here/).waitFor();
-    await storyInput.fill("Write everything");
+    await storyInput.fill("Record what was said and done");
     await storyInput.press("Enter");
     await storyPage
       .getByText(/You write it down and give the page to the archive/)
