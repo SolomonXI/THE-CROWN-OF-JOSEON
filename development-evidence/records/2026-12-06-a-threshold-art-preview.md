@@ -31,7 +31,7 @@ After adding the rendered-art assertions, I ran the checks again at application/
 - `npm run test:browser`: passed the technical story, responsive viewports, typed-only flow, 240-character input, journal, accessibility and storage-failure checks. The story-specific Yeonsangun check explicitly skipped because this branch does not contain B's episode JSON.
 - Both GitHub `Verify game` runs for `bc2a42e` and its GitGuardian check passed.
 
-This confirms the shared application and regression suite at `bc2a42e`. It does not validate B's Yeonsangun story, its new art wiring, or an integrated PR #7 head. Those checks remain pending on B's integration branch.
+This confirms the shared application and regression suite at `bc2a42e`. At that point, it did not validate B's Yeonsangun story or art wiring; the following section records the later exact-head integration checks.
 
 ## Exact story integration check
 
@@ -39,7 +39,9 @@ B reported that the browser test could send the final typed choice before the st
 
 I used an isolated preview with the API content loaded from B's `6fdc6bc` worktree and the current A application source at `6e47545b3b2927f61a51de51b625bcff1cbd4102`. I ran the unchanged browser flow three times; all passed in my environment, so I could not reproduce B's reported failure. To remove the stale-text wait regardless of timing, I changed the final transition wait to the unique next-node text, "Now the account of this audience has to be written". With that regression improvement and A's rendered background/portrait assertions, the complete historical browser flow passed again against B's exact story content. It reached the ending and verified the threshold backdrop, attendant-to-king portrait hand-off, 240-character composer, four saved decisions and no browser page errors.
 
-The difference between B's repeated failure and A's repeated pass is unresolved; this combined preview used A's newer application source, so it does not establish that B's older application base behaves identically. B still needs to rerun the updated browser check and capture the integrated candidate on their side. I have not marked PR #6 or PR #7 ready to merge.
+The initial discrepancy is now resolved by B's updated run: the browser check passed on their Mac after the unique-text wait was merged. I fetched the resulting PR #7 head `0a939df608e901e03c1135b1d6e90f4b6b233ca2`, then independently ran all checks from a detached checkout: 40/40 tests, typecheck, lint, format check, content validation, production build and the complete browser flow all passed. Hosted PR #7 checks also pass on that head. The application source directories are unchanged between B's merged candidate and A's reviewed UI; the only source-tree difference is an added shared test file.
+
+B's evidence commit contains two screenshots from after the typed hand-off. The images show the king and inner room, not the threshold opening. B's evidence note says this correctly, but the manifest scene and `why` labels still describe them as threshold-art captures. I inspected both images and asked B to correct those labels in my changes-requested review on exact head `0a939df`. The Korean-reader confirmation is still pending and remains explicitly unverified in the source note. I have not recorded readiness on PR #7.
 
 I also captured and visually checked two A-side frames using the same isolated combination: the frontend from A's feature branch and the API story from B's exact `6fdc6bc` worktree. The manifests record both revisions and the preview setup:
 
@@ -48,9 +50,8 @@ I also captured and visually checked two A-side frames using the same isolated c
 
 These are A-side preview captures of the combined branch contents. They are not B's own captures, and the manifests do not imply that either PR has been merged to `main`.
 
-## Remaining visual/history checks
+## Remaining evidence/history checks
 
-- Review the portrait scale and framing with B on phone and 844x390 landscape.
-- Check that the story uses the threshold art only where it fits the scene, then transitions to any later setting deliberately.
-- Keep the source note's Korean translation limitation visible until a Korean reader verifies the cited wording.
-- Add a Korean-reader review and fresh exact-head evidence before readiness.
+- B to relabel its post-handoff capture manifests so they describe the actual king/inner-room frame.
+- Keep the source note's Korean translation limitation visible until a Korean reader verifies the cited wording; I did not verify the Korean text.
+- After the metadata correction, review the updated exact PR #7 head and readiness state again.
