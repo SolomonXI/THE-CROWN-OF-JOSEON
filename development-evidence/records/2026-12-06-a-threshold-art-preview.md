@@ -52,6 +52,10 @@ These are A-side preview captures of the combined branch contents. They are not 
 
 ## Remaining evidence/history checks
 
-- B to relabel its post-handoff capture manifests so they describe the actual king/inner-room frame.
+- B to rename the post-handoff PNG and JSON capture paths, which still say `threshold-art`, so the filenames match the king/inner-room images.
 - Keep the source note's Korean translation limitation visible until a Korean reader verifies the cited wording; I did not verify the Korean text.
 - After the metadata correction, review the updated exact PR #7 head and readiness state again.
+
+## Follow-up verification on A's exact PR #6 head
+
+At `93fa8eb104c3fc27018a7a01703d6d5e9e9db664`, I reran `npm test`, `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run validate:content`, `npm run build`, and `npm run test:browser`. The unit and API suites passed 38/38 tests, and the type, lint, formatting, content, and production build checks passed. The browser run passed the typed-only flow, storage-failure recovery, saved recap, reduced-motion and pause checks, portrait hand-off, and responsive checks at seven viewport sizes. Its Yeonsangun-specific check explicitly skipped because PR #6 does not include B's episode JSON; that story-specific coverage was separately run against B's exact PR #7 content head in the earlier integration check above.
