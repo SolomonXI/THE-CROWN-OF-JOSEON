@@ -20,6 +20,7 @@ I checked that evidence capture preserves failed attempts instead of leaving no 
 - `npm run test:browser`: the technical/responsive flow passed. The separate Yeonsangun story flow was skipped because this A checkout does not include B's episode file.
 - I served a plain directory listing instead of the game at `http://127.0.0.1:5299/`. Capture exited with code 1 after the `.game-shell` timeout, wrote a failure manifest and diagnostic PNG, and recorded `failedAt: opening the local preview`.
 - I then captured a successful 390×844 phone run from A's local preview after typing `Record what was said and done`. The screen visibly shows the submitted player text and the deterministic clarification, with the 0/240 counter. I labelled it as a clarification case rather than an authored story advance: `../gameplay/20261206T201420Z-solomonxi-typed-chat-clarification-current-preview-390x844.png` and its manifest.
+- After pushing the code at `5d0d223`, I repeated that capture from the same local preview with a clean working tree. Its manifest records the exact `5d0d2234447cdde43d1280a881241c815676f0ca` revision and `result: success`: `../gameplay/20261206T201800Z-solomonxi-post-commit-typed-clarification-at-390x844-390x844.png` and its manifest.
 
 ## Result and limit
 
