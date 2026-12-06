@@ -15,8 +15,12 @@ if (!episodes.length) throw new Error("No story episodes are available.");
 episodes.forEach(validateEpisodeGraph);
 mkdirSync("data", { recursive: true });
 const store = new SessionStore("data/sessions.sqlite");
-const server = createApp(store, episodes).listen(3001, "127.0.0.1", () =>
-  console.log("Conversation API: http://127.0.0.1:3001/api/episodes"),
+const port = Number(process.env.PORT ?? 3001);
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error("PORT must be an integer between 1 and 65535.");
+}
+const server = createApp(store, episodes).listen(port, "127.0.0.1", () =>
+  console.log(`Conversation API: http://127.0.0.1:${port}/api/episodes`),
 );
 for (const signal of ["SIGINT", "SIGTERM"] as const)
   process.on(signal, () =>
