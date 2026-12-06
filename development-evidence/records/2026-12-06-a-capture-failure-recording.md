@@ -22,6 +22,7 @@ I checked that evidence capture preserves failed attempts instead of leaving no 
 - I also pointed Playwright at an empty browser-install directory. Chromium launch failed, the command exited with code 1, and it still wrote a failure manifest with `failedAt: launching Chromium`. There was no screenshot in this case because no browser process could start.
 - I then captured a successful 390×844 phone run from A's local preview after typing `Record what was said and done`. The screen visibly shows the submitted player text and the deterministic clarification, with the 0/240 counter. I labelled it as a clarification case rather than an authored story advance: `../gameplay/20261206T201420Z-solomonxi-typed-chat-clarification-current-preview-390x844.png` and its manifest.
 - After pushing the code at `5d0d223`, I repeated that capture from the same local preview with a clean working tree. Its manifest records the exact `5d0d2234447cdde43d1280a881241c815676f0ca` revision and `result: success`: `../gameplay/20261206T201800Z-solomonxi-post-commit-typed-clarification-at-390x844-390x844.png` and its manifest.
+- After fixing the Chromium-launch gap at `85f1847`, I captured the same interaction again. The clean manifest records `85f184724dcff6839d9f60dee641197aeecfd94b`, and confirms that the live 390×844 conversation still works: `../gameplay/20261206T202104Z-solomonxi-launch-failure-fix-post-commit-phone-check-390x844.png` and its manifest.
 
 ## Result and limit
 
