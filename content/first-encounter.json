@@ -8,6 +8,10 @@
     "attendant": "Palace eunuch",
     "yeonsangun": "King Yeonsangun"
   },
+  "portraits": {
+    "attendant": "/assets/palace-eunuch-attendant-interpretive.webp",
+    "yeonsangun": "/assets/yeonsangun-king-interpretive.webp"
+  },
   "stats": {
     "favour": {
       "min": 0,
@@ -34,6 +38,9 @@
     {
       "id": "n01_door",
       "speaker": "attendant",
+      "presentation": {
+        "backgroundImage": "/assets/yeonsangun-threshold.webp"
+      },
       "text": "Wait. Before the door opens, look at what hangs on my chest. It tells me to guard my mouth, and His Majesty means it. You are the new recorder. What will you do in there?",
       "choices": [
         {
