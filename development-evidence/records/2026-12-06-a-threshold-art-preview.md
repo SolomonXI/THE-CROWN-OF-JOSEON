@@ -1,0 +1,29 @@
+# Threshold art candidate and combined preview
+
+I prepared an original threshold environment and two interpretive character portraits for the Yeonsangun story. The environment follows the threshold direction already chosen in issue #8. The portraits are illustrative game art, not claims of exact historical appearance. The eunuch attendant is an invented character, and Yeonsangun's portrait is a fictionalised interpretation.
+
+## Candidate assets
+
+- `/assets/yeonsangun-threshold.webp`: open palace doors frame the audience hall and courtyard; the lower area stays dark enough for the game's dialogue panel.
+- `/assets/palace-eunuch-attendant-interpretive.webp`: invented attendant portrait with transparent background.
+- `/assets/yeonsangun-king-interpretive.webp`: interpretive portrait of Yeonsangun with transparent background.
+
+All three files were generated with OpenAI image generation on 2026-12-06 and converted from the generated PNGs to WebP at quality 87. The character portraits preserve alpha transparency. The source prompts specified no text, interface, logos, or historical-likeness claim. The repository files are the recovery copies; the generated source PNGs remain on A's machine.
+
+## Preview and checks
+
+I started the web and API services on local ports 5175 and 3101. For this temporary preview only, I copied the exact story content from B's PR #7 head `81dc1eb55e309a14541657d57beb9380935bff27` into an uncommitted local file, added the three candidate asset paths, and removed that temporary file after review. The PR story itself was not changed by this candidate.
+
+- `npm run test:browser` passed the Yeonsangun hand-off, typed historical ending, recap, phone/landscape geometry, portrait loading, and no-browser-error checks with the temporary story and candidate art.
+- `npm test` passed 38/38. `npm run validate:content` passed for both routes. The first format check flagged only the temporary story copy; I formatted that local preview file and reran `npm run format:check` successfully. Lint passed.
+- The engine reported 44 states and 44 transitions for the historical route, and 49 states and 50 transitions for the dramatic route.
+- I captured and inspected the phone opening and short-landscape speaker hand-off. The screenshots and manifests are in `development-evidence/gameplay/` with the `20261206T224244Z` and `20261206T224245Z` prefixes.
+
+These are preview results on A's code head `dc79fbcb21e7065d566e527c2becf8de4c8bdd74` with temporary, uncommitted story and art files. They do not establish that PR #7 contains or has tested these assets. B still needs to merge the asset commit into PR #7, wire the paths into the authored story, and capture the resulting exact combined head. I have not marked either PR ready to merge.
+
+## Remaining visual/history checks
+
+- Review the portrait scale and framing with B on phone and 844x390 landscape.
+- Check that the story uses the threshold art only where it fits the scene, then transitions to any later setting deliberately.
+- Keep the source note's Korean translation limitation visible until a Korean reader verifies the cited wording.
+- Add a Korean-reader review and fresh exact-head evidence before readiness.
