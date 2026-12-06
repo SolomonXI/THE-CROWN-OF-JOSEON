@@ -996,6 +996,38 @@ textarea:focus-visible {
 }
 
 @media (max-height: 600px) and (orientation: landscape) {
+  .game-shell.is-playing .game-hud {
+    top: 0.65rem;
+    right: 1.1rem;
+    left: 1.1rem;
+    min-height: 44px;
+    gap: 0.75rem;
+  }
+  .game-shell.is-playing .chapter-mark {
+    min-width: 0;
+    gap: 0.45rem;
+  }
+  .game-shell.is-playing .chapter-mark .game-seal {
+    width: 32px;
+    height: 32px;
+  }
+  .game-shell.is-playing .chapter-mark strong {
+    font-size: 0.82rem;
+  }
+  .game-shell.is-playing .dialogue-scene {
+    top: 4.4rem;
+    right: 1rem;
+    bottom: 0.75rem;
+    left: 1rem;
+    max-height: calc(100dvh - 5.35rem);
+    min-height: 0;
+    padding: 0.85rem 1.25rem;
+    overflow-y: auto;
+  }
+  .game-shell.is-playing .chat-transcript {
+    max-height: min(24vh, 150px);
+    min-height: 80px;
+  }
   .game-shell.is-title {
     height: auto;
     min-height: max(100svh, 100dvh);
