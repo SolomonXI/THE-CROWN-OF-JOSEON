@@ -267,6 +267,26 @@ try {
     messagesBeforeComposition,
     "Confirming an IME composition must not advance the story.",
   );
+  await input.evaluate((element) => {
+    element.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        isComposing: false,
+        keyCode: 229,
+      }),
+    );
+  });
+  assert.equal(
+    await input.inputValue(),
+    "왕에게 고하겠습니다",
+    "Legacy IME Enter events must also keep the message in the composer.",
+  );
+  assert.equal(
+    await page.locator(".chat-line").count(),
+    messagesBeforeComposition,
+    "A legacy IME confirmation must not advance the story.",
+  );
 
   await input.fill("Can you help me understand?");
   await input.press("Enter");
