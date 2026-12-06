@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-06T17:51:17.212Z",
+  "author": "Imtj13",
+  "scene": "b-setup-desktop-title",
+  "why": "Checks the title screen and route controls at PR #7 head ee7c8a7 (Developer B's Mac, macOS 13: Google Chrome via a local Playwright channel helper; the helper answers only /favicon.ico with an empty 204 because the app has no icon)",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "ee7c8a74a9b96650e0169ec8b9a05064ce89ecdb",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T175112Z-imtj13-b-setup-desktop-title-1440x900.png"
+}

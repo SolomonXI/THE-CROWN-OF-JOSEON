@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-06T17:51:29.226Z",
+  "author": "Imtj13",
+  "scene": "b-setup-short-landscape-play",
+  "why": "Checks the play screen fits a short landscape phone viewport at PR #7 head ee7c8a7 (Developer B's Mac, macOS 13: Google Chrome via a local Playwright channel helper; the helper answers only /favicon.ico with an empty 204 because the app has no icon)",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "ee7c8a74a9b96650e0169ec8b9a05064ce89ecdb",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261206T175124Z-imtj13-b-setup-short-landscape-play-844x390.png"
+}
