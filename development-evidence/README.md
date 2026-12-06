@@ -70,3 +70,6 @@ After capture, review the image and manifest, then commit and push both together
 - `records/2026-12-06-a-review-b-setting-pr9-234d916.md` records the exact PR #9 base/scope mismatch and the requested correction.
 - `records/2026-12-06-a-live-hud-announcement.md` records the failing accessibility regression, the polite HUD announcement fix and the full passing retest.
 - The earlier labelled Playwright captures remain in the history. Their manifests identify the exact code revision and whether it had uncommitted changes.
+- `gameplay/20261206T210835Z-solomonxi-yeonsangun-report-alias-phone-390x844.png` verifies the report-intent alias on B's exact PR #7 head `81dc1eb`; the paired `...landscape-844x390.png` retains the missed-player-bubble failure at that same viewport.
+- `gameplay/20261206T211359Z-solomonxi-landscape-exchange-visible-after-fix-844x390.png` and `...phone-exchange-after-landscape-fix-390x844.png` show the latest player message and character reply after A's fix at `00482cd` on the technical fixture.
+- `records/2026-12-06-a-landscape-player-message-visibility.md` records the exact-head reproduction, fix, viewport checks and the separate missing Yeonsangun portrait blocker in the combined review candidate.
