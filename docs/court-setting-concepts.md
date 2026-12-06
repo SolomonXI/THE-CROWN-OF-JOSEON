@@ -53,7 +53,7 @@ SolomonXI accepted Concept 1, the palace threshold, for the first art pass.
 
 - **Where it lives:** the threshold is the opening node inside `content/first-encounter.json`, not a separate episode. That keeps one conversation, one set of state changes and one saved recap. It would become its own episode only if we later want the threshold encounter as a selectable chapter.
 - **How it is wired:** the node sets `presentation.backgroundImage` to a local `/assets/` path. The episode-level image stays as the fallback for nodes that do not set one. The contract is in PR #6.
-- **Status:** the image does not exist yet, so nothing is wired. Portraits for the king and attendant are also missing, and the PR #6 preflight now fails validate:content until they exist.
+- **Status:** the threshold backdrop and the attendant and king portraits exist and are wired on the opening node in PR #7. The backdrop still reads closer to a storeroom than a palace gate, and SolomonXI is asked to confirm whether that is acceptable for the first pass.
 
 ## Historical-detail limitation
 
