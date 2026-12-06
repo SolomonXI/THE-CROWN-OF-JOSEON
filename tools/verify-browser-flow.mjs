@@ -634,7 +634,7 @@ try {
           speaker: "Attendant",
           portrait: "/assets/kitchen-matron.webp",
           text: "Will you bring the ledger?",
-          stats: { favour: 5 },
+          stats: { favour: 5, house_regard: 7 },
           memories: [],
           choices: [],
         },
@@ -659,6 +659,13 @@ try {
     .click();
   await resumedDialog.waitFor({ state: "hidden" });
   await resumePage.locator(".dialogue-scene").waitFor();
+  assert.equal(
+    await resumePage.locator(".stat-value").count(),
+    2,
+    "The HUD must render every stat supplied by the active episode.",
+  );
+  await resumePage.locator('[aria-label="favour: 5"]').waitFor();
+  await resumePage.locator('[aria-label="house_regard: 7"]').waitFor();
   await resumePage.waitForFunction(
     () => document.activeElement?.id === "player-phrase",
   );
@@ -867,7 +874,7 @@ try {
     );
   }
   console.log(
-    "PASS: latest speaker/reply fit at 360x640, 390x844, 375x667, 768x1024, 844x390 and 1440x900; non-colliding short-landscape title at 390/560/600px; typed-only flow; 240-character composer; 44px phone/tablet controls; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
+    "PASS: latest speaker/reply fit at 360x640, 390x844, 375x667, 768x1024, 844x390 and 1440x900; non-colliding short-landscape title at 390/560/600px; typed-only flow; 240-character composer; 44px phone/tablet controls; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
   );
   await context.close();
 } finally {

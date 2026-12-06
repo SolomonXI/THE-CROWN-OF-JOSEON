@@ -21,7 +21,7 @@ This checklist translates the supplied assignment brief and marking rubric into 
 - [ ] Immersion is treated as a core design goal: each character has a recognisable voice, motives, knowledge and emotional register; conversations have varied pacing and consequences; changes between a character, another character and a group are clearly staged; ambient sound and scene cues support the moment rather than making the experience feel like a generic bot.
 - [ ] Historical events, dates and framing are fact-checked against cited academic or institutional sources. The historically documented and dramatic routes must clearly distinguish fact from invention.
 - [ ] Negation, ambiguity, short help wording and paraphrases never commit an unintended action. A's current tests cover the regressions from B's review; B must re-review the exact new commit.
-- [ ] The HUD reflects the episode's actual character stats, not a hard-coded stat name.
+- [x] The HUD reflects episode-provided character stats rather than a hard-coded stat name; the browser resume fixture checks two distinct stat keys.
 - [ ] Lost connection, stale revisions and missing/changed sessions preserve recoverable progress and give plain-language feedback.
 - [ ] PC and mobile both feel like intentional play experiences. The technical browser fixture now checks latest-speaker/reply fit at 360×640, 390×844, 768×1024 and 1440×900, as well as short phone and landscape sizes. Review the complete historical story at those sizes before closing this item.
 - [ ] Keyboard users can keep typing through turns, see focus, operate dialogs, close with Escape and return focus to the dialog trigger. Reduced-motion behaviour remains usable.
