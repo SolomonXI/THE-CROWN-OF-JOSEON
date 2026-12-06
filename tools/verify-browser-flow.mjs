@@ -656,14 +656,13 @@ try {
   });
   const resumePage = await resumeContext.newPage();
   await pinTechnicalEpisode(resumePage);
-  let resumeChecks = 0;
+  let resumeRetryRequested = false;
   await resumePage.addInitScript(() =>
     localStorage.setItem("joseon-game-session", "saved-for-resume"),
   );
   await resumePage.route("**/api/sessions/saved-for-resume", async (route) => {
     if (route.request().method() !== "GET") return route.continue();
-    resumeChecks += 1;
-    if (resumeChecks <= 2) {
+    if (!resumeRetryRequested) {
       return route.fulfill({
         status: 409,
         contentType: "application/json",
@@ -710,6 +709,7 @@ try {
     name: "Your last decision is still saved.",
   });
   await resumedDialog.waitFor();
+  resumeRetryRequested = true;
   await resumePage
     .getByRole("button", { name: "Resume my saved journey" })
     .click();
