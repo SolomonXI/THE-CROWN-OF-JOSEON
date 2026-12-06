@@ -243,12 +243,30 @@ export function validateEpisode(input: unknown): Episode {
   const choiceAliases = new Set<string>();
   for (const n of nodes) {
     object(n);
-    keys(n, ["id", "speaker", "text", "choices", "ending", "routes"]);
+    keys(n, [
+      "id",
+      "speaker",
+      "text",
+      "choices",
+      "ending",
+      "routes",
+      "presentation",
+    ]);
     id(n.id);
     if (ids.has(n.id)) bad("Duplicate node");
     ids.add(n.id);
     if (!own(e.speakers, id(n.speaker))) bad("Unknown speaker");
     text(n.text);
+    if (own(n, "presentation")) {
+      const presentation = object(n.presentation);
+      keys(presentation, ["backgroundImage"]);
+      if (
+        own(presentation, "backgroundImage") &&
+        !isLocalAssetPath(presentation.backgroundImage)
+      ) {
+        bad("Invalid node background path");
+      }
+    }
     if (own(n, "ending")) {
       id(n.ending);
       if (own(n, "choices")) bad("Ending has choices");
@@ -358,6 +376,8 @@ export function initialState(e: Episode, route: Route): StoryState {
 }
 export function view(e: Episode, s: StoryState): SceneView {
   const n = node(e, s);
+  const backgroundImage =
+    n.presentation?.backgroundImage ?? e.presentation?.backgroundImage;
   return {
     route: s.route,
     revision: s.revision,
@@ -365,9 +385,7 @@ export function view(e: Episode, s: StoryState): SceneView {
     speakerId: n.speaker,
     speaker: e.speakers[n.speaker]!,
     ...(e.portraits?.[n.speaker] ? { portrait: e.portraits[n.speaker] } : {}),
-    ...(e.presentation?.backgroundImage
-      ? { backgroundImage: e.presentation.backgroundImage }
-      : {}),
+    ...(backgroundImage ? { backgroundImage } : {}),
     text: n.text,
     ...(n.ending ? { ending: n.ending } : {}),
     stats: { ...s.stats },

@@ -1,0 +1,40 @@
+{
+  "capturedAt": "2026-12-06T19:22:00Z",
+  "author": "SolomonXI",
+  "candidate": "Imtj13 PR #7",
+  "headSha": "f953748b445238bdb83a0d4f2e271a93c9578e18",
+  "route": "History-inspired fiction",
+  "typedTurns": [
+    "Your Majesty, I come to report.",
+    "Say you wrote the hour and who attended",
+    "Hand him the draft",
+    "Record what was said and done"
+  ],
+  "phoneViewport": { "width": 390, "height": 844, "deviceScaleFactor": 1 },
+  "unmodifiedCandidate": {
+    "ending": "archive ending rendered",
+    "savedDecisions": 4,
+    "endingActionWidthCssPixels": 328.8125,
+    "endingActionTextLines": 5,
+    "pageErrors": [],
+    "screenshots": [
+      "20261206T192200Z-solomonxi-pr7-f953748-report-ending-phone-390x844.png",
+      "20261206T192200Z-solomonxi-pr7-f953748-decision-record-phone-390x844.png"
+    ]
+  },
+  "withAUiFix": {
+    "cssCommit": "a73185d8dea5a8819052e49406a6aee6083c78c8",
+    "phone": { "width": 328.8125, "textLines": 1 },
+    "shortLandscape": { "width": 500, "textLines": 1, "viewport": "844x390" },
+    "desktop": { "width": 500, "textLines": 1, "viewport": "1440x900" },
+    "savedDecisions": 4,
+    "pageErrors": [],
+    "screenshots": [
+      "20261206T192300Z-solomonxi-pr7-f953748-ending-phone-390x844-fixed.css-overlay.png",
+      "20261206T192300Z-solomonxi-pr7-f953748-decision-record-phone-390x844-fixed.css-overlay.png",
+      "20261206T192630Z-solomonxi-pr7-f953748-ending-short-landscape-844x390-fixed.css-overlay.png",
+      "20261206T192630Z-solomonxi-pr7-f953748-ending-desktop-1440x900-fixed.css-overlay.png"
+    ]
+  },
+  "note": "The fixed screenshots show A's committed CSS overlaid on B's exact story head. They are a combined-code verification, not screenshots of B's unmodified PR."
+}

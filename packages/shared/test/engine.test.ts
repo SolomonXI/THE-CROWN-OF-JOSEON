@@ -68,6 +68,46 @@ describe("authored engine", () => {
       ).toThrow();
     }
   });
+  it("lets a scene override its episode backdrop with local artwork", () => {
+    const episodeBackdrop = "/assets/palace-kitchen.webp";
+    const sceneBackdrop = "/assets/palace-threshold.webp";
+    const base = fixture();
+    const source = {
+      ...base,
+      presentation: { backgroundImage: episodeBackdrop },
+      nodes: base.nodes.map((node, index) =>
+        index === 0
+          ? { ...node, presentation: { backgroundImage: sceneBackdrop } }
+          : node,
+      ),
+    };
+
+    const e = validateEpisode(source);
+    const start = initialState(e, "historical");
+    expect(view(e, start)).toHaveProperty("backgroundImage", sceneBackdrop);
+
+    const afterLeavingThreshold = turn(e, start, { text: "bring it" });
+    expect(afterLeavingThreshold.scene).toHaveProperty(
+      "backgroundImage",
+      episodeBackdrop,
+    );
+
+    for (const invalid of [
+      "https://example.com/scene.webp",
+      "/assets/../../private.png",
+      "/assets/scene.svg",
+    ]) {
+      const invalidSource = {
+        ...fixture(),
+        nodes: fixture().nodes.map((node, index) =>
+          index === 0
+            ? { ...node, presentation: { backgroundImage: invalid } }
+            : node,
+        ),
+      };
+      expect(() => validateEpisode(invalidSource)).toThrow();
+    }
+  });
   it("applies ordered effects, clamps and exposes all reachable endings", () => {
     const e = validateEpisode(fixture());
     const a = turn(e, initialState(e, "historical"), { text: "BRING IT!" });
