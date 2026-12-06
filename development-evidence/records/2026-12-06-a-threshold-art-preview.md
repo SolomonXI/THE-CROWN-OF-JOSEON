@@ -22,6 +22,17 @@ I started the web and API services on local ports 5175 and 3101. For this tempor
 
 These are preview results on A's code head `dc79fbcb21e7065d566e527c2becf8de4c8bdd74` with temporary, uncommitted story and art files. They do not establish that PR #7 contains or has tested these assets. B still needs to merge the asset commit into PR #7, wire the paths into the authored story, and capture the resulting exact combined head. I have not marked either PR ready to merge.
 
+## Shared-branch regression verification
+
+After adding the rendered-art assertions, I ran the checks again at application/test head `bc2a42e589400d0e3b9f94467bf4a4f5f64438cf` on A's shared feature branch:
+
+- `npm test`: 38/38 passed.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run validate:content`, and `npm run build`: passed.
+- `npm run test:browser`: passed the technical story, responsive viewports, typed-only flow, 240-character input, journal, accessibility and storage-failure checks. The story-specific Yeonsangun check explicitly skipped because this branch does not contain B's episode JSON.
+- Both GitHub `Verify game` runs for `bc2a42e` and its GitGuardian check passed.
+
+This confirms the shared application and regression suite at `bc2a42e`. It does not validate B's Yeonsangun story, its new art wiring, or an integrated PR #7 head. Those checks remain pending on B's integration branch.
+
 ## Remaining visual/history checks
 
 - Review the portrait scale and framing with B on phone and 844x390 landscape.
