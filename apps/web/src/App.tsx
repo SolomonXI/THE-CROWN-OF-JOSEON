@@ -5,6 +5,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  CSSProperties,
   FormEvent,
   RefObject,
   useCallback,
@@ -21,6 +22,7 @@ type Scene = {
   speakerId: string;
   speaker: string;
   portrait?: string;
+  backgroundImage?: string;
   text: string;
   ending?: string;
   stats: Record<string, number>;
@@ -421,6 +423,13 @@ function App() {
     <MotionConfig reducedMotion="user">
       <main
         className={`game-shell ${session ? "is-playing" : "is-title"} ${paused ? "is-paused" : ""}`}
+        style={
+          session?.scene.backgroundImage
+            ? ({
+                "--scene-background-image": `url("${session.scene.backgroundImage}")`,
+              } as CSSProperties)
+            : undefined
+        }
       >
         <div className="world-scene" aria-hidden="true" />
         <div className="world-shade" aria-hidden="true" />

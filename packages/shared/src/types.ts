@@ -34,6 +34,7 @@ export interface Episode {
   startNodeId: string;
   speakers: Record<string, string>;
   portraits?: Record<string, string>;
+  presentation?: { backgroundImage?: string };
   stats: Record<string, { min: number; max: number; initial: number }>;
   flags: string[];
   help: Record<string, string>;
@@ -54,6 +55,7 @@ export interface SceneView {
   speakerId: string;
   speaker: string;
   portrait?: string;
+  backgroundImage?: string;
   text: string;
   ending?: string;
   stats: Record<string, number>;

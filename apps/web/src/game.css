@@ -58,7 +58,10 @@ textarea:focus-visible {
 }
 .world-scene {
   z-index: -2;
-  background-image: url("/assets/palace-kitchen.webp");
+  background-image: var(
+    --scene-background-image,
+    url("/assets/palace-kitchen.webp")
+  );
   background-position: center 43%;
   background-size: cover;
   transform: scale(1.015);

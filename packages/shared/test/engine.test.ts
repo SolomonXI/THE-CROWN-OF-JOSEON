@@ -39,6 +39,35 @@ describe("authored engine", () => {
       expect(() => validateEpisode({ ...fixture(), portraits })).toThrow();
     }
   });
+  it("validates an optional local scene backdrop and exposes it to the renderer", () => {
+    const backgroundImage = "/assets/palace-threshold.webp";
+    const e = validateEpisode({
+      ...fixture(),
+      presentation: { backgroundImage },
+    });
+    expect(view(e, initialState(e, "historical"))).toHaveProperty(
+      "backgroundImage",
+      backgroundImage,
+    );
+
+    const withoutBackdrop = validateEpisode(fixture());
+    expect(
+      view(withoutBackdrop, initialState(withoutBackdrop, "historical")),
+    ).not.toHaveProperty("backgroundImage");
+
+    for (const invalid of [
+      "https://example.com/scene.webp",
+      "/assets/../../private.png",
+      "/assets/scene.svg",
+    ]) {
+      expect(() =>
+        validateEpisode({
+          ...fixture(),
+          presentation: { backgroundImage: invalid },
+        }),
+      ).toThrow();
+    }
+  });
   it("applies ordered effects, clamps and exposes all reachable endings", () => {
     const e = validateEpisode(fixture());
     const a = turn(e, initialState(e, "historical"), { text: "BRING IT!" });

@@ -42,6 +42,11 @@ const integer = (v: unknown): number =>
 const array = (v: unknown, max = 1000): any[] =>
   Array.isArray(v) && v.length <= max ? v : bad("Invalid array");
 const own = (o: object, k: string) => Object.hasOwn(o, k);
+const isLocalAssetPath = (path: unknown): path is string =>
+  typeof path === "string" &&
+  path.length <= 240 &&
+  /^\/assets\/[A-Za-z0-9._/-]+\.(?:png|webp|jpe?g)$/i.test(path) &&
+  !path.includes("..");
 /** Expands common English negation contractions before punctuation is removed. */
 export const normalise = (v: string) =>
   v
@@ -179,6 +184,7 @@ export function validateEpisode(input: unknown): Episode {
     "startNodeId",
     "speakers",
     "portraits",
+    "presentation",
     "stats",
     "flags",
     "help",
@@ -196,14 +202,17 @@ export function validateEpisode(input: unknown): Episode {
   if (own(e, "portraits")) {
     for (const [speakerId, path] of Object.entries(object(e.portraits))) {
       if (!own(e.speakers, speakerId)) bad("Portrait for unknown speaker");
-      if (
-        typeof path !== "string" ||
-        path.length > 240 ||
-        !/^\/assets\/[A-Za-z0-9._/-]+\.(?:png|webp|jpe?g)$/i.test(path) ||
-        path.includes("..")
-      ) {
-        bad("Invalid portrait path");
-      }
+      if (!isLocalAssetPath(path)) bad("Invalid portrait path");
+    }
+  }
+  if (own(e, "presentation")) {
+    const presentation = object(e.presentation);
+    keys(presentation, ["backgroundImage"]);
+    if (
+      own(presentation, "backgroundImage") &&
+      !isLocalAssetPath(presentation.backgroundImage)
+    ) {
+      bad("Invalid scene background path");
     }
   }
   if (Object.keys(object(e.stats)).length > 12) bad("Stat count limit");
@@ -356,6 +365,9 @@ export function view(e: Episode, s: StoryState): SceneView {
     speakerId: n.speaker,
     speaker: e.speakers[n.speaker]!,
     ...(e.portraits?.[n.speaker] ? { portrait: e.portraits[n.speaker] } : {}),
+    ...(e.presentation?.backgroundImage
+      ? { backgroundImage: e.presentation.backgroundImage }
+      : {}),
     text: n.text,
     ...(n.ending ? { ending: n.ending } : {}),
     stats: { ...s.stats },

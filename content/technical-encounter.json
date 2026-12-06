@@ -11,6 +11,9 @@
     "attendant": "/assets/kitchen-matron.webp",
     "king": "/assets/joseon-king-interpretive.png"
   },
+  "presentation": {
+    "backgroundImage": "/assets/palace-kitchen.webp"
+  },
   "stats": {
     "favour": {
       "min": 0,
