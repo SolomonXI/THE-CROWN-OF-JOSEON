@@ -60,6 +60,30 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
             transcript.y + transcript.height + 1)),
     `The speaker label, latest player message, and character reply must remain visible in ${viewportName}: ${JSON.stringify({ speaker, transcript, latestPlayer, latestReply, scroll })}`,
   );
+  if (viewportName.includes("landscape")) {
+    const characterSprite = page.locator(".character-sprite");
+    const character =
+      (await characterSprite.count()) > 0
+        ? await characterSprite.boundingBox()
+        : null;
+    const hud = await page.locator(".game-hud").boundingBox();
+    const scene = await page.locator(".dialogue-scene").boundingBox();
+    const viewport = await page.evaluate(() => ({
+      width: window.innerWidth,
+      height: window.innerHeight,
+    }));
+    if (character) {
+      assert.ok(
+        hud &&
+          scene &&
+          character.x >= scene.x + scene.width - 1 &&
+          character.y >= hud.y + hud.height - 1 &&
+          character.x + character.width <= viewport.width &&
+          character.y + character.height <= viewport.height,
+        `The character must have a clear, uncropped stage beside the dialogue panel in ${viewportName}: ${JSON.stringify({ character, hud, scene, viewport })}`,
+      );
+    }
+  }
 }
 
 const browser = await chromium.launch({ headless: true });
@@ -94,6 +118,7 @@ try {
   const beginButton = page.getByRole("button", { name: "Begin journey" });
   for (const viewport of [
     { width: 844, height: 390 },
+    { width: 667, height: 375 },
     { width: 1024, height: 560 },
     { width: 1024, height: 600 },
   ]) {
@@ -272,6 +297,7 @@ try {
     { name: "short phone", width: 375, height: 667 },
     { name: "tablet", width: 768, height: 1024 },
     { name: "short landscape", width: 844, height: 390 },
+    { name: "narrow landscape", width: 667, height: 375 },
     { name: "desktop", width: 1440, height: 900 },
   ]) {
     await page.setViewportSize({
@@ -810,6 +836,7 @@ try {
       { name: "phone", width: 390, height: 844 },
       { name: "short phone", width: 375, height: 667 },
       { name: "short landscape", width: 844, height: 390 },
+      { name: "narrow landscape", width: 667, height: 375 },
     ]) {
       await storyPage.setViewportSize({
         width: viewport.width,
@@ -818,7 +845,7 @@ try {
       await assertSpeakerAndReplyFit(storyPage, viewport.name);
     }
     console.log(
-      "PASS: Yeonsangun speaker hand-off stays visible at phone, short-phone and short-landscape sizes.",
+      "PASS: Yeonsangun speaker hand-off stays visible at phone, short-phone, wide-landscape and narrow-landscape sizes.",
     );
     const storySprite = storyPage.locator(".character-sprite");
     assert.equal(
@@ -895,7 +922,7 @@ try {
     );
   }
   console.log(
-    "PASS: latest speaker/reply fit at 360x640, 390x844, 375x667, 768x1024, 844x390 and 1440x900; non-colliding short-landscape title at 390/560/600px; typed-only flow; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
+    "PASS: latest player/reply exchange fits at 360x640, 390x844, 375x667, 768x1024, 667x375, 844x390 and 1440x900; landscape portraits have an uncropped stage beside dialogue; short-landscape title clears at 390/560/600px; typed-only flow; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
   );
   await context.close();
 } finally {

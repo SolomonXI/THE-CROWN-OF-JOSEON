@@ -169,6 +169,19 @@ try {
       ),
     );
   });
+  // Let the entry motion finish so the saved frame shows the actual HUD and stage.
+  await page.waitForTimeout(400);
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  });
 
   if (errors.length) {
     throw new Error(
