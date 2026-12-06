@@ -1,0 +1,23 @@
+{
+  "result": "failure",
+  "capturedAt": "2026-12-06T20:20:15.232Z",
+  "author": "SolomonXI",
+  "scene": "browser-launch-failure-path-check",
+  "why": "Intentional missing-browser test confirming Chromium launch failures are recorded",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "55282e6a56082b81b9c9c1ee69b133b3d777ab24",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted project files",
+  "pendingEvidenceFiles": 0,
+  "failedAt": "launching Chromium",
+  "error": "browserType.launch: Executable doesn't exist at /tmp/tcoj-no-browser-install/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝",
+  "screenshot": null
+}

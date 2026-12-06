@@ -84,10 +84,12 @@ const manifestPath = path.join(evidenceDirectory, `${fileStem}.json`);
 
 await mkdir(evidenceDirectory, { recursive: true });
 
-const browser = await chromium.launch({ headless: true });
+let browser;
 let page;
-let captureStage = "creating browser context";
+let captureStage = "launching Chromium";
 try {
+  browser = await chromium.launch({ headless: true });
+  captureStage = "creating browser context";
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: 1,
@@ -250,7 +252,7 @@ try {
   }
   process.exitCode = 1;
 } finally {
-  await browser.close();
+  await browser?.close();
 }
 
 function parseOptions(args) {
