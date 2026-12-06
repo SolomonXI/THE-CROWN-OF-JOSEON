@@ -292,6 +292,19 @@ try {
   await input.press("Enter");
   await page.getByText(/Type what you want to say/).waitFor();
   assert.equal(await page.locator(".active-speaker").innerText(), "Attendant");
+  await input.fill("Your Majesty, I have come to report.");
+  await input.press("Enter");
+  await page.getByText(/I could not make out what you mean/).waitFor();
+  assert.equal(
+    await page.locator(".active-speaker").innerText(),
+    "Attendant",
+    "Unrecognised free text must ask for clarification without advancing the story.",
+  );
+  assert.equal(
+    await page.locator(".choice-list button").count(),
+    0,
+    "Clarification must keep the typed-only interaction and show no suggested replies.",
+  );
   await input.fill("I can bring the ledger");
   await input.press("Enter");
   await page.getByText("What can you show me?").waitFor();
@@ -994,7 +1007,7 @@ try {
     );
   }
   console.log(
-    "PASS: latest player/reply exchange fits at 360x640, 390x844, 375x667, 768x1024, 667x375, 844x390 and 1440x900; landscape portraits have an uncropped stage beside dialogue; short-landscape title clears at 390/560/600px; typed-only flow; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
+    "PASS: latest player/reply exchange fits at 360x640, 390x844, 375x667, 768x1024, 667x375, 844x390 and 1440x900; landscape portraits have an uncropped stage beside dialogue; short-landscape title clears at 390/560/600px; typed-only flow; unrecognised-text clarification; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
   );
   await context.close();
 
