@@ -7,6 +7,9 @@
     "narrator": "Narrator",
     "supervisor": "Senior court lady"
   },
+  "portraits": {
+    "supervisor": "/assets/kitchen-matron.webp"
+  },
   "stats": {
     "trust": {
       "min": 0,
