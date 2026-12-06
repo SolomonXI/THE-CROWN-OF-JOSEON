@@ -632,6 +632,89 @@ try {
     ),
     `The browser reported an unexpected runtime error: ${errors.join("; ")}`,
   );
+  const storyResponse = await fetch(new URL("/api/episodes", appUrl));
+  assert.equal(storyResponse.status, 200);
+  const availableEpisodes = await storyResponse.json();
+  if (availableEpisodes.some((episode) => episode.id === "first-encounter")) {
+    const storyContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const storyPage = await storyContext.newPage();
+    const storyErrors = [];
+    storyPage.on("pageerror", (error) => storyErrors.push(error.message));
+    await storyPage.goto(appUrl, { waitUntil: "networkidle" });
+    await storyPage
+      .getByRole("button", { name: /History-inspired fiction \(prototype\)/ })
+      .click();
+    await storyPage.getByRole("button", { name: "Begin journey" }).click();
+    await storyPage.locator(".dialogue-scene").waitFor();
+    assert.equal(
+      await storyPage.locator(".active-speaker").innerText(),
+      "Palace eunuch",
+      "The Yeonsangun story must begin with its authored attendant.",
+    );
+    assert.equal(
+      await storyPage.locator(".choice-list button").count(),
+      0,
+      "The Yeonsangun story must keep free-text input without suggested replies.",
+    );
+    const storyInput = storyPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    assert.equal(await storyInput.getAttribute("maxlength"), "240");
+    await storyInput.fill("Promise to hold your tongue");
+    await storyInput.press("Enter");
+    await storyPage
+      .getByText(/A new brush\. I can hear it from here/)
+      .waitFor();
+    assert.equal(
+      await storyPage.locator(".active-speaker").innerText(),
+      "King Yeonsangun",
+      "The authored line must hand the conversation from the eunuch to the king.",
+    );
+    assert.ok(
+      await storyPage.evaluate(() => {
+        const header = document
+          .querySelector(".speaker-line")
+          .getBoundingClientRect();
+        const transcript = document.querySelector(".chat-transcript");
+        const transcriptBox = transcript.getBoundingClientRect();
+        const latestReply = transcript
+          .querySelectorAll(".chat-line.from-character")
+          .item(1)
+          .getBoundingClientRect();
+        return (
+          transcriptBox.top >= header.bottom &&
+          latestReply.top >= transcriptBox.top &&
+          latestReply.bottom <= transcriptBox.bottom
+        );
+      }),
+      "The mobile speaker header and king's reply must remain separately visible.",
+    );
+    await storyPage
+      .getByRole("button", { name: "Open decision record, 1 decisions" })
+      .click();
+    await storyPage
+      .getByRole("dialog", { name: "What they remember" })
+      .getByText(/You told the eunuch you would hold your tongue/)
+      .waitFor();
+    assert.deepEqual(
+      storyErrors,
+      [],
+      "The Yeonsangun story must not produce browser runtime errors.",
+    );
+    await storyContext.close();
+    console.log(
+      "PASS: Yeonsangun free-text hand-off, 240-character input, mobile speaker/transcript geometry, and saved decision recap.",
+    );
+  } else {
+    console.log(
+      "SKIP: story-specific browser check; the current checkout does not include the first-encounter episode.",
+    );
+  }
   console.log(
     "PASS: non-colliding short-landscape title at 390/560/600px, typed-only mobile flow, 240-character composer, 44px phone/tablet controls, question/help clarification, content-authored portraits, character handoff, saved decision recap, save conflict recovery and cancel, keyboard-safe resume, in-flight draft retention, reduced-motion scene, gentle character idle, and pause interruption.",
   );

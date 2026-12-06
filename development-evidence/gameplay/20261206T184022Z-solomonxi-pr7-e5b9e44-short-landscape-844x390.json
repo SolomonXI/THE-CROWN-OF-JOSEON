@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-06T18:40:23.887Z",
+  "author": "SolomonXI",
+  "scene": "pr7-e5b9e44-short-landscape",
+  "why": "Checks the exact combined Yeonsangun story head on 844x390: HUD clears the speaker panel and typed story remains readable in short landscape.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Promise to hold your tongue",
+  "localPreview": "http://127.0.0.1:5174/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "e5b9e443e96eefd5f326a96e3dba8d5fc6e0d591",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted project files",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261206T184022Z-solomonxi-pr7-e5b9e44-short-landscape-844x390.png"
+}
