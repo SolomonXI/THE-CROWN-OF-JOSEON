@@ -26,6 +26,7 @@ export interface Node {
   choices?: Choice[];
   ending?: string;
   routes?: Route[];
+  presentation?: { backgroundImage?: string };
 }
 export interface Episode {
   schemaVersion: 1;

@@ -23,6 +23,10 @@ Vary the rhythm. A quiet observation, an interruption, a refusal, a question and
 - In a group exchange, keep turn order legible. Each voice is named; interruptions and reactions are represented as authored events, not a wall of unlabeled text.
 - Retain relevant decision memory so a returning character can refer to what the player actually did. Do not claim a character remembers an action that the engine did not commit.
 
+## Scene artwork contract
+
+An episode can provide a default local background image, and an individual story node can override that image for a location change within the same saved conversation. The node override lets the first audience begin at the palace threshold and move into the chamber without splitting the story or losing its decision recap. Artwork paths must resolve to local `/assets/` files; external URLs and traversal paths are rejected.
+
 ## Later audiovisual polish
 
 This work follows the functional text-first slice. Generated images may provide distinct character art. Start with restrained 2D idle and blink loops, glances or turns that respond to authored scene/speaker events, and a small number of environmental motions such as lantern flicker or drifting mist. Add richer movement only where it clarifies who is speaking, what changed or where attention should go; a 3D engine is not required.

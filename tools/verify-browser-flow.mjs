@@ -18,6 +18,12 @@ async function pinTechnicalEpisode(page) {
     );
     await route.fulfill({ response, json: [technical] });
   });
+  await page.route("**/api/sessions", async (route) => {
+    const response = await route.fetch();
+    const session = await response.json();
+    session.scene.backgroundImage = "/assets/joseon-king-interpretive.png";
+    await route.fulfill({ response, json: session });
+  });
 }
 
 const browser = await chromium.launch({ headless: true });
@@ -104,8 +110,8 @@ try {
       .evaluate((shell) =>
         shell.style.getPropertyValue("--scene-background-image"),
       ),
-    'url("/assets/palace-kitchen.webp")',
-    "The authored episode backdrop must reach the scene layer.",
+    'url("/assets/joseon-king-interpretive.png")',
+    "A scene-specific background must reach the rendered stage.",
   );
   await page.setViewportSize({ width: 844, height: 390 });
   const landscapeHud = await page.locator(".game-hud").boundingBox();
@@ -172,6 +178,15 @@ try {
   await input.fill("I can bring the ledger");
   await input.press("Enter");
   await page.getByText("What can you show me?").waitFor();
+  assert.equal(
+    await page
+      .locator(".game-shell")
+      .evaluate((shell) =>
+        shell.style.getPropertyValue("--scene-background-image"),
+      ),
+    'url("/assets/palace-kitchen.webp")',
+    "The next server-authored scene must replace the prior scene background.",
+  );
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(
     await page.locator(".active-speaker").innerText(),
