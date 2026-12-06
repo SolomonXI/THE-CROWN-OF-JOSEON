@@ -60,4 +60,6 @@ After capture, review the image and manifest, then commit and push both together
 - `gameplay/20261204T222435Z-solomonxi-prototype-disclosure-desktop-1440x900.png` shows the same prototype disclosure on the desktop title screen.
 - `gameplay/20261204T224233Z-solomonxi-character-idle-pause-motion-1440x900.webm` records the first idle-motion pass and preserves the desktop top-edge crop found during visual review. Its JSON manifest labels the problem and why the clip matters.
 - `gameplay/20261204T224352Z-solomonxi-character-idle-pause-motion-retest-1440x900.webm` records the corrected character scale, idle movement and pause interruption after retest. Its JSON manifest identifies the revised state.
+- `gameplay/20261206T180143Z-solomonxi-landscape-dialogue-after-hud-clearance-844x390-844x390.png` preserves a short-landscape diagnostic capture made while the CSS patch was still uncommitted; its manifest marks the application files as dirty.
+- `gameplay/20261206T180526Z-solomonxi-landscape-dialogue-hud-clearance-retest-844x390-844x390.png` shows the speaker panel clearing the HUD at 844×390 on code revision `ae40657`; its manifest records that the application files matched that revision.
 - The earlier labelled Playwright captures remain in the history. Their manifests identify the exact code revision and whether it had uncommitted changes.
