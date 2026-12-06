@@ -42,6 +42,39 @@ const SAVE_KEY = "joseon-game-session";
 const CHAT_KEY = "joseon-game-chat";
 const MESSAGE_LIMIT = 240;
 type ChatLine = { speaker: "player" | "character"; name: string; text: string };
+type StoredValue = { value: string | null; available: boolean };
+
+/** Reads browser storage without letting privacy settings interrupt the game. */
+function readStoredValue(key: string): StoredValue {
+  try {
+    return { value: localStorage.getItem(key), available: true };
+  } catch {
+    return { value: null, available: false };
+  }
+}
+
+/** Saves browser data when allowed, and reports quota or privacy failures. */
+function writeStoredValue(key: string, value: string): boolean {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Removes browser data without allowing a storage policy to break navigation. */
+function removeStoredValue(key: string): boolean {
+  try {
+    localStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const storageUnavailableMessage =
+  "This browser is blocking local storage. You can keep playing, but this device may not remember your journey if you leave or reload.";
 const routeNames: Record<Route, string> = {
   historical: "History-inspired fiction",
   drama: "Dramatic retelling",
@@ -163,6 +196,7 @@ function App() {
   const [showMemory, setShowMemory] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [storageWarning, setStorageWarning] = useState("");
   const [paused, setPaused] = useState(false);
   const [hasSave, setHasSave] = useState(false);
   const [checkingSave, setCheckingSave] = useState(true);
@@ -206,20 +240,23 @@ function App() {
 
   const restore = useCallback(
     async (options: { focusComposer?: boolean } = {}): Promise<boolean> => {
-      const id = localStorage.getItem(SAVE_KEY);
-      if (!id) {
+      const storedId = readStoredValue(SAVE_KEY);
+      if (!storedId.available) setStorageWarning(storageUnavailableMessage);
+      if (!storedId.value) {
         setCheckingSave(false);
         return false;
       }
+      const id = storedId.value;
       try {
         const saved = await request<Session>(`/api/sessions/${id}`);
         focusComposerAfterRestore.current = options.focusComposer === true;
         setSession(saved);
         setRoute(saved.scene.route);
-        const savedChat = localStorage.getItem(`${CHAT_KEY}:${id}`);
-        if (savedChat) {
+        const storedChat = readStoredValue(`${CHAT_KEY}:${id}`);
+        if (!storedChat.available) setStorageWarning(storageUnavailableMessage);
+        if (storedChat.value) {
           try {
-            setChat(JSON.parse(savedChat) as ChatLine[]);
+            setChat(JSON.parse(storedChat.value) as ChatLine[]);
           } catch {
             const firstLine = {
               speaker: "character" as const,
@@ -250,7 +287,7 @@ function App() {
           caught instanceof GameRequestError &&
           caught.code === "session_not_found"
         ) {
-          localStorage.removeItem(SAVE_KEY);
+          removeStoredValue(SAVE_KEY);
           setHasSave(false);
           restoreMessage =
             "This saved journey is no longer available. You can begin a new one.";
@@ -340,14 +377,16 @@ function App() {
     setChat([]);
     setShowMemory(false);
     try {
-      const previousId = localStorage.getItem(SAVE_KEY);
+      const previousSave = readStoredValue(SAVE_KEY);
+      if (!previousSave.available) setStorageWarning(storageUnavailableMessage);
+      const previousId = previousSave.value;
       const created = await request<Session>("/api/sessions", {
         method: "POST",
         body: JSON.stringify({ episodeId, route: newRoute }),
       });
       if (previousId && previousId !== created.id)
-        localStorage.removeItem(`${CHAT_KEY}:${previousId}`);
-      localStorage.setItem(SAVE_KEY, created.id);
+        removeStoredValue(`${CHAT_KEY}:${previousId}`);
+      const savedSession = writeStoredValue(SAVE_KEY, created.id);
       setSession(created);
       setRoute(newRoute);
       const firstLine: ChatLine = {
@@ -356,10 +395,13 @@ function App() {
         text: created.scene.text,
       };
       setChat([firstLine]);
-      localStorage.setItem(
+      const savedChat = writeStoredValue(
         `${CHAT_KEY}:${created.id}`,
         JSON.stringify([firstLine]),
       );
+      if (!savedSession || !savedChat)
+        setStorageWarning(storageUnavailableMessage);
+      else setStorageWarning("");
       setPaused(false);
       setHasSave(true);
     } catch (caught) {
@@ -401,11 +443,13 @@ function App() {
             : session.scene.speaker,
         text: result.reply,
       };
-      setChat((previous) => {
-        const next = [...previous, playerLine, replyLine];
-        localStorage.setItem(`${CHAT_KEY}:${session.id}`, JSON.stringify(next));
-        return next;
-      });
+      const next = [...chat, playerLine, replyLine];
+      setChat(next);
+      if (
+        !writeStoredValue(`${CHAT_KEY}:${session.id}`, JSON.stringify(next))
+      ) {
+        setStorageWarning(storageUnavailableMessage);
+      }
       return true;
     } catch (caught) {
       const message =
@@ -443,8 +487,8 @@ function App() {
   const backToTitle = () => {
     setPaused(false);
     setSession(null);
-    localStorage.removeItem(SAVE_KEY);
-    if (session) localStorage.removeItem(`${CHAT_KEY}:${session.id}`);
+    removeStoredValue(SAVE_KEY);
+    if (session) removeStoredValue(`${CHAT_KEY}:${session.id}`);
     setHasSave(false);
   };
 
@@ -658,6 +702,11 @@ function App() {
               <p className="route-note">
                 {routeNames[route]} · Choices are remembered as you play.
               </p>
+              {storageWarning && (
+                <p className="game-warning" role="status">
+                  {storageWarning}
+                </p>
+              )}
               {error && (
                 <p className="game-error" role="alert">
                   {error}
@@ -794,6 +843,11 @@ function App() {
                   {error && (
                     <p className="game-error" role="alert">
                       {error}
+                    </p>
+                  )}
+                  {storageWarning && (
+                    <p className="game-warning" role="status">
+                      {storageWarning}
                     </p>
                   )}
                 </>

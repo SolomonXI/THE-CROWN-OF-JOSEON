@@ -609,6 +609,11 @@ textarea:focus-visible {
   color: #ffb2a5;
   font-size: 0.78rem;
 }
+.game-warning {
+  margin: 0.6rem 0 0 2.4rem;
+  color: #f1c986;
+  font-size: 0.78rem;
+}
 .ending-title {
   margin: 0.6rem 0;
   color: #f1c986;
@@ -829,6 +834,7 @@ textarea:focus-visible {
     font-size: 0.87rem;
   }
   .game-error,
+  .game-warning,
   .decision-echo,
   .side-reply {
     margin-left: 0;

@@ -976,6 +976,42 @@ try {
     "PASS: latest player/reply exchange fits at 360x640, 390x844, 375x667, 768x1024, 667x375, 844x390 and 1440x900; landscape portraits have an uncropped stage beside dialogue; short-landscape title clears at 390/560/600px; typed-only flow; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
   );
   await context.close();
+
+  const storageContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  const storagePage = await storageContext.newPage();
+  await storagePage.addInitScript(() => {
+    Object.defineProperty(Storage.prototype, "setItem", {
+      configurable: true,
+      value() {
+        throw new DOMException(
+          "Storage is full or blocked.",
+          "QuotaExceededError",
+        );
+      },
+    });
+  });
+  await pinTechnicalEpisode(storagePage);
+  await storagePage.goto(appUrl, { waitUntil: "networkidle" });
+  await storagePage.getByRole("button", { name: "Begin journey" }).click();
+  await storagePage.locator(".dialogue-scene").waitFor();
+  await storagePage
+    .locator(".game-warning")
+    .getByText(/browser is blocking local storage/i)
+    .waitFor();
+  const storageInput = storagePage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await storageInput.fill("I will carry the book over");
+  await storageInput.press("Enter");
+  await storagePage.getByText("What can you show me?").waitFor();
+  await storagePage.getByText("I will carry the book over").waitFor();
+  await storageContext.close();
+  console.log(
+    "PASS: the game continues after browser storage rejects saves and explains that reload recovery is unavailable.",
+  );
 } finally {
   await browser.close();
 }
