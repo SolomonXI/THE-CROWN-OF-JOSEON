@@ -390,6 +390,7 @@ export function view(e: Episode, s: StoryState): SceneView {
   const backgroundImage =
     n.presentation?.backgroundImage ?? e.presentation?.backgroundImage;
   return {
+    episodeTitle: e.title,
     route: s.route,
     revision: s.revision,
     nodeId: s.nodeId,

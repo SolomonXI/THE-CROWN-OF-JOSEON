@@ -50,6 +50,7 @@ export interface StoryState {
   memories: string[];
 }
 export interface SceneView {
+  episodeTitle: string;
   route: Route;
   revision: number;
   nodeId: string;

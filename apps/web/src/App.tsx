@@ -16,6 +16,7 @@ import {
 
 type Route = "historical" | "drama";
 type Scene = {
+  episodeTitle: string;
   route: Route;
   revision: number;
   nodeId: string;
@@ -510,7 +511,7 @@ function App() {
             <div>
               <span className="hud-caption">CHAPTER 01</span>
               <strong>
-                {session ? "The First Audience" : "A Court Divided"}
+                {session ? session.scene.episodeTitle : "A Court Divided"}
               </strong>
             </div>
           </div>

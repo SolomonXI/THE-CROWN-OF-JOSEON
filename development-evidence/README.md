@@ -16,9 +16,9 @@ npm run dev
 
 The same project commands work in PowerShell on Windows after Node is installed. The `npm run evidence:install-browser` step installs Playwright's Chromium build for that machine; it is needed once per local environment.
 
-The preview is `http://127.0.0.1:5173/` on that computer. A localhost address belongs to the computer running the server. Developer A and Developer B can run it at the same time on their own computers; their localhost links do not collide or expose one machine to the other.
+The preview is `http://127.0.0.1:5173/` on that computer. A localhost address belongs to the computer running the server. Developer A and Developer B can run it at the same time on their own computers; their localhost links do not collide or expose one machine to the other. The API process does not watch its source files, so stop and restart `npm run dev` after changing API or shared-engine code before trusting browser results.
 
-With `npm run dev` still running, execute `npm run test:browser` in another terminal for the repeatable 360×640 browser check. It verifies the prototype route disclosure, typed-only input, character cap, mobile send target and horizontal fit, dialog focus, preservation of a newer draft while a reply is pending, and changed-story save retention. It also checks the scene's reduced-motion behaviour, character idle movement, and pause interruption on desktop. The test checks the Express health endpoint and should be run separately on each developer's machine.
+With `npm run dev` still running, execute `npm run test:browser` in another terminal for the responsive browser checks. It verifies the prototype route disclosure, typed-only input, character cap, episode-authored chapter title, dynamic HUD stats, mobile send target and horizontal fit, dialog focus, preservation of a newer draft while a reply is pending, and changed-story save retention. It also checks the scene's reduced-motion behaviour, character idle movement, and pause interruption on desktop. The test checks the Express health endpoint and should be run separately on each developer's machine.
 
 In a second terminal, capture a labelled title screen:
 

@@ -133,6 +133,11 @@ try {
   await page.getByRole("button", { name: "Begin journey" }).click();
   await page.locator(".dialogue-scene").waitFor();
   assert.equal(
+    await page.locator(".chapter-mark strong").innerText(),
+    "A fictional court encounter",
+    "The in-game chapter heading must use the active episode's authored title.",
+  );
+  assert.equal(
     await page
       .locator(".game-shell")
       .evaluate((shell) =>
@@ -627,6 +632,7 @@ try {
       body: JSON.stringify({
         id: "saved-for-resume",
         scene: {
+          episodeTitle: "A fictional court encounter",
           route: "historical",
           revision: 0,
           nodeId: "arrival",
@@ -874,7 +880,7 @@ try {
     );
   }
   console.log(
-    "PASS: latest speaker/reply fit at 360x640, 390x844, 375x667, 768x1024, 844x390 and 1440x900; non-colliding short-landscape title at 390/560/600px; typed-only flow; 240-character composer; 44px phone/tablet controls; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
+    "PASS: latest speaker/reply fit at 360x640, 390x844, 375x667, 768x1024, 844x390 and 1440x900; non-colliding short-landscape title at 390/560/600px; typed-only flow; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
   );
   await context.close();
 } finally {
