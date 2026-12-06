@@ -26,11 +26,14 @@ In a second terminal, capture a labelled title screen:
 npm run evidence:capture -- --author SolomonXI --name title-screen --why "Checks the opening composition and route controls on desktop" --width 1440 --height 900 --flow title
 ```
 
-Capture a mobile viewport or a playable scene by changing the size and flow. `--route drama` selects the dramatic route, and `--message "..."` types and sends a line before capture:
+Capture a mobile viewport or a playable scene by changing the size and flow. `--route drama` selects the dramatic route, and `--message "..."` types and sends a line before capture. Use a phrase authored for the episode selected by that branch:
 
 ```sh
-npm run evidence:capture -- --author Imtj13 --name mobile-first-reply --why "Checks typed dialogue, speaker handoff and touch layout" --width 390 --height 844 --flow play --route historical --message "I will bring the ledger"
+npm run evidence:capture -- --author SolomonXI --name mobile-technical-handoff --why "Checks typed dialogue, speaker handoff and touch layout in the technical encounter" --width 390 --height 844 --flow play --route historical --message "I can bring the ledger"
+npm run evidence:capture -- --author Imtj13 --name mobile-yeonsangun-handoff --why "Checks the eunuch-to-king handoff and touch layout in the Yeonsangun encounter" --width 390 --height 844 --flow play --route historical --message "Promise to hold your tongue"
 ```
+
+The technical encounter accepts `I can bring the ledger`. The Yeonsangun encounter does not: it accepts `Promise to hold your tongue` to hand the scene from the eunuch to the king.
 
 Each run writes a PNG and matching JSON manifest in `gameplay/`. The manifest records the reason for the capture, local address, viewport, selected route, Git revision and whether the working tree had uncommitted changes. Git state is sampled before the screenshot and manifest are created, so the capture does not make its own working-tree record appear dirty. Use the contributor's GitHub name in `--author`; the timestamp and author in the filename prevent simultaneous captures from overwriting one another.
 

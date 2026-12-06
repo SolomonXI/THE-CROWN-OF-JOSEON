@@ -98,6 +98,16 @@ try {
   );
   await page.getByRole("button", { name: "Begin journey" }).click();
   await page.locator(".dialogue-scene").waitFor();
+  await page.setViewportSize({ width: 844, height: 390 });
+  const landscapeHud = await page.locator(".game-hud").boundingBox();
+  const landscapeScene = await page.locator(".dialogue-scene").boundingBox();
+  assert.ok(
+    landscapeHud &&
+      landscapeScene &&
+      landscapeScene.y >= landscapeHud.y + landscapeHud.height,
+    "The conversation panel must clear the status HUD on a short landscape screen.",
+  );
+  await page.setViewportSize({ width: 360, height: 640 });
   assert.equal(
     await page.locator(".choice-list button").count(),
     0,
@@ -164,6 +174,19 @@ try {
     "/assets/joseon-king-interpretive.png",
     "The scene must replace the attendant art when the king takes the conversation.",
   );
+  await kingSprite.evaluate(async (image) => {
+    if (!image.complete) {
+      await new Promise((resolve, reject) => {
+        image.addEventListener("load", resolve, { once: true });
+        image.addEventListener(
+          "error",
+          () =>
+            reject(new Error("The interpretive king sprite failed to load.")),
+          { once: true },
+        );
+      });
+    }
+  });
   assert.ok(
     await kingSprite.evaluate(
       (image) => image.complete && image.naturalWidth > 0,
