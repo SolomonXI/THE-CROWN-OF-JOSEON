@@ -68,10 +68,19 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
         : null;
     const hud = await page.locator(".game-hud").boundingBox();
     const scene = await page.locator(".dialogue-scene").boundingBox();
+    const composer = await page.locator(".player-input-row").boundingBox();
     const viewport = await page.evaluate(() => ({
       width: window.innerWidth,
       height: window.innerHeight,
     }));
+    assert.ok(
+      scene &&
+        composer &&
+        composer.y >= scene.y - 1 &&
+        composer.y + composer.height <=
+          Math.min(viewport.height, scene.y + scene.height) + 1,
+      `The chat composer must remain visible below the exchange in ${viewportName}: ${JSON.stringify({ composer, scene, viewport })}`,
+    );
     if (character) {
       assert.ok(
         hud &&
