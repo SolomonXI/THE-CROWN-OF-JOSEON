@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T21:31:18.352Z",
+  "author": "SolomonXI",
+  "scene": "landscape-game-stage-composer-844x390",
+  "why": "After 00cfb12, checks the full typed exchange, visible composer and uncropped character stage at 844x390.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5176/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "6c05045d1f1a17ef6fa5093940b02065282f53ff",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T213116Z-solomonxi-landscape-game-stage-composer-844x390-844x390.png"
+}

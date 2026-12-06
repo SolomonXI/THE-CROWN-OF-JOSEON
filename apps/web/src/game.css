@@ -609,6 +609,11 @@ textarea:focus-visible {
   color: #ffb2a5;
   font-size: 0.78rem;
 }
+.game-warning {
+  margin: 0.6rem 0 0 2.4rem;
+  color: #f1c986;
+  font-size: 0.78rem;
+}
 .ending-title {
   margin: 0.6rem 0;
   color: #f1c986;
@@ -829,6 +834,7 @@ textarea:focus-visible {
     font-size: 0.87rem;
   }
   .game-error,
+  .game-warning,
   .decision-echo,
   .side-reply {
     margin-left: 0;
@@ -1001,6 +1007,12 @@ textarea:focus-visible {
 }
 
 @media (max-height: 600px) and (orientation: landscape) {
+  .game-shell.is-playing .character-sprite {
+    right: clamp(1rem, 2.5vw, 2rem);
+    bottom: 0.7rem;
+    height: min(68vh, 260px);
+    max-width: 28vw;
+  }
   .game-shell.is-playing .game-hud {
     top: 0.65rem;
     right: 1.1rem;
@@ -1021,17 +1033,37 @@ textarea:focus-visible {
   }
   .game-shell.is-playing .dialogue-scene {
     top: 4.4rem;
-    right: 1rem;
+    right: auto;
     bottom: 0.75rem;
     left: 1rem;
+    width: min(65vw, 720px);
     max-height: calc(100dvh - 5.35rem);
     min-height: 0;
-    padding: 0.85rem 1.25rem;
+    padding: 0.65rem 0.9rem 0.5rem;
     overflow-y: auto;
   }
   .game-shell.is-playing .chat-transcript {
-    max-height: min(24vh, 150px);
+    max-height: min(50vh, 190px);
     min-height: 80px;
+    gap: 0.45rem;
+  }
+  .game-shell.is-playing .chat-line {
+    padding: 0.35rem 0.55rem 0.4rem;
+  }
+  .game-shell.is-playing .chat-line p {
+    font-size: 0.9rem;
+    line-height: 1.3;
+  }
+  .game-shell.is-playing .speaker-context,
+  .game-shell.is-playing .speaker-line small {
+    white-space: nowrap;
+  }
+  .game-shell.is-playing .speaker-line small {
+    font-size: 0.54rem;
+  }
+  .game-shell.is-playing .player-input-row {
+    width: 100%;
+    margin: 0.35rem 0 0;
   }
   .game-shell.is-title {
     height: auto;

@@ -1,0 +1,23 @@
+{
+  "result": "failure",
+  "capturedAt": "2026-12-06T21:53:04.250Z",
+  "author": "SolomonXI",
+  "scene": "King Yeonsangun has no portrait mapping",
+  "why": "Preserves the current combined PR #7 failure after the story hands off from the attendant to the king at 667x375.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:3022/",
+  "viewport": {
+    "width": 667,
+    "height": 375,
+    "mobileEmulation": false
+  },
+  "codeRevision": "9f8490989bcf3248befe8c95eff89f5517887e2c",
+  "workingTree": "has uncommitted changes (the temporary node_modules symlink and this new diagnostic capture)",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "browserErrors": [],
+  "failure": "The story has no portrait mapping for the active King Yeonsangun speaker, so the expected character-sprite element is absent.",
+  "screenshot": "development-evidence/gameplay/20261206T215303Z-solomonxi-current-pr7-king-portrait-gap-667x375.png"
+}

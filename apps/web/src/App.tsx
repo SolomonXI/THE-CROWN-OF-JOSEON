@@ -16,6 +16,7 @@ import {
 
 type Route = "historical" | "drama";
 type Scene = {
+  episodeTitle: string;
   route: Route;
   revision: number;
   nodeId: string;
@@ -41,11 +42,45 @@ const SAVE_KEY = "joseon-game-session";
 const CHAT_KEY = "joseon-game-chat";
 const MESSAGE_LIMIT = 240;
 type ChatLine = { speaker: "player" | "character"; name: string; text: string };
+type StoredValue = { value: string | null; available: boolean };
+
+/** Reads browser storage without letting privacy settings interrupt the game. */
+function readStoredValue(key: string): StoredValue {
+  try {
+    return { value: localStorage.getItem(key), available: true };
+  } catch {
+    return { value: null, available: false };
+  }
+}
+
+/** Saves browser data when allowed, and reports quota or privacy failures. */
+function writeStoredValue(key: string, value: string): boolean {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Removes browser data without allowing a storage policy to break navigation. */
+function removeStoredValue(key: string): boolean {
+  try {
+    localStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const storageUnavailableMessage =
+  "This browser is blocking local storage. You can keep playing, but this device may not remember your journey if you leave or reload.";
 const routeNames: Record<Route, string> = {
   historical: "History-inspired fiction",
   drama: "Dramatic retelling",
 };
 
+/** Sends a typed JSON request and turns API failures into readable game errors. */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     ...init,
@@ -62,6 +97,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return payload as T;
 }
 
+/** Keeps an API error's safe message and status available to the interface. */
 class GameRequestError extends Error {
   constructor(
     message: string,
@@ -150,6 +186,7 @@ function Seal() {
   );
 }
 
+/** Renders the responsive story game and coordinates its saved conversation state. */
 function App() {
   const [route, setRoute] = useState<Route>("historical");
   const [episodeId, setEpisodeId] = useState("");
@@ -159,6 +196,7 @@ function App() {
   const [showMemory, setShowMemory] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [storageWarning, setStorageWarning] = useState("");
   const [paused, setPaused] = useState(false);
   const [hasSave, setHasSave] = useState(false);
   const [checkingSave, setCheckingSave] = useState(true);
@@ -167,6 +205,9 @@ function App() {
   const [replaceSaveError, setReplaceSaveError] = useState("");
   const reducedMotion = useReducedMotion();
   const transcriptEnd = useRef<HTMLDivElement>(null);
+  const transcriptContainer = useRef<HTMLDivElement>(null);
+  const transcriptWasAtBottom = useRef(true);
+  const transcriptResizing = useRef(false);
   const memoryDialog = useRef<HTMLDivElement>(null);
   const pauseDialog = useRef<HTMLDivElement>(null);
   const replaceSaveDialog = useRef<HTMLDivElement>(null);
@@ -199,20 +240,23 @@ function App() {
 
   const restore = useCallback(
     async (options: { focusComposer?: boolean } = {}): Promise<boolean> => {
-      const id = localStorage.getItem(SAVE_KEY);
-      if (!id) {
+      const storedId = readStoredValue(SAVE_KEY);
+      if (!storedId.available) setStorageWarning(storageUnavailableMessage);
+      if (!storedId.value) {
         setCheckingSave(false);
         return false;
       }
+      const id = storedId.value;
       try {
         const saved = await request<Session>(`/api/sessions/${id}`);
         focusComposerAfterRestore.current = options.focusComposer === true;
         setSession(saved);
         setRoute(saved.scene.route);
-        const savedChat = localStorage.getItem(`${CHAT_KEY}:${id}`);
-        if (savedChat) {
+        const storedChat = readStoredValue(`${CHAT_KEY}:${id}`);
+        if (!storedChat.available) setStorageWarning(storageUnavailableMessage);
+        if (storedChat.value) {
           try {
-            setChat(JSON.parse(savedChat) as ChatLine[]);
+            setChat(JSON.parse(storedChat.value) as ChatLine[]);
           } catch {
             const firstLine = {
               speaker: "character" as const,
@@ -243,7 +287,7 @@ function App() {
           caught instanceof GameRequestError &&
           caught.code === "session_not_found"
         ) {
-          localStorage.removeItem(SAVE_KEY);
+          removeStoredValue(SAVE_KEY);
           setHasSave(false);
           restoreMessage =
             "This saved journey is no longer available. You can begin a new one.";
@@ -276,11 +320,33 @@ function App() {
   }, []);
 
   useEffect(() => {
+    transcriptWasAtBottom.current = true;
     transcriptEnd.current?.scrollIntoView({
       behavior: reducedMotion ? "auto" : "smooth",
       block: "end",
     });
   }, [chat, busy, reducedMotion]);
+
+  useEffect(() => {
+    const keepLatestReplyVisible = () => {
+      if (!transcriptContainer.current) return;
+      const shouldFollow = transcriptWasAtBottom.current;
+      transcriptResizing.current = true;
+      requestAnimationFrame(() => {
+        if (shouldFollow) {
+          transcriptEnd.current?.previousElementSibling?.scrollIntoView({
+            behavior: "auto",
+            block: "nearest",
+          });
+        }
+        requestAnimationFrame(() => {
+          transcriptResizing.current = false;
+        });
+      });
+    };
+    window.addEventListener("resize", keepLatestReplyVisible);
+    return () => window.removeEventListener("resize", keepLatestReplyVisible);
+  }, [session?.id]);
 
   useEffect(() => {
     void restore();
@@ -311,14 +377,16 @@ function App() {
     setChat([]);
     setShowMemory(false);
     try {
-      const previousId = localStorage.getItem(SAVE_KEY);
+      const previousSave = readStoredValue(SAVE_KEY);
+      if (!previousSave.available) setStorageWarning(storageUnavailableMessage);
+      const previousId = previousSave.value;
       const created = await request<Session>("/api/sessions", {
         method: "POST",
         body: JSON.stringify({ episodeId, route: newRoute }),
       });
       if (previousId && previousId !== created.id)
-        localStorage.removeItem(`${CHAT_KEY}:${previousId}`);
-      localStorage.setItem(SAVE_KEY, created.id);
+        removeStoredValue(`${CHAT_KEY}:${previousId}`);
+      const savedSession = writeStoredValue(SAVE_KEY, created.id);
       setSession(created);
       setRoute(newRoute);
       const firstLine: ChatLine = {
@@ -327,10 +395,13 @@ function App() {
         text: created.scene.text,
       };
       setChat([firstLine]);
-      localStorage.setItem(
+      const savedChat = writeStoredValue(
         `${CHAT_KEY}:${created.id}`,
         JSON.stringify([firstLine]),
       );
+      if (!savedSession || !savedChat)
+        setStorageWarning(storageUnavailableMessage);
+      else setStorageWarning("");
       setPaused(false);
       setHasSave(true);
     } catch (caught) {
@@ -372,11 +443,13 @@ function App() {
             : session.scene.speaker,
         text: result.reply,
       };
-      setChat((previous) => {
-        const next = [...previous, playerLine, replyLine];
-        localStorage.setItem(`${CHAT_KEY}:${session.id}`, JSON.stringify(next));
-        return next;
-      });
+      const next = [...chat, playerLine, replyLine];
+      setChat(next);
+      if (
+        !writeStoredValue(`${CHAT_KEY}:${session.id}`, JSON.stringify(next))
+      ) {
+        setStorageWarning(storageUnavailableMessage);
+      }
       return true;
     } catch (caught) {
       const message =
@@ -414,8 +487,8 @@ function App() {
   const backToTitle = () => {
     setPaused(false);
     setSession(null);
-    localStorage.removeItem(SAVE_KEY);
-    if (session) localStorage.removeItem(`${CHAT_KEY}:${session.id}`);
+    removeStoredValue(SAVE_KEY);
+    if (session) removeStoredValue(`${CHAT_KEY}:${session.id}`);
     setHasSave(false);
   };
 
@@ -482,12 +555,16 @@ function App() {
             <div>
               <span className="hud-caption">CHAPTER 01</span>
               <strong>
-                {session ? "The First Audience" : "A Court Divided"}
+                {session ? session.scene.episodeTitle : "A Court Divided"}
               </strong>
             </div>
           </div>
           {session && (
-            <div className="stat-strip" aria-label="Character standing">
+            <div
+              className="stat-strip"
+              aria-label="Character standing"
+              aria-live="polite"
+            >
               {Object.entries(session.scene.stats).map(([name, value]) => (
                 <span
                   className="stat-value"
@@ -625,6 +702,11 @@ function App() {
               <p className="route-note">
                 {routeNames[route]} · Choices are remembered as you play.
               </p>
+              {storageWarning && (
+                <p className="game-warning" role="status">
+                  {storageWarning}
+                </p>
+              )}
               {error && (
                 <p className="game-error" role="alert">
                   {error}
@@ -660,10 +742,20 @@ function App() {
                 <small>{routeNames[currentRoute]}</small>
               </div>
               <div
+                ref={transcriptContainer}
                 className="chat-transcript"
                 role="log"
                 aria-label="Conversation history"
                 aria-live="polite"
+                onScroll={(event) => {
+                  const transcript = event.currentTarget;
+                  if (transcriptResizing.current) return;
+                  transcriptWasAtBottom.current =
+                    transcript.scrollHeight -
+                      transcript.clientHeight -
+                      transcript.scrollTop <=
+                    24;
+                }}
               >
                 {chat.map((line, index) => (
                   <motion.div
@@ -719,7 +811,12 @@ function App() {
                         value={message}
                         onChange={(event) => setMessage(event.target.value)}
                         onKeyDown={(event) => {
-                          if (event.key === "Enter" && !event.shiftKey) {
+                          if (
+                            event.key === "Enter" &&
+                            !event.shiftKey &&
+                            !event.nativeEvent.isComposing &&
+                            event.nativeEvent.keyCode !== 229
+                          ) {
                             event.preventDefault();
                             event.currentTarget.form?.requestSubmit();
                           }
@@ -746,6 +843,11 @@ function App() {
                   {error && (
                     <p className="game-error" role="alert">
                       {error}
+                    </p>
+                  )}
+                  {storageWarning && (
+                    <p className="game-warning" role="status">
+                      {storageWarning}
                     </p>
                   )}
                 </>

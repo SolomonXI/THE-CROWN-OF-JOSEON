@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T20:21:05.752Z",
+  "author": "SolomonXI",
+  "scene": "launch-failure-fix-post-commit-phone-check",
+  "why": "Confirm the browser-launch failure fix does not disturb the live phone-sized typed conversation",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Record what was said and done",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "85f184724dcff6839d9f60dee641197aeecfd94b",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T202104Z-solomonxi-launch-failure-fix-post-commit-phone-check-390x844.png"
+}

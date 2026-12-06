@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-06T21:08:36.710Z",
+  "author": "SolomonXI",
+  "scene": "Yeonsangun-report-alias-phone",
+  "why": "At PR #7 head 81dc1eb, confirms the phrase \u201cYour Majesty, I come to report\u201d reaches the king on a 390x844 phone. The initial attendant line remains in scrollback.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5175/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "81dc1eb55e309a14541657d57beb9380935bff27",
+  "workingTree": "has isolated local API and Vite port overrides",
+  "applicationWorkingTree": "story and app source match review head; local server ports are overridden for isolation",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T210835Z-solomonxi-yeonsangun-report-alias-phone-390x844.png"
+}

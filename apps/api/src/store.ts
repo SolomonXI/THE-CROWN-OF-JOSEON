@@ -12,6 +12,7 @@ import type {
   StoryState,
   TurnResult,
 } from "../../../packages/shared/src/types.js";
+/** An expected API failure with a safe status and machine-readable code. */
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -21,6 +22,7 @@ export class ApiError extends Error {
     super(message);
   }
 }
+/** One versioned player action; exactly one of text and choiceId is supplied. */
 export interface TurnCommand {
   text?: string;
   choiceId?: string;
@@ -35,18 +37,25 @@ interface Saved {
   content_hash: string;
   state: string;
 }
-/** The transaction owns both story state and its replay receipt. */
+/**
+ * Persists conversations and idempotency receipts in one SQLite database.
+ * A turn and its replay receipt are committed atomically so a retried request
+ * cannot apply the same story action twice.
+ */
 export class SessionStore {
   private db: DatabaseSync;
+  /** Opens or creates the database at the supplied local path. */
   constructor(path: string) {
     this.db = new DatabaseSync(path);
     this.db.exec(
       "PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,episode TEXT NOT NULL,content_hash TEXT NOT NULL,state TEXT NOT NULL); CREATE TABLE IF NOT EXISTS receipts(session_id TEXT NOT NULL,request_id TEXT NOT NULL,fingerprint TEXT NOT NULL,response TEXT NOT NULL,PRIMARY KEY(session_id,request_id));",
     );
   }
+  /** Closes the database connection after the server stops. */
   close() {
     this.db.close();
   }
+  /** Starts a saved conversation and returns its first player-facing scene. */
   create(episode: Episode, route: Route) {
     const id = randomUUID();
     const state = initialState(episode, route);
@@ -70,10 +79,12 @@ export class SessionStore {
       );
     return { episode, state: JSON.parse(saved.state) as StoryState };
   }
+  /** Loads a conversation, rejecting saves for missing or changed content. */
   get(id: string, episodes: Episode[]) {
     const { episode, state } = this.load(id, episodes);
     return { id, scene: view(episode, state) };
   }
+  /** Applies or replays one turn while protecting against stale or duplicate actions. */
   applyTurn(id: string, episodes: Episode[], command: TurnCommand): TurnResult {
     this.db.exec("BEGIN IMMEDIATE");
     try {

@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-06T20:05:38.128Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-handoff-phone",
+  "why": "Check the typed eunuch-to-king hand-off at a standard phone size",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5174/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "0e9f1d823f3e57b32a799772d2d72073fa0c8b27",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted project files",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T200537Z-solomonxi-yeonsangun-handoff-phone-390x844.png"
+}

@@ -11,6 +11,7 @@ export type { Episode, StoryState, Route } from "./types.js";
 const bad = (message: string): never => {
   throw new Error(message);
 };
+/** Signals that a requested authored choice is not available in the current scene. */
 export class ChoiceUnavailableError extends Error {
   constructor() {
     super("Choice is not available");
@@ -47,7 +48,11 @@ const isLocalAssetPath = (path: unknown): path is string =>
   path.length <= 240 &&
   /^\/assets\/[A-Za-z0-9._/-]+\.(?:png|webp|jpe?g)$/i.test(path) &&
   !path.includes("..");
-/** Expands common English negation contractions before punctuation is removed. */
+/**
+ * Prepares player text for deterministic matching against authored aliases.
+ * It normalises Unicode, expands common English contractions and removes
+ * punctuation while preserving meaningful words such as negations.
+ */
 export const normalise = (v: string) =>
   v
     .normalize("NFKC")
@@ -173,6 +178,10 @@ function effect(v: unknown, e: Episode): void {
       bad("Invalid flag effect");
   }
 }
+/**
+ * Checks untrusted episode JSON against the supported schema and limits.
+ * Throws when fields, assets, aliases or story data are invalid.
+ */
 export function validateEpisode(input: unknown): Episode {
   const size = JSON.stringify(input);
   if (!size || size.length > 500000) bad("Content size limit");
@@ -361,6 +370,7 @@ function assertUnambiguousAliases(choices: Choice[]): void {
       seen.add(normalised);
     }
 }
+/** Creates a fresh conversation state for one of the episode's two routes. */
 export function initialState(e: Episode, route: Route): StoryState {
   if (route !== "historical" && route !== "drama") bad("Invalid route");
   return {
@@ -374,11 +384,13 @@ export function initialState(e: Episode, route: Route): StoryState {
     memories: [],
   };
 }
+/** Builds the player-facing scene without exposing mutable episode data. */
 export function view(e: Episode, s: StoryState): SceneView {
   const n = node(e, s);
   const backgroundImage =
     n.presentation?.backgroundImage ?? e.presentation?.backgroundImage;
   return {
+    episodeTitle: e.title,
     route: s.route,
     revision: s.revision,
     nodeId: s.nodeId,
@@ -408,6 +420,12 @@ function apply(e: Episode, s: StoryState, c: Choice): StoryState {
   next.revision++;
   return next;
 }
+/**
+ * Interprets one player message or authored choice and returns the next scene.
+ * Text is matched deterministically against available authored aliases; an
+ * uncertain or ambiguous message asks for clarification without changing the
+ * conversation state.
+ */
 export function turn(
   e: Episode,
   s: StoryState,
@@ -548,6 +566,10 @@ function isQuestion(query: string): boolean {
     )
   );
 }
+/**
+ * Walks every reachable state for one route and checks that each can reach an
+ * ending. The limits protect validation from unusually large authored graphs.
+ */
 export function explore(
   e: Episode,
   route: Route,
@@ -608,6 +630,7 @@ export function explore(
     nodes: [...new Set(queue.map((s) => s.nodeId))],
   };
 }
+/** Checks both routes and rejects nodes that cannot be reached in either one. */
 export function validateEpisodeGraph(e: Episode): void {
   const routes: Route[] = ["historical", "drama"];
   const reachable = new Set(routes.flatMap((route) => explore(e, route).nodes));

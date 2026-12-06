@@ -26,6 +26,75 @@ async function pinTechnicalEpisode(page) {
   });
 }
 
+async function assertSpeakerAndReplyFit(page, viewportName) {
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(resolve)),
+  );
+  const speaker = await page.locator(".speaker-line").boundingBox();
+  const transcriptLocator = page.locator(".chat-transcript");
+  const transcript = await transcriptLocator.boundingBox();
+  const scroll = await transcriptLocator.evaluate((element) => ({
+    scrollTop: element.scrollTop,
+    clientHeight: element.clientHeight,
+    scrollHeight: element.scrollHeight,
+  }));
+  const latestReply = await page
+    .locator(".chat-line.from-character")
+    .last()
+    .boundingBox();
+  const latestPlayer = await page
+    .locator(".chat-line.from-player")
+    .last()
+    .boundingBox();
+  assert.ok(
+    speaker &&
+      transcript &&
+      latestReply &&
+      transcript.y >= speaker.y + speaker.height &&
+      latestReply.y >= transcript.y - 1 &&
+      latestReply.y + latestReply.height <=
+        transcript.y + transcript.height + 1 &&
+      (!latestPlayer ||
+        (latestPlayer.y >= transcript.y - 1 &&
+          latestPlayer.y + latestPlayer.height <=
+            transcript.y + transcript.height + 1)),
+    `The speaker label, latest player message, and character reply must remain visible in ${viewportName}: ${JSON.stringify({ speaker, transcript, latestPlayer, latestReply, scroll })}`,
+  );
+  if (viewportName.includes("landscape")) {
+    const characterSprite = page.locator(".character-sprite");
+    const character =
+      (await characterSprite.count()) > 0
+        ? await characterSprite.boundingBox()
+        : null;
+    const hud = await page.locator(".game-hud").boundingBox();
+    const scene = await page.locator(".dialogue-scene").boundingBox();
+    const composer = await page.locator(".player-input-row").boundingBox();
+    const viewport = await page.evaluate(() => ({
+      width: window.innerWidth,
+      height: window.innerHeight,
+    }));
+    assert.ok(
+      scene &&
+        composer &&
+        composer.y >= scene.y - 1 &&
+        composer.y + composer.height <=
+          Math.min(viewport.height, scene.y + scene.height) + 1,
+      `The chat composer must remain visible below the exchange in ${viewportName}: ${JSON.stringify({ composer, scene, viewport })}`,
+    );
+    if (character) {
+      assert.ok(
+        hud &&
+          scene &&
+          character.x >= scene.x + scene.width - 1 &&
+          character.y >= hud.y + hud.height - 1 &&
+          character.x + character.width <= viewport.width &&
+          character.y + character.height <= viewport.height,
+        `The character must have a clear, uncropped stage beside the dialogue panel in ${viewportName}: ${JSON.stringify({ character, hud, scene, viewport })}`,
+      );
+    }
+  }
+}
+
 const browser = await chromium.launch({ headless: true });
 try {
   const context = await browser.newContext({
@@ -58,6 +127,7 @@ try {
   const beginButton = page.getByRole("button", { name: "Begin journey" });
   for (const viewport of [
     { width: 844, height: 390 },
+    { width: 667, height: 375 },
     { width: 1024, height: 560 },
     { width: 1024, height: 600 },
   ]) {
@@ -104,6 +174,11 @@ try {
   );
   await page.getByRole("button", { name: "Begin journey" }).click();
   await page.locator(".dialogue-scene").waitFor();
+  assert.equal(
+    await page.locator(".chapter-mark strong").innerText(),
+    "A fictional court encounter",
+    "The in-game chapter heading must use the active episode's authored title.",
+  );
   assert.equal(
     await page
       .locator(".game-shell")
@@ -171,6 +246,48 @@ try {
     "The mobile layout must not overflow horizontally.",
   );
 
+  await input.fill("왕에게 고하겠습니다");
+  const messagesBeforeComposition = await page.locator(".chat-line").count();
+  await input.evaluate((element) => {
+    element.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        isComposing: true,
+      }),
+    );
+  });
+  assert.equal(
+    await input.inputValue(),
+    "왕에게 고하겠습니다",
+    "Enter must finish Korean IME composition without sending the message.",
+  );
+  assert.equal(
+    await page.locator(".chat-line").count(),
+    messagesBeforeComposition,
+    "Confirming an IME composition must not advance the story.",
+  );
+  await input.evaluate((element) => {
+    element.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        isComposing: false,
+        keyCode: 229,
+      }),
+    );
+  });
+  assert.equal(
+    await input.inputValue(),
+    "왕에게 고하겠습니다",
+    "Legacy IME Enter events must also keep the message in the composer.",
+  );
+  assert.equal(
+    await page.locator(".chat-line").count(),
+    messagesBeforeComposition,
+    "A legacy IME confirmation must not advance the story.",
+  );
+
   await input.fill("Can you help me understand?");
   await input.press("Enter");
   await page.getByText(/Type what you want to say/).waitFor();
@@ -178,6 +295,13 @@ try {
   await input.fill("I can bring the ledger");
   await input.press("Enter");
   await page.getByText("What can you show me?").waitFor();
+  const statStrip = page.locator(".stat-strip");
+  assert.equal(
+    await statStrip.getAttribute("aria-live"),
+    "polite",
+    "A screen reader must be told when a story action changes character standing.",
+  );
+  await page.locator('[aria-label="favour: 10"]').waitFor();
   assert.equal(
     await page
       .locator(".game-shell")
@@ -192,22 +316,6 @@ try {
     await page.locator(".active-speaker").innerText(),
     "The King",
     "The in-scene speaker label must change when the authored story changes speaker.",
-  );
-  const speakerHeaderBox = await page.locator(".speaker-line").boundingBox();
-  const transcriptBox = await page.locator(".chat-transcript").boundingBox();
-  const latestReplyBox = await page
-    .locator(".chat-line.from-character")
-    .last()
-    .boundingBox();
-  assert.ok(
-    speakerHeaderBox &&
-      transcriptBox &&
-      latestReplyBox &&
-      transcriptBox.y >= speakerHeaderBox.y + speakerHeaderBox.height &&
-      latestReplyBox.y >= transcriptBox.y &&
-      latestReplyBox.y + latestReplyBox.height <=
-        transcriptBox.y + transcriptBox.height,
-    "The mobile speaker header and current reply must remain separately visible after a hand-off.",
   );
   const kingSprite = page.locator(".character-sprite");
   assert.equal(
@@ -234,6 +342,74 @@ try {
     ),
     "The interpretive king sprite must load successfully.",
   );
+  for (const viewport of [
+    { name: "minimum phone", width: 360, height: 640 },
+    { name: "phone", width: 390, height: 844 },
+    { name: "short phone", width: 375, height: 667 },
+    { name: "tablet", width: 768, height: 1024 },
+    { name: "short landscape", width: 844, height: 390 },
+    { name: "narrow landscape", width: 667, height: 375 },
+    { name: "desktop", width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize({
+      width: viewport.width,
+      height: viewport.height,
+    });
+    await assertSpeakerAndReplyFit(page, viewport.name);
+  }
+  const conversationHistory = page.locator(".chat-transcript");
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(resolve)),
+  );
+  assert.ok(
+    await conversationHistory.evaluate(
+      (transcript) => transcript.scrollHeight > transcript.clientHeight,
+    ),
+    "The short-phone transcript must overflow before testing an older reading position.",
+  );
+  await conversationHistory.evaluate((transcript) => {
+    transcript.scrollTop = transcript.scrollHeight;
+  });
+  await page.waitForFunction(() => {
+    const transcript = document.querySelector(".chat-transcript");
+    return Boolean(
+      transcript &&
+      transcript.scrollHeight -
+        transcript.clientHeight -
+        transcript.scrollTop <=
+        1,
+    );
+  });
+  await conversationHistory.hover();
+  await page.mouse.wheel(0, -10000);
+  await page.waitForFunction(() => {
+    const transcript = document.querySelector(".chat-transcript");
+    return transcript?.scrollTop === 0;
+  });
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(resolve)),
+  );
+  assert.equal(
+    await conversationHistory.evaluate((transcript) => transcript.scrollTop),
+    0,
+    "A viewport resize must not pull the player away from older messages they are reading.",
+  );
+  await conversationHistory.evaluate((transcript) => {
+    transcript.scrollTop = transcript.scrollHeight;
+  });
+  await page.waitForFunction(() => {
+    const transcript = document.querySelector(".chat-transcript");
+    return (
+      transcript &&
+      transcript.scrollHeight -
+        transcript.clientHeight -
+        transcript.scrollTop <=
+        1
+    );
+  });
+  await page.setViewportSize({ width: 360, height: 640 });
   await input.fill("I wonder if I should show the ledger");
   await input.press("Enter");
   await page.getByText(/It sounds like you are asking a question/).waitFor();
@@ -522,14 +698,13 @@ try {
   });
   const resumePage = await resumeContext.newPage();
   await pinTechnicalEpisode(resumePage);
-  let resumeChecks = 0;
+  let resumeRetryRequested = false;
   await resumePage.addInitScript(() =>
     localStorage.setItem("joseon-game-session", "saved-for-resume"),
   );
   await resumePage.route("**/api/sessions/saved-for-resume", async (route) => {
     if (route.request().method() !== "GET") return route.continue();
-    resumeChecks += 1;
-    if (resumeChecks <= 2) {
+    if (!resumeRetryRequested) {
       return route.fulfill({
         status: 409,
         contentType: "application/json",
@@ -548,6 +723,7 @@ try {
       body: JSON.stringify({
         id: "saved-for-resume",
         scene: {
+          episodeTitle: "A fictional court encounter",
           route: "historical",
           revision: 0,
           nodeId: "arrival",
@@ -555,7 +731,7 @@ try {
           speaker: "Attendant",
           portrait: "/assets/kitchen-matron.webp",
           text: "Will you bring the ledger?",
-          stats: { favour: 5 },
+          stats: { favour: 5, house_regard: 7 },
           memories: [],
           choices: [],
         },
@@ -575,11 +751,19 @@ try {
     name: "Your last decision is still saved.",
   });
   await resumedDialog.waitFor();
+  resumeRetryRequested = true;
   await resumePage
     .getByRole("button", { name: "Resume my saved journey" })
     .click();
   await resumedDialog.waitFor({ state: "hidden" });
   await resumePage.locator(".dialogue-scene").waitFor();
+  assert.equal(
+    await resumePage.locator(".stat-value").count(),
+    2,
+    "The HUD must render every stat supplied by the active episode.",
+  );
+  await resumePage.locator('[aria-label="favour: 5"]').waitFor();
+  await resumePage.locator('[aria-label="house_regard: 7"]').waitFor();
   await resumePage.waitForFunction(
     () => document.activeElement?.id === "player-phrase",
   );
@@ -699,25 +883,40 @@ try {
       "King Yeonsangun",
       "The authored line must hand the conversation from the eunuch to the king.",
     );
-    assert.ok(
-      await storyPage.evaluate(() => {
-        const header = document
-          .querySelector(".speaker-line")
-          .getBoundingClientRect();
-        const transcript = document.querySelector(".chat-transcript");
-        const transcriptBox = transcript.getBoundingClientRect();
-        const latestReply = transcript
-          .querySelectorAll(".chat-line.from-character")
-          .item(1)
-          .getBoundingClientRect();
-        return (
-          transcriptBox.top >= header.bottom &&
-          latestReply.top >= transcriptBox.top &&
-          latestReply.bottom <= transcriptBox.bottom
-        );
-      }),
-      "The mobile speaker header and king's reply must remain separately visible.",
+    for (const viewport of [
+      { name: "phone", width: 390, height: 844 },
+      { name: "short phone", width: 375, height: 667 },
+      { name: "short landscape", width: 844, height: 390 },
+      { name: "narrow landscape", width: 667, height: 375 },
+    ]) {
+      await storyPage.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      });
+      await assertSpeakerAndReplyFit(storyPage, viewport.name);
+    }
+    console.log(
+      "PASS: Yeonsangun speaker hand-off stays visible at phone, short-phone, wide-landscape and narrow-landscape sizes.",
     );
+    const storySprite = storyPage.locator(".character-sprite");
+    assert.equal(
+      await storySprite.count(),
+      1,
+      "The story must provide a portrait for its active speaker.",
+    );
+    await storySprite.evaluate(async (image) => {
+      if (!image.complete) {
+        await new Promise((resolve, reject) => {
+          image.addEventListener("load", resolve, { once: true });
+          image.addEventListener(
+            "error",
+            () => reject(new Error("The king portrait failed to load.")),
+            { once: true },
+          );
+        });
+      }
+    });
+    await storyPage.setViewportSize({ width: 390, height: 844 });
     await storyPage
       .getByRole("button", { name: "Open decision record, 1 decisions" })
       .click();
@@ -774,9 +973,44 @@ try {
     );
   }
   console.log(
-    "PASS: non-colliding short-landscape title at 390/560/600px, typed-only mobile flow, 240-character composer, 44px phone/tablet controls, question/help clarification, content-authored portraits, character handoff, saved decision recap, save conflict recovery and cancel, keyboard-safe resume, in-flight draft retention, reduced-motion scene, gentle character idle, and pause interruption.",
+    "PASS: latest player/reply exchange fits at 360x640, 390x844, 375x667, 768x1024, 667x375, 844x390 and 1440x900; landscape portraits have an uncropped stage beside dialogue; short-landscape title clears at 390/560/600px; typed-only flow; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
   );
   await context.close();
+
+  const storageContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  const storagePage = await storageContext.newPage();
+  await storagePage.addInitScript(() => {
+    for (const method of ["getItem", "setItem", "removeItem"]) {
+      Object.defineProperty(Storage.prototype, method, {
+        configurable: true,
+        value() {
+          throw new DOMException("Storage is blocked.", "SecurityError");
+        },
+      });
+    }
+  });
+  await pinTechnicalEpisode(storagePage);
+  await storagePage.goto(appUrl, { waitUntil: "networkidle" });
+  await storagePage.getByRole("button", { name: "Begin journey" }).click();
+  await storagePage.locator(".dialogue-scene").waitFor();
+  await storagePage
+    .locator(".game-warning")
+    .getByText(/browser is blocking local storage/i)
+    .waitFor();
+  const storageInput = storagePage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await storageInput.fill("I will carry the book over");
+  await storageInput.press("Enter");
+  await storagePage.getByText("What can you show me?").waitFor();
+  await storagePage.getByText("I will carry the book over").waitFor();
+  await storageContext.close();
+  console.log(
+    "PASS: the game continues when browser storage reads, writes and removals all throw, and explains that reload recovery is unavailable.",
+  );
 } finally {
   await browser.close();
 }
