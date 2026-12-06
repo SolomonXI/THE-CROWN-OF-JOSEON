@@ -163,10 +163,27 @@ try {
   await input.fill("I can bring the ledger");
   await input.press("Enter");
   await page.getByText("What can you show me?").waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(
     await page.locator(".active-speaker").innerText(),
     "The King",
     "The in-scene speaker label must change when the authored story changes speaker.",
+  );
+  const speakerHeaderBox = await page.locator(".speaker-line").boundingBox();
+  const transcriptBox = await page.locator(".chat-transcript").boundingBox();
+  const latestReplyBox = await page
+    .locator(".chat-line.from-character")
+    .last()
+    .boundingBox();
+  assert.ok(
+    speakerHeaderBox &&
+      transcriptBox &&
+      latestReplyBox &&
+      transcriptBox.y >= speakerHeaderBox.y + speakerHeaderBox.height &&
+      latestReplyBox.y >= transcriptBox.y &&
+      latestReplyBox.y + latestReplyBox.height <=
+        transcriptBox.y + transcriptBox.height,
+    "The mobile speaker header and current reply must remain separately visible after a hand-off.",
   );
   const kingSprite = page.locator(".character-sprite");
   assert.equal(
