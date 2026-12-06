@@ -47,6 +47,20 @@ Status: proposal for review. No scene art, code or motion is changed by this doc
 
 Concept 1, the palace threshold, as the first build. It removes the kitchen mismatch at the lowest cost and has the lowest risk on small screens. Concept 2 can follow once the browser flow and capture tooling are stable. This is a proposal for @SolomonXI to accept or change before any art work starts.
 
+## Decision (6 December 2026)
+
+SolomonXI accepted Concept 1, the palace threshold, for the first art pass.
+
+- **Where it lives:** the threshold is the opening node inside `content/first-encounter.json`, not a separate episode. That keeps one conversation, one set of state changes and one saved recap. It would become its own episode only if we later want the threshold encounter as a selectable chapter.
+- **How it is wired:** the node sets `presentation.backgroundImage` to a local `/assets/` path. The episode-level image stays as the fallback for nodes that do not set one. The contract is in PR #6.
+- **Status:** the image does not exist yet, so nothing is wired. Portraits for the king and attendant are also missing, and the PR #6 preflight now fails validate:content until they exist.
+
+## Historical-detail limitation
+
+- The audience and the dialogue are fictionalised. No source records this conversation.
+- The plaque detail stays tied to the cited Annals entry. Any other threshold detail (gate shape, lighting, courtyard layout) is invented for the scene and must not be described as documented.
+- The art and the visible framing must not present the meeting as a recorded event.
+
 ## Motion and evidence plan
 
 - Motion: one light or position change per speaker hand-off, paused when the player pauses, replaced by a plain cut under reduced motion.
