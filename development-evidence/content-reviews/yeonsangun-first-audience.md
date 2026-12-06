@@ -44,8 +44,8 @@ The eunuch is hushed and practical and wants both of you to stay safe. The king 
 
 ## Checks
 
-- Combined head: merge commit `f31ca5b50967d9d4103d08a826be6ab4904c8e9d`, which contains story head `b7c5464` and `feat/typed-chat-game-slice` at `2592ac2`. The commit that records this note comes after it and changes this file only.
-- Run by B on the merges: no conflicts; `git diff --check` passed; apart from `content/first-encounter.json` and this note, every file matched `2592ac2`.
+- Combined head: merge commit `a45ce1b20a3ab37bb99c6bd9b8edaba5d60d5fc6`, which contains the earlier story merge `2d008cc` and `feat/typed-chat-game-slice` at `0a26ec1`. The commit that records this note comes after it and changes this file only.
+- Run by B on the merge: no conflicts; the diff from `2d008cc` to the merge touches nothing under `content/`.
 - A's results, review 6198916239: on `b7c5464`, 36 unit and 5 API tests, typecheck, lint, format, content validation, build and browser flow passed (historical 44 states and 44 transitions, drama 49 and 50). With the story placed on `816ec72`, content validation and browser flow passed. `2592ac2` came later and changes the route subtitle and the browser test that reads it.
 - No project check has been run by either side on the combined head itself, as far as B has observed.
 - Run by B on the first draft: a Python port of the earlier matcher and a graph walk found no dead ends, orphans, shared aliases or unreachable endings. It was not rerun against the current engine.
