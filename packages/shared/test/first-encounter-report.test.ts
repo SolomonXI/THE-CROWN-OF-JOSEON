@@ -26,7 +26,9 @@ describe("first-encounter final report choice", () => {
       ]) {
         const result = turn(episode, start, { text });
         expect(result.kind).toBe("commitment");
-        expect(result.state.nodeId).toBe(`end_full_${route === "drama" ? "drama" : "history"}`);
+        expect(result.state.nodeId).toBe(
+          `end_full_${route === "drama" ? "drama" : "history"}`,
+        );
       }
     },
   );
