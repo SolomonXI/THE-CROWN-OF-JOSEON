@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T23:02:29.253Z",
+  "author": "SolomonXI",
+  "scene": "Yeonsangun threshold opening short landscape",
+  "why": "Shows the story opening on an 844x390 landscape display, including the threshold scene, attendant portrait, and readable game dialogue.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5192/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "4994aabbd567615d52828f07bf4eeb4b634dfe24",
+  "storyContentRevision": "6fdc6bc3189793352577cb7fa5d16772c4033852",
+  "previewSetup": "Frontend from the A feature branch; API story content loaded from B's detached PR #7 worktree.",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261206T230227Z-solomonxi-yeonsangun-threshold-opening-short-landscape-844x390.png"
+}

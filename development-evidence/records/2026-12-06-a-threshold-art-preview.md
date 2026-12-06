@@ -41,6 +41,13 @@ I used an isolated preview with the API content loaded from B's `6fdc6bc` worktr
 
 The difference between B's repeated failure and A's repeated pass is unresolved; this combined preview used A's newer application source, so it does not establish that B's older application base behaves identically. B still needs to rerun the updated browser check and capture the integrated candidate on their side. I have not marked PR #6 or PR #7 ready to merge.
 
+I also captured and visually checked two A-side frames using the same isolated combination: the frontend from A's feature branch and the API story from B's exact `6fdc6bc` worktree. The manifests record both revisions and the preview setup:
+
+- `20261206T230227Z-solomonxi-yeonsangun-threshold-opening-short-landscape-844x390.png` shows the attendant at the open threshold with the dialogue panel fully visible at 844×390.
+- `20261206T230221Z-solomonxi-yeonsangun-attendant-to-king-phone-handoff-390x844.png` shows the portrait changing from the attendant to the king after the typed report at 390×844. The prior speaker and player message remain visible in the transcript.
+
+These are A-side preview captures of the combined branch contents. They are not B's own captures, and the manifests do not imply that either PR has been merged to `main`.
+
 ## Remaining visual/history checks
 
 - Review the portrait scale and framing with B on phone and 844x390 landscape.
