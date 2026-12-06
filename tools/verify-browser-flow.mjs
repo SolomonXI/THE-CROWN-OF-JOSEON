@@ -751,7 +751,26 @@ try {
       "King Yeonsangun",
       "The authored line must hand the conversation from the eunuch to the king.",
     );
+    for (const viewport of [
+      { name: "phone", width: 390, height: 844 },
+      { name: "short phone", width: 375, height: 667 },
+      { name: "short landscape", width: 844, height: 390 },
+    ]) {
+      await storyPage.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      });
+      await assertSpeakerAndReplyFit(storyPage, viewport.name);
+    }
+    console.log(
+      "PASS: Yeonsangun speaker hand-off stays visible at phone, short-phone and short-landscape sizes.",
+    );
     const storySprite = storyPage.locator(".character-sprite");
+    assert.equal(
+      await storySprite.count(),
+      1,
+      "The story must provide a portrait for its active speaker.",
+    );
     await storySprite.evaluate(async (image) => {
       if (!image.complete) {
         await new Promise((resolve, reject) => {
@@ -764,17 +783,6 @@ try {
         });
       }
     });
-    for (const viewport of [
-      { name: "phone", width: 390, height: 844 },
-      { name: "short phone", width: 375, height: 667 },
-      { name: "short landscape", width: 844, height: 390 },
-    ]) {
-      await storyPage.setViewportSize({
-        width: viewport.width,
-        height: viewport.height,
-      });
-      await assertSpeakerAndReplyFit(storyPage, viewport.name);
-    }
     await storyPage.setViewportSize({ width: 390, height: 844 });
     await storyPage
       .getByRole("button", { name: "Open decision record, 1 decisions" })
