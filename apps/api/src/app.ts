@@ -21,6 +21,10 @@ const string = (v: unknown, max: number) => {
   if (typeof v !== "string" || !v.trim() || v.length > max) invalid();
   return v as string;
 };
+/**
+ * Creates the Express API for authored episodes and persistent conversations.
+ * Session actions are validated here before the store applies them.
+ */
 export function createApp(store: SessionStore, episodes: Episode[]) {
   const app = express();
   app.disable("x-powered-by");
