@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   validateEpisode,
   validateEpisodeGraph,
+  findNodesWithoutBackground,
   initialState,
   view,
   turn,
@@ -9,6 +10,36 @@ import {
 } from "../src/engine.js";
 import { fixture } from "./fixture.js";
 describe("authored engine", () => {
+  it("lists scenes that would use the generic fallback instead of authored art", () => {
+    const withoutDefault = validateEpisode(fixture());
+    expect(findNodesWithoutBackground(withoutDefault)).toEqual([
+      "arrival",
+      "audience",
+      "protected",
+      "parting",
+    ]);
+
+    const withDefault = validateEpisode({
+      ...fixture(),
+      presentation: { backgroundImage: "/assets/palace-kitchen.webp" },
+    });
+    expect(findNodesWithoutBackground(withDefault)).toEqual([]);
+
+    const withOpeningOverride = validateEpisode({
+      ...fixture(),
+      presentation: { backgroundImage: "/assets/audience-room.webp" },
+      nodes: fixture().nodes.map((node, index) =>
+        index === 0
+          ? {
+              ...node,
+              presentation: { backgroundImage: "/assets/threshold.webp" },
+            }
+          : node,
+      ),
+    });
+    expect(findNodesWithoutBackground(withOpeningOverride)).toEqual([]);
+  });
+
   it("uses only validated, content-authored portraits and has no speaker fallback", () => {
     const authored = {
       ...fixture(),
