@@ -3,6 +3,7 @@ import { join } from "node:path";
 import {
   validateEpisode,
   explore,
+  findNodesWithoutBackground,
   validateEpisodeGraph,
 } from "../packages/shared/src/engine.js";
 for (const file of readdirSync("content").filter((x) => x.endsWith(".json"))) {
@@ -11,6 +12,11 @@ for (const file of readdirSync("content").filter((x) => x.endsWith(".json"))) {
   );
   validateEpisodeGraph(episode);
   const presentationErrors: string[] = [];
+  for (const nodeId of findNodesWithoutBackground(episode)) {
+    presentationErrors.push(
+      `node "${nodeId}" has no scene background of its own or inherited from the episode`,
+    );
+  }
   for (const speakerId of new Set(
     episode.nodes
       .map((node) => node.speaker)

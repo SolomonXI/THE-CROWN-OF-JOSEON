@@ -327,6 +327,18 @@ export function validateEpisode(input: unknown): Episode {
       if (!ids.has(c.targetNodeId)) bad("Unknown target");
   return structuredClone(e);
 }
+
+// Report scenes that would otherwise fall through to the web app's generic backdrop.
+export function findNodesWithoutBackground(episode: Episode): string[] {
+  return episode.nodes
+    .filter(
+      (node) =>
+        !node.presentation?.backgroundImage &&
+        !episode.presentation?.backgroundImage,
+    )
+    .map((node) => node.id);
+}
+
 function validateRoutes(value: unknown): asserts value is Route[] {
   const routes = array(value, 2);
   if (
