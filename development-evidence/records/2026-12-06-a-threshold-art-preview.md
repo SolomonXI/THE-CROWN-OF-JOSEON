@@ -33,6 +33,14 @@ After adding the rendered-art assertions, I ran the checks again at application/
 
 This confirms the shared application and regression suite at `bc2a42e`. It does not validate B's Yeonsangun story, its new art wiring, or an integrated PR #7 head. Those checks remain pending on B's integration branch.
 
+## Exact story integration check
+
+B reported that the browser test could send the final typed choice before the story had moved from `n03_*` to `n04_given`, because it waited for the already-visible phrase "Bring the page here". I fetched B's exact wiring head `6fdc6bc3189793352577cb7fa5d16772c4033852` and verified that the threshold, king and attendant image files are in its tree, that `n01_door` names the threshold background, and that both speakers map to the expected portraits.
+
+I used an isolated preview with the API content loaded from B's `6fdc6bc` worktree and the current A application source at `6e47545b3b2927f61a51de51b625bcff1cbd4102`. I ran the unchanged browser flow three times; all passed in my environment, so I could not reproduce B's reported failure. To remove the stale-text wait regardless of timing, I changed the final transition wait to the unique next-node text, "Now the account of this audience has to be written". With that regression improvement and A's rendered background/portrait assertions, the complete historical browser flow passed again against B's exact story content. It reached the ending and verified the threshold backdrop, attendant-to-king portrait hand-off, 240-character composer, four saved decisions and no browser page errors.
+
+The difference between B's repeated failure and A's repeated pass is unresolved; this combined preview used A's newer application source, so it does not establish that B's older application base behaves identically. B still needs to rerun the updated browser check and capture the integrated candidate on their side. I have not marked PR #6 or PR #7 ready to merge.
+
 ## Remaining visual/history checks
 
 - Review the portrait scale and framing with B on phone and 844x390 landscape.

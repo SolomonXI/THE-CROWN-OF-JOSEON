@@ -951,7 +951,9 @@ try {
     await storyPage.getByText(/Hours and names/).waitFor();
     await storyInput.fill("Hand him the draft");
     await storyInput.press("Enter");
-    await storyPage.getByText(/Bring the page here/).waitFor();
+    await storyPage
+      .getByText(/Now the account of this audience has to be written/)
+      .waitFor();
     await storyInput.fill("Record what was said and done");
     await storyInput.press("Enter");
     await storyPage
