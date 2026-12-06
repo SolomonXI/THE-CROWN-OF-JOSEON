@@ -42,6 +42,10 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
     .locator(".chat-line.from-character")
     .last()
     .boundingBox();
+  const latestPlayer = await page
+    .locator(".chat-line.from-player")
+    .last()
+    .boundingBox();
   assert.ok(
     speaker &&
       transcript &&
@@ -49,8 +53,12 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
       transcript.y >= speaker.y + speaker.height &&
       latestReply.y >= transcript.y - 1 &&
       latestReply.y + latestReply.height <=
-        transcript.y + transcript.height + 1,
-    `The speaker label and latest reply must remain visible in ${viewportName}: ${JSON.stringify({ speaker, transcript, latestReply, scroll })}`,
+        transcript.y + transcript.height + 1 &&
+      (!latestPlayer ||
+        (latestPlayer.y >= transcript.y - 1 &&
+          latestPlayer.y + latestPlayer.height <=
+            transcript.y + transcript.height + 1)),
+    `The speaker label, latest player message, and character reply must remain visible in ${viewportName}: ${JSON.stringify({ speaker, transcript, latestPlayer, latestReply, scroll })}`,
   );
 }
 

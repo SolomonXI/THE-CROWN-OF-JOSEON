@@ -1030,7 +1030,7 @@ textarea:focus-visible {
     overflow-y: auto;
   }
   .game-shell.is-playing .chat-transcript {
-    max-height: min(24vh, 150px);
+    max-height: min(44vh, 170px);
     min-height: 80px;
   }
   .game-shell.is-title {
