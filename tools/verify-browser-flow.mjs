@@ -246,6 +246,28 @@ try {
     "The mobile layout must not overflow horizontally.",
   );
 
+  await input.fill("왕에게 고하겠습니다");
+  const messagesBeforeComposition = await page.locator(".chat-line").count();
+  await input.evaluate((element) => {
+    element.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        isComposing: true,
+      }),
+    );
+  });
+  assert.equal(
+    await input.inputValue(),
+    "왕에게 고하겠습니다",
+    "Enter must finish Korean IME composition without sending the message.",
+  );
+  assert.equal(
+    await page.locator(".chat-line").count(),
+    messagesBeforeComposition,
+    "Confirming an IME composition must not advance the story.",
+  );
+
   await input.fill("Can you help me understand?");
   await input.press("Enter");
   await page.getByText(/Type what you want to say/).waitFor();
