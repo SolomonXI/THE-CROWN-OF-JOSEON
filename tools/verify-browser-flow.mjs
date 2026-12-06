@@ -98,6 +98,15 @@ try {
   );
   await page.getByRole("button", { name: "Begin journey" }).click();
   await page.locator(".dialogue-scene").waitFor();
+  assert.equal(
+    await page
+      .locator(".game-shell")
+      .evaluate((shell) =>
+        shell.style.getPropertyValue("--scene-background-image"),
+      ),
+    'url("/assets/palace-kitchen.webp")',
+    "The authored episode backdrop must reach the scene layer.",
+  );
   await page.setViewportSize({ width: 844, height: 390 });
   const landscapeHud = await page.locator(".game-hud").boundingBox();
   const landscapeScene = await page.locator(".dialogue-scene").boundingBox();
@@ -665,7 +674,7 @@ try {
       name: /Write your message/,
     });
     assert.equal(await storyInput.getAttribute("maxlength"), "240");
-    await storyInput.fill("Promise to hold your tongue");
+    await storyInput.fill("Your Majesty, I come to report.");
     await storyInput.press("Enter");
     await storyPage
       .getByText(/A new brush\. I can hear it from here/)
@@ -699,16 +708,50 @@ try {
       .click();
     await storyPage
       .getByRole("dialog", { name: "What they remember" })
-      .getByText(/You told the eunuch you would hold your tongue/)
+      .getByText(/You told the eunuch you were there to record/)
+      .waitFor();
+    await storyPage
+      .getByRole("button", { name: /Return to the conversation/ })
+      .click();
+    await storyInput.fill("Say you wrote the hour and who attended");
+    await storyInput.press("Enter");
+    await storyPage.getByText(/Hours and names/).waitFor();
+    await storyInput.fill("Hand him the draft");
+    await storyInput.press("Enter");
+    await storyPage.getByText(/Bring the page here/).waitFor();
+    await storyInput.fill("Write everything");
+    await storyInput.press("Enter");
+    await storyPage
+      .getByText(/You write it down and give the page to the archive/)
+      .waitFor();
+    assert.equal(
+      await storyPage.locator(".active-speaker").innerText(),
+      "Narrator",
+      "The authored historical route must reach its ending.",
+    );
+    await storyPage
+      .getByRole("button", { name: "Open decision record, 4 decisions" })
+      .click();
+    const savedDecisions = storyPage
+      .getByRole("dialog", { name: "What they remember" })
+      .locator(".memory-list li");
+    assert.equal(
+      await savedDecisions.count(),
+      4,
+      "The decision record must retain all four choices in the completed arc.",
+    );
+    await savedDecisions
+      .last()
+      .getByText(/You wrote down what was said and done/)
       .waitFor();
     assert.deepEqual(
       storyErrors,
       [],
-      "The Yeonsangun story must not produce browser runtime errors.",
+      "The completed Yeonsangun story must not produce browser runtime errors.",
     );
     await storyContext.close();
     console.log(
-      "PASS: Yeonsangun free-text hand-off, 240-character input, mobile speaker/transcript geometry, and saved decision recap.",
+      "PASS: complete Yeonsangun historical route, typed hand-offs, 240-character input, mobile speaker/transcript geometry, saved four-choice recap, and ending.",
     );
   } else {
     console.log(

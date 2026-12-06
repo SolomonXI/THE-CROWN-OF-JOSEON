@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-06T19:01:14.459Z",
+  "author": "SolomonXI",
+  "scene": "pr7-6b4cf37-report-intent-phone-390x844",
+  "why": "Shows the authored report-intent alias accepting natural typed input and handing the conversation from the Palace eunuch to King Yeonsangun on a phone-sized view.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5174/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "6b4cf379f2949244717b72032c6030b168cb9e84",
+  "workingTree": "has temporary local port overrides and an uncommitted browser test harness",
+  "applicationWorkingTree": "application and story source match the recorded revision; only ports differ for isolation",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T190114Z-solomonxi-pr7-6b4cf37-report-intent-phone-390x844.png"
+}
