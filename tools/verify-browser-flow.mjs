@@ -915,6 +915,18 @@ try {
       "/assets/yeonsangun-king-interpretive.webp",
       "The speaker hand-off must replace the attendant portrait with the king portrait.",
     );
+    const audienceBackground = await storyPage
+      .locator(".world-scene")
+      .evaluate((scene) => getComputedStyle(scene).backgroundImage);
+    assert.ok(
+      audienceBackground.includes("/assets/palace-audience-room.webp"),
+      "The king's room must display the audience-room setting.",
+    );
+    assert.ok(
+      !audienceBackground.includes(thresholdBackground) &&
+        !audienceBackground.includes("/assets/palace-kitchen.webp"),
+      "The king's room must not reuse the threshold or kitchen setting.",
+    );
     for (const viewport of [
       { name: "phone", width: 390, height: 844 },
       { name: "short phone", width: 375, height: 667 },

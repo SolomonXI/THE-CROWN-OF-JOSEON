@@ -3,6 +3,9 @@
   "id": "first-encounter",
   "title": "The recorder and the king",
   "startNodeId": "n01_door",
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
   "speakers": {
     "narrator": "Narrator",
     "attendant": "Palace eunuch",
