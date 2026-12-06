@@ -211,6 +211,13 @@ try {
   await input.fill("I can bring the ledger");
   await input.press("Enter");
   await page.getByText("What can you show me?").waitFor();
+  const statStrip = page.locator(".stat-strip");
+  assert.equal(
+    await statStrip.getAttribute("aria-live"),
+    "polite",
+    "A screen reader must be told when a story action changes character standing.",
+  );
+  await page.locator('[aria-label="favour: 10"]').waitFor();
   assert.equal(
     await page
       .locator(".game-shell")

@@ -68,4 +68,5 @@ After capture, review the image and manifest, then commit and push both together
 - `records/2026-12-06-a-authored-title-captures.md` records the latest phone and desktop title captures and their visual review.
 - `records/2026-12-06-a-browser-recheck-bf47ad0.md` records the latest six-viewport browser recheck and explicitly notes that the Yeonsangun-specific path was skipped because that content is absent from A's checkout.
 - `records/2026-12-06-a-review-b-setting-pr9-234d916.md` records the exact PR #9 base/scope mismatch and the requested correction.
+- `records/2026-12-06-a-live-hud-announcement.md` records the failing accessibility regression, the polite HUD announcement fix and the full passing retest.
 - The earlier labelled Playwright captures remain in the history. Their manifests identify the exact code revision and whether it had uncommitted changes.

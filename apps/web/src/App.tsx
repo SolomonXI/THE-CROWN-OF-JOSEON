@@ -516,7 +516,11 @@ function App() {
             </div>
           </div>
           {session && (
-            <div className="stat-strip" aria-label="Character standing">
+            <div
+              className="stat-strip"
+              aria-label="Character standing"
+              aria-live="polite"
+            >
               {Object.entries(session.scene.stats).map(([name, value]) => (
                 <span
                   className="stat-value"
