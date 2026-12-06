@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-06T18:21:58.584Z",
+  "author": "SolomonXI",
+  "scene": "pr7-combined-story-short-landscape",
+  "why": "Checks that the eunuch-to-king story, speaker portrait and conversation controls remain readable after the combined 844x390 landscape HUD fix; this preview runs exact PR 7 code with temporary test-port settings only.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Promise to hold your tongue",
+  "localPreview": "http://127.0.0.1:5174/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "c7840f814ea7771a0a93af21dcfa0606dd370638",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted project files",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T182157Z-solomonxi-pr7-combined-story-short-landscape-844x390.png"
+}

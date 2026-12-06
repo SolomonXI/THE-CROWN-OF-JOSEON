@@ -1,0 +1,16 @@
+{
+  "capturedAt": "2026-12-06T18:35:06Z",
+  "author": "SolomonXI",
+  "scene": "threshold-motion-prototype-desktop",
+  "why": "Shows the palace threshold staging and the king speaking after a light-led hand-off; the pause state keeps dialogue available.",
+  "flow": "design-prototype",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "file:///home/solomon/Documents/Codex/2026-12-04/files-mentioned-by-the-user-ai/work/communication-rehearsal/checkout/development-evidence/design/yeonsangun-threshold-motion-prototype.html",
+  "viewport": { "width": 1440, "height": 900, "mobileEmulation": false },
+  "codeRevision": "7f83688bdc0278df0274f355af0382289745e6c7",
+  "workingTree": "has uncommitted evidence files",
+  "applicationWorkingTree": "application files match the code revision",
+  "sourcePrototype": "development-evidence/design/yeonsangun-threshold-motion-prototype.html",
+  "screenshot": "development-evidence/design/20261206T183506Z-solomonxi-threshold-motion-desktop-1440x900.png"
+}
