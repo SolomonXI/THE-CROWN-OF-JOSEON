@@ -53,7 +53,8 @@ SolomonXI accepted Concept 1, the palace threshold, for the first art pass.
 
 - **Where it lives:** the threshold is the opening node inside `content/first-encounter.json`, not a separate episode. That keeps one conversation, one set of state changes and one saved recap. It would become its own episode only if we later want the threshold encounter as a selectable chapter.
 - **How it is wired:** the node sets `presentation.backgroundImage` to a local `/assets/` path. The episode-level image stays as the fallback for nodes that do not set one. The contract is in PR #6.
-- **Status:** the threshold backdrop and the attendant and king portraits exist and are wired on the opening node in PR #7. The backdrop still reads closer to a storeroom than a palace gate, and SolomonXI is asked to confirm whether that is acceptable for the first pass.
+- **Status:** the threshold backdrop and the attendant and king portraits exist and are wired on the opening node `n01_door` in PR #7. That image is the intended opening and is not in question.
+- **Open defect:** after the hand-off, the king's audience node `n02_room` declares no background, so it falls back to the episode-level `palace-kitchen.webp`. That kitchen image in the audience is the current defect, and it is a separate scene from the threshold. It stays open until an audience-room background exists and `n02_room` uses it.
 
 ## Historical-detail limitation
 
