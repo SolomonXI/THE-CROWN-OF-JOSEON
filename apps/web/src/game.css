@@ -949,7 +949,7 @@ textarea:focus-visible {
     overflow-y: auto;
   }
   .chat-transcript {
-    max-height: min(32vh, 300px);
+    max-height: min(46vh, 360px);
     min-height: 90px;
     gap: 0.6rem;
     padding: 0.25rem 0 0.8rem;
