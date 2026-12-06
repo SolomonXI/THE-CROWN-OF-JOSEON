@@ -14,7 +14,7 @@ Environment: Developer B's Mac, macOS 13: Google Chrome via a local Playwright c
 | build | pass |
 | test:browser (tools/verify-browser-flow.mjs) | pass, all four PASS lines |
 
-Captures, both looked at after taking them:
+Captures, both looked at after taking them. Both are post-hand-off frames (king and inner room). The file names keep the original `threshold-art` label because the screenshots are already referenced; the manifests' `scene` and `why` fields now say what the frames show. SolomonXI's own opening-threshold frames are `20261206T230227Z-solomonxi-yeonsangun-threshold-opening-short-landscape-844x390.png` and `20261206T230221Z-solomonxi-yeonsangun-attendant-to-king-phone-handoff-390x844.png`.
 
 - `development-evidence/gameplay/20261206T230239Z-imtj13-threshold-art-e4e0c94-phone-390x844.png`: king portrait, transcript and composer fit; no overlap.
 - `development-evidence/gameplay/20261206T230244Z-imtj13-threshold-art-e4e0c94-landscape-844x390.png`: HUD, transcript and king portrait fit; no overlap.
