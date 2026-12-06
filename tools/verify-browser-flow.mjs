@@ -983,15 +983,14 @@ try {
   });
   const storagePage = await storageContext.newPage();
   await storagePage.addInitScript(() => {
-    Object.defineProperty(Storage.prototype, "setItem", {
-      configurable: true,
-      value() {
-        throw new DOMException(
-          "Storage is full or blocked.",
-          "QuotaExceededError",
-        );
-      },
-    });
+    for (const method of ["getItem", "setItem", "removeItem"]) {
+      Object.defineProperty(Storage.prototype, method, {
+        configurable: true,
+        value() {
+          throw new DOMException("Storage is blocked.", "SecurityError");
+        },
+      });
+    }
   });
   await pinTechnicalEpisode(storagePage);
   await storagePage.goto(appUrl, { waitUntil: "networkidle" });
@@ -1010,7 +1009,7 @@ try {
   await storagePage.getByText("I will carry the book over").waitFor();
   await storageContext.close();
   console.log(
-    "PASS: the game continues after browser storage rejects saves and explains that reload recovery is unavailable.",
+    "PASS: the game continues when browser storage reads, writes and removals all throw, and explains that reload recovery is unavailable.",
   );
 } finally {
   await browser.close();
