@@ -247,9 +247,12 @@ try {
     "The interpretive king sprite must load successfully.",
   );
   for (const viewport of [
+    { name: "minimum phone", width: 360, height: 640 },
     { name: "phone", width: 390, height: 844 },
     { name: "short phone", width: 375, height: 667 },
+    { name: "tablet", width: 768, height: 1024 },
     { name: "short landscape", width: 844, height: 390 },
+    { name: "desktop", width: 1440, height: 900 },
   ]) {
     await page.setViewportSize({
       width: viewport.width,
@@ -258,13 +261,36 @@ try {
     await assertSpeakerAndReplyFit(page, viewport.name);
   }
   const conversationHistory = page.locator(".chat-transcript");
-  await conversationHistory.evaluate((transcript) => {
-    transcript.scrollTop = 0;
-  });
+  await page.setViewportSize({ width: 375, height: 667 });
   await page.evaluate(
     () => new Promise((resolve) => requestAnimationFrame(resolve)),
   );
-  await page.setViewportSize({ width: 375, height: 667 });
+  assert.ok(
+    await conversationHistory.evaluate(
+      (transcript) => transcript.scrollHeight > transcript.clientHeight,
+    ),
+    "The short-phone transcript must overflow before testing an older reading position.",
+  );
+  await conversationHistory.evaluate((transcript) => {
+    transcript.scrollTop = transcript.scrollHeight;
+  });
+  await page.waitForFunction(() => {
+    const transcript = document.querySelector(".chat-transcript");
+    return Boolean(
+      transcript &&
+      transcript.scrollHeight -
+        transcript.clientHeight -
+        transcript.scrollTop <=
+        1,
+    );
+  });
+  await conversationHistory.hover();
+  await page.mouse.wheel(0, -10000);
+  await page.waitForFunction(() => {
+    const transcript = document.querySelector(".chat-transcript");
+    return transcript?.scrollTop === 0;
+  });
+  await page.setViewportSize({ width: 360, height: 640 });
   await page.evaluate(
     () => new Promise((resolve) => requestAnimationFrame(resolve)),
   );
@@ -841,7 +867,7 @@ try {
     );
   }
   console.log(
-    "PASS: non-colliding short-landscape title at 390/560/600px, typed-only mobile flow, 240-character composer, 44px phone/tablet controls, question/help clarification, content-authored portraits, character handoff, saved decision recap, save conflict recovery and cancel, keyboard-safe resume, in-flight draft retention, reduced-motion scene, gentle character idle, and pause interruption.",
+    "PASS: latest speaker/reply fit at 360x640, 390x844, 375x667, 768x1024, 844x390 and 1440x900; non-colliding short-landscape title at 390/560/600px; typed-only flow; 240-character composer; 44px phone/tablet controls; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
   );
   await context.close();
 } finally {
