@@ -85,6 +85,8 @@ const manifestPath = path.join(evidenceDirectory, `${fileStem}.json`);
 await mkdir(evidenceDirectory, { recursive: true });
 
 const browser = await chromium.launch({ headless: true });
+let page;
+let captureStage = "creating browser context";
 try {
   const context = await browser.newContext({
     viewport: { width, height },
@@ -93,13 +95,14 @@ try {
     hasTouch: width <= 600,
     reducedMotion: "reduce",
   });
-  const page = await context.newPage();
+  page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
 
+  captureStage = "opening the local preview";
   await page.goto(baseUrl.toString(), {
     waitUntil: "networkidle",
     timeout: 30_000,
@@ -109,6 +112,7 @@ try {
     .waitFor({ state: "visible", timeout: 15_000 });
 
   if (flow === "title") {
+    captureStage = "waiting for the title screen";
     await page
       .locator(".title-screen")
       .waitFor({ state: "visible", timeout: 15_000 });
@@ -116,6 +120,7 @@ try {
       .locator(".begin-button:not(:disabled)")
       .waitFor({ state: "visible", timeout: 15_000 });
   } else {
+    captureStage = "starting the selected story route";
     const routeButton = page.getByRole("button", {
       name:
         route === "historical"
@@ -169,9 +174,11 @@ try {
     );
   }
 
+  captureStage = "saving the labelled screenshot";
   await page.screenshot({ path: screenshotPath, animations: "disabled" });
 
   const manifest = {
+    result: "success",
     capturedAt: new Date().toISOString(),
     author,
     scene: name,
@@ -196,6 +203,52 @@ try {
   console.log(`Label: ${why}`);
   console.log(`Manifest: ${path.relative(process.cwd(), manifestPath)}`);
   await context.close();
+} catch (error) {
+  const message = error instanceof Error ? error.message : String(error);
+  let diagnosticScreenshot = null;
+
+  if (page && !page.isClosed()) {
+    try {
+      await page.screenshot({ path: screenshotPath, animations: "disabled" });
+      diagnosticScreenshot = path.relative(process.cwd(), screenshotPath);
+    } catch {
+      // Keep the failure record even when the browser cannot save an image.
+    }
+  }
+
+  const manifest = {
+    result: "failure",
+    capturedAt: new Date().toISOString(),
+    author,
+    scene: name,
+    why,
+    flow,
+    route: flow === "play" ? route : null,
+    typedMessage: options.message ?? null,
+    localPreview: baseUrl.toString(),
+    viewport: { width, height, mobileEmulation: width <= 600 },
+    codeRevision: revision,
+    workingTree,
+    applicationWorkingTree,
+    pendingEvidenceFiles,
+    failedAt: captureStage,
+    error: message,
+    screenshot: diagnosticScreenshot,
+  };
+
+  await writeFile(
+    manifestPath,
+    `${JSON.stringify(manifest, null, 2)}\n`,
+    "utf8",
+  );
+  console.error(`Capture failed during ${captureStage}: ${message}`);
+  console.error(
+    `Failure record: ${path.relative(process.cwd(), manifestPath)}`,
+  );
+  if (diagnosticScreenshot) {
+    console.error(`Diagnostic screenshot: ${diagnosticScreenshot}`);
+  }
+  process.exitCode = 1;
 } finally {
   await browser.close();
 }

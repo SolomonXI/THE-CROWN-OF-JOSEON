@@ -35,7 +35,7 @@ npm run evidence:capture -- --author Imtj13 --name mobile-yeonsangun-handoff --w
 
 The technical encounter accepts `I can bring the ledger`. The Yeonsangun encounter does not: it accepts `Promise to hold your tongue` to hand the scene from the eunuch to the king.
 
-Each run writes a PNG and matching JSON manifest in `gameplay/`. The manifest records the reason for the capture, local address, viewport, selected route, Git revision and whether the working tree had uncommitted changes. Git state is sampled before the screenshot and manifest are created, so the capture does not make its own working-tree record appear dirty. Use the contributor's GitHub name in `--author`; the timestamp and author in the filename prevent simultaneous captures from overwriting one another.
+Each run writes a JSON manifest in `gameplay/`. A successful capture also writes its PNG. If the preview, browser, or expected screen fails, the command keeps a failure manifest with the stage and error, saves a diagnostic PNG when possible, and still exits with a failure code. Git state is sampled before capture files are created, so a capture does not make its own working-tree record appear dirty. Use the contributor's GitHub name in `--author`; the timestamp and author in the filename prevent simultaneous captures from overwriting one another.
 
 After capture, review the image and manifest, then commit and push both together. The GitHub copy is a recoverable shared record after the push. A fetched or pulled commit puts that evidence in the other developer's local clone. Each developer still needs to run the local preview and capture on their own machine to prove their setup works; one AI cannot claim access to files that have not been fetched to the other computer.
 
