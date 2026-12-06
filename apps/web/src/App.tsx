@@ -293,9 +293,9 @@ function App() {
       transcriptResizing.current = true;
       requestAnimationFrame(() => {
         if (shouldFollow) {
-          transcriptEnd.current?.scrollIntoView({
+          transcriptEnd.current?.previousElementSibling?.scrollIntoView({
             behavior: "auto",
-            block: "end",
+            block: "nearest",
           });
         }
         requestAnimationFrame(() => {

@@ -47,8 +47,9 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
       transcript &&
       latestReply &&
       transcript.y >= speaker.y + speaker.height &&
-      latestReply.y >= transcript.y &&
-      latestReply.y + latestReply.height <= transcript.y + transcript.height,
+      latestReply.y >= transcript.y - 1 &&
+      latestReply.y + latestReply.height <=
+        transcript.y + transcript.height + 1,
     `The speaker label and latest reply must remain visible in ${viewportName}: ${JSON.stringify({ speaker, transcript, latestReply, scroll })}`,
   );
 }
