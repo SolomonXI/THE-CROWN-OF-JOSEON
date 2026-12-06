@@ -26,6 +26,33 @@ async function pinTechnicalEpisode(page) {
   });
 }
 
+async function assertSpeakerAndReplyFit(page, viewportName) {
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(resolve)),
+  );
+  const speaker = await page.locator(".speaker-line").boundingBox();
+  const transcriptLocator = page.locator(".chat-transcript");
+  const transcript = await transcriptLocator.boundingBox();
+  const scroll = await transcriptLocator.evaluate((element) => ({
+    scrollTop: element.scrollTop,
+    clientHeight: element.clientHeight,
+    scrollHeight: element.scrollHeight,
+  }));
+  const latestReply = await page
+    .locator(".chat-line.from-character")
+    .last()
+    .boundingBox();
+  assert.ok(
+    speaker &&
+      transcript &&
+      latestReply &&
+      transcript.y >= speaker.y + speaker.height &&
+      latestReply.y >= transcript.y &&
+      latestReply.y + latestReply.height <= transcript.y + transcript.height,
+    `The speaker label and latest reply must remain visible in ${viewportName}: ${JSON.stringify({ speaker, transcript, latestReply, scroll })}`,
+  );
+}
+
 const browser = await chromium.launch({ headless: true });
 try {
   const context = await browser.newContext({
@@ -193,22 +220,6 @@ try {
     "The King",
     "The in-scene speaker label must change when the authored story changes speaker.",
   );
-  const speakerHeaderBox = await page.locator(".speaker-line").boundingBox();
-  const transcriptBox = await page.locator(".chat-transcript").boundingBox();
-  const latestReplyBox = await page
-    .locator(".chat-line.from-character")
-    .last()
-    .boundingBox();
-  assert.ok(
-    speakerHeaderBox &&
-      transcriptBox &&
-      latestReplyBox &&
-      transcriptBox.y >= speakerHeaderBox.y + speakerHeaderBox.height &&
-      latestReplyBox.y >= transcriptBox.y &&
-      latestReplyBox.y + latestReplyBox.height <=
-        transcriptBox.y + transcriptBox.height,
-    "The mobile speaker header and current reply must remain separately visible after a hand-off.",
-  );
   const kingSprite = page.locator(".character-sprite");
   assert.equal(
     await kingSprite.getAttribute("src"),
@@ -234,6 +245,47 @@ try {
     ),
     "The interpretive king sprite must load successfully.",
   );
+  for (const viewport of [
+    { name: "phone", width: 390, height: 844 },
+    { name: "short phone", width: 375, height: 667 },
+    { name: "short landscape", width: 844, height: 390 },
+  ]) {
+    await page.setViewportSize({
+      width: viewport.width,
+      height: viewport.height,
+    });
+    await assertSpeakerAndReplyFit(page, viewport.name);
+  }
+  const conversationHistory = page.locator(".chat-transcript");
+  await conversationHistory.evaluate((transcript) => {
+    transcript.scrollTop = 0;
+  });
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(resolve)),
+  );
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(resolve)),
+  );
+  assert.equal(
+    await conversationHistory.evaluate((transcript) => transcript.scrollTop),
+    0,
+    "A viewport resize must not pull the player away from older messages they are reading.",
+  );
+  await conversationHistory.evaluate((transcript) => {
+    transcript.scrollTop = transcript.scrollHeight;
+  });
+  await page.waitForFunction(() => {
+    const transcript = document.querySelector(".chat-transcript");
+    return (
+      transcript &&
+      transcript.scrollHeight -
+        transcript.clientHeight -
+        transcript.scrollTop <=
+        1
+    );
+  });
+  await page.setViewportSize({ width: 360, height: 640 });
   await input.fill("I wonder if I should show the ledger");
   await input.press("Enter");
   await page.getByText(/It sounds like you are asking a question/).waitFor();
@@ -699,25 +751,31 @@ try {
       "King Yeonsangun",
       "The authored line must hand the conversation from the eunuch to the king.",
     );
-    assert.ok(
-      await storyPage.evaluate(() => {
-        const header = document
-          .querySelector(".speaker-line")
-          .getBoundingClientRect();
-        const transcript = document.querySelector(".chat-transcript");
-        const transcriptBox = transcript.getBoundingClientRect();
-        const latestReply = transcript
-          .querySelectorAll(".chat-line.from-character")
-          .item(1)
-          .getBoundingClientRect();
-        return (
-          transcriptBox.top >= header.bottom &&
-          latestReply.top >= transcriptBox.top &&
-          latestReply.bottom <= transcriptBox.bottom
-        );
-      }),
-      "The mobile speaker header and king's reply must remain separately visible.",
-    );
+    const storySprite = storyPage.locator(".character-sprite");
+    await storySprite.evaluate(async (image) => {
+      if (!image.complete) {
+        await new Promise((resolve, reject) => {
+          image.addEventListener("load", resolve, { once: true });
+          image.addEventListener(
+            "error",
+            () => reject(new Error("The king portrait failed to load.")),
+            { once: true },
+          );
+        });
+      }
+    });
+    for (const viewport of [
+      { name: "phone", width: 390, height: 844 },
+      { name: "short phone", width: 375, height: 667 },
+      { name: "short landscape", width: 844, height: 390 },
+    ]) {
+      await storyPage.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      });
+      await assertSpeakerAndReplyFit(storyPage, viewport.name);
+    }
+    await storyPage.setViewportSize({ width: 390, height: 844 });
     await storyPage
       .getByRole("button", { name: "Open decision record, 1 decisions" })
       .click();

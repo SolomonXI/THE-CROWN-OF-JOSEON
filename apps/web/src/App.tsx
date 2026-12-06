@@ -167,6 +167,9 @@ function App() {
   const [replaceSaveError, setReplaceSaveError] = useState("");
   const reducedMotion = useReducedMotion();
   const transcriptEnd = useRef<HTMLDivElement>(null);
+  const transcriptContainer = useRef<HTMLDivElement>(null);
+  const transcriptWasAtBottom = useRef(true);
+  const transcriptResizing = useRef(false);
   const memoryDialog = useRef<HTMLDivElement>(null);
   const pauseDialog = useRef<HTMLDivElement>(null);
   const replaceSaveDialog = useRef<HTMLDivElement>(null);
@@ -276,11 +279,33 @@ function App() {
   }, []);
 
   useEffect(() => {
+    transcriptWasAtBottom.current = true;
     transcriptEnd.current?.scrollIntoView({
       behavior: reducedMotion ? "auto" : "smooth",
       block: "end",
     });
   }, [chat, busy, reducedMotion]);
+
+  useEffect(() => {
+    const keepLatestReplyVisible = () => {
+      if (!transcriptContainer.current) return;
+      const shouldFollow = transcriptWasAtBottom.current;
+      transcriptResizing.current = true;
+      requestAnimationFrame(() => {
+        if (shouldFollow) {
+          transcriptEnd.current?.scrollIntoView({
+            behavior: "auto",
+            block: "end",
+          });
+        }
+        requestAnimationFrame(() => {
+          transcriptResizing.current = false;
+        });
+      });
+    };
+    window.addEventListener("resize", keepLatestReplyVisible);
+    return () => window.removeEventListener("resize", keepLatestReplyVisible);
+  }, [session?.id]);
 
   useEffect(() => {
     void restore();
@@ -660,10 +685,20 @@ function App() {
                 <small>{routeNames[currentRoute]}</small>
               </div>
               <div
+                ref={transcriptContainer}
                 className="chat-transcript"
                 role="log"
                 aria-label="Conversation history"
                 aria-live="polite"
+                onScroll={(event) => {
+                  const transcript = event.currentTarget;
+                  if (transcriptResizing.current) return;
+                  transcriptWasAtBottom.current =
+                    transcript.scrollHeight -
+                      transcript.clientHeight -
+                      transcript.scrollTop <=
+                    24;
+                }}
               >
                 {chat.map((line, index) => (
                   <motion.div
