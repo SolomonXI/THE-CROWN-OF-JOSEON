@@ -844,6 +844,7 @@ try {
   assert.equal(storyResponse.status, 200);
   const availableEpisodes = await storyResponse.json();
   if (availableEpisodes.some((episode) => episode.id === "first-encounter")) {
+    const thresholdBackground = "/assets/yeonsangun-threshold.webp";
     const storyContext = await browser.newContext({
       viewport: { width: 390, height: 844 },
       isMobile: true,
@@ -865,6 +866,19 @@ try {
       "The Yeonsangun story must begin with its authored attendant.",
     );
     assert.equal(
+      await storyPage.locator(".character-sprite").getAttribute("src"),
+      "/assets/palace-eunuch-attendant-interpretive.webp",
+      "The opening scene must display the attendant portrait.",
+    );
+    assert.ok(
+      (
+        await storyPage
+          .locator(".world-scene")
+          .evaluate((scene) => getComputedStyle(scene).backgroundImage)
+      ).includes(thresholdBackground),
+      "The opening scene must display the threshold setting.",
+    );
+    assert.equal(
       await storyPage.locator(".choice-list button").count(),
       0,
       "The Yeonsangun story must keep free-text input without suggested replies.",
@@ -882,6 +896,11 @@ try {
       await storyPage.locator(".active-speaker").innerText(),
       "King Yeonsangun",
       "The authored line must hand the conversation from the eunuch to the king.",
+    );
+    assert.equal(
+      await storyPage.locator(".character-sprite").getAttribute("src"),
+      "/assets/yeonsangun-king-interpretive.webp",
+      "The speaker hand-off must replace the attendant portrait with the king portrait.",
     );
     for (const viewport of [
       { name: "phone", width: 390, height: 844 },

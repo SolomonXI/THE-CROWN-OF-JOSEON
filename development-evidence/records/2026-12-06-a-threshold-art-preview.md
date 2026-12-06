@@ -15,11 +15,23 @@ All three files were generated with OpenAI image generation on 2026-12-06 and co
 I started the web and API services on local ports 5175 and 3101. For this temporary preview only, I copied the exact story content from B's PR #7 head `81dc1eb55e309a14541657d57beb9380935bff27` into an uncommitted local file, added the three candidate asset paths, and removed that temporary file after review. The PR story itself was not changed by this candidate.
 
 - `npm run test:browser` passed the Yeonsangun hand-off, typed historical ending, recap, phone/landscape geometry, portrait loading, and no-browser-error checks with the temporary story and candidate art.
+- I extended that browser check to assert that the scene actually renders the threshold and the correct speaker portrait. Its first run failed because I tried to read those private fields from the public episode-summary endpoint; that endpoint intentionally returns only episode summaries. I corrected the test to inspect the rendered background and image sources instead. This was a test assumption, not an application defect.
 - `npm test` passed 38/38. `npm run validate:content` passed for both routes. The first format check flagged only the temporary story copy; I formatted that local preview file and reran `npm run format:check` successfully. Lint passed.
 - The engine reported 44 states and 44 transitions for the historical route, and 49 states and 50 transitions for the dramatic route.
 - I captured and inspected the phone opening and short-landscape speaker hand-off. The screenshots and manifests are in `development-evidence/gameplay/` with the `20261206T224244Z` and `20261206T224245Z` prefixes.
 
 These are preview results on A's code head `dc79fbcb21e7065d566e527c2becf8de4c8bdd74` with temporary, uncommitted story and art files. They do not establish that PR #7 contains or has tested these assets. B still needs to merge the asset commit into PR #7, wire the paths into the authored story, and capture the resulting exact combined head. I have not marked either PR ready to merge.
+
+## Shared-branch regression verification
+
+After adding the rendered-art assertions, I ran the checks again at application/test head `bc2a42e589400d0e3b9f94467bf4a4f5f64438cf` on A's shared feature branch:
+
+- `npm test`: 38/38 passed.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run validate:content`, and `npm run build`: passed.
+- `npm run test:browser`: passed the technical story, responsive viewports, typed-only flow, 240-character input, journal, accessibility and storage-failure checks. The story-specific Yeonsangun check explicitly skipped because this branch does not contain B's episode JSON.
+- Both GitHub `Verify game` runs for `bc2a42e` and its GitGuardian check passed.
+
+This confirms the shared application and regression suite at `bc2a42e`. It does not validate B's Yeonsangun story, its new art wiring, or an integrated PR #7 head. Those checks remain pending on B's integration branch.
 
 ## Remaining visual/history checks
 
