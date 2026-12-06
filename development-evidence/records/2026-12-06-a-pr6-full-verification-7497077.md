@@ -16,6 +16,13 @@ All checks on the current A branch passed:
 - `npm run build`: passed.
 - `npm run test:browser`: passed the technical conversational flow, including transcript fit at seven viewport sizes, landscape stage placement, mobile composer, reduced motion, saved decisions, pause/resume and speaker hand-off.
 
+I also captured and visually inspected the typed exchange at 390×844 and 844×390. Both show the player line, attendant reply, composer and character stage together:
+
+- `development-evidence/gameplay/20261206T214145Z-solomonxi-recheck-technical-chat-phone-390x844.png`
+- `development-evidence/gameplay/20261206T214147Z-solomonxi-recheck-technical-chat-landscape-844x390.png`
+
+Each image has a companion JSON manifest with the reason for capture and the code revision.
+
 The browser suite explicitly skipped the Yeonsangun-specific flow because the A checkout does not contain `first-encounter.json`. This is not evidence that the historical story works end to end.
 
 ## Test setup note
