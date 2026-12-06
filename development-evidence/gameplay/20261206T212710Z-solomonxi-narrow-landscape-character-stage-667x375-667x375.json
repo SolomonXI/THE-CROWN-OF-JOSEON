@@ -1,0 +1,22 @@
+{
+  "result": "Failure retained; corrected layout and retest are recorded separately.",
+  "capturedAt": "2026-12-06T21:27:12.827Z",
+  "author": "SolomonXI",
+  "scene": "narrow-landscape-character-stage-667x375",
+  "why": "Failure evidence at code head cecd755: both conversation lines and the character fit at 667x375, but the chat composer falls below the frame.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5176/",
+  "viewport": {
+    "width": 667,
+    "height": 375,
+    "mobileEmulation": false
+  },
+  "codeRevision": "cecd755c628345ab5238bae48e196731da060090",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T212710Z-solomonxi-narrow-landscape-character-stage-667x375-667x375.png",
+  "finding": "The player could not see or reach the text input without scrolling the panel. This led to compact landscape spacing and an explicit composer visibility assertion in 00cfb12."
+}
