@@ -351,6 +351,10 @@
           "id": "given_full_history",
           "text": "Record what was said and done",
           "aliases": [
+            "record what was said and done",
+            "i record what was said and done",
+            "record what was said",
+            "write what was said and done",
             "write everything",
             "i write everything",
             "write it all",
@@ -397,6 +401,10 @@
           "id": "given_full_drama",
           "text": "Record what was said and done",
           "aliases": [
+            "record what was said and done",
+            "i record what was said and done",
+            "record what was said",
+            "write what was said and done",
             "write everything",
             "i write everything",
             "write it all",
@@ -477,6 +485,10 @@
           "id": "refused_full_history",
           "text": "Record what was said and done",
           "aliases": [
+            "record what was said and done",
+            "i record what was said and done",
+            "record what was said",
+            "write what was said and done",
             "write everything",
             "i write everything",
             "write it all",
@@ -523,6 +535,10 @@
           "id": "refused_full_drama",
           "text": "Record what was said and done",
           "aliases": [
+            "record what was said and done",
+            "i record what was said and done",
+            "record what was said",
+            "write what was said and done",
             "write everything",
             "i write everything",
             "write it all",
