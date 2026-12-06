@@ -46,6 +46,7 @@ const routeNames: Record<Route, string> = {
   drama: "Dramatic retelling",
 };
 
+/** Sends a typed JSON request and turns API failures into readable game errors. */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     ...init,
@@ -62,6 +63,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return payload as T;
 }
 
+/** Keeps an API error's safe message and status available to the interface. */
 class GameRequestError extends Error {
   constructor(
     message: string,
@@ -150,6 +152,7 @@ function Seal() {
   );
 }
 
+/** Renders the responsive story game and coordinates its saved conversation state. */
 function App() {
   const [route, setRoute] = useState<Route>("historical");
   const [episodeId, setEpisodeId] = useState("");

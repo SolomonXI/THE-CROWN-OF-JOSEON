@@ -1,8 +1,8 @@
 # I documented the main engine and API entry points
 
-I audited the exported story-engine and Express/SQLite session APIs against the rubric's request for clear, maintainable code. I added concise JSDoc for episode validation, deterministic text matching, state and scene creation, story turns, route exploration, graph validation, API construction, expected API errors, and session persistence/replay behaviour.
+I audited the exported story-engine, Express/SQLite session APIs and main React entry points against the rubric's request for clear, maintainable code. I added concise JSDoc for episode validation, deterministic text matching, state and scene creation, story turns, route exploration, graph validation, API construction, expected API errors, session persistence/replay behaviour, JSON request handling, and the main game component.
 
-This is a focused pass over core exported functions and session operations, not a claim that every internal helper or React component is fully documented. The React component documentation still needs its own review.
+This is a focused pass over core entry points, not a claim that every internal helper or component is fully documented.
 
 ## Verification
 
