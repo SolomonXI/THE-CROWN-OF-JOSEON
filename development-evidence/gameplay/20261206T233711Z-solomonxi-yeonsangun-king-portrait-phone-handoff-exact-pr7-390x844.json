@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T23:37:13.429Z",
+  "author": "SolomonXI",
+  "scene": "Yeonsangun king portrait phone handoff exact PR7",
+  "why": "The king portrait is served after the authored text hand-off, while the speaker label, typed transcript and composer remain visible on a phone viewport. This checks B's scene integration on exact PR #7 head 070f3d0.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5180/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "070f3d0953217e4df05e4027db431c84c733840c",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T233711Z-solomonxi-yeonsangun-king-portrait-phone-handoff-exact-pr7-390x844.png"
+}
