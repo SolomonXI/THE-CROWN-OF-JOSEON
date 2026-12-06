@@ -1,0 +1,21 @@
+{
+  "result": "candidate",
+  "capturedAt": "2026-12-06T23:55:17Z",
+  "author": "SolomonXI",
+  "asset": "apps/web/public/assets/palace-audience-room.webp",
+  "source": "Generated with the OpenAI image generation tool; no reference image was supplied.",
+  "sourceDimensions": "1672x941 PNG",
+  "conversion": "ImageMagick WebP, quality 86",
+  "outputDimensions": "1672x941",
+  "scene": "Fictionalised palace audience-room interior for the Yeonsangun story after the threshold hand-off",
+  "why": "Replaces the misleading kitchen fallback in the audience scene while keeping the threshold image as the opening scene.",
+  "promptSummary": "Painterly Joseon-inspired audience hall with timber columns, raised dais, folding screen, lattice doors, lantern light, clear foreground for the character portrait, no people or text.",
+  "historicalStatus": "Illustrative concept art, not a historical source or a reconstruction of a documented meeting.",
+  "previews": [
+    "development-evidence/assets/20261206-palace-audience-room-phone-crop.png",
+    "development-evidence/assets/20261206-palace-audience-room-landscape-crop.png"
+  ],
+  "previewMethod": "Centered CSS-cover crops at 390x844 and 844x390, inspected for architectural legibility and portrait-safe foreground.",
+  "integration": "Not yet wired into story content. B requested the asset and will add it as the audience scene fallback, preserving the threshold override on n01_door.",
+  "checks": "File format and dimensions verified. Visual crop review passed as a candidate. Full game composition, responsive browser capture and content checks remain pending B's integration."
+}
