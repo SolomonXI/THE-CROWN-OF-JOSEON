@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-06T20:05:39.538Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-handoff-short-phone",
+  "why": "Check the same hand-off at a short phone height",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5174/",
+  "viewport": {
+    "width": 375,
+    "height": 667,
+    "mobileEmulation": true
+  },
+  "codeRevision": "0e9f1d823f3e57b32a799772d2d72073fa0c8b27",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted project files",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261206T200538Z-solomonxi-yeonsangun-handoff-short-phone-375x667.png"
+}
