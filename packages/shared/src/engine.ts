@@ -42,12 +42,86 @@ const integer = (v: unknown): number =>
 const array = (v: unknown, max = 1000): any[] =>
   Array.isArray(v) && v.length <= max ? v : bad("Invalid array");
 const own = (o: object, k: string) => Object.hasOwn(o, k);
+/** Expands common English negation contractions before punctuation is removed. */
 export const normalise = (v: string) =>
   v
     .normalize("NFKC")
     .toLocaleLowerCase("en-GB")
+    .replace(/[’']/g, "'")
+    .replace(/\bwon't\b/g, "will not")
+    .replace(/\bwont\b/g, "will not")
+    .replace(/\bcan't\b/g, "can not")
+    .replace(/\bcant\b/g, "can not")
+    .replace(/\bshan't\b/g, "shall not")
+    .replace(/\bain't\b/g, "is not")
+    .replace(/\bdont\b/g, "do not")
+    .replace(/\bdidnt\b/g, "did not")
+    .replace(/\bdoesnt\b/g, "does not")
+    .replace(/\bwouldnt\b/g, "would not")
+    .replace(/\bcouldnt\b/g, "could not")
+    .replace(/\bshouldnt\b/g, "should not")
+    .replace(/\bisnt\b/g, "is not")
+    .replace(/\barent\b/g, "are not")
+    .replace(/\bwasnt\b/g, "was not")
+    .replace(/\bwerent\b/g, "were not")
+    .replace(/\bhasnt\b/g, "has not")
+    .replace(/\bhavent\b/g, "have not")
+    .replace(/\bhadnt\b/g, "had not")
+    .replace(/\bmustnt\b/g, "must not")
+    .replace(/\b([a-z]+)n't\b/g, "$1 not")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
+const ignoredWords = new Set(
+  "a an and are as at be but by can could did do does for from had has have he her here how i in is it its me might my of on or our please should that the their them there they this to was we were what when where which who will with would you your".split(
+    " ",
+  ),
+);
+const negationWords = new Set([
+  "cant",
+  "decline",
+  "declined",
+  "declines",
+  "declining",
+  "refuse",
+  "refuses",
+  "refused",
+  "refusing",
+  "cannot",
+  "dont",
+  "never",
+  "no",
+  "not",
+  "without",
+  "wont",
+]);
+function intentScore(query: string, phrase: string): number {
+  const normalQuery = normalise(query);
+  const normalPhrase = normalise(phrase);
+  if (!normalQuery || !normalPhrase) return 0;
+  if (normalQuery === normalPhrase) return 1;
+  const queryWords = normalQuery.split(" ");
+  const phraseWords = normalPhrase.split(" ");
+  const queryNegated = queryWords.some((word) => negationWords.has(word));
+  const phraseNegated = phraseWords.some((word) => negationWords.has(word));
+  if (queryNegated !== phraseNegated) return 0;
+  const contentWords = (words: string[]) => [
+    ...new Set(
+      words.filter(
+        (word) => !ignoredWords.has(word) && !negationWords.has(word),
+      ),
+    ),
+  ];
+  const queryContent = contentWords(queryWords);
+  const phraseContent = contentWords(phraseWords);
+  if (!queryContent.length || !phraseContent.length) return 0;
+  const matched = phraseContent.filter((word) =>
+    queryContent.includes(word),
+  ).length;
+  const coverage = matched / phraseContent.length;
+  const precision = matched / queryContent.length;
+  if (coverage < 0.67 || precision < 0.18) return 0;
+  return coverage * 0.72 + precision * 0.28;
+}
 function condition(v: unknown, e: Episode, depth = 0): void {
   if (depth > 12) bad("Condition depth limit");
   const c = object(v);
@@ -104,6 +178,7 @@ export function validateEpisode(input: unknown): Episode {
     "title",
     "startNodeId",
     "speakers",
+    "portraits",
     "stats",
     "flags",
     "help",
@@ -118,6 +193,19 @@ export function validateEpisode(input: unknown): Episode {
     text(v, 100);
   });
   if (!Object.keys(e.speakers).length) bad("No speakers");
+  if (own(e, "portraits")) {
+    for (const [speakerId, path] of Object.entries(object(e.portraits))) {
+      if (!own(e.speakers, speakerId)) bad("Portrait for unknown speaker");
+      if (
+        typeof path !== "string" ||
+        path.length > 240 ||
+        !/^\/assets\/[A-Za-z0-9._/-]+\.(?:png|webp|jpe?g)$/i.test(path) ||
+        path.includes("..")
+      ) {
+        bad("Invalid portrait path");
+      }
+    }
+  }
   if (Object.keys(object(e.stats)).length > 12) bad("Stat count limit");
   for (const [name, value] of Object.entries(e.stats)) {
     id(name);
@@ -167,6 +255,7 @@ export function validateEpisode(input: unknown): Episode {
         "id",
         "text",
         "aliases",
+        "memory",
         "targetNodeId",
         "condition",
         "effects",
@@ -176,6 +265,7 @@ export function validateEpisode(input: unknown): Episode {
       if (choices.has(c.id)) bad("Duplicate choice");
       choices.add(c.id);
       text(c.text, 500);
+      text(c.memory, 240);
       id(c.targetNodeId);
       const aliases = array(c.aliases, 30).map((a) => {
         const normalised = normalise(text(a, 1000));
@@ -254,6 +344,7 @@ export function initialState(e: Episode, route: Route): StoryState {
       Object.entries(e.stats).map(([k, v]) => [k, v.initial]),
     ),
     flags: Object.fromEntries(e.flags.map((k) => [k, false])),
+    memories: [],
   };
 }
 export function view(e: Episode, s: StoryState): SceneView {
@@ -262,10 +353,13 @@ export function view(e: Episode, s: StoryState): SceneView {
     route: s.route,
     revision: s.revision,
     nodeId: s.nodeId,
+    speakerId: n.speaker,
     speaker: e.speakers[n.speaker]!,
+    ...(e.portraits?.[n.speaker] ? { portrait: e.portraits[n.speaker] } : {}),
     text: n.text,
     ...(n.ending ? { ending: n.ending } : {}),
     stats: { ...s.stats },
+    memories: [...s.memories],
     choices: eligible(e, s).map((c) => ({ id: c.id, text: c.text })),
   };
 }
@@ -279,6 +373,7 @@ function apply(e: Episode, s: StoryState, c: Choice): StoryState {
       next.stats[a.stat] = Math.max(range.min, Math.min(range.max, value));
     }
   }
+  next.memories.push(c.memory);
   next.nodeId = c.targetNodeId;
   next.revision++;
   return next;
@@ -310,26 +405,118 @@ export function turn(
     scene: view(e, state),
   });
   if (input.text !== undefined) {
-    const query = normalise(text(input.text, 1000));
-    const help = Object.entries(e.help).find(([k]) => normalise(k) === query);
-    if (help) return result("help", help[1]);
-    const matches = available.filter((c) =>
-      c.aliases.some((a) => normalise(a) === query),
+    const query = text(input.text, 240);
+    if (normalise(query) === "help")
+      return result(
+        "help",
+        "Type a short message saying what you want to do. If your meaning is uncertain, I will ask you to clarify.",
+      );
+    const exactHelp = Object.entries(e.help).find(
+      ([alias]) => normalise(alias) === normalise(query),
     );
-    if (matches.length !== 1)
+    if (exactHelp) return result("help", exactHelp[1]);
+    const exactChoices = available.filter((candidate) =>
+      candidate.aliases.some((alias) => normalise(alias) === normalise(query)),
+    );
+    if (exactChoices.length > 1) {
       return result(
         "clarification",
-        matches.length
-          ? "That could mean more than one action. Please choose what you intend."
-          : "I did not recognise that. You can ask for help or choose a suggested reply.",
+        "I am not sure which action you mean. Could you explain what you intend?",
       );
-    choice = matches[0];
+    }
+    if (exactChoices.length === 1) {
+      choice = exactChoices[0]!;
+    } else if (isQuestion(query)) {
+      const helpMatches = Object.entries(e.help)
+        .filter(
+          ([alias]) =>
+            normalise(alias)
+              .split(" ")
+              .filter(
+                (word) => !ignoredWords.has(word) && !negationWords.has(word),
+              ).length >= 2,
+        )
+        .map(([alias, reply]) => ({ reply, score: intentScore(query, alias) }))
+        .sort((left, right) => right.score - left.score);
+      const bestHelp = helpMatches[0];
+      const runnerUp = helpMatches[1];
+      if (
+        bestHelp &&
+        bestHelp.score >= 0.63 &&
+        (!runnerUp ||
+          bestHelp.reply === runnerUp.reply ||
+          bestHelp.score - runnerUp.score >= 0.13)
+      ) {
+        return result("help", bestHelp.reply);
+      }
+      return result(
+        "clarification",
+        "It sounds like you are asking a question. I will not choose an action for you. Tell me what you would like to do.",
+      );
+    }
+    if (!choice) {
+      const ranked = [
+        ...available.map((candidate) => ({
+          kind: "choice" as const,
+          candidate,
+          score: Math.max(
+            ...candidate.aliases.map((alias) => intentScore(query, alias)),
+          ),
+        })),
+        ...Object.entries(e.help)
+          .filter(([alias]) => {
+            const contentCount = normalise(alias)
+              .split(" ")
+              .filter(
+                (word) => !ignoredWords.has(word) && !negationWords.has(word),
+              ).length;
+            return contentCount >= 2;
+          })
+          .map(([alias, reply]) => ({
+            kind: "help" as const,
+            reply,
+            score: intentScore(query, alias),
+          })),
+      ].sort((left, right) => right.score - left.score);
+      const best = ranked[0];
+      const runnerUp = ranked[1];
+      if (!best || best.score < 0.63)
+        return result(
+          "clarification",
+          "I could not make out what you mean. Please say it another way, or type help.",
+        );
+      if (runnerUp && best.score - runnerUp.score < 0.13)
+        return result(
+          "clarification",
+          "I am not sure which action you mean. Could you explain what you intend?",
+        );
+      if (best.kind === "help") return result("help", best.reply);
+      choice = best.candidate;
+    }
   } else {
     choice = available.find((c) => c.id === input.choiceId);
     if (!choice) throw new ChoiceUnavailableError();
   }
   const next = apply(e, s, choice!);
   return result("commitment", node(e, next).text, next);
+}
+
+function isQuestion(query: string): boolean {
+  const normalQuery = normalise(query);
+  return (
+    // Common uncertainty markers ask for clarification instead of guessing.
+    // Exact authored aliases are handled before this guard in turn().
+    /\b(?:if|maybe|perhaps|possibly|might|suppos(?:e|ing)|wonder(?:ing)?|explain)\b/.test(
+      normalQuery,
+    ) ||
+    /\?\s*$/.test(query) ||
+    /^(who|what|when|where|why|how|am|is|are|was|were|do|does|did|can|could|would|will|should|may|might|have|has|had)\b/.test(
+      normalQuery,
+    ) ||
+    /\b(?:i think|i could|should i|i wonder (?:if|whether)|tell me why|why (?:would|should|do|did|can|could) i)\b/.test(
+      normalQuery,
+    )
+  );
 }
 export function explore(
   e: Episode,

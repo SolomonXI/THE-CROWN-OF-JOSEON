@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T22:52:06.820Z",
+  "author": "SolomonXI",
+  "scene": "speaker-handoff-mobile",
+  "why": "Shows the mobile conversation switching from the Attendant to the King, including the active speaker label and attributed reply.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "169147d",
+  "workingTree": "has uncommitted changes",
+  "screenshot": "development-evidence/gameplay/20261204T225205Z-solomonxi-speaker-handoff-mobile-390x844.png"
+}

@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T23:56:23.154Z",
+  "author": "SolomonXI",
+  "scene": "short-landscape-title-no-overlap",
+  "why": "Shows the title, route choices and Begin control at 844 by 390 after hiding the conflicting title HUD; verifies the game-first compact landscape layout.",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "8165d3c",
+  "workingTree": "clean",
+  "screenshot": "development-evidence/gameplay/20261204T235622Z-solomonxi-short-landscape-title-no-overlap-844x390.png"
+}

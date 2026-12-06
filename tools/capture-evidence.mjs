@@ -1,0 +1,234 @@
+import { execFileSync } from "node:child_process";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import process from "node:process";
+import { chromium } from "playwright";
+
+const options = parseOptions(process.argv.slice(2));
+const author = required(options, "author");
+const name = required(options, "name");
+const why = required(options, "why");
+const width = positiveInteger(options.width ?? "1440", "width");
+const height = positiveInteger(options.height ?? "900", "height");
+const flow = options.flow ?? (options.message ? "play" : "title");
+const route = options.route ?? "historical";
+const baseUrl = new URL(options.url ?? "http://127.0.0.1:5173/");
+const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+if (baseUrl.protocol !== "http:" || !localHosts.has(baseUrl.hostname)) {
+  throw new Error(
+    "Evidence capture only accepts an HTTP localhost preview URL.",
+  );
+}
+if (options.message && options.message.length > 240) {
+  throw new Error("--message must fit the game's 240-character chat limit.");
+}
+
+if (!["title", "play"].includes(flow)) {
+  throw new Error("--flow must be either title or play.");
+}
+if (!["historical", "drama"].includes(route)) {
+  throw new Error("--route must be either historical or drama.");
+}
+
+// Read Git state before this capture creates its own untracked evidence files.
+let revision = "unknown";
+let workingTree = "unknown";
+let applicationWorkingTree = "unknown";
+let pendingEvidenceFiles = 0;
+try {
+  revision = execFileSync("git", ["rev-parse", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
+  const status = execFileSync(
+    "git",
+    ["status", "--porcelain", "--untracked-files=all"],
+    {
+      encoding: "utf8",
+    },
+  )
+    .split("\n")
+    .filter(Boolean);
+  const changedPaths = status.map((line) => line.slice(3).split(" -> ").at(-1));
+  workingTree = status.length ? "has uncommitted changes" : "clean";
+  applicationWorkingTree = changedPaths.some(
+    (changedPath) =>
+      changedPath && !changedPath.startsWith("development-evidence/"),
+  )
+    ? "has uncommitted project files"
+    : "project files match code revision";
+  pendingEvidenceFiles = changedPaths.filter((changedPath) =>
+    changedPath?.startsWith("development-evidence/"),
+  ).length;
+} catch {
+  workingTree = "Git metadata unavailable";
+  applicationWorkingTree = "Git metadata unavailable";
+}
+
+const slug = (value) =>
+  value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "capture";
+
+const timestamp = new Date()
+  .toISOString()
+  .replace(/[-:]/g, "")
+  .replace(/\.\d{3}Z$/, "Z");
+const fileStem = `${timestamp}-${slug(author)}-${slug(name)}-${width}x${height}`;
+const evidenceDirectory = path.resolve("development-evidence/gameplay");
+const screenshotPath = path.join(evidenceDirectory, `${fileStem}.png`);
+const manifestPath = path.join(evidenceDirectory, `${fileStem}.json`);
+
+await mkdir(evidenceDirectory, { recursive: true });
+
+const browser = await chromium.launch({ headless: true });
+try {
+  const context = await browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: 1,
+    isMobile: width <= 600,
+    hasTouch: width <= 600,
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+
+  await page.goto(baseUrl.toString(), {
+    waitUntil: "networkidle",
+    timeout: 30_000,
+  });
+  await page
+    .locator(".game-shell")
+    .waitFor({ state: "visible", timeout: 15_000 });
+
+  if (flow === "title") {
+    await page
+      .locator(".title-screen")
+      .waitFor({ state: "visible", timeout: 15_000 });
+    await page
+      .locator(".begin-button:not(:disabled)")
+      .waitFor({ state: "visible", timeout: 15_000 });
+  } else {
+    const routeButton = page.getByRole("button", {
+      name:
+        route === "historical"
+          ? /History-inspired fiction \(prototype\)/
+          : /Dramatic retelling/,
+    });
+    await routeButton.click();
+    await page.locator(".begin-button:not(:disabled)").click();
+    await page
+      .locator(".dialogue-scene")
+      .waitFor({ state: "visible", timeout: 15_000 });
+
+    if (options.message) {
+      const input = page.getByRole("textbox", { name: /Write your message/ });
+      await input.fill(options.message);
+      await page.getByRole("button", { name: "Send phrase" }).click();
+      await page
+        .locator(".chat-transcript")
+        .waitFor({ state: "visible", timeout: 15_000 });
+      await page.waitForFunction(
+        (submitted) => {
+          const transcript = document.querySelector(".chat-transcript");
+          return Boolean(
+            transcript?.textContent?.includes(submitted) &&
+            !transcript.querySelector(".typing-indicator"),
+          );
+        },
+        options.message,
+        { timeout: 15_000 },
+      );
+    }
+  }
+
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      [...document.images].map((image) =>
+        image.complete
+          ? Promise.resolve()
+          : new Promise((resolve) => {
+              image.addEventListener("load", resolve, { once: true });
+              image.addEventListener("error", resolve, { once: true });
+            }),
+      ),
+    );
+  });
+
+  if (errors.length) {
+    throw new Error(
+      `The page logged browser errors; refusing to label this as a success:\n${errors.join("\n")}`,
+    );
+  }
+
+  await page.screenshot({ path: screenshotPath, animations: "disabled" });
+
+  const manifest = {
+    capturedAt: new Date().toISOString(),
+    author,
+    scene: name,
+    why,
+    flow,
+    route: flow === "play" ? route : null,
+    typedMessage: options.message ?? null,
+    localPreview: baseUrl.toString(),
+    viewport: { width, height, mobileEmulation: width <= 600 },
+    codeRevision: revision,
+    workingTree,
+    applicationWorkingTree,
+    pendingEvidenceFiles,
+    screenshot: path.relative(process.cwd(), screenshotPath),
+  };
+  await writeFile(
+    manifestPath,
+    `${JSON.stringify(manifest, null, 2)}\n`,
+    "utf8",
+  );
+  console.log(`Screenshot: ${path.relative(process.cwd(), screenshotPath)}`);
+  console.log(`Label: ${why}`);
+  console.log(`Manifest: ${path.relative(process.cwd(), manifestPath)}`);
+  await context.close();
+} finally {
+  await browser.close();
+}
+
+function parseOptions(args) {
+  const result = {};
+  for (let index = 0; index < args.length; index += 1) {
+    const argument = args[index];
+    if (!argument.startsWith("--")) {
+      throw new Error(`Unexpected argument: ${argument}`);
+    }
+    const key = argument.slice(2);
+    const value = args[index + 1];
+    if (!value || value.startsWith("--")) {
+      throw new Error(`Missing value for --${key}.`);
+    }
+    result[key] = value;
+    index += 1;
+  }
+  return result;
+}
+
+function required(values, key) {
+  const value = values[key]?.trim();
+  if (!value)
+    throw new Error(`Pass --${key} so the evidence can be properly labelled.`);
+  return value;
+}
+
+function positiveInteger(value, label) {
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < 1) {
+    throw new Error(`--${label} must be a positive whole number.`);
+  }
+  return number;
+}

@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-05T00:40:49.246Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-audience-landscape-reviewed",
+  "why": "Verifies the fiction subtitle and route choices fit in short landscape without hiding the Begin control.",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "883695c4a966f6062dbdbea490bdd5ab84b698ae",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application source matches code revision",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261205T004048Z-solomonxi-yeonsangun-audience-landscape-reviewed-844x390.png"
+}

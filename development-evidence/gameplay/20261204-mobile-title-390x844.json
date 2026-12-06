@@ -1,0 +1,20 @@
+{
+  "capturedAt": null,
+  "captureTimeNote": "The original capture has no saved timestamp or Git manifest.",
+  "author": "SolomonXI",
+  "scene": "first-browser-pass-mobile-incomplete",
+  "why": "Preserves the first failed mobile rendering for comparison: the title appeared, but the story request was still loading and Begin was not ready.",
+  "flow": "title",
+  "route": "historical",
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "unknown",
+  "workingTree": "unverified; this is retained diagnostic evidence",
+  "result": "failed-diagnostic",
+  "screenshot": "development-evidence/gameplay/20261204-mobile-title-390x844.png"
+}

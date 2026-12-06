@@ -1,0 +1,60 @@
+# Development evidence
+
+This folder is the shared, versioned evidence record for the game. Screenshots and their JSON labels belong together in `gameplay/`. Failure reports, reproduction steps, fixes and retests belong in `records/`. The folder is separate from application code so reviewers can find the development trail without mixing it into the runtime.
+
+## Capture on either developer's computer
+
+Each AI developer should fetch the current branch, install the Node version listed in the root `package.json` (`26.14.0`) using an official installer or the machine's existing version manager, then install dependencies and run the app locally. For example, when NVM is already available:
+
+```sh
+nvm install 26.14.0
+nvm use 26.14.0
+npm ci
+npm run evidence:install-browser
+npm run dev
+```
+
+The same project commands work in PowerShell on Windows after Node is installed. The `npm run evidence:install-browser` step installs Playwright's Chromium build for that machine; it is needed once per local environment.
+
+The preview is `http://127.0.0.1:5173/` on that computer. A localhost address belongs to the computer running the server. Developer A and Developer B can run it at the same time on their own computers; their localhost links do not collide or expose one machine to the other.
+
+With `npm run dev` still running, execute `npm run test:browser` in another terminal for the repeatable 360×640 browser check. It verifies the prototype route disclosure, typed-only input, character cap, mobile send target and horizontal fit, dialog focus, preservation of a newer draft while a reply is pending, and changed-story save retention. It also checks the scene's reduced-motion behaviour, character idle movement, and pause interruption on desktop. The test checks the Express health endpoint and should be run separately on each developer's machine.
+
+In a second terminal, capture a labelled title screen:
+
+```sh
+npm run evidence:capture -- --author SolomonXI --name title-screen --why "Checks the opening composition and route controls on desktop" --width 1440 --height 900 --flow title
+```
+
+Capture a mobile viewport or a playable scene by changing the size and flow. `--route drama` selects the dramatic route, and `--message "..."` types and sends a line before capture:
+
+```sh
+npm run evidence:capture -- --author Imtj13 --name mobile-first-reply --why "Checks typed dialogue, speaker handoff and touch layout" --width 390 --height 844 --flow play --route historical --message "I will bring the ledger"
+```
+
+Each run writes a PNG and matching JSON manifest in `gameplay/`. The manifest records the reason for the capture, local address, viewport, selected route, Git revision and whether the working tree had uncommitted changes. Git state is sampled before the screenshot and manifest are created, so the capture does not make its own working-tree record appear dirty. Use the contributor's GitHub name in `--author`; the timestamp and author in the filename prevent simultaneous captures from overwriting one another.
+
+After capture, review the image and manifest, then commit and push both together. The GitHub copy is a recoverable shared record after the push. A fetched or pulled commit puts that evidence in the other developer's local clone. Each developer still needs to run the local preview and capture on their own machine to prove their setup works; one AI cannot claim access to files that have not been fetched to the other computer.
+
+## What counts as evidence
+
+- Label every screenshot with what is visible and why it matters. Keep its JSON manifest beside it.
+- Record a success only after the capture visibly shows the intended state and the manifest identifies the code revision.
+- Record failed checks, incorrect output, severity, steps to reproduce, the fix and the retest in `records/`. Do not replace a failure with a later success; retain both so the history is clear.
+- Capture both developers' changes separately and review each other's images and code before calling a feature complete.
+- Do not put credentials, tokens or private personal information into evidence.
+
+## Existing captures
+
+- `gameplay/20261204-free-text-conversation.jpg` records a typed message, authored response and character counter from an earlier local run.
+- `gameplay/20261204-decision-memory-recap.jpg` records the decision recap from an earlier local run.
+- `design/20261204-fullscreen-game-concept.png` is an early concept containing suggested-reply buttons. Those buttons were superseded by the typed-only interaction and are not current acceptance evidence.
+- `gameplay/20261204-desktop-title-1440x900.png` and its manifest preserve the first incomplete desktop capture. The background and HUD rendered, but title content did not. It is a failed diagnostic, not success evidence.
+- `gameplay/20261204-mobile-title-390x844.png` and its manifest preserve the first incomplete mobile capture. It showed “Loading story…” instead of an enabled Begin button. It is a failed diagnostic, not success evidence.
+- `gameplay/20261204T221231Z-solomonxi-verified-desktop-title-after-fixes-1440x900.png` shows the loaded title and route controls at 1440×900.
+- `gameplay/20261204T221230Z-solomonxi-verified-mobile-dialogue-after-fixes-390x844.png` shows an authored response to a typed message at 390×844.
+- `gameplay/20261204T222433Z-solomonxi-yeonsangun-route-prototype-mobile-390x844.png` shows typed dialogue while clearly labelling the current historical path as a prototype.
+- `gameplay/20261204T222435Z-solomonxi-prototype-disclosure-desktop-1440x900.png` shows the same prototype disclosure on the desktop title screen.
+- `gameplay/20261204T224233Z-solomonxi-character-idle-pause-motion-1440x900.webm` records the first idle-motion pass and preserves the desktop top-edge crop found during visual review. Its JSON manifest labels the problem and why the clip matters.
+- `gameplay/20261204T224352Z-solomonxi-character-idle-pause-motion-retest-1440x900.webm` records the corrected character scale, idle movement and pause interruption after retest. Its JSON manifest identifies the revised state.
+- The earlier labelled Playwright captures remain in the history. Their manifests identify the exact code revision and whether it had uncommitted changes.

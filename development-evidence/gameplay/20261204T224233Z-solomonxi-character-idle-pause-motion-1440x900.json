@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T22:42:33Z",
+  "author": "SolomonXI",
+  "scene": "character-idle-pause-motion",
+  "why": "Motion prototype diagnostic: shows gentle character idle, scene drift and pause interruption; visual review found the character's hair touched the desktop top edge, which was corrected in the retest.",
+  "flow": "play-and-pause",
+  "route": "historical",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "8d6afad",
+  "workingTree": "has uncommitted changes",
+  "video": "development-evidence/gameplay/20261204T224233Z-solomonxi-character-idle-pause-motion-1440x900.webm",
+  "reviewOutcome": "Preserved diagnostic: intended motion worked, but the character's hair was clipped at the top edge."
+}

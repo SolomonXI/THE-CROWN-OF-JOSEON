@@ -1,0 +1,601 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const appUrl = process.env.APP_URL ?? "http://127.0.0.1:5173/";
+const healthUrl = new URL("/api/health", appUrl);
+const health = await fetch(healthUrl);
+assert.equal(health.status, 200, "The Express API must be running.");
+assert.deepEqual(await health.json(), { status: "ok" });
+
+async function pinTechnicalEpisode(page) {
+  await page.route("**/api/episodes", async (route) => {
+    const response = await route.fetch();
+    const episodes = await response.json();
+    const technical = episodes.find((episode) => episode.id === "technical");
+    assert.ok(
+      technical,
+      "The deterministic technical test episode must exist.",
+    );
+    await route.fulfill({ response, json: [technical] });
+  });
+}
+
+const browser = await chromium.launch({ headless: true });
+try {
+  const context = await browser.newContext({
+    viewport: { width: 360, height: 640 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  await pinTechnicalEpisode(page);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+
+  await page.goto(appUrl, { waitUntil: "networkidle" });
+  await page.setViewportSize({ width: 844, height: 390 });
+  assert.equal(
+    await page
+      .locator(".world-scene")
+      .evaluate((scene) => getComputedStyle(scene).animationName),
+    "none",
+    "The scene camera must stop moving when reduced motion is requested.",
+  );
+  const historicalRoute = page.getByRole("button", {
+    name: /History-inspired fiction \(prototype\)/,
+  });
+  await historicalRoute.waitFor();
+  const beginButton = page.getByRole("button", { name: "Begin journey" });
+  for (const viewport of [
+    { width: 844, height: 390 },
+    { width: 1024, height: 560 },
+    { width: 1024, height: 600 },
+  ]) {
+    await page.setViewportSize(viewport);
+    assert.equal(
+      await page
+        .locator(".game-shell")
+        .evaluate((shell) => getComputedStyle(shell).overflowY),
+      "auto",
+      `Short landscape title content must be scrollable at ${viewport.height}px.`,
+    );
+    assert.equal(
+      await page
+        .locator(".game-hud")
+        .evaluate((hud) => getComputedStyle(hud).display),
+      "none",
+      "The title HUD must not overlap the title on a short landscape screen.",
+    );
+    assert.ok(
+      await page.evaluate(() => {
+        const heading = document
+          .querySelector("#game-title")
+          .getBoundingClientRect();
+        const subtitle = document
+          .querySelector(".title-line")
+          .getBoundingClientRect();
+        return heading.bottom <= subtitle.top;
+      }),
+      "The game title and subtitle must not collide.",
+    );
+    await beginButton.scrollIntoViewIfNeeded();
+    assert.ok(
+      await beginButton.evaluate((button) => {
+        const bounds = button.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      }),
+      `The Begin button must be reachable at ${viewport.width}×${viewport.height}.`,
+    );
+  }
+  await page.setViewportSize({ width: 360, height: 640 });
+  assert.match(
+    await historicalRoute.innerText(),
+    /A fictional audience set in Yeonsangun's reign/i,
+  );
+  await page.getByRole("button", { name: "Begin journey" }).click();
+  await page.locator(".dialogue-scene").waitFor();
+  assert.equal(
+    await page.locator(".choice-list button").count(),
+    0,
+    "The conversation must not expose suggested-reply buttons.",
+  );
+  const initialSpriteBox = await page
+    .locator(".character-sprite")
+    .boundingBox();
+  assert.equal(
+    await page.locator(".character-sprite").getAttribute("src"),
+    "/assets/kitchen-matron.webp",
+    "The attendant portrait must come from episode content.",
+  );
+  const mobileHudBox = await page.locator(".game-hud").boundingBox();
+  assert.ok(
+    initialSpriteBox &&
+      mobileHudBox &&
+      initialSpriteBox.y > mobileHudBox.y + mobileHudBox.height,
+    "The mobile character must remain clear of the status controls.",
+  );
+
+  const input = page.getByRole("textbox", { name: /Write your message/ });
+  assert.equal(await input.getAttribute("maxlength"), "240");
+  assert.equal(await page.locator(".active-speaker").innerText(), "Attendant");
+  await input.fill("x".repeat(241));
+  assert.equal(
+    (await input.inputValue()).length,
+    240,
+    "The composer must stop input at 240 characters.",
+  );
+  assert.equal(await page.locator(".character-count").innerText(), "240/240");
+  await input.fill("Wait");
+  await input.press("Shift+Enter");
+  assert.equal(
+    await input.inputValue(),
+    "Wait\n",
+    "Shift+Enter must let the player continue a draft on a new line.",
+  );
+  const send = page.getByRole("button", { name: "Send phrase" });
+  const sendBox = await send.boundingBox();
+  assert.ok(sendBox && sendBox.width >= 44 && sendBox.height >= 44);
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    "The mobile layout must not overflow horizontally.",
+  );
+
+  await input.fill("Can you help me understand?");
+  await input.press("Enter");
+  await page.getByText(/Type what you want to say/).waitFor();
+  assert.equal(await page.locator(".active-speaker").innerText(), "Attendant");
+  await input.fill("I can bring the ledger");
+  await input.press("Enter");
+  await page.getByText("What can you show me?").waitFor();
+  assert.equal(
+    await page.locator(".active-speaker").innerText(),
+    "The King",
+    "The in-scene speaker label must change when the authored story changes speaker.",
+  );
+  const kingSprite = page.locator(".character-sprite");
+  assert.equal(
+    await kingSprite.getAttribute("src"),
+    "/assets/joseon-king-interpretive.png",
+    "The scene must replace the attendant art when the king takes the conversation.",
+  );
+  assert.ok(
+    await kingSprite.evaluate(
+      (image) => image.complete && image.naturalWidth > 0,
+    ),
+    "The interpretive king sprite must load successfully.",
+  );
+  await input.fill("I wonder if I should show the ledger");
+  await input.press("Enter");
+  await page.getByText(/It sounds like you are asking a question/).waitFor();
+  assert.equal(
+    await page.locator(".active-speaker").innerText(),
+    "The King",
+    "Question-shaped text must not commit an authored choice.",
+  );
+  assert.equal(
+    (
+      await page
+        .locator(".chat-line.from-character")
+        .last()
+        .locator(".chat-speaker")
+        .innerText()
+    ).toLowerCase(),
+    "the king",
+    "The new character's reply must be attributed to the speaker in the returned scene.",
+  );
+
+  const decisionRecord = page.getByRole("button", {
+    name: "Open decision record, 1 decisions",
+  });
+  await decisionRecord.click();
+  const recordDialog = page.getByRole("dialog", { name: "What they remember" });
+  await recordDialog.waitFor();
+  await page
+    .getByText(/You carried the ledger when the attendant asked/i)
+    .waitFor();
+  await page
+    .getByRole("button", { name: /Return to the conversation/ })
+    .click();
+  await recordDialog.waitFor({ state: "hidden" });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator(".dialogue-scene").waitFor();
+  await page
+    .getByRole("button", { name: "Open decision record, 1 decisions" })
+    .click();
+  await page
+    .getByRole("dialog", { name: "What they remember" })
+    .getByText(/You carried the ledger when the attendant asked/i)
+    .waitFor();
+  await page
+    .getByRole("button", { name: /Return to the conversation/ })
+    .click();
+
+  for (const viewport of [
+    { width: 360, height: 640 },
+    { width: 768, height: 1024 },
+  ]) {
+    await page.setViewportSize(viewport);
+    for (const target of [
+      page.getByRole("button", { name: "Pause game" }),
+      page.getByRole("button", { name: /Open decision record/ }),
+    ]) {
+      const bounds = await target.boundingBox();
+      assert.ok(
+        bounds && bounds.width >= 44 && bounds.height >= 44,
+        `Interactive controls must provide 44px touch targets at ${viewport.width}px.`,
+      );
+    }
+    assert.ok(
+      Number(
+        await page
+          .locator(".hud-caption")
+          .first()
+          .evaluate((label) =>
+            Number.parseFloat(getComputedStyle(label).fontSize),
+          ),
+      ) >= 10.5,
+      "Important HUD labels must remain readable on mobile and tablet.",
+    );
+  }
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.getByRole("button", { name: "Pause game" }).click();
+  const pauseDialog = page.getByRole("dialog", { name: "The court waits." });
+  await pauseDialog.waitFor();
+  const leaveJourney = page.getByRole("button", { name: "Leave this journey" });
+  for (const viewport of [
+    { width: 360, height: 640 },
+    { width: 768, height: 1024 },
+  ]) {
+    await page.setViewportSize(viewport);
+    for (const target of [leaveJourney]) {
+      const bounds = await target.boundingBox();
+      assert.ok(
+        bounds && bounds.width >= 44 && bounds.height >= 44,
+        `Interactive controls must provide 44px touch targets at ${viewport.width}px.`,
+      );
+    }
+  }
+  await page.setViewportSize({ width: 360, height: 640 });
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.textContent?.trim()),
+    "Continue story",
+  );
+  await page.getByRole("button", { name: "Leave this journey" }).click();
+  await page.keyboard.press("Tab");
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.textContent?.trim()),
+    "Continue story",
+    "Focus must return inside after dialog actions are replaced.",
+  );
+  await page.keyboard.press("Escape");
+  await pauseDialog.waitFor({ state: "hidden" });
+
+  await page.route("**/api/sessions/*/turns", async (route) => {
+    if (route.request().method() === "POST") {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    }
+    await route.continue();
+  });
+  await input.fill("I will bring the ledger");
+  await send.click();
+  await page.getByRole("status").waitFor();
+  await input.fill("Wait. I have another thought.");
+  await page.locator(".typing-indicator").waitFor({ state: "hidden" });
+  assert.equal(
+    await input.inputValue(),
+    "Wait. I have another thought.",
+    "A later draft must survive the earlier request's response.",
+  );
+
+  await page.route("**/api/sessions/*/turns", async (route) => {
+    await route.fulfill({
+      status: 409,
+      contentType: "application/json",
+      body: JSON.stringify({
+        error: {
+          code: "content_changed",
+          message:
+            "This story changed. Start a new session; your previous save is retained.",
+        },
+      }),
+    });
+  });
+  await page.route("**/api/sessions/*", async (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    await route.fulfill({
+      status: 409,
+      contentType: "application/json",
+      body: JSON.stringify({
+        error: {
+          code: "content_changed",
+          message:
+            "This story changed. Start a new session; your previous save is retained.",
+        },
+      }),
+    });
+  });
+  await input.fill("Let me continue the story");
+  await send.click();
+  await page.getByRole("alert").waitFor();
+  assert.match(
+    await page.getByRole("alert").innerText(),
+    /previous save is retained/i,
+    "A changed story must explain that the existing save is retained.",
+  );
+  assert.ok(
+    await page.evaluate(() => localStorage.getItem("joseon-game-session")),
+    "The browser must keep the saved session ID for recovery.",
+  );
+
+  const retainedSessionId = await page.evaluate(() =>
+    localStorage.getItem("joseon-game-session"),
+  );
+  await page.unroute("**/api/sessions/*");
+  await page.route("**/api/sessions/*/turns", async (route) => {
+    await route.fulfill({
+      status: 409,
+      contentType: "application/json",
+      body: JSON.stringify({
+        error: {
+          code: "stale_revision",
+          message: "The conversation changed. Reload before choosing.",
+        },
+      }),
+    });
+  });
+  await input.fill("I have changed my mind");
+  await send.click();
+  await page.getByRole("alert").waitFor();
+  assert.match(
+    await page.getByRole("alert").innerText(),
+    /conversation changed.*reload before choosing/i,
+    "A successfully restored stale conversation must still explain why the turn was rejected.",
+  );
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("joseon-game-session")),
+    retainedSessionId,
+    "Conflict recovery must keep the original saved session.",
+  );
+  await page.unroute("**/api/sessions/*/turns");
+
+  let releaseSaveCheck;
+  const saveCheckGate = new Promise((resolve) => {
+    releaseSaveCheck = resolve;
+  });
+  await page.route("**/api/sessions/*", async (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    await saveCheckGate;
+    await route.fulfill({
+      status: 409,
+      contentType: "application/json",
+      body: JSON.stringify({
+        error: {
+          code: "content_changed",
+          message:
+            "This story changed. Start a new session; your previous save is retained.",
+        },
+      }),
+    });
+  });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator(".title-screen").waitFor();
+  const beginWhileChecking = page.getByRole("button", {
+    name: "Checking saved journey…",
+  });
+  await beginWhileChecking.waitFor();
+  assert.equal(
+    await beginWhileChecking.isDisabled(),
+    true,
+    "Starting a new journey must wait for the existing save check to finish.",
+  );
+  releaseSaveCheck();
+  await page
+    .getByRole("button", { name: "Resume your saved journey" })
+    .waitFor();
+  const originalSaveId = await page.evaluate(() =>
+    localStorage.getItem("joseon-game-session"),
+  );
+  await page.getByRole("button", { name: "Begin journey" }).click();
+  const replaceDialog = page.getByRole("dialog", {
+    name: "Your last decision is still saved.",
+  });
+  await replaceDialog.waitFor();
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("joseon-game-session")),
+    originalSaveId,
+    "Opening the new-journey prompt must not replace the existing save.",
+  );
+  await page.getByRole("button", { name: "Resume my saved journey" }).click();
+  await replaceDialog.waitFor();
+  await replaceDialog
+    .getByRole("alert")
+    .getByText(/previous save is retained/i)
+    .waitFor();
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("joseon-game-session")),
+    originalSaveId,
+    "A failed resume must leave the existing save available.",
+  );
+  const cancelSave = page.getByRole("button", {
+    name: "Cancel and keep my save",
+  });
+  const cancelSaveBounds = await cancelSave.boundingBox();
+  assert.ok(
+    cancelSaveBounds &&
+      cancelSaveBounds.width >= 44 &&
+      cancelSaveBounds.height >= 44,
+    "The saved-journey cancel action must be easy to tap.",
+  );
+  await cancelSave.click();
+  await replaceDialog.waitFor({ state: "hidden" });
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("joseon-game-session")),
+    originalSaveId,
+    "Cancelling the save prompt must retain the saved journey.",
+  );
+  await page.getByRole("button", { name: "Begin journey" }).click();
+  await replaceDialog.waitFor();
+  await page
+    .getByRole("button", { name: "Replace it with a new journey" })
+    .click();
+  await page.locator(".dialogue-scene").waitFor();
+  assert.notEqual(
+    await page.evaluate(() => localStorage.getItem("joseon-game-session")),
+    originalSaveId,
+    "The old save may be replaced only after explicit confirmation.",
+  );
+
+  const resumeContext = await browser.newContext({
+    viewport: { width: 360, height: 640 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const resumePage = await resumeContext.newPage();
+  await pinTechnicalEpisode(resumePage);
+  let resumeChecks = 0;
+  await resumePage.addInitScript(() =>
+    localStorage.setItem("joseon-game-session", "saved-for-resume"),
+  );
+  await resumePage.route("**/api/sessions/saved-for-resume", async (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    resumeChecks += 1;
+    if (resumeChecks <= 2) {
+      return route.fulfill({
+        status: 409,
+        contentType: "application/json",
+        body: JSON.stringify({
+          error: {
+            code: "content_changed",
+            message:
+              "This story changed. Start a new session; your previous save is retained.",
+          },
+        }),
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        id: "saved-for-resume",
+        scene: {
+          route: "historical",
+          revision: 0,
+          nodeId: "arrival",
+          speakerId: "attendant",
+          speaker: "Attendant",
+          portrait: "/assets/kitchen-matron.webp",
+          text: "Will you bring the ledger?",
+          stats: { favour: 5 },
+          memories: [],
+          choices: [],
+        },
+      }),
+    });
+  });
+  await resumePage.goto(appUrl, { waitUntil: "networkidle" });
+  await resumePage.locator(".title-screen").waitFor();
+  await resumePage
+    .getByRole("button", { name: "Resume your saved journey" })
+    .waitFor();
+  await resumePage
+    .locator(".title-screen .begin-button:not(:disabled)")
+    .waitFor();
+  await resumePage.locator(".title-screen .begin-button").click();
+  const resumedDialog = resumePage.getByRole("dialog", {
+    name: "Your last decision is still saved.",
+  });
+  await resumedDialog.waitFor();
+  await resumePage
+    .getByRole("button", { name: "Resume my saved journey" })
+    .click();
+  await resumedDialog.waitFor({ state: "hidden" });
+  await resumePage.locator(".dialogue-scene").waitFor();
+  await resumePage.waitForFunction(
+    () => document.activeElement?.id === "player-phrase",
+  );
+  await resumePage.keyboard.press("Tab");
+  assert.ok(
+    await resumePage.evaluate(
+      () =>
+        document.activeElement?.isConnected &&
+        !document.activeElement.closest('[role="dialog"]'),
+    ),
+    "Tab must move focus after resuming without leaving a trap on the removed dialog.",
+  );
+
+  const motionContext = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+    reducedMotion: "no-preference",
+  });
+  const motionPage = await motionContext.newPage();
+  await pinTechnicalEpisode(motionPage);
+  const motionErrors = [];
+  motionPage.on("pageerror", (error) => motionErrors.push(error.message));
+  motionPage.on("console", (message) => {
+    if (message.type() === "error") motionErrors.push(message.text());
+  });
+  await motionPage.goto(appUrl, { waitUntil: "networkidle" });
+  await motionPage.getByRole("button", { name: "Begin journey" }).click();
+  const character = motionPage.locator(".character-sprite");
+  await character.waitFor();
+  await motionPage.waitForTimeout(1400);
+  const firstFrame = await character.boundingBox();
+  await motionPage.waitForTimeout(700);
+  const secondFrame = await character.boundingBox();
+  assert.ok(firstFrame && secondFrame);
+  assert.ok(
+    Math.abs(firstFrame.y - secondFrame.y) > 0.05 ||
+      Math.abs(firstFrame.height - secondFrame.height) > 0.05,
+    "The character must show a gentle idle movement when motion is allowed.",
+  );
+  await motionPage.getByRole("button", { name: "Pause game" }).click();
+  assert.ok(
+    await motionPage
+      .locator(".game-shell")
+      .evaluate((shell) => shell.classList.contains("is-paused")),
+  );
+  assert.equal(
+    await motionPage
+      .locator(".world-scene")
+      .evaluate((scene) => getComputedStyle(scene).animationPlayState),
+    "paused",
+    "The scene camera must pause with the game.",
+  );
+  await motionPage.waitForTimeout(250);
+  const pausedFrame = await character.boundingBox();
+  await motionPage.waitForTimeout(450);
+  const stillFrame = await character.boundingBox();
+  assert.ok(pausedFrame && stillFrame);
+  assert.ok(
+    Math.abs(pausedFrame.y - stillFrame.y) < 0.05 &&
+      Math.abs(pausedFrame.height - stillFrame.height) < 0.05,
+    "The character must settle and stop moving when the game is paused.",
+  );
+  assert.deepEqual(
+    motionErrors,
+    [],
+    "Motion must not introduce browser errors.",
+  );
+  await motionContext.close();
+
+  assert.ok(
+    errors.every(
+      (message) =>
+        message.includes("Failed to load resource") &&
+        message.includes("409 (Conflict)"),
+    ),
+    `The browser reported an unexpected runtime error: ${errors.join("; ")}`,
+  );
+  console.log(
+    "PASS: non-colliding short-landscape title at 390/560/600px, typed-only mobile flow, 240-character composer, 44px phone/tablet controls, question/help clarification, content-authored portraits, character handoff, saved decision recap, save conflict recovery and cancel, keyboard-safe resume, in-flight draft retention, reduced-motion scene, gentle character idle, and pause interruption.",
+  );
+  await context.close();
+} finally {
+  await browser.close();
+}
