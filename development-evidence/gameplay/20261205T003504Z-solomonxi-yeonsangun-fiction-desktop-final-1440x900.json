@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-05T00:35:05.258Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-fiction-desktop-final",
+  "why": "Shows the honest final title for the story: a fictional audience, not a claim that this meeting appears in the historical record.",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "3d0dba1",
+  "workingTree": "has uncommitted changes",
+  "screenshot": "development-evidence/gameplay/20261205T003504Z-solomonxi-yeonsangun-fiction-desktop-final-1440x900.png"
+}

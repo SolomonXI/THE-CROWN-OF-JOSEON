@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-05T00:30:05.487Z",
+  "author": "SolomonXI",
+  "scene": "title-fiction-label-landscape-final",
+  "why": "Checks that the longer fictional-scene note wraps without colliding with controls on a short landscape display.",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "2592ac2",
+  "workingTree": "has uncommitted changes",
+  "screenshot": "development-evidence/gameplay/20261205T003004Z-solomonxi-title-fiction-label-landscape-final-844x390.png"
+}
