@@ -593,6 +593,20 @@ try {
       height: viewport.height,
     });
     await assertSpeakerAndReplyFit(page, viewport.name);
+    if (viewport.width === 280) {
+      const routeLabel = page.locator(".speaker-line small");
+      const routeLabelLayout = await routeLabel.evaluate((label) => ({
+        height: label.getBoundingClientRect().height,
+        overflowX: label.scrollWidth > label.clientWidth,
+        visible: label.getBoundingClientRect().right <= window.innerWidth,
+      }));
+      assert.ok(
+        routeLabelLayout.visible &&
+          !routeLabelLayout.overflowX &&
+          routeLabelLayout.height > 12,
+        `The route label must wrap visibly inside the speaker row on a 280px phone: ${JSON.stringify(routeLabelLayout)}`,
+      );
+    }
   }
   const conversationHistory = page.locator(".chat-transcript");
   await page.setViewportSize({ width: 375, height: 667 });

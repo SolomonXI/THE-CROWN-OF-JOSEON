@@ -1250,6 +1250,17 @@ textarea:focus-visible {
   }
 }
 
+@media (max-width: 320px) {
+  .game-shell.is-playing .speaker-line {
+    flex-wrap: wrap;
+  }
+  .game-shell.is-playing .speaker-line small {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
