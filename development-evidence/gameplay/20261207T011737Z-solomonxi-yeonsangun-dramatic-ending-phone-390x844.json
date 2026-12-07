@@ -1,0 +1,24 @@
+{
+  "result": "failure",
+  "capturedAt": "2026-12-07T01:17:53.699Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-dramatic-ending-phone",
+  "why": "Shows the typed dramatic route reaching its conditional hidden-copy ending and saved-decision affordance on a phone",
+  "flow": "play",
+  "route": "drama",
+  "scenario": "dramatic-ending",
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5177/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "a64e5a66d7f408539cfacc2173af4c7d1da82dce",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted project files",
+  "pendingEvidenceFiles": 1,
+  "failedAt": "opening the local preview",
+  "error": "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.game-shell') to be visible\u001b[22m\n",
+  "screenshot": "development-evidence/gameplay/20261207T011737Z-solomonxi-yeonsangun-dramatic-ending-phone-390x844.png"
+}

@@ -26,11 +26,12 @@ In a second terminal, capture a labelled title screen:
 npm run evidence:capture -- --author SolomonXI --name title-screen --why "Checks the opening composition and route controls on desktop" --width 1440 --height 900 --flow title
 ```
 
-Capture a mobile viewport or a playable scene by changing the size and flow. `--route drama` selects the dramatic route, and `--message "..."` types and sends a line before capture. Use a phrase authored for the episode selected by that branch:
+Capture a mobile viewport or a playable scene by changing the size and flow. `--route drama` selects the dramatic route, and `--message "..."` types and sends one line before capture. Use a phrase authored for the episode selected by that branch. The `dramatic-ending` scenario plays and verifies the full dramatic episode, including its conditional ending and four-choice recap, before capturing the ending screen:
 
 ```sh
 npm run evidence:capture -- --author SolomonXI --name mobile-technical-handoff --why "Checks typed dialogue, speaker handoff and touch layout in the technical encounter" --width 390 --height 844 --flow play --route historical --message "I can bring the ledger"
 npm run evidence:capture -- --author Imtj13 --name mobile-yeonsangun-handoff --why "Checks the eunuch-to-king handoff and touch layout in the Yeonsangun encounter" --width 390 --height 844 --flow play --route historical --message "Promise to hold your tongue"
+npm run evidence:capture -- --author SolomonXI --name yeonsangun-dramatic-ending-phone --why "Shows the typed dramatic route reaching its conditional hidden-copy ending and saved-decision affordance on a phone" --width 390 --height 844 --flow play --route drama --scenario dramatic-ending
 ```
 
 The technical encounter accepts `I can bring the ledger`. The Yeonsangun encounter does not: it accepts `Promise to hold your tongue` to hand the scene from the eunuch to the king.
@@ -93,3 +94,6 @@ After capture, review the image and manifest, then commit and push both together
 - `gameplay/20261207T000447Z-solomonxi-yeonsangun-audience-room-phone-hand-off-exact-pr7-390x844.png` and its manifest show the typed king hand-off on exact PR #7 head `0d833468a1472830c826859fbccc604209bc0622` at phone size.
 - `gameplay/20261207T000455Z-solomonxi-yeonsangun-audience-room-landscape-hand-off-exact-pr7-844x390.png` and its manifest show the same exact head at short landscape size.
 - `records/2026-12-07-a-free-text-alias-regression.md` records all-reachable-state alias coverage, the corrected test-design assumptions, and the 43-test and two-route browser verification.
+- `gameplay/20261207T011958Z-solomonxi-yeonsangun-dramatic-ending-phone-390x844.png` and `gameplay/20261207T012000Z-solomonxi-yeonsangun-dramatic-ending-desktop-1440x900.png` show the authored conditional ending at phone and desktop sizes. Their manifests identify exact application revision `a64e5a66d7f408539cfacc2173af4c7d1da82dce`, the `dramatic-ending` scenario and each typed step. `records/2026-12-07-a-dramatic-ending-capture-workflow.md` records the visual inspection and retained launch failure. The earlier captures `20261207T011824Z` and `20261207T011827Z` remain available, with their over-broad application-dirty metadata corrected by the later recaptures and documented in that record.
+- Intermediate full-route captures `20261207T011824Z`, `20261207T011827Z`, `20261207T011930Z` and `20261207T011932Z` are retained alongside their manifests; the workflow record explains how their manifest metadata was improved in the final `011958Z`/`012000Z` pair.
+- `gameplay/20261207T011737Z-solomonxi-yeonsangun-dramatic-ending-phone-390x844.png` is a failed blank-preview diagnostic from a malformed local Vite launch command; keep it with its failure manifest, not as success evidence.
