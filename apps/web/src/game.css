@@ -1032,7 +1032,8 @@ textarea:focus-visible {
       calc(100% - var(--safe-area-left) - var(--safe-area-right) - 2rem)
     );
     margin-inline: auto;
-    padding: 0.75rem 0 1rem;
+    padding: max(0.75rem, var(--safe-area-top)) 0
+      max(1rem, var(--safe-area-bottom));
   }
   .game-shell.is-title .game-hud {
     display: none;

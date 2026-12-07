@@ -279,12 +279,15 @@ try {
     );
   }
   await page.setViewportSize({ width: 320, height: 568 });
-  assert.equal(
-    await page
-      .locator(".game-shell")
-      .evaluate((shell) => getComputedStyle(shell).overflowY),
-    "auto",
-    "A short portrait title screen must scroll rather than clip its final content.",
+  assert.ok(
+    await page.evaluate(() => {
+      const shell = document.querySelector(".game-shell");
+      return (
+        document.documentElement.scrollHeight > window.innerHeight ||
+        shell.scrollHeight > shell.clientHeight
+      );
+    }),
+    "A short portrait title screen must remain scrollable rather than clip its final content.",
   );
   assert.equal(
     await page
@@ -293,15 +296,35 @@ try {
     "none",
     "The title HUD must not overlap the title on a short portrait screen.",
   );
+  const shortPortraitSafeAreaStyle = await page.addStyleTag({
+    content:
+      ":root { --safe-area-top: 46px; --safe-area-right: 42px; --safe-area-bottom: 30px; --safe-area-left: 42px; }",
+  });
+  const shortPortraitEmblem = await page.locator(".title-emblem").boundingBox();
+  assert.ok(
+    shortPortraitEmblem &&
+      shortPortraitEmblem.x >= 42 &&
+      shortPortraitEmblem.y >= 46,
+    `The short portrait title must clear simulated notch and side insets: ${JSON.stringify(shortPortraitEmblem)}`,
+  );
   const titleRouteNote = page.locator(".route-note");
-  await titleRouteNote.scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    const shell = document.querySelector(".game-shell");
+    shell.scrollTop = shell.scrollHeight;
+  });
   assert.ok(
     await titleRouteNote.evaluate((note) => {
       const bounds = note.getBoundingClientRect();
-      return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      return bounds.top >= 0 && bounds.bottom <= window.innerHeight - 30;
     }),
-    "The final route note must remain reachable on a 320×568 handset.",
+    "The final route note must remain reachable above the simulated home-indicator inset on a 320×568 handset.",
   );
+  await shortPortraitSafeAreaStyle.evaluate((style) => style.remove());
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    document.querySelector(".game-shell").scrollTop = 0;
+  });
   await page.setViewportSize({ width: 360, height: 640 });
   assert.match(
     await historicalRoute.innerText(),
