@@ -8,6 +8,8 @@ Branch: `a-mobile-dialog-scroll-20261207`, based on PR #12 head `e86ce17b460b5b9
 
 I ran the changed-story save flow at 280×480 with mobile emulation, using a saved session that returns `409 content_changed`. On PR #12's exact application files and dialog CSS, the dialog shade had `overflow-y: visible`; `.game-shell` measured 573.5px high and the final 44px action ended at y=504.1 in a 480px viewport. The baseline capture shows the last action clipped.
 
+I also reproduced the reported state on the main-bound PR #2 exact head `15b36ae121801effe053adcb8034ee376250ceb7`. It still offered Resume for the stale save, and the replacement-dialog heading began at y=-97.2 in the 480px viewport. That capture demonstrates why #2 cannot go to `main` before the stacked recovery and scrolling changes are integrated.
+
 The earlier PR #12 browser check needed several wheel gestures because the page and dialog content were separate scroll areas. I verified the clipping and the computed style on the exact `e86ce17` code before changing the CSS.
 
 ## Change
@@ -35,5 +37,6 @@ The local shell uses Node v26.7.0; the repository workflow explicitly installs N
 
 - `gameplay/20261207T2137Z-solomonxi-stale-save-dialog-clipped-280x480.png` records the clipped baseline on `e86ce17`.
 - `gameplay/20261207T2139Z-solomonxi-stale-save-dialog-scroll-280x480.png` records the reachable actions after one gesture on `68a2821`.
+- `gameplay/20261207T2148Z-solomonxi-mainbound-save-dialog-before-fix-280x480.png` records the stale Resume action and clipped heading on the exact main-bound PR #2 head `15b36ae`.
 
 This branch is a follow-up to PR #12. It does not merge either PR or resolve PR #7's Korean-reader and source review gate.
