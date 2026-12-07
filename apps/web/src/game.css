@@ -1307,9 +1307,6 @@ textarea:focus-visible {
   .game-shell.is-playing .player-input-row {
     margin-top: 0.2rem;
   }
-  .game-shell.is-playing .phrase-form textarea {
-    min-height: 2.75rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
