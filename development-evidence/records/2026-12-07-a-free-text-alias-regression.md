@@ -30,3 +30,7 @@ This is additional regression coverage on PR #7. It does not replace a Korean-re
 ## Assessment-map follow-up
 
 I also updated `docs/HIGH_FIRST_ACCEPTANCE_MAP.md` because it still described the Yeonsangun episode as absent from the combined branch and reported the earlier 39-test app run. The map now records the integrated story, the 43-test result and the pending exact-head B review and hosted checks. My first formatting check on the map failed; I ran Prettier and then confirmed both changed Markdown files pass its check. This documentation update does not change the application or story code.
+
+## Dramatic-route browser regression
+
+I extended the browser flow to play the dramatic route through typed input and verify the conditional hidden-copy ending and four-decision recap. My first attempt took the flattery branch after raising honesty, which lowered the stat below the ending's authored threshold. The app correctly did not expose that ending, so the test waited for an unreachable response; I stopped that run and recorded it as a test-path failure, not a game defect. I corrected the path to take the truthful branch, which preserves honesty above the threshold. The complete browser flow then passed for both historical and dramatic routes. No game content or UI changed.

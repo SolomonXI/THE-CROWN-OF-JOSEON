@@ -1023,6 +1023,65 @@ try {
     console.log(
       "PASS: complete Yeonsangun historical route, typed hand-offs, 240-character input, mobile speaker/transcript geometry, saved four-choice recap, and ending.",
     );
+
+    const dramaContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const dramaPage = await dramaContext.newPage();
+    const dramaErrors = [];
+    dramaPage.on("pageerror", (error) => dramaErrors.push(error.message));
+    await dramaPage.goto(appUrl, { waitUntil: "networkidle" });
+    const dramaRoute = dramaPage.getByRole("button", {
+      name: /Dramatic retelling/,
+    });
+    await dramaRoute.click();
+    assert.equal(
+      await dramaRoute.getAttribute("aria-pressed"),
+      "true",
+      "The dramatic route must be selectable from the title screen.",
+    );
+    await dramaPage.getByRole("button", { name: "Begin journey" }).click();
+    await dramaPage.locator(".dialogue-scene").waitFor();
+    const dramaInput = dramaPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    for (const [message, reply] of [
+      ["I will write the truth", /A new brush\. I can hear it from here/],
+      ["The time and who came", /Hours and names/],
+      [
+        "Hand him the draft",
+        /Now the account of this audience has to be written/,
+      ],
+      ["Hide a copy", /The second page goes under a loose floorboard/],
+    ]) {
+      await dramaInput.fill(message);
+      await dramaInput.press("Enter");
+      await dramaPage.getByText(reply).waitFor();
+    }
+    assert.equal(
+      await dramaPage.locator(".active-speaker").innerText(),
+      "Narrator",
+      "The dramatic route must reach its authored ending through typed input.",
+    );
+    await dramaPage
+      .getByRole("button", { name: "Open decision record, 4 decisions" })
+      .click();
+    await dramaPage
+      .getByRole("dialog", { name: "What they remember" })
+      .getByText(/You wrote the full account and hid a second copy/)
+      .waitFor();
+    assert.deepEqual(
+      dramaErrors,
+      [],
+      "The completed Yeonsangun dramatic route must not produce browser errors.",
+    );
+    await dramaContext.close();
+    console.log(
+      "PASS: complete Yeonsangun dramatic route, typed choices, conditional hidden-copy ending, and saved four-choice recap.",
+    );
   } else {
     console.log(
       "SKIP: story-specific browser check; the current checkout does not include the first-encounter episode.",
