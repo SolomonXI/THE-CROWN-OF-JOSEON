@@ -26,3 +26,7 @@ These were test-design and formatting mistakes, not confirmed game defects. The 
 ## Review boundary
 
 This is additional regression coverage on PR #7. It does not replace a Korean-reader or classical-Chinese review, and it does not clear the older formal PR #6 review state.
+
+## Assessment-map follow-up
+
+I also updated `docs/HIGH_FIRST_ACCEPTANCE_MAP.md` because it still described the Yeonsangun episode as absent from the combined branch and reported the earlier 39-test app run. The map now records the integrated story, the 43-test result and the pending exact-head B review and hosted checks. My first formatting check on the map failed; I ran Prettier and then confirmed both changed Markdown files pass its check. This documentation update does not change the application or story code.
