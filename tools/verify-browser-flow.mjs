@@ -237,6 +237,7 @@ try {
   await historicalRoute.waitFor();
   const beginButton = page.getByRole("button", { name: "Begin journey" });
   for (const viewport of [
+    { width: 280, height: 480 },
     { width: 844, height: 390 },
     { width: 667, height: 375 },
     { width: 1024, height: 560 },
@@ -276,6 +277,16 @@ try {
         return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
       }),
       `The Begin button must be reachable at ${viewport.width}×${viewport.height}.`,
+    );
+    assert.ok(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <= window.innerWidth &&
+          document.body.scrollWidth <= window.innerWidth &&
+          getComputedStyle(document.querySelector(".game-shell")).overflowX ===
+            "hidden",
+      ),
+      `The title screen must not scroll horizontally at ${viewport.width}×${viewport.height}.`,
     );
   }
   await page.setViewportSize({ width: 320, height: 568 });
@@ -1539,7 +1550,7 @@ try {
     );
   }
   console.log(
-    "PASS: latest player/reply exchange fits at 360x640, 390x844, 375x667, 768x1024, 667x375, 844x390 and 1440x900; landscape portraits have an uncropped stage beside dialogue; short-landscape title clears at 390/560/600px; typed-only flow; unrecognised-text clarification; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
+    "PASS: latest player/reply exchange fits at 360x640, 390x844, 375x667, 768x1024, 667x375, 844x390 and 1440x900; the title remains reachable at 280x480; landscape portraits have an uncropped stage beside dialogue; short-landscape title clears at 390/560/600px; typed-only flow; unrecognised-text clarification; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
   );
   await context.close();
 
