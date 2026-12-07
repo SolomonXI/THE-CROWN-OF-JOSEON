@@ -386,12 +386,12 @@ try {
   });
   await page.waitForFunction(() => {
     const transcript = document.querySelector(".chat-transcript");
-    return Boolean(
+    return (
       transcript &&
       transcript.scrollHeight -
         transcript.clientHeight -
         transcript.scrollTop <=
-        1,
+        1
     );
   });
   await conversationHistory.hover();
@@ -410,22 +410,32 @@ try {
     "A viewport resize must not pull the player away from older messages they are reading.",
   );
   await conversationHistory.evaluate((transcript) => {
-    transcript.scrollTop = transcript.scrollHeight;
+    transcript.scrollTop = 0;
   });
   await page.waitForFunction(() => {
     const transcript = document.querySelector(".chat-transcript");
-    return (
-      transcript &&
-      transcript.scrollHeight -
-        transcript.clientHeight -
-        transcript.scrollTop <=
-        1
-    );
+    return transcript?.scrollTop === 0;
   });
-  await page.setViewportSize({ width: 360, height: 640 });
   await input.fill("I wonder if I should show the ledger");
   await input.press("Enter");
   await page.getByText(/It sounds like you are asking a question/).waitFor();
+  await page.waitForTimeout(150);
+  const postSubmitScroll = await conversationHistory.evaluate((transcript) => ({
+    scrollTop: transcript.scrollTop,
+    clientHeight: transcript.clientHeight,
+    scrollHeight: transcript.scrollHeight,
+  }));
+  assert.ok(
+    postSubmitScroll.scrollHeight -
+      postSubmitScroll.clientHeight -
+      postSubmitScroll.scrollTop <=
+      24,
+    `A player-submitted line must reveal the latest exchange: ${JSON.stringify(postSubmitScroll)}`,
+  );
+  await assertSpeakerAndReplyFit(
+    page,
+    "short phone after player submits from history",
+  );
   assert.equal(
     await page.locator(".active-speaker").innerText(),
     "The King",

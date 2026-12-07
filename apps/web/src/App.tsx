@@ -320,7 +320,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    transcriptWasAtBottom.current = true;
+    if (!transcriptWasAtBottom.current) return;
     transcriptEnd.current?.scrollIntoView({
       behavior: reducedMotion ? "auto" : "smooth",
       block: "end",
@@ -371,6 +371,7 @@ function App() {
   }, []);
 
   const start = async (newRoute: Route) => {
+    transcriptWasAtBottom.current = true;
     focusComposerAfterRestore.current = false;
     setBusy(true);
     setError("");
@@ -477,6 +478,7 @@ function App() {
     const text = message.trim();
     if (!text) return;
     if (text.length > MESSAGE_LIMIT) return;
+    transcriptWasAtBottom.current = true;
     void makeTurn({ text }).then((sent) => {
       if (sent) {
         setMessage((current) => (current.trim() === text ? "" : current));
