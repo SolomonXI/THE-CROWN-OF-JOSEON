@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T19:56:58.718Z",
+  "author": "SolomonXI",
+  "scene": "king-face-clearance",
+  "why": "Check the king face band above the panel after one typed reply while preserving the HUD and composer.",
+  "flow": "play",
+  "route": "historical",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Promise to hold your tongue",
+  "localPreview": "http://127.0.0.1:5198/",
+  "viewport": {
+    "width": 280,
+    "height": 480,
+    "mobileEmulation": true
+  },
+  "codeRevision": "3776c9f8e1cfb2498063ddaa6d73c3e3e34ad555",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261207T195657Z-solomonxi-king-face-clearance-280x480.png"
+}
