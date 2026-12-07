@@ -2,7 +2,7 @@
 
 Date: 2026-12-07 (Europe/London)
 
-Reviewed candidate: PR #7, base commit `2a58cc5ad0445e7e5f17cd16c15fd3762109d134` (`docs: add a second source for the Hanseong row`). The reviewed diff adds S5, an Academy of Korean Studies Encyclopedia entry, to the Hanseong claim and source list in `development-evidence/content-reviews/yeonsangun-first-audience.md`.
+Reviewed candidate: PR #7 at tested head `2a58cc5ad0445e7e5f17cd16c15fd3762109d134` (`docs: add a second source for the Hanseong row`). The reviewed diff adds S5, an Academy of Korean Studies Encyclopedia entry, to the Hanseong claim and source list in `development-evidence/content-reviews/yeonsangun-first-audience.md`.
 
 ## Checks run
 
