@@ -29,7 +29,7 @@ At application commit `68a28212eb33a12270ddd7db882d74864750b2dd`, local checks p
 - `npm run build`
 - `APP_URL=http://127.0.0.1:5187/ npm run test:browser` (all browser-flow assertions)
 
-The local shell uses Node v26.7.0; the repository pins v26.14.0. Hosted checks on the submitted PR will provide verification in the pinned CI environment. Vite's first requested port 5179 was already occupied, so I reran successfully on 5187 with the API on 3302.
+The local shell uses Node v26.7.0; the repository workflow explicitly installs Node v26.14.0. Hosted workflow runs `47925684246` (push) and `47925722561` (pull request), both on exact head `1d58689a6a93196e93bd692b0a969c42a359b5c2`, passed all steps including the browser flow. GitGuardian also passed. Vite's first requested port 5179 was already occupied, so I reran successfully on 5187 with the API on 3302.
 
 ## Evidence
 
