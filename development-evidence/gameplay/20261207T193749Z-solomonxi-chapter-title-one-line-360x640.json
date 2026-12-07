@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T19:37:50.607Z",
+  "author": "SolomonXI",
+  "scene": "chapter-title-one-line",
+  "why": "Verify the chapter heading and character clearance at the shortest supported phone width.",
+  "flow": "play",
+  "route": "historical",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "I bring word from the road.",
+  "localPreview": "http://127.0.0.1:5178/",
+  "viewport": {
+    "width": 360,
+    "height": 640,
+    "mobileEmulation": true
+  },
+  "codeRevision": "40248596387464e3926eb3132814f8253e1ba2e1",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261207T193749Z-solomonxi-chapter-title-one-line-360x640.png"
+}

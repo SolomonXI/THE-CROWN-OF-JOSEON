@@ -593,6 +593,21 @@ try {
       height: viewport.height,
     });
     await assertSpeakerAndReplyFit(page, viewport.name);
+    if (viewport.width <= 400) {
+      const chapterTitle = page.locator(".chapter-mark strong");
+      const titleLineCount = await chapterTitle.evaluate((title) => {
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        return new Set(
+          [...range.getClientRects()].map((line) => Math.round(line.top)),
+        ).size;
+      });
+      assert.equal(
+        titleLineCount,
+        1,
+        `The chapter title must stay on one line at ${viewport.name}.`,
+      );
+    }
     if (viewport.width === 280) {
       const routeLabel = page.locator(".speaker-line small");
       // Line height varies by platform font, so count lines instead of pixels.
