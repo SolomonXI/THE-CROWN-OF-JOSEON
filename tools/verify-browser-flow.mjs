@@ -264,7 +264,7 @@ try {
   await page.setViewportSize({ width: 360, height: 640 });
   assert.match(
     await historicalRoute.innerText(),
-    /A fictional audience set in Yeonsangun's reign/i,
+    /A fictional court encounter/i,
   );
   await page.getByRole("button", { name: "Begin journey" }).click();
   await page.locator(".dialogue-scene").waitFor();
@@ -513,7 +513,16 @@ try {
   await input.fill("I wonder if I should show the ledger");
   await input.press("Enter");
   await page.getByText(/It sounds like you are asking a question/).waitFor();
-  await page.waitForTimeout(150);
+  await page.waitForFunction(() => {
+    const transcript = document.querySelector(".chat-transcript");
+    return Boolean(
+      transcript &&
+      transcript.scrollHeight -
+        transcript.clientHeight -
+        transcript.scrollTop <=
+        24,
+    );
+  });
   const postSubmitScroll = await conversationHistory.evaluate((transcript) => ({
     scrollTop: transcript.scrollTop,
     clientHeight: transcript.clientHeight,
