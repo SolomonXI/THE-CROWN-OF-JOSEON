@@ -12,6 +12,8 @@ Sources, read on 2026-12-05 UTC through Claude Code's page-fetch subagent, which
 
 Second check on S1, 2026-12-06 (reported by SolomonXI on issue #1, comment 7466892627): SolomonXI opened the S1 page directly. It is dated 1504-03-13, is titled as a warning text given to the eunuchs, and its published Korean translation (credited on the page to the Korean Classics Translation Institute) says four lines were carved on a wooden plaque that all eunuchs wore. SolomonXI did not check the classical Chinese nuances. This supports the plaque claim and its date. It is a reading of the official translation, not a review by a Korean reader.
 
+Independent source check by SolomonXI, 2026-12-07: I reopened S1 and checked its page date, title, and published translation. It says that four lines were carved into a wooden plaque and all eunuchs wore it. I also checked S2 and S3 directly: S2 identifies Yeonsangun's reign as 1494 to 1506, describes the 1498 and 1504 purges, and states that the 1506 coup deposed him; S3 describes the 1498 purge's connection to the compilation of the Seongjong Annals and Kim Il-son's draft records. These institutional sources support the limited claims listed below. This check used the published Korean translation and encyclopedia entries; it is not a review of the classical Chinese text or a substitute for a Korean reader reviewing the sources and terminology.
+
 - S1: [Annals of King Yeonsangun, 13th day, 3rd month, year 10 (1504)](https://sillok.history.go.kr/id/kja_11003013_008)
 - S2: [Encyclopedia of Korean Culture, Yeonsangun](https://encykorea.aks.ac.kr/Article/E0036803)
 - S3: [Encyclopedia of Korean Culture, the 1498 literati purge](https://encykorea.aks.ac.kr/Article/E0019174)
