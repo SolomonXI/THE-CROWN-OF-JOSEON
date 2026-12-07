@@ -311,26 +311,38 @@ try {
     content:
       ":root { --safe-area-top: 46px; --safe-area-right: 42px; --safe-area-bottom: 30px; --safe-area-left: 42px; }",
   });
-  const shortPortraitEmblem = await page.locator(".title-emblem").boundingBox();
-  assert.ok(
-    shortPortraitEmblem &&
-      shortPortraitEmblem.x >= 42 &&
-      shortPortraitEmblem.y >= 46,
-    `The short portrait title must clear simulated notch and side insets: ${JSON.stringify(shortPortraitEmblem)}`,
-  );
   const titleRouteNote = page.locator(".route-note");
-  await page.evaluate(() => {
-    window.scrollTo(0, document.documentElement.scrollHeight);
-    const shell = document.querySelector(".game-shell");
-    shell.scrollTop = shell.scrollHeight;
-  });
-  assert.ok(
-    await titleRouteNote.evaluate((note) => {
-      const bounds = note.getBoundingClientRect();
-      return bounds.top >= 0 && bounds.bottom <= window.innerHeight - 30;
-    }),
-    "The final route note must remain reachable above the simulated home-indicator inset on a 320×568 handset.",
-  );
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 280, height: 480 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const shortPortraitEmblem = await page
+      .locator(".title-emblem")
+      .boundingBox();
+    assert.ok(
+      shortPortraitEmblem &&
+        shortPortraitEmblem.x >= 42 &&
+        shortPortraitEmblem.y >= 46,
+      `The ${viewport.width}×${viewport.height} title must clear simulated notch and side insets: ${JSON.stringify(shortPortraitEmblem)}`,
+    );
+    await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      const shell = document.querySelector(".game-shell");
+      shell.scrollTop = shell.scrollHeight;
+    });
+    assert.ok(
+      await titleRouteNote.evaluate((note) => {
+        const bounds = note.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight - 30;
+      }),
+      `The final route note must remain reachable above the simulated home-indicator inset on a ${viewport.width}×${viewport.height} handset.`,
+    );
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+      document.querySelector(".game-shell").scrollTop = 0;
+    });
+  }
   await shortPortraitSafeAreaStyle.evaluate((style) => style.remove());
   await page.evaluate(() => {
     window.scrollTo(0, 0);
