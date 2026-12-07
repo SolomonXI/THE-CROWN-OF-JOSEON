@@ -112,6 +112,48 @@ try {
   });
 
   await page.goto(appUrl, { waitUntil: "networkidle" });
+  const retryContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  const retryPage = await retryContext.newPage();
+  let episodeRequests = 0;
+  let finishInitialFailures;
+  const initialFailures = new Promise((resolve) => {
+    finishInitialFailures = resolve;
+  });
+  await retryPage.route("**/api/episodes", async (route) => {
+    episodeRequests += 1;
+    if (episodeRequests <= 2) {
+      if (episodeRequests === 2) finishInitialFailures();
+      return route.abort("failed");
+    }
+    return route.continue();
+  });
+  await retryPage.goto(appUrl, { waitUntil: "networkidle" });
+  await initialFailures;
+  await retryPage.getByRole("alert").waitFor();
+  assert.equal(
+    await retryPage.locator(".title-screen .begin-button").isDisabled(),
+    true,
+    "The game must not start while the story list is unavailable.",
+  );
+  await retryPage
+    .getByRole("button", { name: "Retry story connection" })
+    .click();
+  const retryBegin = retryPage.getByRole("button", { name: "Begin journey" });
+  await retryBegin.waitFor({ state: "visible" });
+  await retryBegin.click();
+  await retryPage.locator(".dialogue-scene").waitFor();
+  assert.equal(
+    episodeRequests,
+    3,
+    "Retrying the story connection must make a fresh request and allow play to begin.",
+  );
+  console.log(
+    "PASS: a failed initial story connection shows an actionable retry and the next request starts the journey.",
+  );
+  await retryContext.close();
   await page.setViewportSize({ width: 844, height: 390 });
   assert.equal(
     await page

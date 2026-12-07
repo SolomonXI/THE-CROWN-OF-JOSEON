@@ -209,6 +209,7 @@ function App() {
   const [paused, setPaused] = useState(false);
   const [hasSave, setHasSave] = useState(false);
   const [checkingSave, setCheckingSave] = useState(true);
+  const [loadingEpisodes, setLoadingEpisodes] = useState(true);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [confirmReplaceSave, setConfirmReplaceSave] = useState(false);
   const [replaceSaveError, setReplaceSaveError] = useState("");
@@ -361,23 +362,30 @@ function App() {
     void restore();
   }, [restore]);
 
-  useEffect(() => {
-    void request<Episode[]>("/api/episodes")
-      .then((episodes) => {
-        const preferred = episodes.find(
-          (episode) => episode.id === "first-encounter",
-        );
-        setEpisodeId(preferred?.id ?? episodes[0]?.id ?? "");
-        if (!episodes.length) setError("No story is ready to play yet.");
-      })
-      .catch((caught) => {
-        setError(
-          caught instanceof Error
-            ? caught.message
-            : "The game could not connect to its story.",
-        );
-      });
+  const loadEpisodes = useCallback(async () => {
+    setLoadingEpisodes(true);
+    setError("");
+    try {
+      const episodes = await request<Episode[]>("/api/episodes");
+      const preferred = episodes.find(
+        (episode) => episode.id === "first-encounter",
+      );
+      setEpisodeId(preferred?.id ?? episodes[0]?.id ?? "");
+      if (!episodes.length) setError("No story is ready to play yet.");
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "The game could not connect to its story.",
+      );
+    } finally {
+      setLoadingEpisodes(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadEpisodes();
+  }, [loadEpisodes]);
 
   const start = async (newRoute: Route) => {
     transcriptWasAtBottom.current = true;
@@ -692,7 +700,7 @@ function App() {
                 className="begin-button"
                 type="button"
                 ref={beginTrigger}
-                disabled={busy || checkingSave || !episodeId}
+                disabled={busy || checkingSave || loadingEpisodes || !episodeId}
                 onClick={() => {
                   if (hasSave) {
                     setReplaceSaveError("");
@@ -706,9 +714,11 @@ function App() {
                     ? "Preparing the scene…"
                     : checkingSave
                       ? "Checking saved journey…"
-                      : episodeId
-                        ? "Begin journey"
-                        : "Loading story…"}
+                      : loadingEpisodes
+                        ? "Loading story…"
+                        : episodeId
+                          ? "Begin journey"
+                          : "Story unavailable"}
                 </span>
                 <span aria-hidden="true">↗</span>
               </button>
@@ -724,6 +734,16 @@ function App() {
                 <p className="game-error" role="alert">
                   {error}
                 </p>
+              )}
+              {!episodeId && !loadingEpisodes && !checkingSave && (
+                <button
+                  className="resume-button"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void loadEpisodes()}
+                >
+                  Retry story connection
+                </button>
               )}
             </motion.section>
           ) : (
