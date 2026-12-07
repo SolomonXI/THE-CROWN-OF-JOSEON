@@ -43,11 +43,11 @@ async function assertDialogReachable(page, dialog, viewport) {
   );
   await page.mouse.move(viewport.width / 2, viewport.height / 2);
   for (const [delta, target] of [
-    [-2000, dialog.getByRole("heading")],
     [2000, dialog.getByRole("button").last()],
+    [-2000, dialog.getByRole("heading")],
   ]) {
     await page.mouse.wheel(0, delta);
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(600);
     const box = await target.boundingBox();
     assert.ok(
       box && box.y >= 0 && box.y + box.height <= viewport.height,
