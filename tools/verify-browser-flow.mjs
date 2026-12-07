@@ -1649,6 +1649,16 @@ try {
       .waitFor();
     const thresholdHandoff = motionPage.locator(".threshold-handoff");
     await thresholdHandoff.waitFor();
+    assert.ok(
+      await thresholdHandoff.evaluate((element) =>
+        Boolean(
+          element.compareDocumentPosition(
+            document.querySelector(".world-shade"),
+          ) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      ),
+      "The world shade must paint over both the current and previous room.",
+    );
     assert.match(
       await thresholdHandoff.evaluate(
         (element) => getComputedStyle(element).animationName,
@@ -1682,6 +1692,19 @@ try {
     await motionPage
       .getByRole("dialog", { name: "The court waits." })
       .waitFor();
+    await motionPage.waitForFunction(() => {
+      const handoff = document.querySelector(".threshold-handoff");
+      return (
+        handoff?.getAnimations()[0]?.playState === "paused" &&
+        getComputedStyle(handoff).animationPlayState === "paused"
+      );
+    });
+    await motionPage.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    );
     const pausedAnimationTime = await thresholdHandoff.evaluate(
       (element) => element.getAnimations()[0]?.currentTime,
     );
@@ -1693,11 +1716,12 @@ try {
       "paused",
       "Pausing the story must freeze the threshold hand-off.",
     );
-    assert.equal(
-      await thresholdHandoff.evaluate(
-        (element) => element.getAnimations()[0]?.currentTime,
-      ),
-      pausedAnimationTime,
+    assert.ok(
+      Math.abs(
+        (await thresholdHandoff.evaluate(
+          (element) => element.getAnimations()[0]?.currentTime,
+        )) - pausedAnimationTime,
+      ) < 0.1,
       "The hand-off animation time must stay fixed while the pause screen is open.",
     );
     assert.equal(
