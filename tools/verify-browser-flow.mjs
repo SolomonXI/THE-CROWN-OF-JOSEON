@@ -26,19 +26,28 @@ async function pinTechnicalEpisode(page) {
   });
 }
 
-// Wheel gestures, because scrollIntoView also moves overflow-hidden boxes.
+// Wheel gestures, because scrollIntoView can also move overflow-hidden boxes.
 async function assertDialogReachable(page, dialog, viewport) {
   await page.setViewportSize(viewport);
+  const shade = page.locator(".pause-shade");
+  assert.equal(
+    await shade.evaluate((element) => getComputedStyle(element).overflowY),
+    "auto",
+    "The modal shade must own its scroll area rather than relying on nested page scrolling.",
+  );
+  assert.ok(
+    await shade.evaluate(
+      (element) => element.scrollHeight > element.clientHeight,
+    ),
+    "The modal shade must scroll when its contents exceed a short viewport.",
+  );
   await page.mouse.move(viewport.width / 2, viewport.height / 2);
   for (const [delta, target] of [
     [-2000, dialog.getByRole("heading")],
     [2000, dialog.getByRole("button").last()],
   ]) {
-    // Several gestures: nested scrollers each take one gesture.
-    for (let gesture = 0; gesture < 3; gesture += 1) {
-      await page.mouse.wheel(0, delta);
-      await page.waitForTimeout(300);
-    }
+    await page.mouse.wheel(0, delta);
+    await page.waitForTimeout(100);
     const box = await target.boundingBox();
     assert.ok(
       box && box.y >= 0 && box.y + box.height <= viewport.height,
@@ -1023,6 +1032,10 @@ try {
     name: "This save is from an earlier story.",
   });
   await replaceDialog.waitFor();
+  await assertDialogReachable(page, replaceDialog, {
+    width: 280,
+    height: 480,
+  });
   assert.equal(
     await page.evaluate(() => localStorage.getItem("joseon-game-session")),
     originalSaveId,

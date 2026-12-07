@@ -694,11 +694,16 @@ textarea:focus-visible {
   letter-spacing: 0.2em;
 }
 .pause-shade {
-  position: absolute;
+  position: fixed;
   z-index: 5;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(1rem, var(--safe-area-top)) max(1rem, var(--safe-area-right))
+    max(1rem, var(--safe-area-bottom)) max(1rem, var(--safe-area-left));
   background: rgb(7 8 11 / 75%);
   backdrop-filter: blur(8px);
 }
@@ -783,7 +788,9 @@ textarea:focus-visible {
   line-height: 1.5;
 }
 .pause-menu {
-  width: min(440px, calc(100% - 2rem));
+  width: min(440px, 100%);
+  flex: 0 0 auto;
+  margin-block: auto;
   padding: 2.4rem;
   border: 1px solid rgb(219 179 117 / 60%);
   background: #15161b;
