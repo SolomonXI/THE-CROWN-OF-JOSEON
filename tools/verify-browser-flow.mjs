@@ -419,7 +419,16 @@ try {
   await input.fill("I wonder if I should show the ledger");
   await input.press("Enter");
   await page.getByText(/It sounds like you are asking a question/).waitFor();
-  await page.waitForTimeout(150);
+  await page.waitForFunction(() => {
+    const transcript = document.querySelector(".chat-transcript");
+    return Boolean(
+      transcript &&
+      transcript.scrollHeight -
+        transcript.clientHeight -
+        transcript.scrollTop <=
+        24,
+    );
+  });
   const postSubmitScroll = await conversationHistory.evaluate((transcript) => ({
     scrollTop: transcript.scrollTop,
     clientHeight: transcript.clientHeight,
