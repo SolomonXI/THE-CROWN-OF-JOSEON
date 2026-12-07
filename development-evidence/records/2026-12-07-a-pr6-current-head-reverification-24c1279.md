@@ -30,3 +30,7 @@ The pushed `a42272e` evidence commit remains docs-only relative to the tested tr
 ## Current hosted status, 06:07 UTC
 
 I fetched the scoped PR #6 branch and confirmed it is now at `5ffeff26e7749c0288a153b4a3d77fda649a12c1`. The intervening commits (`24c1279`, `a42272e` and `5ffeff2`) change evidence or acceptance-map documentation only; the application tree is the one locally checked above. GitHub reports both hosted Tests and browser-flow jobs and GitGuardian passing on `5ffeff2`. The formal PR decision is still `CHANGES_REQUESTED`; the current PR head does not clear that reviewer state. A's earlier request in issue #1 for an independent comment review of `57946c8` has no reply in the thread as of this check.
+
+## Frozen PR #7 compatibility check, 06:13 UTC
+
+While refreshing the acceptance map on PR #6, I found a three-way content conflict with the intentionally frozen PR #7 head `3a1db5e`. The map is maintained in B's story/evidence branch, so I restored the PR #6 copy to its prior `5ffeff2` version and kept this PR #6 status update in the separate evidence record. I tested the resulting candidate `853493b` against PR #7 head `3a1db5e` with `git merge-tree --write-tree`; Git produced a merged tree without conflicts. Neither checkout was merged or modified by that simulation.
