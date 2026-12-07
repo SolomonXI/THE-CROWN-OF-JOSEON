@@ -18,7 +18,7 @@ Code commit `e15862425119201ac9df2a753293a4e66d46d725`:
 
 - Fixed captures: `../gameplay/20261207-imtj13-narrow-header-composer-fixed-280x480.png` and `../gameplay/20261207-imtj13-narrow-header-composer-fixed-320x568.png`
 
-Capture environment for all three: Developer B's Mac, macOS 13: Google Chrome via a local Playwright channel helper that answers only /favicon.ico with an empty 204. They are desktop browser viewports, not physical handsets. They have no paired JSON manifest; I took them with a temporary probe script, the fixed ones from the working tree that became the code commit.
+Capture environment for all three: Developer B's Mac, macOS 13: Google Chrome via a local Playwright channel helper that answers only /favicon.ico with an empty 204. They are desktop browser viewports, not physical handsets. I took them with a temporary probe script, the fixed ones from the working tree that became the code commit. Their JSON manifests were written afterwards and say so. The two fixed images are superseded by the captures under "Review correction".
 
 ## Verification
 
@@ -36,6 +36,20 @@ Both hosted `Tests and browser flow` runs failed on head `7620f5b5873690fc773b24
 I added a check that measures the field with 0.06em letter spacing to stand in for wider text, and it failed on my Mac with the same 55px and 44px at 320×568. Commit `545c192b1873b0d8334ec90879bc7ed0e210e225` moves the taller field to all widths below 360px. This replaces the "Below 320px" bullet above.
 
 On Node 26.14.0 with that change: browser flow (same local Chrome environment), `typecheck`, `lint`, `format:check`, `validate:content`, `build` and 43/43 tests pass. I took no new screenshot, so the 320×568 capture above shows the earlier, shorter field.
+
+## Review correction
+
+SolomonXI's review of `35119fa65fa2a02ea8aef8e22889f2fb5f53fbf8` reported the composer ending at y=628.406 in a panel ending at y=626.406 at 360×640, twice. On my Mac the flow passed, with the composer at y=623.406: only 3px to spare. The layout that shrinks the transcript first applied only to screens 600px high or less, so at 640px any taller text pushed the composer out.
+
+I added a check that adds 24px below the speaker line to stand in for taller text. It failed at 360×640 with 21px of overflow. Commit `285f861` applies the column layout to every portrait screen up to 480px wide; the height limit for screens up to 600px is unchanged. The check then passed. I have not reproduced SolomonXI's exact font metrics.
+
+I merged `a-responsive-ui-followup-20261207` at `20acf933bdb87aa176ba345a16c8a0d92c01b084` (merge `dc30b5d`) and kept both sides of the evidence list.
+
+On Node 26.14.0 at `285f861`: browser flow (same local Chrome environment), `typecheck`, `lint`, `format:check`, `validate:content`, `build` and 43/43 tests pass.
+
+Final captures with manifests, made with `tools/capture-evidence.mjs` and visually checked: `../gameplay/20261207T190657Z-imtj13-narrow-composer-final-280x480.png`, `...190703Z...-320x568.png`, `...190708Z...-360x640.png` and `...190737Z...-390x844.png`.
+
+Seen in those captures and not fixed: at 280×480 the "History-inspired fiction" label is clipped on the right, and at 360px and 390px "CHAPTER 01" wraps onto two lines with the two stat names close together.
 
 ## Limits
 
