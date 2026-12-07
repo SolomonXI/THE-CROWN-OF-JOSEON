@@ -261,6 +261,7 @@ function App() {
   const [storageWarning, setStorageWarning] = useState("");
   const [paused, setPaused] = useState(false);
   const [hasSave, setHasSave] = useState(false);
+  const [saveOutdated, setSaveOutdated] = useState(false);
   const [checkingSave, setCheckingSave] = useState(true);
   const [loadingEpisodes, setLoadingEpisodes] = useState(true);
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -359,6 +360,7 @@ function App() {
           ]);
         }
         setHasSave(true);
+        setSaveOutdated(false);
         setError("");
         setCheckingSave(false);
         replaceSaveDialogOpen.current = false;
@@ -373,6 +375,7 @@ function App() {
         ) {
           removeStoredValue(SAVE_KEY);
           setHasSave(false);
+          setSaveOutdated(false);
           restoreMessage =
             "This saved journey is no longer available. You can begin a new one.";
         } else if (
@@ -380,6 +383,7 @@ function App() {
           caught.code === "content_changed"
         ) {
           setHasSave(true);
+          setSaveOutdated(true);
           restoreMessage = caught.message;
         } else {
           setHasSave(true);
@@ -497,6 +501,7 @@ function App() {
       else setStorageWarning("");
       setPaused(false);
       setHasSave(true);
+      setSaveOutdated(false);
     } catch (caught) {
       setError(
         caught instanceof Error ? caught.message : "The story could not start.",
@@ -557,6 +562,7 @@ function App() {
         caught.code === "content_changed"
       ) {
         setHasSave(true);
+        setSaveOutdated(true);
       } else if (caught instanceof GameRequestError && caught.status === 409) {
         const restored = await restore();
         if (restored) setError(message);
@@ -586,6 +592,7 @@ function App() {
     removeStoredValue(SAVE_KEY);
     if (session) removeStoredValue(`${CHAT_KEY}:${session.id}`);
     setHasSave(false);
+    setSaveOutdated(false);
   };
 
   return (
@@ -768,7 +775,7 @@ function App() {
                   </span>
                 </button>
               </div>
-              {hasSave && (
+              {hasSave && !saveOutdated && (
                 <button
                   className="resume-button"
                   type="button"
@@ -982,24 +989,29 @@ function App() {
             <div className="pause-menu">
               <Seal />
               <h2 id="replace-save-title">
-                Your last decision is still saved.
+                {saveOutdated
+                  ? "This save is from an earlier story."
+                  : "Your last decision is still saved."}
               </h2>
               <p>
-                Starting a new journey will replace that saved progress. Would
-                you like to resume it or begin again?
+                {saveOutdated
+                  ? "It cannot be resumed. Starting a new journey will replace it on this device."
+                  : "Starting a new journey will replace that saved progress. Would you like to resume it or begin again?"}
               </p>
-              {replaceSaveError && (
+              {replaceSaveError && !saveOutdated && (
                 <p className="game-error" role="alert">
                   {replaceSaveError}
                 </p>
               )}
-              <button
-                className="begin-button"
-                type="button"
-                onClick={() => void restore({ focusComposer: true })}
-              >
-                Resume my saved journey
-              </button>
+              {!saveOutdated && (
+                <button
+                  className="begin-button"
+                  type="button"
+                  onClick={() => void restore({ focusComposer: true })}
+                >
+                  Resume my saved journey
+                </button>
+              )}
               <button
                 className="pause-link"
                 type="button"
