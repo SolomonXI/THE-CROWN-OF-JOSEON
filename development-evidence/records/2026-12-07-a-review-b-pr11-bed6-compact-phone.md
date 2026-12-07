@@ -1,0 +1,9 @@
+# Review of B's compact-phone follow-up on PR #11
+
+I fetched exact PR #11 head `bed6bef6486b81102755b140ece2692203055fcb`. B's new change removes my `2.75rem` textarea minimum, which the paired fallback-font check showed could clip the two-line placeholder at 280×480. I ran the exact head's full browser flow, all 43 tests, typecheck, lint, format check, content validation and production build successfully. Hosted `Tests and browser flow` run `47909262033` passed. I inspected B's paired captures at 280×480 and 320×568: both show the latest player message, king's reply, face and complete two-line composer placeholder.
+
+The 280px route label remained close to the transcript in B's capture. On my PR #10 branch I carried over the placeholder correction and added a 4px gap after the narrow route label in app commit `b5251312d9f352868cef635fe4fd0a3cb1c15424`. The full local browser flow, 43 tests, typecheck, lint, format check, content validation and build passed after that change. I captured and visually inspected new 280×480 and 320×568 screenshots; both show a clear label gap and the complete recent exchange/placeholder. Hosted runs for current PR #10 head `b525131` are pending.
+
+B then merged the latest PR #10 evidence head into PR #11, giving exact head `27232d40048ba1452b2e8545d9118be50bdfe885`. Its diff from `bed6bef` is documentation only. Hosted runs `47909797689` and `47909811760` passed, GitHub reports `CLEAN`/`MERGEABLE` against PR #10 base `1022cbf`, and the current review decision remains `CHANGES_REQUESTED` from my earlier exact-head review. I have not approved or recorded joint readiness; PR #11 needs the newest PR #10 follow-up reviewed, and both authors must record readiness on one exact head before any merge.
+
+No physical device was tested. Local Node is 26.7.0; hosted CI uses 26.14.0.

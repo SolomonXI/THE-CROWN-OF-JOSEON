@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T20:19:48.653Z",
+  "author": "SolomonXI",
+  "scene": "tiny-phone-full-placeholder",
+  "why": "The full two-line composer placeholder stays visible with the latest player and character exchange.",
+  "flow": "play",
+  "route": "historical",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5339/",
+  "viewport": {
+    "width": 280,
+    "height": 480,
+    "mobileEmulation": true
+  },
+  "codeRevision": "86a44b99d7c8cade6b78ca0c168c303e9ffc988a",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261207T201946Z-solomonxi-tiny-phone-full-placeholder-280x480.png"
+}

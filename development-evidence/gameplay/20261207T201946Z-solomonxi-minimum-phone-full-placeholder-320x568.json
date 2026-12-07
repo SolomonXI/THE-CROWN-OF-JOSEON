@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T20:19:48.653Z",
+  "author": "SolomonXI",
+  "scene": "minimum-phone-full-placeholder",
+  "why": "The full composer placeholder and latest exchange remain visible on a 320×568 phone.",
+  "flow": "play",
+  "route": "historical",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5339/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "86a44b99d7c8cade6b78ca0c168c303e9ffc988a",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261207T201946Z-solomonxi-minimum-phone-full-placeholder-320x568.png"
+}
