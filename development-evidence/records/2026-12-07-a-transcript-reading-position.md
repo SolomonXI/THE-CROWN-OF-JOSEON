@@ -1,26 +1,25 @@
-# Preserve the player's reading position in chat
+# Transcript reading and follow-to-latest behaviour
 
 - Developer: SolomonXI
 - Branch: `feat/typed-chat-game-slice`
-- Base before fix: `d289fbd0286d59b5afd71eaf5dd749c705b50189`
+- Reviewed code head: `7b0759f333f7151bd97b51cf63acbf99be80a0c0`
+- Follow-up review: Imtj13 comment review on `04428346d2cebf1b39dd62a5cec2cb087eeb122c`
 - Date: 2026-12-07, Europe/London
 
-## What failed
+## Initial interpretation and correction
 
-When a player scrolled up to reread earlier dialogue, the transcript's update effect reset its follow flag before every automatic scroll. Sending another line therefore pulled the transcript back to the newest reply, even though the player had chosen to stay above it. This interrupted reading during an active conversation.
+I initially interpreted the transcript moving down 427 pixels after a player submitted a new line as a product defect. My first regression expected the transcript to remain at the top after that turn. That expectation was wrong for this game: every character reply follows a player-submitted line, so the new player line and reply should come into view together. Imtj13's review of `7b0759f` correctly identified that retaining the old position after a send could hide the current exchange. I reclassified the initial browser failure as a mistaken test assumption, not a product defect. The 427-pixel scroll was the intended follow-to-latest behaviour; the remaining 12-pixel gap is within the app's 24-pixel bottom-follow threshold.
 
-I reproduced the original behaviour in Playwright: the transcript moved down 427 pixels after the new reply. I added a regression assertion for a player who stays at the top of the transcript and sends a message.
+An intermediate retest also reported a 265-pixel jump because my test setup had scrolled back to the bottom before submitting while still expecting to remain at the top. I retained that failed run in the history and corrected the test setup and expected behaviour.
 
-## Test correction during the fix
+## Final behaviour
 
-My first post-fix retest reported a 265-pixel jump. Inspection showed the browser-test setup itself had scrolled the transcript to the bottom before submitting, so that run was not exercising the intended reading-position scenario. I corrected the test to leave the transcript at the top through submission. The corrected regression passes; the initial harness failure is retained here rather than mistaken for a product defect.
+The chat preserves an older reading position when the viewport resizes. When the player submits a valid line, the interface returns the transcript to the latest exchange so both the player's line and the character's reply are visible. Starting a replacement journey resets the same follow state. This addresses both non-blocking suggestions from Imtj13's review.
 
-## Change and verification
+## Verification
 
-The UI now scrolls to the latest exchange only when the player was already following the bottom. When the player is reading earlier lines, new chat updates preserve that position. The existing resize preservation check and latest-reply visibility checks remain in the browser flow.
+The browser regression scrolls to older lines, changes the viewport and verifies the position stays put; it then submits a new line, waits for the reply and verifies the latest exchange is visible within the 24-pixel follow threshold. The browser flow also checks that the latest player and character lines fit in the transcript. The full technical-episode browser flow and local PR #6 suite passed after this correction: 39 tests, typecheck, lint, format check, content validation and production build all pass. The separate Yeonsangun assertions are skipped in PR #6 because that content lives on PR #7.
 
-After the fix, `npm run test:browser` passed at the technical episode across 360×640, 390×844, 375×667, 768×1024, 667×375, 844×390 and 1440×900. The runner clearly reported that the separate Yeonsangun-specific assertions were skipped in this PR #6 checkout because that content lives on PR #7. `npm test` passed 39 tests; typecheck, lint, format check, content validation and production build also passed.
+The first format check after the test adjustment caught a line that Prettier wanted wrapped differently. I ran Prettier and then reran the format check successfully; this was a formatting-only failure with no code behaviour impact.
 
-## Limits
-
-This verifies the shared chat interface and the technical episode. It does not replace a browser run of B's Yeonsangun episode on PR #7.
+The initial 427-pixel movement, the mistaken expected failure and the corrected final behaviour are all documented here rather than presenting my first interpretation as a confirmed defect.
