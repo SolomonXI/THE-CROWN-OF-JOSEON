@@ -456,8 +456,27 @@ try {
   const decisionRecord = page.getByRole("button", {
     name: "Open decision record, 1 decisions",
   });
-  await decisionRecord.click();
+  await decisionRecord.focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  assert.equal(
+    await decisionRecord.evaluate((button) => button.matches(":focus-visible")),
+    true,
+    "Keyboard users must see focus on the decision-record opener.",
+  );
+  await page.keyboard.press("Enter");
   const recordDialog = page.getByRole("dialog", { name: "What they remember" });
+  await recordDialog.waitFor();
+  await page.keyboard.press("Escape");
+  await recordDialog.waitFor({ state: "hidden" });
+  assert.equal(
+    await page.evaluate(() =>
+      document.activeElement?.getAttribute("aria-label"),
+    ),
+    "Open decision record, 1 decisions",
+    "Closing the decision record with Escape must return focus to its opener.",
+  );
+  await decisionRecord.press("Enter");
   await recordDialog.waitFor();
   await page
     .getByText(/You carried the ledger when the attendant asked/i)
@@ -529,6 +548,18 @@ try {
     await page.evaluate(() => document.activeElement?.textContent?.trim()),
     "Continue story",
   );
+  await page.keyboard.press("Shift+Tab");
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.textContent?.trim()),
+    "Leave this journey",
+    "Shift+Tab from the first pause action must wrap to the last action.",
+  );
+  await page.keyboard.press("Tab");
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.textContent?.trim()),
+    "Continue story",
+    "Tab from the last pause action must wrap to the first action.",
+  );
   await page.getByRole("button", { name: "Leave this journey" }).click();
   await page.keyboard.press("Tab");
   assert.equal(
@@ -538,6 +569,13 @@ try {
   );
   await page.keyboard.press("Escape");
   await pauseDialog.waitFor({ state: "hidden" });
+  assert.equal(
+    await page.evaluate(() =>
+      document.activeElement?.getAttribute("aria-label"),
+    ),
+    "Pause game",
+    "Closing the pause dialog with Escape must return focus to its opener.",
+  );
 
   await page.route("**/api/sessions/*/turns", async (route) => {
     if (route.request().method() === "POST") {
@@ -674,6 +712,17 @@ try {
     originalSaveId,
     "Opening the new-journey prompt must not replace the existing save.",
   );
+  await page.keyboard.press("Escape");
+  await replaceDialog.waitFor({ state: "hidden" });
+  assert.equal(
+    await page.evaluate(() =>
+      document.activeElement?.matches(".title-screen .begin-button"),
+    ),
+    true,
+    "Closing the saved-journey dialog with Escape must return focus to its opener.",
+  );
+  await page.keyboard.press("Enter");
+  await replaceDialog.waitFor();
   await page.getByRole("button", { name: "Resume my saved journey" }).click();
   await replaceDialog.waitFor();
   await replaceDialog

@@ -1,0 +1,28 @@
+# Keyboard operation and dialog return-focus regression
+
+## What I checked and why it matters
+
+The acceptance map asks keyboard users to see focus, move through modal actions, dismiss dialogs with Escape and return focus to the control that opened the dialog. The browser flow already covered a pause interruption and part of a resume flow, but it did not explicitly prove focus wrapping, visible focus styling, or return focus for each dialog.
+
+I expanded `tools/verify-browser-flow.mjs` to exercise the decision record, pause dialog and saved-journey replacement dialog with keyboard input. The checks now verify `:focus-visible`, Escape dismissal, return focus to each opener, and Tab/Shift+Tab wrapping in the pause dialog. The application code did not need a change.
+
+## Verification
+
+- `npm run test:browser` against a separately started API on port 34127 and Vite preview on port 5197: passed. The complete Yeonsangun historical and dramatic flows ran, along with the new dialog assertions and existing responsive, text-input, recap, save-recovery and reduced-motion checks.
+- `npm test`: 43 tests passed.
+- `npm run typecheck`: passed.
+- `npm run lint`: passed.
+- `npm run format:check`: passed after Prettier formatted the browser-flow file.
+- `npm run validate:content`: passed for the historical and dramatic story routes and the technical fixture.
+- `npm run build`: passed.
+- `git diff --check`: passed.
+
+## Failed attempts and correction
+
+The first saved-journey Escape assertion compared the opener's exact visible text with `Begin journey`. It failed because the button also contains a decorative arrow (`Begin journey↗`). That was an overly strict test expectation, not a product defect. I changed the assertion to check that focus returned to `.title-screen .begin-button`, then reran the browser flow successfully.
+
+My first browser attempt used the shared localhost preview, which served a different checkout and skipped the Yeonsangun-specific route. I stopped relying on that shared preview and started an isolated API/web pair from this candidate checkout. The rerun executed both complete Yeonsangun routes successfully. The isolated API process loaded `content/first-encounter.json` and `content/technical-encounter.json`; the separate shared preview was left untouched.
+
+## Scope and remaining limits
+
+This record covers browser automation on A's local candidate. It is not B's independent review, does not confirm an accessibility audit with assistive technology, and does not mark the complete visual-design criterion closed. The code under test was at source head `aacefbb`; the browser test and this evidence record are the candidate changes layered over that source. Hosted checks and B's review must be checked again after the candidate is pushed.
