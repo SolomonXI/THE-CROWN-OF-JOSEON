@@ -595,16 +595,30 @@ try {
     await assertSpeakerAndReplyFit(page, viewport.name);
     if (viewport.width === 280) {
       const routeLabel = page.locator(".speaker-line small");
-      const routeLabelLayout = await routeLabel.evaluate((label) => ({
-        height: label.getBoundingClientRect().height,
-        overflowX: label.scrollWidth > label.clientWidth,
-        visible: label.getBoundingClientRect().right <= window.innerWidth,
-      }));
+      // Line height varies by platform font, so count lines instead of pixels.
+      const routeLabelLayout = await routeLabel.evaluate((label) => {
+        const box = label.getBoundingClientRect();
+        const row = label.parentElement.getBoundingClientRect();
+        const text = document.createRange();
+        text.selectNodeContents(label);
+        const lineTops = [...text.getClientRects()].map((line) =>
+          Math.round(line.top),
+        );
+        return {
+          lines: new Set(lineTops).size,
+          left: box.left,
+          right: box.right,
+          rowLeft: row.left,
+          rowRight: row.right,
+          overflowX: label.scrollWidth > label.clientWidth,
+        };
+      });
       assert.ok(
-        routeLabelLayout.visible &&
-          !routeLabelLayout.overflowX &&
-          routeLabelLayout.height > 12,
-        `The route label must wrap visibly inside the speaker row on a 280px phone: ${JSON.stringify(routeLabelLayout)}`,
+        routeLabelLayout.lines === 1 &&
+          routeLabelLayout.left >= routeLabelLayout.rowLeft &&
+          routeLabelLayout.right <= routeLabelLayout.rowRight + 0.5 &&
+          !routeLabelLayout.overflowX,
+        `The route label must read as one line inside the speaker row on a 280px phone: ${JSON.stringify(routeLabelLayout)}`,
       );
     }
   }
