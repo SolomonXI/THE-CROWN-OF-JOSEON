@@ -1,0 +1,17 @@
+{
+  "author": "SolomonXI",
+  "name": "safe-area-gameplay-phone-390x844",
+  "why": "Checks the phone HUD, character stage, dialogue and composer with simulated notch and home-indicator insets.",
+  "viewport": { "width": 390, "height": 844 },
+  "route": "technical test fixture",
+  "previewUrl": "http://127.0.0.1:5190/",
+  "codeRevision": "b7a10f2f73cea391d732285e49aa913bb39f6de4",
+  "simulatedSafeAreaInsetsPx": {
+    "top": 46,
+    "right": 42,
+    "bottom": 30,
+    "left": 42
+  },
+  "reducedMotion": true,
+  "applicationFilesMatchRevision": true
+}
