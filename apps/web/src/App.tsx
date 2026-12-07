@@ -175,6 +175,7 @@ function useModalKeyboard(
   }, [close, dialogRef, open, triggerRef]);
 }
 
+/** Renders the decorative, screen-reader-hidden game mark. */
 function Seal() {
   return (
     <span className="game-seal" aria-hidden="true">

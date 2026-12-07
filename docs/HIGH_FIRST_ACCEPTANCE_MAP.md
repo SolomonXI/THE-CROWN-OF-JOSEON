@@ -33,7 +33,7 @@ This checklist translates the supplied assignment brief and marking rubric into 
 
 - [x] The conversation engine and Express API have automated tests; the local 43-test run and both hosted verification runs pass on PR #7 head `959931c`.
 - [x] Current local typecheck, lint, both-route content validation and production build pass.
-- [ ] Add and maintain JSDoc for significant exported engine/API functions, React components and non-obvious state transitions.
+- [x] Add and maintain JSDoc for significant exported engine/API functions, React components, public story-data contracts and non-obvious state transitions. A focused audit documents these entry points; routine local helpers are not individually annotated.
 - [ ] Add complete integration and browser coverage for the real historical route. A's local browser flow now completes both Yeonsangun routes and checks recap, save recovery, responsive layouts, keyboard focus and reduced motion. Both hosted checks for the browser-flow extension pass at `959931c`; B's exact-head review remains pending.
 - [ ] Independently inspect and test the exact candidate from both A and B. B reported a passing local test/build/browser run at `031a114`; B's review of the current test-and-evidence head `959931c` is pending. Do not treat A's pass as B's verification.
 - [ ] Keep dated screenshots, test results, regressions, failures, fixes and retests in the separate `development-evidence/` folder. Do not label a test or screenshot as current if it predates the code under review.
