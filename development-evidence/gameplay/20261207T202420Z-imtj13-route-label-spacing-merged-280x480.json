@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T20:24:24.080Z",
+  "author": "Imtj13",
+  "scene": "route label spacing merged",
+  "why": "Developer B's Mac, macOS 13: Google Chrome via a local Playwright channel helper that answers only /favicon.ico with an empty 204",
+  "flow": "play",
+  "route": "historical",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "I will write the truth",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 280,
+    "height": 480,
+    "mobileEmulation": true
+  },
+  "codeRevision": "b26c479b696c70f0a78a3fbd7877bcf720314f57",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261207T202420Z-imtj13-route-label-spacing-merged-280x480.png"
+}
