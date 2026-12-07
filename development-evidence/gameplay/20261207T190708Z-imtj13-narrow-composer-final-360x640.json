@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T19:07:12.514Z",
+  "author": "Imtj13",
+  "scene": "narrow-composer-final",
+  "why": "Final composer inside the panel at 360x640. Developer B's Mac, macOS 13: Google Chrome via a local Playwright channel helper that answers only /favicon.ico with an empty 204",
+  "flow": "play",
+  "route": "historical",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Promise to hold your tongue",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 360,
+    "height": 640,
+    "mobileEmulation": true
+  },
+  "codeRevision": "285f8614547ee65e68b98591662d2ae483b2fb47",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261207T190708Z-imtj13-narrow-composer-final-360x640.png"
+}

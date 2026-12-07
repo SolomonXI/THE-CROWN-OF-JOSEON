@@ -1508,6 +1508,101 @@ try {
         });
       }
     });
+    // The story episode shows two stats, which is the widest header content.
+    for (const viewport of [
+      { width: 280, height: 480 },
+      { width: 320, height: 568 },
+      { width: 360, height: 640 },
+    ]) {
+      await storyPage.setViewportSize(viewport);
+      await storyPage.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      const layout = await storyPage.evaluate(() => {
+        const mark = document.querySelector(".chapter-mark");
+        const panel = document.querySelector(".dialogue-scene");
+        const field = panel.querySelector("textarea");
+        panel.scrollTop = 0;
+        // Fallback fonts differ by platform, so also measure with wider text.
+        field.style.letterSpacing = "0.06em";
+        const wideTextScrollHeight = field.scrollHeight;
+        const wideTextClientHeight = field.clientHeight;
+        field.style.letterSpacing = "";
+        // Text above the composer is taller with some fonts, so add height there too.
+        const speaker = panel.querySelector(".speaker-line");
+        speaker.style.paddingBottom = "24px";
+        const tallTextOverflow =
+          panel.querySelector(".player-input-row").getBoundingClientRect()
+            .bottom - panel.getBoundingClientRect().bottom;
+        speaker.style.paddingBottom = "";
+        return {
+          tallTextOverflow,
+          wideTextScrollHeight,
+          wideTextClientHeight,
+          markClientWidth: mark.clientWidth,
+          markScrollWidth: mark.scrollWidth,
+          panelBottom: panel.getBoundingClientRect().bottom,
+          composerBottom: panel
+            .querySelector(".player-input-row")
+            .getBoundingClientRect().bottom,
+          fieldClientHeight: field.clientHeight,
+          fieldScrollHeight: field.scrollHeight,
+        };
+      });
+      const label = `${viewport.width}x${viewport.height}: ${JSON.stringify(layout)}`;
+      const hud = await storyPage.locator(".game-hud").boundingBox();
+      const scene = await storyPage.locator(".dialogue-scene").boundingBox();
+      const sprite = await storySprite.boundingBox();
+      // Brows to mouth span roughly 25% to 38% of this king portrait's height.
+      const face = {
+        top: sprite.y + sprite.height * 0.25,
+        bottom: sprite.y + sprite.height * 0.38,
+      };
+      assert.ok(
+        face.top >= hud.y + hud.height && face.bottom <= scene.y,
+        `The king's face must sit between the HUD and the dialogue panel at ${viewport.width}x${viewport.height}: ${JSON.stringify({ face, hud, scene, sprite })}`,
+      );
+      assert.ok(
+        layout.markScrollWidth <= layout.markClientWidth,
+        `The chapter title must stay inside its own header box at ${label}`,
+      );
+      assert.ok(
+        layout.composerBottom <= layout.panelBottom,
+        `The composer must be fully visible inside the conversation panel at ${label}`,
+      );
+      assert.ok(
+        layout.tallTextOverflow <= 0,
+        `The composer must stay inside the panel when text above it is taller at ${label}`,
+      );
+      assert.ok(
+        layout.fieldScrollHeight <= layout.fieldClientHeight,
+        `The composer placeholder must not be cut off at ${label}`,
+      );
+      assert.ok(
+        layout.wideTextScrollHeight <= layout.wideTextClientHeight,
+        `The composer placeholder must fit with a wider fallback font at ${label}`,
+      );
+      if (viewport.width >= 320) {
+        await assertSpeakerAndReplyFit(storyPage, `story ${viewport.width}px`);
+      } else {
+        // The story exchange is taller than a 280px transcript; the reply must still fit.
+        const reply = await storyPage
+          .locator(".chat-line.from-character")
+          .last()
+          .boundingBox();
+        const log = await storyPage.locator(".chat-transcript").boundingBox();
+        assert.ok(
+          reply &&
+            log &&
+            reply.y >= log.y - 1 &&
+            reply.y + reply.height <= log.y + log.height + 1,
+          `The latest reply must be fully visible at ${label}`,
+        );
+      }
+    }
     await storyPage.setViewportSize({ width: 390, height: 844 });
     await storyPage
       .getByRole("button", { name: "Open decision record, 1 decisions" })
