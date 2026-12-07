@@ -21,7 +21,7 @@ I expanded `tools/verify-browser-flow.mjs` to exercise the decision record, paus
 
 The first saved-journey Escape assertion compared the opener's exact visible text with `Begin journey`. It failed because the button also contains a decorative arrow (`Begin journey↗`). That was an overly strict test expectation, not a product defect. I changed the assertion to check that focus returned to `.title-screen .begin-button`, then reran the browser flow successfully.
 
-My first browser attempt used the shared localhost preview, which served a different checkout and skipped the Yeonsangun-specific route. I stopped relying on that shared preview and started an isolated API/web pair from this candidate checkout. The rerun executed both complete Yeonsangun routes successfully. The isolated API process loaded `content/first-encounter.json` and `content/technical-encounter.json`; the separate shared preview was left untouched.
+My first browser attempt used the shared localhost preview, which served a different checkout and skipped the Yeonsangun-specific route. An intermediate attempt on port 5177 also failed the authored chapter-title assertion: I had started Vite with its API proxy pointed at port 3002, which belonged to a different checkout and returned a scene without `episodeTitle`. I checked the listening processes, identified the mismatched API, and stopped using that preview. I then started an isolated API on port 34127 and a strict-port Vite preview on port 5197 from this candidate checkout. The rerun executed both complete Yeonsangun routes successfully. The isolated API loaded `content/first-encounter.json` and `content/technical-encounter.json`; the other checkouts' services were left untouched.
 
 ## Scope and remaining limits
 
