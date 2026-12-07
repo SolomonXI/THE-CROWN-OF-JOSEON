@@ -566,6 +566,7 @@ try {
     "The interpretive king sprite must load successfully.",
   );
   for (const viewport of [
+    { name: "very narrow phone", width: 280, height: 480 },
     { name: "minimum phone", width: 360, height: 640 },
     { name: "phone", width: 390, height: 844 },
     { name: "short phone", width: 375, height: 667 },
@@ -718,6 +719,7 @@ try {
     .click();
 
   for (const viewport of [
+    { width: 280, height: 480 },
     { width: 360, height: 640 },
     { width: 768, height: 1024 },
   ]) {
@@ -1562,7 +1564,7 @@ try {
     );
   }
   console.log(
-    "PASS: latest player/reply exchange fits at 360x640, 390x844, 375x667, 768x1024, 667x375, 844x390 and 1440x900; the title remains reachable at 280x480; landscape portraits have an uncropped stage beside dialogue; short-landscape title clears at 390/560/600px; typed-only flow; unrecognised-text clarification; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
+    "PASS: latest player/reply exchange fits at 280x480, 360x640, 390x844, 375x667, 768x1024, 667x375, 844x390 and 1440x900; the title remains reachable at 280x480; landscape portraits have an uncropped stage beside dialogue; short-landscape title clears at 390/560/600px; typed-only flow; unrecognised-text clarification; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
   );
   await context.close();
 
