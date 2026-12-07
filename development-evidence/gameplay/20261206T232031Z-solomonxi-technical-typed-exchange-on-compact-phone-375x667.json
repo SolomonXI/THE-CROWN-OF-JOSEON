@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T23:20:33.207Z",
+  "author": "SolomonXI",
+  "scene": "technical typed exchange on compact phone",
+  "why": "Shows the typed-only conversation and composer on a 375x667 phone viewport after a player message; checks compact-height readability and leaves suggested-choice controls absent.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Your Majesty, I have come to report.",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 375,
+    "height": 667,
+    "mobileEmulation": true
+  },
+  "codeRevision": "4077935370442ea05115e804114ac79d17d898bc",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T232031Z-solomonxi-technical-typed-exchange-on-compact-phone-375x667.png"
+}

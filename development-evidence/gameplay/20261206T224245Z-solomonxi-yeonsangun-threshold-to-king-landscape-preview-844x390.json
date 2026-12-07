@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T22:42:47.600Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-threshold-to-king-landscape-preview",
+  "why": "Shows the typed transition from the attendant to Yeonsangun at short-landscape size, with the new king portrait and threshold environment; checks spatial hand-off and chat readability.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I will write what I see",
+  "localPreview": "http://127.0.0.1:5175/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "dc79fbcb21e7065d566e527c2becf8de4c8bdd74",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted project files",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261206T224245Z-solomonxi-yeonsangun-threshold-to-king-landscape-preview-844x390.png"
+}

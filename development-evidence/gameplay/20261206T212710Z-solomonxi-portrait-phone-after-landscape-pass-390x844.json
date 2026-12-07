@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T21:27:12.840Z",
+  "author": "SolomonXI",
+  "scene": "portrait-phone-after-landscape-pass",
+  "why": "At code head cecd755, confirms the landscape stage change preserves the 390x844 portrait conversation layout.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5176/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "cecd755c628345ab5238bae48e196731da060090",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T212710Z-solomonxi-portrait-phone-after-landscape-pass-390x844.png"
+}

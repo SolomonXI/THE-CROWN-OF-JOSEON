@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-06T20:05:40.935Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-handoff-landscape",
+  "why": "Check speaker and reply placement in short landscape",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5174/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "0e9f1d823f3e57b32a799772d2d72073fa0c8b27",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted project files",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261206T200539Z-solomonxi-yeonsangun-handoff-landscape-844x390.png"
+}

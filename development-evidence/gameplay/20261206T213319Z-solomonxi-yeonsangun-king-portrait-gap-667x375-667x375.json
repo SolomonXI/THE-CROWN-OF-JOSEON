@@ -1,0 +1,22 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T21:33:20.918Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-king-portrait-gap-667x375",
+  "why": "Failure evidence on local combined candidate 4626e6a: the story hands off to King Yeonsangun but supplies no portrait, leaving the reserved landscape stage empty.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5175/",
+  "viewport": {
+    "width": 667,
+    "height": 375,
+    "mobileEmulation": false
+  },
+  "codeRevision": "4626e6a178be7917af0b7f38325e553dd88f6d75",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T213319Z-solomonxi-yeonsangun-king-portrait-gap-667x375-667x375.png",
+  "observedOutcome": "Failure: the hand-off to King Yeonsangun has no active character portrait, leaving the reserved side stage empty."
+}

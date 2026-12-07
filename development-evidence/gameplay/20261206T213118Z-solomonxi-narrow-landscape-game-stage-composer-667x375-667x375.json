@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T21:31:20.561Z",
+  "author": "SolomonXI",
+  "scene": "narrow-landscape-game-stage-composer-667x375",
+  "why": "After 00cfb12, verifies the player message, character reply, visible composer and fully framed character at 667x375.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5176/",
+  "viewport": {
+    "width": 667,
+    "height": 375,
+    "mobileEmulation": false
+  },
+  "codeRevision": "6c05045d1f1a17ef6fa5093940b02065282f53ff",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261206T213118Z-solomonxi-narrow-landscape-game-stage-composer-667x375-667x375.png"
+}

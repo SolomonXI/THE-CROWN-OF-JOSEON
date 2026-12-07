@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T22:45:53.892Z",
+  "author": "SolomonXI",
+  "scene": "idle-character-mobile-layout",
+  "why": "Checks that the character and typed dialogue stay legible on a narrow phone after the desktop sprite adjustment",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I will bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "8d6afad",
+  "workingTree": "has uncommitted changes",
+  "screenshot": "development-evidence/gameplay/20261204T224552Z-solomonxi-idle-character-mobile-layout-390x844.png"
+}

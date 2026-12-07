@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T22:24:36.219Z",
+  "author": "SolomonXI",
+  "scene": "prototype-disclosure-desktop",
+  "why": "Confirms the desktop title names the historical path as a prototype rather than claiming the fictional starter is documented history.",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "44e1526",
+  "workingTree": "has uncommitted changes",
+  "screenshot": "development-evidence/gameplay/20261204T222435Z-solomonxi-prototype-disclosure-desktop-1440x900.png"
+}

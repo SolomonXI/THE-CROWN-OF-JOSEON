@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T20:24:22.845Z",
+  "author": "SolomonXI",
+  "scene": "technical-chat-small-phone-360x640",
+  "why": "Checks typed-only game dialogue, authored reply and the 240-character counter on a small phone viewport",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 360,
+    "height": 640,
+    "mobileEmulation": true
+  },
+  "codeRevision": "7ba608a7d72eba6e11dbc2de49dbc6fa82f89166",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T202421Z-solomonxi-technical-chat-small-phone-360x640-360x640.png"
+}

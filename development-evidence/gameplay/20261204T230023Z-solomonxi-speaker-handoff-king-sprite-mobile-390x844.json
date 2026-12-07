@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T23:00:24.676Z",
+  "author": "SolomonXI",
+  "scene": "speaker-handoff-king-sprite-mobile",
+  "why": "Shows the King taking over the conversation, with the new interpretive transparent sprite replacing the attendant and the active speaker label matching the dialogue.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "75825eb",
+  "workingTree": "has uncommitted changes",
+  "screenshot": "development-evidence/gameplay/20261204T230023Z-solomonxi-speaker-handoff-king-sprite-mobile-390x844.png"
+}

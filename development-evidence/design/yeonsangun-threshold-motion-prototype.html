@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Yeonsangun threshold hand-off motion prototype</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Georgia, "Times New Roman", serif;
+        background: #101116;
+        color: #f5eee3;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        background: #101116;
+      }
+      main {
+        position: relative;
+        min-height: 100svh;
+        overflow: hidden;
+        isolation: isolate;
+      }
+      .scene-art {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background-image: url("./yeonsangun-court-settings-concepts-20261206.png");
+        background-position: left center;
+        background-size: 300% 100%;
+      }
+      .scene-art::after {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          rgb(6 8 13 / 16%) 8%,
+          rgb(6 8 13 / 24%) 42%,
+          rgb(6 8 13 / 76%) 100%
+        );
+        content: "";
+      }
+      .light-shift {
+        position: absolute;
+        z-index: -1;
+        top: 14%;
+        bottom: 22%;
+        left: 12%;
+        width: 34%;
+        border-radius: 50%;
+        background: radial-gradient(
+          ellipse,
+          rgb(250 217 163 / 25%),
+          rgb(250 217 163 / 0%) 72%
+        );
+        filter: blur(12px);
+        transition: left 620ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      main.is-king .light-shift {
+        left: 48%;
+      }
+      .hud {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem clamp(1rem, 3vw, 2.5rem);
+        color: #e8c98e;
+        font:
+          700 0.72rem/1.2 system-ui,
+          sans-serif;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      .stage-label {
+        color: #f3dfbc;
+        font-size: 0.68rem;
+        letter-spacing: 0.08em;
+      }
+      .dialogue {
+        position: absolute;
+        right: clamp(1rem, 4vw, 4rem);
+        bottom: clamp(1rem, 4vh, 2.5rem);
+        left: clamp(1rem, 4vw, 4rem);
+        width: min(900px, calc(100% - 2rem));
+        margin-inline: auto;
+        padding: clamp(1rem, 2vw, 1.6rem);
+        border: 1px solid rgb(219 179 117 / 58%);
+        border-top: 2px solid #bd8f56;
+        background: linear-gradient(
+          110deg,
+          rgb(13 14 19 / 96%),
+          rgb(16 16 21 / 91%) 70%,
+          rgb(18 16 18 / 90%)
+        );
+        box-shadow: 0 20px 70px rgb(0 0 0 / 48%);
+        backdrop-filter: blur(4px);
+      }
+      .speaker {
+        display: flex;
+        align-items: baseline;
+        gap: 0.75rem;
+        color: #f1c986;
+        font-size: 1.1rem;
+      }
+      .speaker small {
+        color: #b8aea1;
+        font:
+          0.68rem/1.4 system-ui,
+          sans-serif;
+        letter-spacing: 0.11em;
+      }
+      .dialogue p {
+        max-width: 62ch;
+        margin: 0.8rem 0 0;
+        font-size: clamp(1rem, 2vw, 1.35rem);
+        line-height: 1.5;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1rem;
+      }
+      button {
+        min-height: 44px;
+        padding: 0.65rem 1rem;
+        border: 1px solid #a17d50;
+        background: #201d1b;
+        color: #f3dfbc;
+        font:
+          600 0.9rem system-ui,
+          sans-serif;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #342920;
+      }
+      button:focus-visible {
+        outline: 3px solid #f1c986;
+        outline-offset: 3px;
+      }
+      .motion-state {
+        min-height: 1.25rem;
+        margin: 0.7rem 0 0 !important;
+        color: #d0b98e;
+        font:
+          0.75rem system-ui,
+          sans-serif !important;
+      }
+      @media (max-width: 600px) {
+        .hud {
+          align-items: flex-start;
+          padding: 0.85rem;
+        }
+        .dialogue {
+          right: 0.7rem;
+          bottom: 0.7rem;
+          left: 0.7rem;
+          width: auto;
+          padding: 1rem;
+        }
+        .speaker {
+          flex-wrap: wrap;
+          gap: 0.4rem 0.65rem;
+        }
+        .dialogue p {
+          margin-top: 0.65rem;
+        }
+      }
+      @media (max-height: 600px) and (orientation: landscape) {
+        .dialogue {
+          right: 1rem;
+          bottom: 0.7rem;
+          left: 1rem;
+          padding: 0.8rem 1.1rem;
+        }
+        .dialogue p {
+          margin-top: 0.45rem;
+        }
+        .controls {
+          margin-top: 0.5rem;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="scene" aria-label="Palace threshold scene motion prototype">
+      <div class="scene-art" aria-hidden="true"></div>
+      <div class="light-shift" aria-hidden="true"></div>
+      <header class="hud">
+        <span>Chapter 01 · The First Audience</span
+        ><span class="stage-label">Art direction prototype</span>
+      </header>
+      <section class="dialogue" aria-live="polite">
+        <div class="speaker">
+          <small>NOW SPEAKING</small><strong id="speaker">Palace eunuch</strong>
+        </div>
+        <p id="line">
+          Wait at the threshold. His Majesty is ready to hear your account.
+        </p>
+        <div class="controls">
+          <button id="handoff" type="button">Open the door</button>
+          <button id="pause" type="button" aria-pressed="false">
+            Pause motion
+          </button>
+        </div>
+        <p id="motion-state" class="motion-state" role="status">
+          The light rests at the threshold.
+        </p>
+      </section>
+    </main>
+    <script>
+      const scene = document.querySelector("#scene");
+      const speaker = document.querySelector("#speaker");
+      const line = document.querySelector("#line");
+      const state = document.querySelector("#motion-state");
+      const pause = document.querySelector("#pause");
+      const handoff = document.querySelector("#handoff");
+      let isKing = false;
+      let isPaused = false;
+      let activeAnimation;
+
+      document.querySelector("#handoff").addEventListener("click", () => {
+        isKing = !isKing;
+        scene.classList.toggle("is-king", isKing);
+        speaker.textContent = isKing ? "King Yeonsangun" : "Palace eunuch";
+        line.textContent = isKing
+          ? "A new brush. Tell me what you have written."
+          : "Wait at the threshold. His Majesty is ready to hear your account.";
+        handoff.textContent = isKing ? "Return to the eunuch" : "Open the door";
+        state.textContent = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches
+          ? "Reduced motion is on: the hand-off uses a direct cut."
+          : isKing
+            ? "The light moves into the room as the king takes the conversation."
+            : "The light returns to the threshold as the eunuch speaks.";
+        activeAnimation =
+          document.querySelector(".light-shift").getAnimations()[0] ?? null;
+        if (isPaused) {
+          activeAnimation?.pause();
+          state.textContent =
+            "Motion paused. The scene and dialogue stay available.";
+        }
+      });
+
+      pause.addEventListener("click", () => {
+        isPaused = !isPaused;
+        pause.setAttribute("aria-pressed", String(isPaused));
+        pause.textContent = isPaused ? "Resume motion" : "Pause motion";
+        activeAnimation =
+          document.querySelector(".light-shift").getAnimations()[0] ?? null;
+        if (isPaused) activeAnimation?.pause();
+        else activeAnimation?.play();
+        state.textContent = isPaused
+          ? "Motion paused. The scene and dialogue stay available."
+          : "Motion resumed.";
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T20:18:01.859Z",
+  "author": "SolomonXI",
+  "scene": "post-commit-typed-clarification-at-390x844",
+  "why": "Confirmed the current pushed game build shows free-text input and deterministic clarification on a phone-sized screen",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Record what was said and done",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "5d0d2234447cdde43d1280a881241c815676f0ca",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T201800Z-solomonxi-post-commit-typed-clarification-at-390x844-390x844.png"
+}

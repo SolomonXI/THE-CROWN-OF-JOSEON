@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T23:02:23.307Z",
+  "author": "SolomonXI",
+  "scene": "Yeonsangun attendant-to-king phone handoff",
+  "why": "Records the playable first audience after typed report text; verifies the attendant's threshold opening gives way to the king portrait on a phone-sized screen.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5192/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "4994aabbd567615d52828f07bf4eeb4b634dfe24",
+  "storyContentRevision": "6fdc6bc3189793352577cb7fa5d16772c4033852",
+  "previewSetup": "Frontend from the A feature branch; API story content loaded from B's detached PR #7 worktree.",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T230221Z-solomonxi-yeonsangun-attendant-to-king-phone-handoff-390x844.png"
+}

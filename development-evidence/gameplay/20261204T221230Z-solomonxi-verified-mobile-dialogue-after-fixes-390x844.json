@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T22:12:31.333Z",
+  "author": "SolomonXI",
+  "scene": "verified-mobile-dialogue-after-fixes",
+  "why": "Shows the responsive typed-chat scene and authored reply after the verified interaction fixes; it does not establish historical accuracy.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I will bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "0ef2c49",
+  "workingTree": "clean",
+  "screenshot": "development-evidence/gameplay/20261204T221230Z-solomonxi-verified-mobile-dialogue-after-fixes-390x844.png"
+}

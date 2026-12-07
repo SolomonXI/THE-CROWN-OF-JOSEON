@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T23:26:54.872Z",
+  "author": "SolomonXI",
+  "scene": "short-landscape-title-acceptance",
+  "why": "Shows the title screen, route choices and Begin button within a short landscape game viewport.",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "0d3cfcd",
+  "workingTree": "clean",
+  "screenshot": "development-evidence/gameplay/20261204T232653Z-solomonxi-short-landscape-title-acceptance-844x390.png"
+}
