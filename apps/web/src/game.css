@@ -1064,10 +1064,7 @@ textarea:focus-visible {
   .chapter-mark strong {
     max-width: none;
   }
-}
-
-/* The placeholder wraps to two lines at this width. */
-@media (max-width: 319px) {
+  /* With wider fallback fonts the placeholder needs two lines here. */
   .phrase-form textarea {
     min-height: 3.5rem;
   }

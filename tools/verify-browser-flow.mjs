@@ -1433,7 +1433,14 @@ try {
         const panel = document.querySelector(".dialogue-scene");
         const field = panel.querySelector("textarea");
         panel.scrollTop = 0;
+        // Fallback fonts differ by platform, so also measure with wider text.
+        field.style.letterSpacing = "0.06em";
+        const wideTextScrollHeight = field.scrollHeight;
+        const wideTextClientHeight = field.clientHeight;
+        field.style.letterSpacing = "";
         return {
+          wideTextScrollHeight,
+          wideTextClientHeight,
           markClientWidth: mark.clientWidth,
           markScrollWidth: mark.scrollWidth,
           panelBottom: panel.getBoundingClientRect().bottom,
@@ -1456,6 +1463,10 @@ try {
       assert.ok(
         layout.fieldScrollHeight <= layout.fieldClientHeight,
         `The composer placeholder must not be cut off at ${label}`,
+      );
+      assert.ok(
+        layout.wideTextScrollHeight <= layout.wideTextClientHeight,
+        `The composer placeholder must fit with a wider fallback font at ${label}`,
       );
       if (viewport.width >= 320) {
         await assertSpeakerAndReplyFit(storyPage, `story ${viewport.width}px`);
