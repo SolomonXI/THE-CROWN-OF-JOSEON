@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T00:04:57.050Z",
+  "author": "SolomonXI",
+  "scene": "Yeonsangun audience room landscape hand-off exact PR7",
+  "why": "I check that the king's audience-room scene and typed conversation remain visible on a short landscape display. Captured after typing a report at 844x390 on exact PR #7 head 0d833468a1472830c826859fbccc604209bc0622.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5179/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "0d833468a1472830c826859fbccc604209bc0622",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261207T000455Z-solomonxi-yeonsangun-audience-room-landscape-hand-off-exact-pr7-844x390.png"
+}

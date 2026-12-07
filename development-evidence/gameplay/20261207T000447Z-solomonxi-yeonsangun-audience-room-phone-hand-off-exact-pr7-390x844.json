@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T00:04:49.612Z",
+  "author": "SolomonXI",
+  "scene": "Yeonsangun audience room phone hand-off exact PR7",
+  "why": "I confirm that the king hand-off uses the audience-room backdrop rather than the threshold or kitchen art. Captured after typing a report at the 390x844 mobile viewport on exact PR #7 head 0d833468a1472830c826859fbccc604209bc0622.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5179/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "0d833468a1472830c826859fbccc604209bc0622",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261207T000447Z-solomonxi-yeonsangun-audience-room-phone-hand-off-exact-pr7-390x844.png"
+}
