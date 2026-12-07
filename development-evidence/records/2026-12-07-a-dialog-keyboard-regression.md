@@ -25,4 +25,4 @@ My first browser attempt used the shared localhost preview, which served a diffe
 
 ## Scope and remaining limits
 
-This record covers browser automation on A's local candidate. It is not B's independent review, does not confirm an accessibility audit with assistive technology, and does not mark the complete visual-design criterion closed. The code under test was at source head `aacefbb`; the browser test and this evidence record are the candidate changes layered over that source. Hosted checks and B's review must be checked again after the candidate is pushed.
+This record covers browser automation on A's local candidate. It is not B's independent review, does not confirm an accessibility audit with assistive technology, and does not mark the complete visual-design criterion closed. The browser assertions were added in `2e377ac` on top of `aacefbb`; the evidence correction was committed in `4f00932`. At the time I checked hosted runs, PR #7 pointed to `4f00932d566b83e4ab703275aea47d31a6d85ff3`: both `Tests and browser flow` runs and `GitGuardian Security Checks` completed successfully. B's independent review of that exact head is still pending.
