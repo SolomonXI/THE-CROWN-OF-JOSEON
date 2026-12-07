@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T00:48:08.753Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-authored-duty-choice-mobile",
+  "why": "Capture the mobile Yeonsangun scene after the player enters an authored duty phrase; verify the deterministic intent match advances the scene and updates honesty while preserving the visible chat layout.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I will record what happens.",
+  "localPreview": "http://127.0.0.1:5181/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "928f9a22b9f6496002096a528bb73b17d0db1d62",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261207T004807Z-solomonxi-yeonsangun-authored-duty-choice-mobile-390x844.png"
+}
