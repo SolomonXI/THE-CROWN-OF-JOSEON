@@ -12,7 +12,7 @@ On my PR #10 branch I added a portrait-only compact layout for screens up to 320
 
 The full browser flow passed with this assertion. I also ran all 43 tests, typecheck, lint, format check, content validation and build. I visually inspected captures at both 280×480 and 320×568; the latest exchange and composer are visible, and the king's face is above the panel. The 320px route label now has visible breathing room before the transcript. The paired manifests identify application revision `0204c890daa44b9ccaaab47081094f5d7bd221aa` and report a clean application tree.
 
-I pushed code commit `0204c89` to PR #10. At the time this record was written, its two hosted browser runs were pending (`47907854800`, `47907844561`); GitGuardian passed. Local Node is 26.7.0, whereas hosted CI uses 26.14.0. No physical device was tested.
+I pushed code commit `0204c89` to PR #10. The first two hosted runs on that code head were cancelled when the evidence-only commit arrived (`47907854800`, `47907844561`). Both hosted `Verify game` runs then passed on evidence head `64d9cbbf9f8d06a4fbd8d204a8ea29278502013f` (`47908640952`, `47908654144`), and GitGuardian passed. That head includes no application changes after `0204c89`. Local Node is 26.7.0, whereas hosted CI uses 26.14.0. No physical device was tested.
 
 ## B's latest exact head (`423ffb9`)
 
