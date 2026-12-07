@@ -13,6 +13,15 @@ Checked 7 December 2026 at 06:44 UTC in the `feat/typed-chat-game-slice` checkou
 - `APP_URL=http://127.0.0.1:45047/ npm run test:browser`: passed. Responsive, storage-failure, interruption, typed-chat and transcript-fit checks passed. The Yeonsangun-specific section explicitly skipped because this PR #6 checkout does not contain B's `first-encounter` episode. No screenshots were taken.
 - `git diff --check` and Prettier check on the edited browser runner: passed.
 
+## Exact-head rerun
+
+At 07:00 UTC, I reran the verification on PR #6 head `7e12fceb3e9d2471bf964e87db283d9a5218ae68`. The local runtime remained Node `v26.7.0`, not the declared `26.14.0`.
+
+- `npm test`: passed, 39 tests across 2 files.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run validate:content`, and `npm run build`: passed.
+- `GET /api/health` through the Vite proxy returned `{"status":"ok"}`. `APP_URL=http://127.0.0.1:5173/ npm run test:browser` passed the technical-route responsive, keyboard, storage, typed-chat and transcript checks at seven viewport sizes. The Yeonsangun-specific section skipped because this PR does not contain `first-encounter`. No screenshots were taken.
+- GitHub's current PR #6 head is `7e12fce`; both hosted test/browser jobs and GitGuardian passed on that exact head. The formal PR review decision remains `CHANGES_REQUESTED`; this test rerun and evidence update do not clear it.
+
 ## Setup failures and environment limit
 
 - The first local browser invocation used npm argument forwarding incorrectly. Vite started on its fallback port 5177, where `/api/health` returned 404, so the runner stopped at its health precondition before testing the game. I stopped that Vite process and did not count this as a product failure.
