@@ -1086,6 +1086,14 @@ textarea:focus-visible {
   }
 }
 
+@media (max-width: 320px) and (max-height: 600px) and (orientation: portrait) {
+  .game-shell.is-playing .character-sprite {
+    bottom: 45vh;
+    height: 47vh;
+    max-width: 90vw;
+  }
+}
+
 @media (max-width: 480px) and (max-height: 600px) and (orientation: portrait) {
   .game-shell.is-title {
     height: auto;
@@ -1107,6 +1115,24 @@ textarea:focus-visible {
   }
   .game-shell.is-title .game-hud {
     display: none;
+  }
+  .game-shell.is-playing .dialogue-scene {
+    max-height: calc(
+      100dvh - 7.25rem - max(1rem, var(--safe-area-top)) -
+        max(0.9rem, var(--safe-area-bottom))
+    );
+  }
+}
+
+/* The transcript gives up height first so the composer stays inside the panel. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .game-shell.is-playing .dialogue-scene {
+    display: flex;
+    flex-direction: column;
+  }
+  .game-shell.is-playing .speaker-line,
+  .game-shell.is-playing .player-input-row {
+    flex-shrink: 0;
   }
 }
 

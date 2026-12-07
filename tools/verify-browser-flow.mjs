@@ -1428,6 +1428,9 @@ try {
       "Reduced-motion preferences must not leave the previous room covering the new one.",
     );
     for (const viewport of [
+      { name: "very narrow phone", width: 280, height: 480 },
+      { name: "minimum phone", width: 320, height: 568 },
+      { name: "small phone", width: 360, height: 640 },
       { name: "phone", width: 390, height: 844 },
       { name: "short phone", width: 375, height: 667 },
       { name: "short landscape", width: 844, height: 390 },
@@ -1437,7 +1440,40 @@ try {
         width: viewport.width,
         height: viewport.height,
       });
-      await assertSpeakerAndReplyFit(storyPage, viewport.name);
+      if (viewport.width > 320) {
+        await assertSpeakerAndReplyFit(storyPage, viewport.name);
+      }
+      if (viewport.width <= 320 && viewport.height > viewport.width) {
+        const headClearance = await storyPage.evaluate(() => {
+          const bounds = (selector) =>
+            document.querySelector(selector).getBoundingClientRect();
+          const hud = bounds(".game-hud");
+          const panel = bounds(".dialogue-scene");
+          const sprite = bounds(".character-sprite");
+          const composer = bounds(".player-input-row");
+          // The king portrait's eyes and face occupy this upper image band.
+          const faceTop = sprite.top + sprite.height * 0.23;
+          const faceBottom = sprite.top + sprite.height * 0.43;
+          return {
+            hudBottom: hud.bottom,
+            panelTop: panel.top,
+            panelBottom: panel.bottom,
+            composerBottom: composer.bottom,
+            faceTop,
+            faceBottom,
+            visibleFaceHeight:
+              Math.min(faceBottom, panel.top) - Math.max(faceTop, hud.bottom),
+          };
+        });
+        assert.ok(
+          headClearance.visibleFaceHeight >= 18,
+          `The king's face must remain visible between the HUD and dialogue panel at ${viewport.name}: ${JSON.stringify(headClearance)}`,
+        );
+        assert.ok(
+          headClearance.composerBottom <= headClearance.panelBottom,
+          `The composer must remain inside the dialogue panel at ${viewport.name}: ${JSON.stringify(headClearance)}`,
+        );
+      }
     }
     console.log(
       "PASS: Yeonsangun speaker hand-off stays visible at phone, short-phone, wide-landscape and narrow-landscape sizes.",
