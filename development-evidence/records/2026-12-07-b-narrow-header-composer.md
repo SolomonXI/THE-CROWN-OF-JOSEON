@@ -1,0 +1,36 @@
+# I fix the in-game header and composer on narrow screens
+
+## Failure
+
+At `63cd5e3`, on the Yeonsangun story at 280×480, `.chapter-mark` was 13px wide with 74px of content, so the chapter title painted over the FAVOUR and HONESTY stats. The composer ended at y=491 in a panel ending at y=466, and the placeholder was cut off. At 320×568 the header box was 53px wide with the same 74px of content.
+
+I added the assertions to `tools/verify-browser-flow.mjs` before changing the styles and watched the header assertion fail with those numbers. My first placement was on the technical episode, where the header passed because that episode's stats are narrower; I moved the check to the story episode.
+
+- Failure capture: `../gameplay/20261207-imtj13-narrow-header-composer-failure-63cd5e3-280x480.png`
+
+## Fix
+
+Code commit `e15862425119201ac9df2a753293a4e66d46d725`:
+
+- Below 360px wide, the chapter title takes its own header row.
+- On portrait screens up to 480px wide and 600px high, the conversation panel is a column, so the transcript gives up height and the composer stays inside. Its height limit leaves room for the header and both safe-area insets.
+- Below 320px wide, the message field is tall enough for the two-line placeholder.
+
+- Fixed captures: `../gameplay/20261207-imtj13-narrow-header-composer-fixed-280x480.png` and `../gameplay/20261207-imtj13-narrow-header-composer-fixed-320x568.png`
+
+Capture environment for all three: Developer B's Mac, macOS 13: Google Chrome via a local Playwright channel helper that answers only /favicon.ico with an empty 204. They are desktop browser viewports, not physical handsets. They have no paired JSON manifest; I took them with a temporary probe script, the fixed ones from the working tree that became the code commit.
+
+## Verification
+
+Node 26.14.0, on the tree committed as `e158624`:
+
+- Browser flow: pass, including both story routes and the new header, composer and placeholder assertions at 280×480, 320×568 and 360×640.
+- `typecheck`, `lint`, `format:check`, `validate:content`, `build`: pass.
+- `test`: 43/43 pass.
+- Simulated 46px top and 30px bottom insets: the header ended above the conversation panel at 280×480 and 320×568 (probe measurement, not part of the flow).
+
+## Limits
+
+- At 280×480 the story's player line and reply together are taller than the transcript, so after sending a line the player scrolls to re-read it. The flow requires the whole latest reply to be visible at this width, and the whole exchange at 320px and wider. The transcript was no taller than this before the change.
+- At 280×480 the speaker portrait is mostly covered by the header and panel.
+- Real device safe areas are not tested.
