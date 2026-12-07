@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-05T00:40:47.892Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-audience-phone-reviewed",
+  "why": "Verifies the Yeonsangun fiction label and subtitle remain readable on a phone.",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "883695c4a966f6062dbdbea490bdd5ab84b698ae",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application source matches code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261205T004046Z-solomonxi-yeonsangun-audience-phone-reviewed-390x844.png"
+}

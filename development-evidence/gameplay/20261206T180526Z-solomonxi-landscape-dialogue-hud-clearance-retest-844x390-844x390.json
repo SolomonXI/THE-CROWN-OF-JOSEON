@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-06T18:05:27.203Z",
+  "author": "SolomonXI",
+  "scene": "landscape-dialogue-hud-clearance-retest-844x390",
+  "why": "Verifies committed short-landscape CSS keeps the live-speaker header clear of the HUD",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "ae406570cd0bb79d4b609d2e619dc75869bf04b0",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261206T180526Z-solomonxi-landscape-dialogue-hud-clearance-retest-844x390-844x390.png"
+}

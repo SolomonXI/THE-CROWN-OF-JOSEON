@@ -7,6 +7,13 @@
     "attendant": "Attendant",
     "king": "The King"
   },
+  "portraits": {
+    "attendant": "/assets/kitchen-matron.webp",
+    "king": "/assets/joseon-king-interpretive.png"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-kitchen.webp"
+  },
   "stats": {
     "favour": {
       "min": 0,
@@ -16,7 +23,9 @@
   },
   "flags": ["ledger"],
   "help": {
-    "who am i": "You are a fictional newcomer."
+    "who am i": "You are a fictional newcomer.",
+    "could you help me understand this": "You are a fictional newcomer in a royal court. Type what you want to say; the story will ask you to clarify if it cannot understand.",
+    "can you help me understand what to do": "You are a fictional newcomer in a royal court. Type what you want to say; the story will ask you to clarify if it cannot understand."
   },
   "nodes": [
     {
@@ -27,7 +36,13 @@
         {
           "id": "take",
           "text": "Take the ledger",
-          "aliases": ["bring it", "take the ledger"],
+          "aliases": [
+            "bring it",
+            "take the ledger",
+            "I can bring the ledger",
+            "I will carry the book over",
+            "I should take the record with me"
+          ],
           "targetNodeId": "audience",
           "effects": [
             {
@@ -38,13 +53,19 @@
               "stat": "favour",
               "add": 20
             }
-          ]
+          ],
+          "memory": "You carried the ledger when the attendant asked. The attendant now trusts you with the evidence, and favour has risen."
         },
         {
           "id": "leave",
           "text": "Leave it",
-          "aliases": ["leave it"],
-          "targetNodeId": "audience"
+          "aliases": [
+            "leave it",
+            "I will leave the book here",
+            "I do not want to carry the ledger"
+          ],
+          "targetNodeId": "audience",
+          "memory": "You left the ledger behind. The court has not seen the evidence, and the attendant may question your reliability."
         }
       ]
     },
@@ -56,18 +77,28 @@
         {
           "id": "show",
           "text": "Show the ledger",
-          "aliases": ["show it"],
+          "aliases": [
+            "show it",
+            "I want the king to see the record",
+            "I will present the ledger"
+          ],
           "condition": {
             "flag": "ledger",
             "is": true
           },
-          "targetNodeId": "protected"
+          "targetNodeId": "protected",
+          "memory": "You showed the ledger to the king, putting the witness’s account before him."
         },
         {
           "id": "withdraw",
           "text": "Ask to leave",
-          "aliases": ["let me leave"],
-          "targetNodeId": "parting"
+          "aliases": [
+            "let me leave",
+            "I would like to leave the audience",
+            "I want to go back outside"
+          ],
+          "targetNodeId": "parting",
+          "memory": "You asked to leave the audience. The king will remember that you chose not to present evidence."
         }
       ]
     },

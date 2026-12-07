@@ -1,0 +1,20 @@
+{
+  "capturedAt": null,
+  "captureTimeNote": "The original capture has no saved timestamp or Git manifest.",
+  "author": "SolomonXI",
+  "scene": "first-browser-pass-desktop-incomplete",
+  "why": "Preserves the first failed desktop rendering for comparison: the environment and HUD loaded, but the title content did not.",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "unknown",
+  "workingTree": "unverified; this is retained diagnostic evidence",
+  "result": "failed-diagnostic",
+  "screenshot": "development-evidence/gameplay/20261204-desktop-title-1440x900.png"
+}

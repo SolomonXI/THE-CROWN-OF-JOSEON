@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-05T00:35:06.604Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-fiction-phone-final",
+  "why": "Checks that the fiction note and story choices remain readable at phone size.",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "3d0dba1",
+  "workingTree": "has uncommitted changes",
+  "screenshot": "development-evidence/gameplay/20261205T003505Z-solomonxi-yeonsangun-fiction-phone-final-390x844.png"
+}

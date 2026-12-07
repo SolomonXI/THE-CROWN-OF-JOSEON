@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-06T18:28:00.657Z",
+  "author": "SolomonXI",
+  "scene": "mobile-transcript-handoff-expanded",
+  "why": "Checks that the speaker header, full short conversation and current reply remain readable on a 390x844 phone after the hand-off, with more chat history retained before scrolling.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "2b3e33cd7e0580dc0598c3c1baf50af2ac30d558",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted project files",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T182759Z-solomonxi-mobile-transcript-handoff-expanded-390x844.png"
+}

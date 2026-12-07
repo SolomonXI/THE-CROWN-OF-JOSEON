@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T21:14:00.527Z",
+  "author": "SolomonXI",
+  "scene": "phone-exchange-after-landscape-fix",
+  "why": "After 00482cd, confirms the landscape transcript change preserves the responsive 390x844 phone conversation.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5176/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "00482cd091d4423aff46fbe92316d3ddba844f59",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T211359Z-solomonxi-phone-exchange-after-landscape-fix-390x844.png"
+}

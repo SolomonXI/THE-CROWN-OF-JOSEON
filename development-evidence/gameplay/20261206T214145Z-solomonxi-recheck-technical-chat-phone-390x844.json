@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T21:41:46.744Z",
+  "author": "SolomonXI",
+  "scene": "recheck-technical-chat-phone",
+  "why": "Confirms the current typed conversation, authored reply, and phone layout after the exact PR6 verification run.",
+  "flow": "play",
+  "route": "drama",
+  "typedMessage": "I am here to listen",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "adb590414b1486ced63fc945f65772becfc4ad3b",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T214145Z-solomonxi-recheck-technical-chat-phone-390x844.png"
+}

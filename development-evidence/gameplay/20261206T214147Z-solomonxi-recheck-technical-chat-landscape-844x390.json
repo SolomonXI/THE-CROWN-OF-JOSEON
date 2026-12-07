@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T21:41:48.778Z",
+  "author": "SolomonXI",
+  "scene": "recheck-technical-chat-landscape",
+  "why": "Confirms the latest player line, character reply, visible composer, and character stage in short landscape after the exact PR6 verification run.",
+  "flow": "play",
+  "route": "drama",
+  "typedMessage": "I am here to listen",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "adb590414b1486ced63fc945f65772becfc4ad3b",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261206T214147Z-solomonxi-recheck-technical-chat-landscape-844x390.png"
+}

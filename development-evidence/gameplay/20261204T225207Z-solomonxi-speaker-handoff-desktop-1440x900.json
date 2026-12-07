@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T22:52:08.645Z",
+  "author": "SolomonXI",
+  "scene": "speaker-handoff-desktop",
+  "why": "Shows the desktop conversation after the Attendant hands the scene to the King, verifying actor identity at a wider game viewport.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "169147d",
+  "workingTree": "has uncommitted changes",
+  "screenshot": "development-evidence/gameplay/20261204T225207Z-solomonxi-speaker-handoff-desktop-1440x900.png"
+}

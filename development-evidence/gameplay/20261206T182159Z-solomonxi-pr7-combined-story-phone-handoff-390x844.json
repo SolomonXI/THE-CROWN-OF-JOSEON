@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-06T18:22:00.112Z",
+  "author": "SolomonXI",
+  "scene": "pr7-combined-story-phone-handoff",
+  "why": "Checks typed authored input and the eunuch-to-king speaker handoff on the phone layout after PR 6 is integrated into the Yeonsangun story.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Promise to hold your tongue",
+  "localPreview": "http://127.0.0.1:5174/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "c7840f814ea7771a0a93af21dcfa0606dd370638",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted project files",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261206T182159Z-solomonxi-pr7-combined-story-phone-handoff-390x844.png"
+}
