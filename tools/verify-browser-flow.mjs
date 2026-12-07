@@ -278,6 +278,30 @@ try {
       `The Begin button must be reachable at ${viewport.width}×${viewport.height}.`,
     );
   }
+  await page.setViewportSize({ width: 320, height: 568 });
+  assert.equal(
+    await page
+      .locator(".game-shell")
+      .evaluate((shell) => getComputedStyle(shell).overflowY),
+    "auto",
+    "A short portrait title screen must scroll rather than clip its final content.",
+  );
+  assert.equal(
+    await page
+      .locator(".game-hud")
+      .evaluate((hud) => getComputedStyle(hud).display),
+    "none",
+    "The title HUD must not overlap the title on a short portrait screen.",
+  );
+  const titleRouteNote = page.locator(".route-note");
+  await titleRouteNote.scrollIntoViewIfNeeded();
+  assert.ok(
+    await titleRouteNote.evaluate((note) => {
+      const bounds = note.getBoundingClientRect();
+      return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+    }),
+    "The final route note must remain reachable on a 320×568 handset.",
+  );
   await page.setViewportSize({ width: 360, height: 640 });
   assert.match(
     await historicalRoute.innerText(),
