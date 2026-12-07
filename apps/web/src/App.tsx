@@ -249,6 +249,9 @@ function App() {
   const [route, setRoute] = useState<Route>("historical");
   const [episodeId, setEpisodeId] = useState("");
   const [session, setSession] = useState<Session | null>(null);
+  const [handoffBackground, setHandoffBackground] = useState<string | null>(
+    null,
+  );
   const [message, setMessage] = useState("");
   const [chat, setChat] = useState<ChatLine[]>([]);
   const [showMemory, setShowMemory] = useState(false);
@@ -264,6 +267,7 @@ function App() {
   const [replaceSaveError, setReplaceSaveError] = useState("");
   const reducedMotion = useReducedMotion();
   const transcriptContainer = useRef<HTMLDivElement>(null);
+  const previousScene = useRef<Scene | null>(null);
   const transcriptWasAtBottom = useRef(true);
   const transcriptResizing = useRef(false);
   const memoryDialog = useRef<HTMLDivElement>(null);
@@ -277,6 +281,27 @@ function App() {
   const beginTrigger = useRef<HTMLButtonElement>(null);
 
   const currentRoute = session?.scene.route ?? route;
+
+  useEffect(() => {
+    const currentScene = session?.scene ?? null;
+    const priorScene = previousScene.current;
+    const isThresholdHandoff =
+      priorScene?.nodeId === "n01_door" &&
+      priorScene.speakerId === "attendant" &&
+      priorScene.backgroundImage === "/assets/yeonsangun-threshold.webp" &&
+      currentScene?.nodeId === "n02_room" &&
+      currentScene.speakerId === "yeonsangun" &&
+      currentScene.backgroundImage === "/assets/palace-audience-room.webp";
+
+    if (isThresholdHandoff) {
+      setHandoffBackground(priorScene?.backgroundImage ?? null);
+    } else if (!currentScene || currentScene.nodeId !== "n02_room") {
+      setHandoffBackground(null);
+    }
+
+    previousScene.current = currentScene;
+  }, [session]);
+
   const closeMemory = useCallback(() => setShowMemory(false), []);
   const closePause = useCallback(() => {
     setPaused(false);
@@ -576,6 +601,13 @@ function App() {
       >
         <div className="world-scene" aria-hidden="true" />
         <div className="world-shade" aria-hidden="true" />
+        {handoffBackground && session?.scene.nodeId === "n02_room" && (
+          <div
+            className="threshold-handoff"
+            style={{ backgroundImage: `url("${handoffBackground}")` }}
+            aria-hidden="true"
+          />
+        )}
         {session && !session.scene.ending && session.scene.portrait && (
           <motion.img
             className="character-sprite"
