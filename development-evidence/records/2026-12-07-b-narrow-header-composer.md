@@ -29,6 +29,14 @@ Node 26.14.0, on the tree committed as `e158624`:
 - `test`: 43/43 pass.
 - Simulated 46px top and 30px bottom insets: the header ended above the conversation panel at 280×480 and 320×568 (probe measurement, not part of the flow).
 
+## Hosted failure and correction
+
+Both hosted `Tests and browser flow` runs failed on head `7620f5b5873690fc773b2407b5f90e4b7ae8497b` (runs `47895666861` and `47895690061`). The log I read, from `47895666861`, shows the placeholder cut off at 320×568: the field needed 55px and had 44px. The same flow had passed on my Mac, so my below-320px rule depended on macOS font widths. I infer that the Linux runner uses a wider fallback font; I did not inspect its fonts.
+
+I added a check that measures the field with 0.06em letter spacing to stand in for wider text, and it failed on my Mac with the same 55px and 44px at 320×568. Commit `545c192b1873b0d8334ec90879bc7ed0e210e225` moves the taller field to all widths below 360px. This replaces the "Below 320px" bullet above.
+
+On Node 26.14.0 with that change: browser flow (same local Chrome environment), `typecheck`, `lint`, `format:check`, `validate:content`, `build` and 43/43 tests pass. I took no new screenshot, so the 320×568 capture above shows the earlier, shorter field.
+
 ## Limits
 
 - At 280×480 the story's player line and reply together are taller than the transcript, so after sending a line the player scrolls to re-read it. The flow requires the whole latest reply to be visible at this width, and the whole exchange at 320px and wider. The transcript was no taller than this before the change.
