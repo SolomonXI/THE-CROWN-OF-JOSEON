@@ -31,6 +31,11 @@ const scenarios = {
 const baseUrl = new URL(options.url ?? "http://127.0.0.1:5173/");
 const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
 const applicationDirectories = ["apps/", "packages/", "content/", "assets/"];
+const applicationFiles = new Set([
+  "package.json",
+  "package-lock.json",
+  "tsconfig.json",
+]);
 
 if (baseUrl.protocol !== "http:" || !localHosts.has(baseUrl.hostname)) {
   throw new Error(
@@ -82,9 +87,10 @@ try {
   applicationWorkingTree = changedPaths.some(
     (changedPath) =>
       changedPath &&
-      applicationDirectories.some((directory) =>
-        changedPath.startsWith(directory),
-      ),
+      (applicationFiles.has(changedPath) ||
+        applicationDirectories.some((directory) =>
+          changedPath.startsWith(directory),
+        )),
   )
     ? "has uncommitted application files"
     : "application files match code revision";

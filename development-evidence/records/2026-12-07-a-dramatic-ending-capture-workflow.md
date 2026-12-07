@@ -7,7 +7,7 @@
 
 ## What I changed
 
-I extended `tools/capture-evidence.mjs` with a named `dramatic-ending` scenario. It types the four authored player messages, waits for each matching authored reply, confirms the route reached its narrator ending, opens and verifies the four-decision recap, and returns to the ending view before capture. Both image files receive JSON manifests with the viewport, why the image matters, exact application revision, scenario name, typed steps and working-tree state. The application-tree field now distinguishes uncommitted runtime/story/assets from a modified evidence tool or documentation.
+I extended `tools/capture-evidence.mjs` with a named `dramatic-ending` scenario. It types the four authored player messages, waits for each matching authored reply, confirms the route reached its narrator ending, opens and verifies the four-decision recap, and returns to the ending view before capture. Both image files receive JSON manifests with the viewport, why the image matters, exact application revision, scenario name, typed steps and working-tree state. The application-tree field checks app, shared-package, story and asset directories, plus root package and TypeScript configuration files; it does not treat a modified evidence tool or documentation as changed application code.
 
 ## Failure and correction
 
