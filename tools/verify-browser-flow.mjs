@@ -1399,6 +1399,25 @@ try {
       Math.abs(pausedFrame.height - stillFrame.height) < 0.05,
     "The character must settle and stop moving when the game is paused.",
   );
+  await motionPage.setViewportSize({ width: 280, height: 480 });
+  const shortPauseDialog = motionPage.getByRole("dialog", {
+    name: "The court waits.",
+  });
+  await shortPauseDialog
+    .getByRole("button", { name: "Leave this journey" })
+    .click();
+  await assertDialogReachable(motionPage, shortPauseDialog, {
+    width: 280,
+    height: 480,
+  });
+  await shortPauseDialog.getByRole("button", { name: "Keep playing" }).click();
+  await shortPauseDialog
+    .getByRole("button", { name: "Leave this journey" })
+    .waitFor();
+  await shortPauseDialog
+    .getByRole("button", { name: "Continue story" })
+    .click();
+  await motionPage.locator(".dialogue-scene").waitFor();
   assert.deepEqual(
     motionErrors,
     [],
