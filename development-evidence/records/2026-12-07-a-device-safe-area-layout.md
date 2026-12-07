@@ -35,4 +35,6 @@ On the worktree that became application commit `b7a10f2`:
 - `git diff --check`: passed.
 - `APP_URL=http://127.0.0.1:5190/ npm run test:browser`: passed. It exercised both authored routes, storage failure recovery, reduced motion, existing responsive layouts, and the new simulated-safe-area assertions.
 
-The local runtime used Node `v26.7.0`; the repository declares `26.14.0`. The check outputs above passed on this runtime. The hosted checks for the new follow-up branch had not run when this record was written.
+The local runtime used Node `v26.7.0`; the repository declares `26.14.0`. The check outputs above passed on this runtime.
+
+After opening PR #10, I verified the hosted checks on exact head `1d1968ec679a08bad933afcf246f5dd2e119569a`: both the push-triggered and pull-request-triggered `Tests and browser flow` jobs passed, and GitGuardian passed. Imtj13's independent review of PR #10 remains requested; these checks do not record B-side readiness.
