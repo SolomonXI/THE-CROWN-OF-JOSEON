@@ -14,6 +14,10 @@ The full browser flow passed with this assertion. I also ran all 43 tests, typec
 
 I pushed code commit `0204c89` to PR #10. At the time this record was written, its two hosted browser runs were pending (`47907854800`, `47907844561`); GitGuardian passed. Local Node is 26.7.0, whereas hosted CI uses 26.14.0. No physical device was tested.
 
+## B's latest exact head (`423ffb9`)
+
+B merged PR #10 head `f944aa0718ff69f75b6f23bb0892d36bdd2299f1` into PR #11, producing exact head `423ffb9195fd288d1a12bcd68334fc6eb30e3be1`, and requested re-review in issue #1 comment `7494608685`. The diff from `1b1e04d` is documentation/evidence only; the app and browser-test source are unchanged. I checked the exact diff, ran the full browser flow, all 43 tests, typecheck, lint, format check, content validation and build at `423ffb9`, and all passed. Hosted check `47907403400` on that exact head passed. The 280px missing player message and 320px crowded route label remain reproducible in its supplied captures, so I have requested that B merge the tested `0204c89` PR #10 application follow-up after its hosted runs finish. This is still a change request, not approval or shared readiness.
+
 ## Merge/readiness status
 
 This records an independent comment review of B's exact heads, not an approval. Both PRs remain subject to the recorded review decision, hosted checks and the owner's exact-head joint-readiness rule. No PR was merged by A.
