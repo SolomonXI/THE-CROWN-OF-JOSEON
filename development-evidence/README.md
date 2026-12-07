@@ -88,5 +88,6 @@ After capture, review the image and manifest, then commit and push both together
 - `records/2026-12-07-a-independent-review-pr7-0d833.md` records A's independent exact-head review, all local and hosted checks, visual inspection, two labelled captures, and the remaining historical-review limits.
 - `records/2026-12-07-a-pr6-exact-head-reverification.md` records the current PR #6 verification and clearly notes that Yeonsangun-specific browser assertions are skipped in that branch because its story content is carried by PR #7.
 - `records/2026-12-07-a-transcript-reading-position.md` records the reproduced chat auto-scroll defect, the browser-test setup correction, and the passing regression and full PR #6 checks.
+- The High First acceptance map now reflects PR #6 code head `7b0759f`, its current 39-test count, hosted CI result, transcript reading-position fix, and outstanding B-side reviews.
 - `gameplay/20261207T000447Z-solomonxi-yeonsangun-audience-room-phone-hand-off-exact-pr7-390x844.png` and its manifest show the typed king hand-off on exact PR #7 head `0d833468a1472830c826859fbccc604209bc0622` at phone size.
 - `gameplay/20261207T000455Z-solomonxi-yeonsangun-audience-room-landscape-hand-off-exact-pr7-844x390.png` and its manifest show the same exact head at short landscape size.
