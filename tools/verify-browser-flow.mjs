@@ -1454,7 +1454,15 @@ try {
         const wideTextScrollHeight = field.scrollHeight;
         const wideTextClientHeight = field.clientHeight;
         field.style.letterSpacing = "";
+        // Text above the composer is taller with some fonts, so add height there too.
+        const speaker = panel.querySelector(".speaker-line");
+        speaker.style.paddingBottom = "24px";
+        const tallTextOverflow =
+          panel.querySelector(".player-input-row").getBoundingClientRect()
+            .bottom - panel.getBoundingClientRect().bottom;
+        speaker.style.paddingBottom = "";
         return {
+          tallTextOverflow,
           wideTextScrollHeight,
           wideTextClientHeight,
           markClientWidth: mark.clientWidth,
@@ -1475,6 +1483,10 @@ try {
       assert.ok(
         layout.composerBottom <= layout.panelBottom,
         `The composer must be fully visible inside the conversation panel at ${label}`,
+      );
+      assert.ok(
+        layout.tallTextOverflow <= 0,
+        `The composer must stay inside the panel when text above it is taller at ${label}`,
       );
       assert.ok(
         layout.fieldScrollHeight <= layout.fieldClientHeight,

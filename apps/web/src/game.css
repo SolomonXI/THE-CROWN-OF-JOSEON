@@ -1095,14 +1095,19 @@ textarea:focus-visible {
   .game-shell.is-title .game-hud {
     display: none;
   }
-  /* The transcript gives up height first so the composer stays inside the panel. */
   .game-shell.is-playing .dialogue-scene {
-    display: flex;
-    flex-direction: column;
     max-height: calc(
       100dvh - 7.25rem - max(1rem, var(--safe-area-top)) -
         max(0.9rem, var(--safe-area-bottom))
     );
+  }
+}
+
+/* The transcript gives up height first so the composer stays inside the panel. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .game-shell.is-playing .dialogue-scene {
+    display: flex;
+    flex-direction: column;
   }
   .game-shell.is-playing .speaker-line,
   .game-shell.is-playing .player-input-row {
