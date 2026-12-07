@@ -1,0 +1,24 @@
+{
+  "result": "failure",
+  "failureNote": "I relabelled this after visual inspection. The capture tool completed, but the king's face is hidden between the taller HUD and the dialogue panel.",
+  "capturedAt": "2026-12-07T19:42:28.377Z",
+  "author": "Imtj13",
+  "scene": "chapter-title-merged",
+  "why": "Merged one-line chapter title with my narrow header and composer. Developer B's Mac, macOS 13: Google Chrome via a local Playwright channel helper that answers only /favicon.ico with an empty 204",
+  "flow": "play",
+  "route": "historical",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Promise to hold your tongue",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 280,
+    "height": 480,
+    "mobileEmulation": true
+  },
+  "codeRevision": "f2668d860fc6f2ab6c3db9a34c32e3a120408887",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261207T194225Z-imtj13-chapter-title-merged-280x480.png"
+}
