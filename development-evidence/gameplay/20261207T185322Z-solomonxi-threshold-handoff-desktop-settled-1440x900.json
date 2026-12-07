@@ -1,0 +1,19 @@
+{
+  "author": "SolomonXI",
+  "timestamp": "2026-12-07T18:53:27.224Z",
+  "purpose": "Compare the implemented threshold-to-audience-room hand-off with the approved motion prototype.",
+  "codeRevision": "63cd5e3fa000072ce970b40bc6a28ac800c2c836",
+  "applicationWorkingTree": "contains uncommitted threshold hand-off transition changes",
+  "previewUrl": "http://127.0.0.1:5199/",
+  "route": "historical",
+  "action": "Typed \"Your Majesty, I come to report.\" to move from the palace eunuch at n01_door to King Yeonsangun at n02_room.",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "reducedMotion": "no-preference",
+  "capturePhase": "after the 900ms transition",
+  "pageErrors": [],
+  "screenshot": "development-evidence/gameplay/20261207T185322Z-solomonxi-threshold-handoff-desktop-settled-1440x900.png"
+}

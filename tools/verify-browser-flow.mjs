@@ -1382,6 +1382,22 @@ try {
         !audienceBackground.includes("/assets/palace-kitchen.webp"),
       "The king's room must not reuse the threshold or kitchen setting.",
     );
+    const reducedMotionHandoff = storyPage.locator(".threshold-handoff");
+    await reducedMotionHandoff.waitFor();
+    assert.equal(
+      await reducedMotionHandoff.evaluate(
+        (element) => getComputedStyle(element).animationName,
+      ),
+      "none",
+      "Reduced-motion preferences must cut directly to the new room.",
+    );
+    assert.equal(
+      await reducedMotionHandoff.evaluate(
+        (element) => getComputedStyle(element).opacity,
+      ),
+      "0",
+      "Reduced-motion preferences must not leave the previous room covering the new one.",
+    );
     for (const viewport of [
       { name: "phone", width: 390, height: 844 },
       { name: "short phone", width: 375, height: 667 },
@@ -1524,6 +1540,103 @@ try {
     await storyContext.close();
     console.log(
       "PASS: complete Yeonsangun historical route, typed hand-offs, 240-character input, mobile speaker/transcript geometry, saved four-choice recap, and ending.",
+    );
+
+    const motionContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "no-preference",
+    });
+    const motionPage = await motionContext.newPage();
+    const motionErrors = [];
+    motionPage.on("pageerror", (error) => motionErrors.push(error.message));
+    await motionPage.goto(appUrl, { waitUntil: "networkidle" });
+    await motionPage
+      .getByRole("button", { name: /History-inspired fiction/ })
+      .click();
+    await motionPage.getByRole("button", { name: "Begin journey" }).click();
+    const motionInput = motionPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await motionInput.fill("Your Majesty, I come to report.");
+    await motionInput.press("Enter");
+    await motionPage
+      .getByText(/A new brush\. I can hear it from here/)
+      .waitFor();
+    const thresholdHandoff = motionPage.locator(".threshold-handoff");
+    await thresholdHandoff.waitFor();
+    assert.match(
+      await thresholdHandoff.evaluate(
+        (element) => getComputedStyle(element).animationName,
+      ),
+      /threshold-handoff-fade/,
+      "The attendant-to-king hand-off must crossfade the threshold into the audience room.",
+    );
+    assert.ok(
+      (
+        await thresholdHandoff.evaluate(
+          (element) => getComputedStyle(element).backgroundImage,
+        )
+      ).includes("/assets/yeonsangun-threshold.webp"),
+      "The hand-off must retain the threshold image while the audience room appears.",
+    );
+    assert.equal(
+      await thresholdHandoff.evaluate(
+        (element) => getComputedStyle(element).animationPlayState,
+      ),
+      "running",
+      "The threshold hand-off must move when the story is playing.",
+    );
+    assert.equal(
+      await thresholdHandoff.evaluate(
+        (element) => getComputedStyle(element, "::after").animationPlayState,
+      ),
+      "running",
+      "The light crossing the threshold must move with the scene.",
+    );
+    await motionPage.getByRole("button", { name: "Pause game" }).click();
+    await motionPage
+      .getByRole("dialog", { name: "The court waits." })
+      .waitFor();
+    const pausedAnimationTime = await thresholdHandoff.evaluate(
+      (element) => element.getAnimations()[0]?.currentTime,
+    );
+    await motionPage.waitForTimeout(120);
+    assert.equal(
+      await thresholdHandoff.evaluate(
+        (element) => getComputedStyle(element).animationPlayState,
+      ),
+      "paused",
+      "Pausing the story must freeze the threshold hand-off.",
+    );
+    assert.equal(
+      await thresholdHandoff.evaluate(
+        (element) => element.getAnimations()[0]?.currentTime,
+      ),
+      pausedAnimationTime,
+      "The hand-off animation time must stay fixed while the pause screen is open.",
+    );
+    assert.equal(
+      await thresholdHandoff.evaluate(
+        (element) => getComputedStyle(element, "::after").animationPlayState,
+      ),
+      "paused",
+      "The moving light must stay fixed while the pause screen is open.",
+    );
+    await motionPage.getByRole("button", { name: "Continue story" }).click();
+    await motionPage.waitForFunction(() => {
+      const layer = document.querySelector(".threshold-handoff");
+      return layer && getComputedStyle(layer).opacity === "0";
+    });
+    assert.deepEqual(
+      motionErrors,
+      [],
+      "The animated threshold hand-off must not produce browser errors.",
+    );
+    await motionContext.close();
+    console.log(
+      "PASS: threshold-to-audience hand-off crossfades and shifts the light; pause freezes it and reduced motion cuts directly.",
     );
 
     const dramaContext = await browser.newContext({

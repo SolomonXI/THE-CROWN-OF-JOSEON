@@ -71,6 +71,61 @@ textarea:focus-visible {
   transform: scale(1.015);
   animation: scene-drift 36s ease-in-out infinite alternate;
 }
+.threshold-handoff {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background-position: center 43%;
+  background-size: cover;
+  pointer-events: none;
+  animation: threshold-handoff-fade 900ms ease-out both;
+}
+.threshold-handoff::after {
+  position: absolute;
+  top: 14%;
+  bottom: 22%;
+  left: 8%;
+  width: 40%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    rgb(250 217 163 / 24%),
+    rgb(250 217 163 / 0%) 72%
+  );
+  content: "";
+  filter: blur(12px);
+  animation: threshold-light-travel 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.game-shell.is-paused .threshold-handoff,
+.game-shell.is-paused .threshold-handoff::after {
+  animation-play-state: paused;
+}
+@keyframes threshold-handoff-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes threshold-light-travel {
+  0% {
+    left: 8%;
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.72;
+  }
+  78% {
+    left: 46%;
+    opacity: 0.38;
+  }
+  100% {
+    left: 54%;
+    opacity: 0;
+  }
+}
 .game-shell.is-paused .world-scene {
   animation-play-state: paused;
 }
@@ -769,7 +824,8 @@ textarea:focus-visible {
     height: 53vh;
     max-width: 57vw;
   }
-  .world-scene {
+  .world-scene,
+  .threshold-handoff {
     background-position: 57% center;
   }
   .game-hud {
@@ -852,7 +908,8 @@ textarea:focus-visible {
 }
 
 @media (max-width: 480px) {
-  .world-scene {
+  .world-scene,
+  .threshold-handoff {
     background-position: 60% center;
   }
   .world-shade {
@@ -1164,8 +1221,14 @@ textarea:focus-visible {
   *::after {
     scroll-behavior: auto !important;
   }
-  .world-scene {
+  .world-scene,
+  .threshold-handoff {
     animation: none !important;
     transform: scale(1.015);
+  }
+  .threshold-handoff,
+  .threshold-handoff::after {
+    animation: none !important;
+    opacity: 0;
   }
 }
