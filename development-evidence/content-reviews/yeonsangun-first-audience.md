@@ -17,6 +17,7 @@ Independent source check by SolomonXI, 2026-12-07: I reopened S1 and checked its
 - S1: [Annals of King Yeonsangun, 13th day, 3rd month, year 10 (1504)](https://sillok.history.go.kr/id/kja_11003013_008)
 - S2: [Encyclopedia of Korean Culture, Yeonsangun](https://encykorea.aks.ac.kr/Article/E0036803)
 - S3: [Encyclopedia of Korean Culture, the 1498 literati purge](https://encykorea.aks.ac.kr/Article/E0019174)
+- S4: [Encyclopedia of Korean Culture, Seoul](https://encykorea.aks.ac.kr/Article/E0028073), Joseon section. Added 2026-12-07 after SolomonXI pointed out the missing mapping; I read it through Claude Code's page-fetch subagent. It says the capital moved to Hanyang in 1394 and Hanyangbu was renamed Hanseongbu the following year.
 
 | Claim                                                                                                            | Used where                                                 | Source |
 | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------ |
@@ -24,6 +25,7 @@ Independent source check by SolomonXI, 2026-12-07: I reopened S1 and checked its
 | Purges in 1498 and 1504                                                                                          | help "what is real"                                        | S2     |
 | The 1498 purge arose from Kim Il-son's draft record, which officials reported to the king                        | background only                                            | S2, S3 |
 | In 1504 the king ordered all eunuchs to wear a wooden plaque with a four-line warning about the mouth and tongue | eunuch's first line (paraphrase), help "what is the token" | S1     |
+| Hanyang became the Joseon capital in 1394 and was renamed Hanseongbu (Hanseong) the following year               | help "where am i"                                          | S4     |
 
 ## Not documented
 
