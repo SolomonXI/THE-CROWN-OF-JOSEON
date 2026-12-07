@@ -1313,7 +1313,7 @@ textarea:focus-visible {
     margin-left: 32px;
     margin-bottom: 0.25rem;
     color: #c4b9ad;
-    font-size: 0.6rem;
+    font-size: 0.68rem;
     letter-spacing: 0.03em;
   }
   .game-shell.is-playing .chat-transcript {
@@ -1332,7 +1332,7 @@ textarea:focus-visible {
   }
   .game-shell.is-playing .chat-speaker {
     margin-bottom: 0.1rem;
-    font-size: 0.52rem;
+    font-size: 0.64rem;
   }
   .game-shell.is-playing .player-input-row {
     margin-top: 0.2rem;

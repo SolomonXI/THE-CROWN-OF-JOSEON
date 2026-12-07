@@ -640,6 +640,19 @@ try {
     }
     if (viewport.width === 280) {
       const routeLabel = page.locator(".speaker-line small");
+      const routeLabelFontSize = await routeLabel.evaluate((label) =>
+        Number.parseFloat(getComputedStyle(label).fontSize),
+      );
+      const transcriptLabelFontSize = await page
+        .locator(".chat-speaker")
+        .first()
+        .evaluate((label) =>
+          Number.parseFloat(getComputedStyle(label).fontSize),
+        );
+      assert.ok(
+        routeLabelFontSize >= 10.5 && transcriptLabelFontSize >= 10,
+        `Small-phone speaker labels must remain legible: ${JSON.stringify({ routeLabelFontSize, transcriptLabelFontSize })}`,
+      );
       // Line height varies by platform font, so count lines instead of pixels.
       const routeLabelLayout = await routeLabel.evaluate((label) => {
         const box = label.getBoundingClientRect();
