@@ -90,7 +90,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     });
   } catch {
     throw new GameRequestError(
-      "I couldn't reach the game server. Check your connection and try again.",
+      "The game server could not be reached. Check your connection and try again.",
       "network_error",
     );
   }
@@ -217,6 +217,33 @@ function Seal() {
   );
 }
 
+function keepLatestChatLineVisible(transcript: HTMLDivElement) {
+  const chatLines = transcript.querySelectorAll<HTMLElement>(".chat-line");
+  const latestLine = chatLines.item(chatLines.length - 1);
+  if (!latestLine) return;
+
+  const transcriptBounds = transcript.getBoundingClientRect();
+  const lineBounds = latestLine.getBoundingClientRect();
+  if (lineBounds.bottom > transcriptBounds.bottom) {
+    transcript.scrollTop += lineBounds.bottom - transcriptBounds.bottom;
+  } else if (lineBounds.top < transcriptBounds.top) {
+    transcript.scrollTop -= transcriptBounds.top - lineBounds.top;
+  }
+}
+
+function scrollTranscriptToLatest(transcript: HTMLDivElement) {
+  transcript.scrollTop = transcript.scrollHeight;
+}
+
+function alignLatestChatLineToTop(transcript: HTMLDivElement) {
+  const chatLines = transcript.querySelectorAll<HTMLElement>(".chat-line");
+  const latestLine = chatLines.item(chatLines.length - 1);
+  if (!latestLine) return;
+  transcript.scrollTop +=
+    latestLine.getBoundingClientRect().top -
+    transcript.getBoundingClientRect().top;
+}
+
 /** Renders the responsive story game and coordinates its saved conversation state. */
 function App() {
   const [route, setRoute] = useState<Route>("historical");
@@ -236,7 +263,6 @@ function App() {
   const [confirmReplaceSave, setConfirmReplaceSave] = useState(false);
   const [replaceSaveError, setReplaceSaveError] = useState("");
   const reducedMotion = useReducedMotion();
-  const transcriptEnd = useRef<HTMLDivElement>(null);
   const transcriptContainer = useRef<HTMLDivElement>(null);
   const transcriptWasAtBottom = useRef(true);
   const transcriptResizing = useRef(false);
@@ -353,11 +379,11 @@ function App() {
 
   useEffect(() => {
     if (!transcriptWasAtBottom.current) return;
-    transcriptEnd.current?.scrollIntoView({
-      behavior: reducedMotion ? "auto" : "smooth",
-      block: "end",
-    });
-  }, [chat, busy, reducedMotion]);
+    const transcript = transcriptContainer.current;
+    if (!transcript) return;
+    if (session?.scene.ending) alignLatestChatLineToTop(transcript);
+    else scrollTranscriptToLatest(transcript);
+  }, [chat, busy, reducedMotion, session?.scene.ending]);
 
   useEffect(() => {
     const keepLatestReplyVisible = () => {
@@ -366,10 +392,11 @@ function App() {
       transcriptResizing.current = true;
       requestAnimationFrame(() => {
         if (shouldFollow) {
-          transcriptEnd.current?.previousElementSibling?.scrollIntoView({
-            behavior: "auto",
-            block: "nearest",
-          });
+          const transcript = transcriptContainer.current;
+          if (transcript) {
+            if (session?.scene.ending) alignLatestChatLineToTop(transcript);
+            else keepLatestChatLineVisible(transcript);
+          }
         }
         requestAnimationFrame(() => {
           transcriptResizing.current = false;
@@ -378,7 +405,7 @@ function App() {
     };
     window.addEventListener("resize", keepLatestReplyVisible);
     return () => window.removeEventListener("resize", keepLatestReplyVisible);
-  }, [session?.id]);
+  }, [session?.id, session?.scene.ending]);
 
   useEffect(() => {
     void restore();
@@ -840,7 +867,6 @@ function App() {
                     The court is considering your words…
                   </p>
                 )}
-                <div ref={transcriptEnd} />
               </div>
               {session.scene.ending ? (
                 <div className="ending-actions">

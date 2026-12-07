@@ -1047,6 +1047,11 @@ textarea:focus-visible {
     min-height: 80px;
     gap: 0.45rem;
   }
+  .game-shell.is-playing .dialogue-scene.is-ending .chat-transcript {
+    max-height: min(32vh, 120px);
+    min-height: 58px;
+    padding-bottom: 2.5rem;
+  }
   .game-shell.is-playing .chat-line {
     padding: 0.35rem 0.55rem 0.4rem;
   }

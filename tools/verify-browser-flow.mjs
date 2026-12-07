@@ -1306,6 +1306,63 @@ try {
       .last()
       .getByText(/You wrote down what was said and done/)
       .waitFor();
+    await storyPage
+      .getByRole("button", { name: /Return to the conversation/ })
+      .click();
+    for (const viewport of [
+      { name: "wide landscape", width: 844, height: 390 },
+      { name: "short landscape", width: 667, height: 375 },
+    ]) {
+      await storyPage.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      });
+      await storyPage.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      const scene = storyPage.locator(".dialogue-scene");
+      const speaker = storyPage.locator(".speaker-line");
+      const transcript = storyPage.locator(".chat-transcript");
+      const latestReply = storyPage.locator(".chat-line.from-character").last();
+      const endingAction = storyPage.getByRole("button", {
+        name: "Return to the title screen",
+      });
+      const [
+        sceneBox,
+        speakerBox,
+        transcriptBox,
+        replyBox,
+        actionBox,
+        scrollTop,
+      ] = await Promise.all([
+        scene.boundingBox(),
+        speaker.boundingBox(),
+        transcript.boundingBox(),
+        latestReply.boundingBox(),
+        endingAction.boundingBox(),
+        scene.evaluate((element) => element.scrollTop),
+      ]);
+      assert.ok(
+        sceneBox &&
+          speakerBox &&
+          transcriptBox &&
+          replyBox &&
+          actionBox &&
+          speakerBox.y >= sceneBox.y &&
+          speakerBox.y + speakerBox.height <= sceneBox.y + sceneBox.height &&
+          replyBox.y >= transcriptBox.y - 1 &&
+          replyBox.y + replyBox.height <=
+            transcriptBox.y + transcriptBox.height + 1 &&
+          actionBox.y >= sceneBox.y &&
+          actionBox.y + actionBox.height <= sceneBox.y + sceneBox.height &&
+          actionBox.y + actionBox.height <= viewport.height &&
+          scrollTop === 0,
+        `The ending speaker, final narration, and return action must remain visible without scrolling the whole dialogue panel at ${viewport.name}: ${JSON.stringify({ sceneBox, speakerBox, transcriptBox, replyBox, actionBox, scrollTop })}`,
+      );
+    }
     assert.deepEqual(
       storyErrors,
       [],
