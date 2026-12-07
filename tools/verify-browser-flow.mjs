@@ -1454,9 +1454,7 @@ try {
         width: viewport.width,
         height: viewport.height,
       });
-      if (viewport.width > 320) {
-        await assertSpeakerAndReplyFit(storyPage, viewport.name);
-      }
+      await assertSpeakerAndReplyFit(storyPage, viewport.name);
       if (viewport.width <= 320 && viewport.height > viewport.width) {
         const headClearance = await storyPage.evaluate(() => {
           const bounds = (selector) =>

@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T20:08:52.424Z",
+  "author": "SolomonXI",
+  "scene": "tiny-phone-latest-exchange",
+  "why": "I checked the king's face, latest player message, character reply, and composer on the minimum portrait viewport.",
+  "flow": "play",
+  "route": "historical",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5339/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "0204c890daa44b9ccaaab47081094f5d7bd221aa",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261207T200850Z-solomonxi-tiny-phone-latest-exchange-320x568.png"
+}
