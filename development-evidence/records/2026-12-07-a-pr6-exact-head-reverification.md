@@ -2,12 +2,14 @@
 
 - Reviewer: SolomonXI
 - Branch: `feat/typed-chat-game-slice`
-- Exact code head: `95f6d86d6d030b5d4f280a34ccd7506acd114cb5`
+- Exact PR head at this evidence update: `24c1279146fc4b9cdd374f8ae08158be41c6314d`
 - Base: `0dc697b7e88fc41d610c66455f9d800a2244ae3e`
-- Run time: 2026-12-07, 00:18 Europe/London
+- Evidence update time: 2026-12-07, 04:10 Europe/London
 
-I reran the application checks on the current PR #6 checkout. The 39 unit and API tests passed. TypeScript checking, ESLint, Prettier checking, authored-content validation and the production build also passed. The Playwright browser flow passed its responsive, typed-chat, save-recovery, reduced-motion, and interaction checks across its listed viewports.
+On 7 December at 00:18 Europe/London, I ran the application checks at code head `95f6d86`: 39 unit and API tests passed, as did TypeScript checking, ESLint, Prettier checking, authored-content validation, the production build and the Playwright browser flow. This was not the latest PR #6 code head at the time of this evidence update.
+
+The current PR #6 head is `24c1279`, a documentation-only update after `0ffb691`. Since `95f6d86`, code commits `7b0759f` and `57946c8` change transcript reading-position behaviour and its browser regression; the other intervening commits update evidence. I reviewed the `57946c8` change: starting a route and submitting a new player turn restore follow-to-latest, and the browser assertion checks that the newest exchange is visible after a player sends from conversation history. GitHub reports both hosted “Tests and browser flow” runs and GitGuardian completed successfully on exact commit `24c1279`. I did not rerun the local suite on `0ffb691` or its documentation-only successor `24c1279` in this evidence update.
 
 The browser runner explicitly skipped its Yeonsangun-specific assertions because PR #6 does not contain `first-encounter.json`. That story is supplied by PR #7. This passing PR #6 run therefore verifies the technical episode and shared application behaviour, not the Yeonsangun content. PR #7 has its own separate exact-head review and evidence.
 
-I found no application failure in this run. PR #6 remains awaiting Imtj13's independent review on the current exact head; the latest Imtj13 review is on an earlier commit and is not current-head approval.
+I found no issue in the reviewed transcript-following change. PR #6 remains awaiting Imtj13's independent review on the current exact head; B's latest PR #6 review is on `43731fd` and does not cover the later code fix or `24c1279`. The review at `43731fd` was comment-only, not current-head approval.
