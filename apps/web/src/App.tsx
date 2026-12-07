@@ -10,6 +10,7 @@ import {
   RefObject,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -282,7 +283,7 @@ function App() {
 
   const currentRoute = session?.scene.route ?? route;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const currentScene = session?.scene ?? null;
     const priorScene = previousScene.current;
     const isThresholdHandoff =
@@ -600,7 +601,6 @@ function App() {
         }
       >
         <div className="world-scene" aria-hidden="true" />
-        <div className="world-shade" aria-hidden="true" />
         {handoffBackground && session?.scene.nodeId === "n02_room" && (
           <div
             className="threshold-handoff"
@@ -608,6 +608,7 @@ function App() {
             aria-hidden="true"
           />
         )}
+        <div className="world-shade" aria-hidden="true" />
         {session && !session.scene.ending && session.scene.portrait && (
           <motion.img
             className="character-sprite"
