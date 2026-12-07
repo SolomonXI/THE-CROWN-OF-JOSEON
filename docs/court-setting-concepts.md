@@ -35,13 +35,13 @@ Status: proposal for review. No scene art, code or motion is changed by this doc
 
 ## Comparison
 
-| Check from issue #8 | Threshold | Audience hall | Archive |
-| --- | --- | --- | --- |
-| Fits the court audience | Partly | Yes | Partly |
-| Avoids implying a documented event | Yes | Needs copy support | Yes, with its own caveat |
-| Speaker hand-off stays clear | Yes | Yes | Yes |
-| Phone and short-landscape risk | Low | High | Medium |
-| Cost | Low | High | Medium |
+| Check from issue #8                | Threshold | Audience hall      | Archive                  |
+| ---------------------------------- | --------- | ------------------ | ------------------------ |
+| Fits the court audience            | Partly    | Yes                | Partly                   |
+| Avoids implying a documented event | Yes       | Needs copy support | Yes, with its own caveat |
+| Speaker hand-off stays clear       | Yes       | Yes                | Yes                      |
+| Phone and short-landscape risk     | Low       | High               | Medium                   |
+| Cost                               | Low       | High               | Medium                   |
 
 ## Recommendation
 
@@ -54,8 +54,9 @@ SolomonXI accepted Concept 1, the palace threshold, for the first art pass.
 - **Where it lives:** the threshold is the opening node inside `content/first-encounter.json`, not a separate episode. That keeps one conversation, one set of state changes and one saved recap. It would become its own episode only if we later want the threshold encounter as a selectable chapter.
 - **How it is wired:** the node sets `presentation.backgroundImage` to a local `/assets/` path. The episode-level image stays as the fallback for nodes that do not set one. The contract is in PR #6.
 - **Status:** the threshold backdrop and the attendant and king portraits exist and are wired on the opening node `n01_door` in PR #7. That image is the intended opening and is not in question.
-- **Audience room:** after the hand-off, the king's audience node `n02_room` and every later node use the episode-level `palace-audience-room.webp`, supplied in PR #6 and wired in PR #7 at `0d83346`. The kitchen fallback no longer shows in this episode. This is a separate scene from the threshold.
-- **Still open:** 390x844 and 844x390 captures of the audience room at `0d83346`, and a Korean-reader review of the generated art against the invented-encounter framing.
+- **Audience room:** after the hand-off, the king's audience node `n02_room` and every later node use the episode-level `palace-audience-room.webp`, supplied in PR #6 and wired in PR #7 at `0d83346` (current combined head `a380dcb`). The kitchen fallback no longer shows in this episode. This is a separate scene from the threshold.
+- **Evidence captured:** I recorded the audience-room hand-off at 390x844 and 844x390 on story code `0d83346`. The PNGs, JSON manifests and A-side review are in `development-evidence/gameplay/` and `development-evidence/records/2026-12-07-a-independent-review-pr7-0d833.md` on the current PR #7 head `a380dcb`.
+- **Still open:** a Korean-reader review of the generated art against the invented-encounter framing.
 
 ## Historical-detail limitation
 
