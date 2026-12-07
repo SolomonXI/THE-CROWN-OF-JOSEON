@@ -1519,6 +1519,18 @@ try {
         };
       });
       const label = `${viewport.width}x${viewport.height}: ${JSON.stringify(layout)}`;
+      const hud = await storyPage.locator(".game-hud").boundingBox();
+      const scene = await storyPage.locator(".dialogue-scene").boundingBox();
+      const sprite = await storySprite.boundingBox();
+      // Brows to mouth span roughly 25% to 38% of this king portrait's height.
+      const face = {
+        top: sprite.y + sprite.height * 0.25,
+        bottom: sprite.y + sprite.height * 0.38,
+      };
+      assert.ok(
+        face.top >= hud.y + hud.height && face.bottom <= scene.y,
+        `The king's face must sit between the HUD and the dialogue panel at ${viewport.width}x${viewport.height}: ${JSON.stringify({ face, hud, scene, sprite })}`,
+      );
       assert.ok(
         layout.markScrollWidth <= layout.markClientWidth,
         `The chapter title must stay inside its own header box at ${label}`,
