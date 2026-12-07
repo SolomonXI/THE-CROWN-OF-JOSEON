@@ -135,3 +135,4 @@ After capture, review the image and manifest, then commit and push both together
 - `records/2026-12-07-a-pr11-329ab82-face-clearance.md` records A's exact-head reproduction of B's hidden-face finding, the failed panel-height experiment, the tested portrait-stage fix, the one-line face-band assertion, local verification and the unresolved hosted Actions outage.
 - `records/2026-12-07-imtj13-face-fix-merge-b3ed84b.md` records how I resolved the two king-face fixes, the checks on the merge and the two remaining layout problems.
 - `gameplay/20261207T200056Z-imtj13-face-merge-combined-280x480.png`, `gameplay/20261207T200100Z-imtj13-face-merge-combined-320x568.png` and their JSON manifests show the merged layout.
+- `records/2026-12-07-a-review-imtj13-pr11-97e6925.md` records A's review of B's exact `97e6925` portrait-face fix and inspected 280×480/320×568 captures, plus the hosted font-metric failure on PR #10 and its locally verified assertion correction.
