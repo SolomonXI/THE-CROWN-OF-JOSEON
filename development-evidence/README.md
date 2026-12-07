@@ -122,3 +122,5 @@ After capture, review the image and manifest, then commit and push both together
 - `gameplay/20261207T190954Z-solomonxi-threshold-handoff-shade-review-390x844.png` and its JSON manifest show and label the visually inspected threshold-to-audience crossfade midpoint with the shade over both images.
 - `records/2026-12-07-a-pr11-280px-route-label.md` records the clipped 280px speaker route label found in B's latest PR #11 evidence, A's wrap fix and browser assertion, the passing local checks, and the new inspected 280×480 capture.
 - `gameplay/20261207T192051Z-solomonxi-narrow-speaker-wrap-follow-up-280x480.png` and its JSON manifest show the full route label wrapping below the speaker name on a 280px phone.
+- `records/2026-12-07-imtj13-route-label-assertion.md` records the font-dependent 280px label assertion that failed on macOS after the PR #10 merge, the line-count replacement with its failing and passing runs, and the inspected merged capture.
+- `gameplay/20261207T192910Z-imtj13-route-label-merged-280x480.png` and its JSON manifest show the merged route label, header and composer at 280×480.
