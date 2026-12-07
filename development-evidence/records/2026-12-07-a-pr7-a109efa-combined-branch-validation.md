@@ -4,7 +4,7 @@ Date: 2026-12-07 UTC
 Reviewer: SolomonXI
 Exact tree checked: `a109efa16c94d66f9d48f6890eae1f0b21600c24`
 Branch: `content/yeonsangun-first-audience`
-Merge parents: `dfb0abc8a20e6e9caa87e0c563ab9246b58197db` and PR #10 head `a1ee531fd148044990736525bcf9f4c53174c571`
+Merge parents: PR #7 pre-merge head `c94223f00be8d201c9f06af8518af06a678c6db6` and PR #10 head `a1ee531fd148044990736525bcf9f4c53174c571`
 
 ## Change under review
 
@@ -39,3 +39,7 @@ Both hosted `Tests and browser flow` jobs and GitGuardian passed on exact PR #7 
 ## Remaining review gate
 
 The integration does not settle the requested Korean-reader review of the Korean-language sources and terminology or review of the classical Chinese text. The content review at `development-evidence/content-reviews/yeonsangun-first-audience.md` still marks that gate open. I requested B's review of the new exact PR #7 head in issue comment `7495797031`. No merge to `main` is claimed or attempted here.
+
+## Review correction
+
+Imtj13 identified that the first parent was recorded incorrectly. `git show --no-patch` on `a109efa` confirms the first parent is PR #7 head `c94223f`, not the prior PR #7 base `dfb0abc`. This record now names the actual merge parents; the validation target remains `a109efa`.
