@@ -320,7 +320,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    transcriptWasAtBottom.current = true;
+    if (!transcriptWasAtBottom.current) return;
     transcriptEnd.current?.scrollIntoView({
       behavior: reducedMotion ? "auto" : "smooth",
       block: "end",

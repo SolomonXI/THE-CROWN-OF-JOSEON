@@ -410,22 +410,20 @@ try {
     "A viewport resize must not pull the player away from older messages they are reading.",
   );
   await conversationHistory.evaluate((transcript) => {
-    transcript.scrollTop = transcript.scrollHeight;
+    transcript.scrollTop = 0;
   });
   await page.waitForFunction(() => {
     const transcript = document.querySelector(".chat-transcript");
-    return (
-      transcript &&
-      transcript.scrollHeight -
-        transcript.clientHeight -
-        transcript.scrollTop <=
-        1
-    );
+    return transcript?.scrollTop === 0;
   });
-  await page.setViewportSize({ width: 360, height: 640 });
   await input.fill("I wonder if I should show the ledger");
   await input.press("Enter");
   await page.getByText(/It sounds like you are asking a question/).waitFor();
+  assert.equal(
+    await conversationHistory.evaluate((transcript) => transcript.scrollTop),
+    0,
+    "A new reply must not pull the player away from earlier messages they are reading.",
+  );
   assert.equal(
     await page.locator(".active-speaker").innerText(),
     "The King",
