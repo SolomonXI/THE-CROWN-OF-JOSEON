@@ -50,6 +50,8 @@ After capture, review the image and manifest, then commit and push both together
 
 ## Existing captures
 
+- `gameplay/20261207T183406Z-solomonxi-shared-court-title-background-390x844.png` and `gameplay/20261207T183422Z-solomonxi-shared-court-title-background-1440x900.png` show the shared story picker against the palace audience-room fallback on phone and desktop. The paired manifests label the preview and code revision; `records/2026-12-07-a-court-title-background.md` records the title-screen regression, browser assertion and full local checks.
+
 - `gameplay/20261204-free-text-conversation.jpg` records a typed message, authored response and character counter from an earlier local run.
 - `gameplay/20261204-decision-memory-recap.jpg` records the decision recap from an earlier local run.
 - `design/20261204-fullscreen-game-concept.png` is an early concept containing suggested-reply buttons. Those buttons were superseded by the typed-only interaction and are not current acceptance evidence.

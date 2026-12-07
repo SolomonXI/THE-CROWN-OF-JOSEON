@@ -64,7 +64,7 @@ textarea:focus-visible {
   z-index: -2;
   background-image: var(
     --scene-background-image,
-    url("/assets/palace-kitchen.webp")
+    url("/assets/palace-audience-room.webp")
   );
   background-position: center 43%;
   background-size: cover;

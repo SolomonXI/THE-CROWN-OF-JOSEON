@@ -117,6 +117,19 @@ try {
     /viewport-fit=cover/,
     "The full-screen game must allow its layout to account for device safe areas.",
   );
+  const titleBackground = await page
+    .locator(".world-scene")
+    .evaluate((scene) => getComputedStyle(scene).backgroundImage);
+  assert.match(
+    titleBackground,
+    /palace-audience-room\.webp/,
+    "The shared title screen must use a neutral court backdrop before an episode loads.",
+  );
+  assert.doesNotMatch(
+    titleBackground,
+    /palace-kitchen\.webp/,
+    "The shared title screen must not default to kitchen artwork.",
+  );
   const titleSafeAreaStyle = await page.addStyleTag({
     content:
       ":root { --safe-area-top: 46px; --safe-area-right: 42px; --safe-area-bottom: 30px; --safe-area-left: 42px; }",

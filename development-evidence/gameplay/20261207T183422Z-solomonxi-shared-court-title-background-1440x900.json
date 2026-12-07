@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T18:34:24.037Z",
+  "author": "SolomonXI",
+  "scene": "shared-court-title-background",
+  "why": "Checks that the neutral title backdrop remains in the court setting on desktop.",
+  "flow": "title",
+  "route": null,
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5198/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "7082ae1cb33ba938ca9267006b482972039a0037",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261207T183422Z-solomonxi-shared-court-title-background-1440x900.png"
+}
