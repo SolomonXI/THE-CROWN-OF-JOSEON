@@ -129,3 +129,5 @@ After capture, review the image and manifest, then commit and push both together
 - `records/2026-12-07-imtj13-chapter-title-merge-king-hidden-280x480.md` records my merge of the chapter-title fix, the passing local checks, and the failure where the king's face is hidden at 280×480.
 - `gameplay/20261207T194225Z-imtj13-chapter-title-merged-280x480.png` and its JSON manifest are labelled a failure for that hidden face.
 - `gameplay/20261207T194229Z-imtj13-chapter-title-merged-360x640.png` and its JSON manifest show the one-line chapter title and visible king at 360×640.
+- `records/2026-12-07-imtj13-king-face-short-phone-fix.md` records the failing face assertion, the fix and the remaining tight spot at 320×568.
+- `gameplay/20261207T194944Z-imtj13-king-face-short-phone-280x480.png`, `gameplay/20261207T194948Z-imtj13-king-face-short-phone-320x568.png` and their JSON manifests show the king's face after the fix.
