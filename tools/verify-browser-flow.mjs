@@ -676,6 +676,7 @@ try {
   const decisionRecord = page.getByRole("button", {
     name: "Open decision record, 1 decisions",
   });
+  await page.setViewportSize({ width: 280, height: 480 });
   await decisionRecord.focus();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Shift+Tab");
@@ -683,6 +684,18 @@ try {
     await decisionRecord.evaluate((button) => button.matches(":focus-visible")),
     true,
     "Keyboard users must see focus on the decision-record opener.",
+  );
+  assert.ok(
+    await decisionRecord.evaluate((button) => {
+      const bounds = button.getBoundingClientRect();
+      return (
+        bounds.left >= 0 &&
+        bounds.right <= window.innerWidth &&
+        bounds.top >= 0 &&
+        bounds.bottom <= window.innerHeight
+      );
+    }),
+    "The focused decision-record opener must remain reachable on a 280×480 viewport.",
   );
   await page.keyboard.press("Enter");
   const recordDialog = page.getByRole("dialog", { name: "What they remember" });
