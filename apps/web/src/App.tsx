@@ -82,10 +82,18 @@ const routeNames: Record<Route, string> = {
 
 /** Sends a typed JSON request and turns API failures into readable game errors. */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...init?.headers },
-  });
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      ...init,
+      headers: { "Content-Type": "application/json", ...init?.headers },
+    });
+  } catch {
+    throw new GameRequestError(
+      "I couldn't reach the game server. Check your connection and try again.",
+      "network_error",
+    );
+  }
   const payload = await response.json();
   if (!response.ok) {
     throw new GameRequestError(
@@ -455,9 +463,11 @@ function App() {
       return true;
     } catch (caught) {
       const message =
-        caught instanceof Error
-          ? caught.message
-          : "That action could not be recorded.";
+        caught instanceof GameRequestError && caught.code === "network_error"
+          ? "I couldn't confirm whether that message reached the game. Your last scene and draft are still here. Check your connection, then try again."
+          : caught instanceof Error
+            ? caught.message
+            : "That action could not be recorded.";
       setError(message);
       if (
         caught instanceof GameRequestError &&

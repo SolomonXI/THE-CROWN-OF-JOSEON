@@ -849,6 +849,155 @@ try {
     "Tab must move focus after resuming without leaving a trap on the removed dialog.",
   );
 
+  const missingSaveContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const missingSavePage = await missingSaveContext.newPage();
+  await pinTechnicalEpisode(missingSavePage);
+  await missingSavePage.addInitScript(() =>
+    localStorage.setItem("joseon-game-session", "expired-session"),
+  );
+  await missingSavePage.route(
+    "**/api/sessions/expired-session",
+    async (route) =>
+      route.fulfill({
+        status: 404,
+        contentType: "application/json",
+        body: JSON.stringify({
+          error: {
+            code: "session_not_found",
+            message: "That saved journey is no longer available.",
+          },
+        }),
+      }),
+  );
+  await missingSavePage.goto(appUrl, { waitUntil: "networkidle" });
+  await missingSavePage
+    .getByRole("alert")
+    .getByText(/saved journey is no longer available/i)
+    .waitFor();
+  assert.equal(
+    await missingSavePage.evaluate(() =>
+      localStorage.getItem("joseon-game-session"),
+    ),
+    null,
+    "A confirmed missing server session must clear its stale local identifier.",
+  );
+  assert.equal(
+    await missingSavePage
+      .getByRole("button", { name: "Begin journey" })
+      .isVisible(),
+    true,
+    "A player with an expired save must be able to begin again.",
+  );
+  assert.equal(
+    await missingSavePage
+      .getByRole("button", { name: "Resume your saved journey" })
+      .count(),
+    0,
+    "The expired session must no longer be offered for resume.",
+  );
+  await missingSaveContext.close();
+
+  const connectionContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const connectionPage = await connectionContext.newPage();
+  await pinTechnicalEpisode(connectionPage);
+  let connectionRecovered = false;
+  await connectionPage.addInitScript(() =>
+    localStorage.setItem("joseon-game-session", "saved-over-connection"),
+  );
+  await connectionPage.route(
+    "**/api/sessions/saved-over-connection",
+    async (route) => {
+      if (route.request().method() !== "GET") return route.continue();
+      if (!connectionRecovered) return route.abort("failed");
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          id: "saved-over-connection",
+          scene: {
+            episodeTitle: "A fictional court encounter",
+            route: "historical",
+            revision: 0,
+            nodeId: "arrival",
+            speakerId: "attendant",
+            speaker: "Attendant",
+            portrait: "/assets/kitchen-matron.webp",
+            text: "Will you bring the ledger?",
+            stats: { favour: 5 },
+            memories: [],
+            choices: [],
+          },
+        }),
+      });
+    },
+  );
+  await connectionPage.goto(appUrl, { waitUntil: "networkidle" });
+  await connectionPage.getByRole("alert").waitFor();
+  assert.match(
+    await connectionPage.getByRole("alert").innerText(),
+    /stored on this device.*connection/i,
+    "An offline save check must explain that local progress remains available.",
+  );
+  assert.equal(
+    await connectionPage.evaluate(() =>
+      localStorage.getItem("joseon-game-session"),
+    ),
+    "saved-over-connection",
+    "A failed connection must not remove the recoverable session ID.",
+  );
+  await connectionPage
+    .locator(".title-screen .begin-button:not(:disabled)")
+    .waitFor();
+  await connectionPage.getByRole("button", { name: "Begin journey" }).click();
+  const connectionDialog = connectionPage.getByRole("dialog", {
+    name: "Your last decision is still saved.",
+  });
+  await connectionDialog.waitFor();
+  connectionRecovered = true;
+  await connectionPage
+    .getByRole("button", { name: "Resume my saved journey" })
+    .click();
+  await connectionDialog.waitFor({ state: "hidden" });
+  await connectionPage.locator(".dialogue-scene").waitFor();
+  await connectionPage.route(
+    "**/api/sessions/saved-over-connection/turns",
+    async (route) => route.abort("failed"),
+  );
+  const connectionInput = connectionPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await connectionInput.fill("I will bring the ledger");
+  await connectionInput.press("Enter");
+  await connectionPage.getByRole("alert").waitFor();
+  assert.match(
+    await connectionPage.getByRole("alert").innerText(),
+    /couldn't confirm whether that message reached the game.*check your connection, then try again/i,
+    "A failed turn must give plain feedback and preserve the draft.",
+  );
+  assert.equal(
+    await connectionInput.inputValue(),
+    "I will bring the ledger",
+    "A failed connection must leave the player's unsent line in the composer.",
+  );
+  assert.equal(
+    await connectionPage.evaluate(() =>
+      localStorage.getItem("joseon-game-session"),
+    ),
+    "saved-over-connection",
+    "A failed turn must keep the current local save available for retry.",
+  );
+  await connectionContext.close();
+
   const motionContext = await browser.newContext({
     viewport: { width: 1280, height: 800 },
     reducedMotion: "no-preference",
