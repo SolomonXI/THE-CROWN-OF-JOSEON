@@ -19,3 +19,10 @@ Checked 7 December 2026 at 05:32 UTC in a detached worktree at exact current PR 
 I read the exact application diff in `57946c8`: starting a route and submitting a valid player turn restore follow-to-latest, while resize retains the older reading position. The browser regression checks the latest exchange and speaker fit after submitting from history. The full test suite and browser flow pass on current exact PR #6 head `24c1279`. I asked Imtj13 for an independent comment review of this application change and current head in issue #1 comment `7472827279`; no reply had arrived at the time of this record.
 
 PR #6 still has an older GitHub `CHANGES_REQUESTED` formal review. Imtj13's latest PR #6 comment review is at `43731fd`, before the `57946c8` application change. The formal review decision remains for the repository maintainers to resolve; this record does not dismiss or replace it. PR #6's browser run checks the technical episode and shared app behaviour, not the separate Yeonsangun story on PR #7.
+
+
+## Runtime-aligned confirmation, 05:38 UTC
+
+I resolved the earlier Node-version limitation rather than leaving it open. Using the Node `26.14.0` package on `PATH`, I reran `npm ci` and every check above against the same PR #6 code tree at `24c1279146fc4b9cdd374f8ae08158be41c6314d`. `npm ci` completed without an engine warning; the 39 tests, typecheck, lint, format check, content validation, build and seven-viewport browser flow all passed again. This removes the Node-version caveat from my local verification. npm still printed its standard notice that the esbuild install script is not covered by the local `allowScripts` list; installation completed and the checks passed. The browser flow again skipped the separate Yeonsangun content assertion because PR #6 does not include that story.
+
+The pushed `a42272e` evidence commit remains docs-only relative to the tested tree. Hosted browser checks were still pending on `a42272e` when I checked them at 05:35 UTC; I have not inferred their outcome from the local run.
