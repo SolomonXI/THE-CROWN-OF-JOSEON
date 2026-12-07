@@ -94,11 +94,33 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       "network_error",
     );
   }
-  const payload = await response.json();
-  if (!response.ok) {
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
     throw new GameRequestError(
-      payload.error?.message ?? "The story could not be reached.",
-      payload.error?.code,
+      response.ok
+        ? "The game returned an unreadable response. Please try again."
+        : "The story could not be reached. Please try again.",
+      "invalid_response",
+      response.status,
+    );
+  }
+  if (!response.ok) {
+    const apiError =
+      payload && typeof payload === "object"
+        ? (payload as { error?: { message?: string; code?: string } }).error
+        : undefined;
+    throw new GameRequestError(
+      apiError?.message ?? "The story could not be reached.",
+      apiError?.code,
+      response.status,
+    );
+  }
+  if (payload === null || typeof payload !== "object") {
+    throw new GameRequestError(
+      "The game returned an unreadable response. Please try again.",
+      "invalid_response",
       response.status,
     );
   }

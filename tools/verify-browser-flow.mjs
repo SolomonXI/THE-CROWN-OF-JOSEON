@@ -154,6 +154,58 @@ try {
     "PASS: a failed initial story connection shows an actionable retry and the next request starts the journey.",
   );
   await retryContext.close();
+
+  const gatewayContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const gatewayPage = await gatewayContext.newPage();
+  let gatewayRequests = 0;
+  let finishGatewayFailures;
+  const gatewayFailures = new Promise((resolve) => {
+    finishGatewayFailures = resolve;
+  });
+  await gatewayPage.route("**/api/episodes", async (route) => {
+    gatewayRequests += 1;
+    if (gatewayRequests <= 2) {
+      if (gatewayRequests === 2) finishGatewayFailures();
+      return route.fulfill({
+        status: 502,
+        contentType: "text/html",
+        body: "<html><body>upstream unavailable</body></html>",
+      });
+    }
+    return route.continue();
+  });
+  await gatewayPage.goto(appUrl, { waitUntil: "networkidle" });
+  await gatewayFailures;
+  const gatewayAlert = gatewayPage.getByRole("alert");
+  await gatewayAlert.waitFor();
+  assert.equal(
+    await gatewayAlert.innerText(),
+    "The story could not be reached. Please try again.",
+    "An HTML error page must become useful recovery guidance instead of a JSON parser error.",
+  );
+  await gatewayPage
+    .getByRole("button", { name: "Retry story connection" })
+    .click();
+  const gatewayBegin = gatewayPage.getByRole("button", {
+    name: "Begin journey",
+  });
+  await gatewayBegin.waitFor({ state: "visible" });
+  await gatewayBegin.click();
+  await gatewayPage.locator(".dialogue-scene").waitFor();
+  assert.equal(
+    gatewayRequests,
+    3,
+    "A readable retry after an HTML gateway error must load the story on a fresh request.",
+  );
+  console.log(
+    "PASS: an HTML gateway error becomes clear retry guidance, then a fresh request starts the story.",
+  );
+  await gatewayContext.close();
   await page.setViewportSize({ width: 844, height: 390 });
   assert.equal(
     await page
