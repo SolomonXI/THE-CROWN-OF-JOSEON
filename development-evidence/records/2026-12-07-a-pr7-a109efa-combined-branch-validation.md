@@ -26,6 +26,8 @@ Passed on `a109efa`:
 
 The first combined server start used default ports already occupied by other local processes and did not keep both processes running. I stopped that attempt and reran with dedicated API and Vite ports. The browser run then completed successfully. Motion emitted its expected reduced-motion environment warning during the reduced-motion checks. I did not capture new screenshots in this validation; previously inspected application captures remain indexed elsewhere in this README.
 
+While preparing this report, the first `git diff --cached --check` flagged trailing Markdown hard-break spaces in four metadata lines. I removed those spaces and reran `git diff --cached --check` successfully before committing the report.
+
 ## Hosted verification
 
 Both hosted `Tests and browser flow` jobs and GitGuardian passed on exact PR #7 head `a109efa`:
