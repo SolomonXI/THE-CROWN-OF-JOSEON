@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T18:01:48.793Z",
+  "author": "SolomonXI",
+  "scene": "short-portrait-title-final",
+  "why": "Verified title, route choices, begin action and route note after removing the overlapping HUD at 320 by 568.",
+  "flow": "title",
+  "route": null,
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5177/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "b08fdbb1f29dd125063c0757a50536bfeb21fa76",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261207T180147Z-solomonxi-short-portrait-title-final-320x568.png"
+}

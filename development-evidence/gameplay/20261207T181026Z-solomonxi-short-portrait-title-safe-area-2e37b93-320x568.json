@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T18:10:28.185Z",
+  "author": "SolomonXI",
+  "scene": "short-portrait-title-safe-area-2e37b93",
+  "why": "Exact application head 2e37b93 keeps title route content clear and reachable on a compact handset viewport.",
+  "flow": "title",
+  "route": null,
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5177/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "2e37b934928d712f245a8bfe7f982125bbbb9e38",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261207T181026Z-solomonxi-short-portrait-title-safe-area-2e37b93-320x568.png"
+}

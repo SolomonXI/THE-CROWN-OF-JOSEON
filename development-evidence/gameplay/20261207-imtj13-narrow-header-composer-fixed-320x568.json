@@ -1,0 +1,10 @@
+{
+  "result": "superseded",
+  "author": "Imtj13",
+  "scene": "narrow-header-composer-intermediate",
+  "why": "Taken before the taller field below 360px; replaced by the narrow-composer-final captures. Developer B's Mac, macOS 13: Google Chrome via a local Playwright channel helper that answers only /favicon.ico with an empty 204",
+  "viewport": { "width": 320, "height": 568 },
+  "codeRevision": "working tree later committed as e15862425119201ac9df2a753293a4e66d46d725",
+  "manifestWritten": "after capture; the image came from a temporary probe script, so capture time was not recorded",
+  "screenshot": "development-evidence/gameplay/20261207-imtj13-narrow-header-composer-fixed-320x568.png"
+}

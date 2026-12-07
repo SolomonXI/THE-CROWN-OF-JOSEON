@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T19:37:48.796Z",
+  "author": "SolomonXI",
+  "scene": "chapter-title-one-line",
+  "why": "Verify that narrow-phone chapter headings stay on one line and the character clears the taller HUD after a first exchange.",
+  "flow": "play",
+  "route": "historical",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "I bring word from the road.",
+  "localPreview": "http://127.0.0.1:5178/",
+  "viewport": {
+    "width": 280,
+    "height": 480,
+    "mobileEmulation": true
+  },
+  "codeRevision": "40248596387464e3926eb3132814f8253e1ba2e1",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261207T193747Z-solomonxi-chapter-title-one-line-280x480.png"
+}

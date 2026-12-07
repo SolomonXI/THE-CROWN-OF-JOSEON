@@ -49,15 +49,15 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
   assert.ok(
     speaker &&
       transcript &&
+      latestPlayer &&
       latestReply &&
       transcript.y >= speaker.y + speaker.height &&
       latestReply.y >= transcript.y - 1 &&
       latestReply.y + latestReply.height <=
         transcript.y + transcript.height + 1 &&
-      (!latestPlayer ||
-        (latestPlayer.y >= transcript.y - 1 &&
-          latestPlayer.y + latestPlayer.height <=
-            transcript.y + transcript.height + 1)),
+      latestPlayer.y >= transcript.y - 1 &&
+      latestPlayer.y + latestPlayer.height <=
+        transcript.y + transcript.height + 1,
     `The speaker label, latest player message, and character reply must remain visible in ${viewportName}: ${JSON.stringify({ speaker, transcript, latestPlayer, latestReply, scroll })}`,
   );
   if (viewportName.includes("landscape")) {
@@ -112,6 +112,36 @@ try {
   });
 
   await page.goto(appUrl, { waitUntil: "networkidle" });
+  assert.match(
+    await page.locator('meta[name="viewport"]').getAttribute("content"),
+    /viewport-fit=cover/,
+    "The full-screen game must allow its layout to account for device safe areas.",
+  );
+  const titleBackground = await page
+    .locator(".world-scene")
+    .evaluate((scene) => getComputedStyle(scene).backgroundImage);
+  assert.match(
+    titleBackground,
+    /palace-audience-room\.webp/,
+    "The shared title screen must use a neutral court backdrop before an episode loads.",
+  );
+  assert.doesNotMatch(
+    titleBackground,
+    /palace-kitchen\.webp/,
+    "The shared title screen must not default to kitchen artwork.",
+  );
+  const titleSafeAreaStyle = await page.addStyleTag({
+    content:
+      ":root { --safe-area-top: 46px; --safe-area-right: 42px; --safe-area-bottom: 30px; --safe-area-left: 42px; }",
+  });
+  const titleSafeAreaBounds = await page.locator(".title-screen").boundingBox();
+  assert.ok(
+    titleSafeAreaBounds &&
+      titleSafeAreaBounds.x >= 42 &&
+      titleSafeAreaBounds.x + titleSafeAreaBounds.width <= 360 - 42,
+    `The phone title and route actions must stay inside simulated side insets: ${JSON.stringify(titleSafeAreaBounds)}`,
+  );
+  await titleSafeAreaStyle.evaluate((style) => style.remove());
   const retryContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
     reducedMotion: "reduce",
@@ -220,6 +250,7 @@ try {
   await historicalRoute.waitFor();
   const beginButton = page.getByRole("button", { name: "Begin journey" });
   for (const viewport of [
+    { width: 280, height: 480 },
     { width: 844, height: 390 },
     { width: 667, height: 375 },
     { width: 1024, height: 560 },
@@ -260,7 +291,76 @@ try {
       }),
       `The Begin button must be reachable at ${viewport.width}×${viewport.height}.`,
     );
+    assert.ok(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <= window.innerWidth &&
+          document.body.scrollWidth <= window.innerWidth &&
+          getComputedStyle(document.querySelector(".game-shell")).overflowX ===
+            "hidden",
+      ),
+      `The title screen must not scroll horizontally at ${viewport.width}×${viewport.height}.`,
+    );
   }
+  await page.setViewportSize({ width: 320, height: 568 });
+  assert.ok(
+    await page.evaluate(() => {
+      const shell = document.querySelector(".game-shell");
+      return (
+        document.documentElement.scrollHeight > window.innerHeight ||
+        shell.scrollHeight > shell.clientHeight
+      );
+    }),
+    "A short portrait title screen must remain scrollable rather than clip its final content.",
+  );
+  assert.equal(
+    await page
+      .locator(".game-hud")
+      .evaluate((hud) => getComputedStyle(hud).display),
+    "none",
+    "The title HUD must not overlap the title on a short portrait screen.",
+  );
+  const shortPortraitSafeAreaStyle = await page.addStyleTag({
+    content:
+      ":root { --safe-area-top: 46px; --safe-area-right: 42px; --safe-area-bottom: 30px; --safe-area-left: 42px; }",
+  });
+  const titleRouteNote = page.locator(".route-note");
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 280, height: 480 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const shortPortraitEmblem = await page
+      .locator(".title-emblem")
+      .boundingBox();
+    assert.ok(
+      shortPortraitEmblem &&
+        shortPortraitEmblem.x >= 42 &&
+        shortPortraitEmblem.y >= 46,
+      `The ${viewport.width}×${viewport.height} title must clear simulated notch and side insets: ${JSON.stringify(shortPortraitEmblem)}`,
+    );
+    await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      const shell = document.querySelector(".game-shell");
+      shell.scrollTop = shell.scrollHeight;
+    });
+    assert.ok(
+      await titleRouteNote.evaluate((note) => {
+        const bounds = note.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight - 30;
+      }),
+      `The final route note must remain reachable above the simulated home-indicator inset on a ${viewport.width}×${viewport.height} handset.`,
+    );
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+      document.querySelector(".game-shell").scrollTop = 0;
+    });
+  }
+  await shortPortraitSafeAreaStyle.evaluate((style) => style.remove());
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    document.querySelector(".game-shell").scrollTop = 0;
+  });
   await page.setViewportSize({ width: 360, height: 640 });
   assert.match(
     await historicalRoute.innerText(),
@@ -283,14 +383,23 @@ try {
     "A scene-specific background must reach the rendered stage.",
   );
   await page.setViewportSize({ width: 844, height: 390 });
+  const landscapeSafeAreaStyle = await page.addStyleTag({
+    content:
+      ":root { --safe-area-top: 46px; --safe-area-right: 42px; --safe-area-bottom: 30px; --safe-area-left: 42px; }",
+  });
   const landscapeHud = await page.locator(".game-hud").boundingBox();
   const landscapeScene = await page.locator(".dialogue-scene").boundingBox();
   assert.ok(
     landscapeHud &&
       landscapeScene &&
-      landscapeScene.y >= landscapeHud.y + landscapeHud.height,
-    "The conversation panel must clear the status HUD on a short landscape screen.",
+      landscapeHud.x >= 42 &&
+      landscapeHud.y >= 46 &&
+      landscapeScene.x >= 42 &&
+      landscapeScene.y >= landscapeHud.y + landscapeHud.height &&
+      landscapeScene.y + landscapeScene.height <= 390 - 30,
+    `The conversation panel must clear simulated notch and home-indicator insets without overlapping the HUD: ${JSON.stringify({ landscapeHud, landscapeScene })}`,
   );
+  await landscapeSafeAreaStyle.evaluate((style) => style.remove());
   await page.setViewportSize({ width: 360, height: 640 });
   assert.equal(
     await page.locator(".choice-list button").count(),
@@ -312,6 +421,26 @@ try {
       initialSpriteBox.y > mobileHudBox.y + mobileHudBox.height,
     "The mobile character must remain clear of the status controls.",
   );
+  const gameSafeAreaStyle = await page.addStyleTag({
+    content:
+      ":root { --safe-area-top: 46px; --safe-area-right: 42px; --safe-area-bottom: 30px; --safe-area-left: 42px; }",
+  });
+  const safeAreaHudBounds = await page.locator(".game-hud").boundingBox();
+  const safeAreaSceneBounds = await page
+    .locator(".dialogue-scene")
+    .boundingBox();
+  assert.ok(
+    safeAreaHudBounds && safeAreaHudBounds.x >= 42 && safeAreaHudBounds.y >= 46,
+    `The phone HUD must clear the simulated notch and side insets: ${JSON.stringify(safeAreaHudBounds)}`,
+  );
+  assert.ok(
+    safeAreaSceneBounds &&
+      safeAreaSceneBounds.x >= 42 &&
+      safeAreaSceneBounds.x + safeAreaSceneBounds.width <= 360 - 42 &&
+      safeAreaSceneBounds.y + safeAreaSceneBounds.height <= 640 - 30,
+    `The phone conversation and composer must clear simulated side and home-indicator insets: ${JSON.stringify(safeAreaSceneBounds)}`,
+  );
+  await gameSafeAreaStyle.evaluate((style) => style.remove());
 
   const input = page.getByRole("textbox", { name: /Write your message/ });
   assert.equal(await input.getAttribute("maxlength"), "240");
@@ -450,6 +579,7 @@ try {
     "The interpretive king sprite must load successfully.",
   );
   for (const viewport of [
+    { name: "very narrow phone", width: 280, height: 480 },
     { name: "minimum phone", width: 360, height: 640 },
     { name: "phone", width: 390, height: 844 },
     { name: "short phone", width: 375, height: 667 },
@@ -463,6 +593,49 @@ try {
       height: viewport.height,
     });
     await assertSpeakerAndReplyFit(page, viewport.name);
+    if (viewport.width <= 400) {
+      const chapterTitle = page.locator(".chapter-mark strong");
+      const titleLineCount = await chapterTitle.evaluate((title) => {
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        return new Set(
+          [...range.getClientRects()].map((line) => Math.round(line.top)),
+        ).size;
+      });
+      assert.equal(
+        titleLineCount,
+        1,
+        `The chapter title must stay on one line at ${viewport.name}.`,
+      );
+    }
+    if (viewport.width === 280) {
+      const routeLabel = page.locator(".speaker-line small");
+      // Line height varies by platform font, so count lines instead of pixels.
+      const routeLabelLayout = await routeLabel.evaluate((label) => {
+        const box = label.getBoundingClientRect();
+        const row = label.parentElement.getBoundingClientRect();
+        const text = document.createRange();
+        text.selectNodeContents(label);
+        const lineTops = [...text.getClientRects()].map((line) =>
+          Math.round(line.top),
+        );
+        return {
+          lines: new Set(lineTops).size,
+          left: box.left,
+          right: box.right,
+          rowLeft: row.left,
+          rowRight: row.right,
+          overflowX: label.scrollWidth > label.clientWidth,
+        };
+      });
+      assert.ok(
+        routeLabelLayout.lines === 1 &&
+          routeLabelLayout.left >= routeLabelLayout.rowLeft &&
+          routeLabelLayout.right <= routeLabelLayout.rowRight + 0.5 &&
+          !routeLabelLayout.overflowX,
+        `The route label must read as one line inside the speaker row on a 280px phone: ${JSON.stringify(routeLabelLayout)}`,
+      );
+    }
   }
   const conversationHistory = page.locator(".chat-transcript");
   await page.setViewportSize({ width: 375, height: 667 });
@@ -559,6 +732,7 @@ try {
   const decisionRecord = page.getByRole("button", {
     name: "Open decision record, 1 decisions",
   });
+  await page.setViewportSize({ width: 280, height: 480 });
   await decisionRecord.focus();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Shift+Tab");
@@ -566,6 +740,18 @@ try {
     await decisionRecord.evaluate((button) => button.matches(":focus-visible")),
     true,
     "Keyboard users must see focus on the decision-record opener.",
+  );
+  assert.ok(
+    await decisionRecord.evaluate((button) => {
+      const bounds = button.getBoundingClientRect();
+      return (
+        bounds.left >= 0 &&
+        bounds.right <= window.innerWidth &&
+        bounds.top >= 0 &&
+        bounds.bottom <= window.innerHeight
+      );
+    }),
+    "The focused decision-record opener must remain reachable on a 280×480 viewport.",
   );
   await page.keyboard.press("Enter");
   const recordDialog = page.getByRole("dialog", { name: "What they remember" });
@@ -602,6 +788,7 @@ try {
     .click();
 
   for (const viewport of [
+    { width: 280, height: 480 },
     { width: 360, height: 640 },
     { width: 768, height: 1024 },
   ]) {
@@ -1238,7 +1425,26 @@ try {
         !audienceBackground.includes("/assets/palace-kitchen.webp"),
       "The king's room must not reuse the threshold or kitchen setting.",
     );
+    const reducedMotionHandoff = storyPage.locator(".threshold-handoff");
+    await reducedMotionHandoff.waitFor();
+    assert.equal(
+      await reducedMotionHandoff.evaluate(
+        (element) => getComputedStyle(element).animationName,
+      ),
+      "none",
+      "Reduced-motion preferences must cut directly to the new room.",
+    );
+    assert.equal(
+      await reducedMotionHandoff.evaluate(
+        (element) => getComputedStyle(element).opacity,
+      ),
+      "0",
+      "Reduced-motion preferences must not leave the previous room covering the new one.",
+    );
     for (const viewport of [
+      { name: "very narrow phone", width: 280, height: 480 },
+      { name: "minimum phone", width: 320, height: 568 },
+      { name: "small phone", width: 360, height: 640 },
       { name: "phone", width: 390, height: 844 },
       { name: "short phone", width: 375, height: 667 },
       { name: "short landscape", width: 844, height: 390 },
@@ -1249,6 +1455,37 @@ try {
         height: viewport.height,
       });
       await assertSpeakerAndReplyFit(storyPage, viewport.name);
+      if (viewport.width <= 320 && viewport.height > viewport.width) {
+        const headClearance = await storyPage.evaluate(() => {
+          const bounds = (selector) =>
+            document.querySelector(selector).getBoundingClientRect();
+          const hud = bounds(".game-hud");
+          const panel = bounds(".dialogue-scene");
+          const sprite = bounds(".character-sprite");
+          const composer = bounds(".player-input-row");
+          // The king portrait's eyes and face occupy this upper image band.
+          const faceTop = sprite.top + sprite.height * 0.23;
+          const faceBottom = sprite.top + sprite.height * 0.43;
+          return {
+            hudBottom: hud.bottom,
+            panelTop: panel.top,
+            panelBottom: panel.bottom,
+            composerBottom: composer.bottom,
+            faceTop,
+            faceBottom,
+            visibleFaceHeight:
+              Math.min(faceBottom, panel.top) - Math.max(faceTop, hud.bottom),
+          };
+        });
+        assert.ok(
+          headClearance.visibleFaceHeight >= 18,
+          `The king's face must remain visible between the HUD and dialogue panel at ${viewport.name}: ${JSON.stringify(headClearance)}`,
+        );
+        assert.ok(
+          headClearance.composerBottom <= headClearance.panelBottom,
+          `The composer must remain inside the dialogue panel at ${viewport.name}: ${JSON.stringify(headClearance)}`,
+        );
+      }
     }
     console.log(
       "PASS: Yeonsangun speaker hand-off stays visible at phone, short-phone, wide-landscape and narrow-landscape sizes.",
@@ -1271,6 +1508,101 @@ try {
         });
       }
     });
+    // The story episode shows two stats, which is the widest header content.
+    for (const viewport of [
+      { width: 280, height: 480 },
+      { width: 320, height: 568 },
+      { width: 360, height: 640 },
+    ]) {
+      await storyPage.setViewportSize(viewport);
+      await storyPage.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      const layout = await storyPage.evaluate(() => {
+        const mark = document.querySelector(".chapter-mark");
+        const panel = document.querySelector(".dialogue-scene");
+        const field = panel.querySelector("textarea");
+        panel.scrollTop = 0;
+        // Fallback fonts differ by platform, so also measure with wider text.
+        field.style.letterSpacing = "0.06em";
+        const wideTextScrollHeight = field.scrollHeight;
+        const wideTextClientHeight = field.clientHeight;
+        field.style.letterSpacing = "";
+        // Text above the composer is taller with some fonts, so add height there too.
+        const speaker = panel.querySelector(".speaker-line");
+        speaker.style.paddingBottom = "24px";
+        const tallTextOverflow =
+          panel.querySelector(".player-input-row").getBoundingClientRect()
+            .bottom - panel.getBoundingClientRect().bottom;
+        speaker.style.paddingBottom = "";
+        return {
+          tallTextOverflow,
+          wideTextScrollHeight,
+          wideTextClientHeight,
+          markClientWidth: mark.clientWidth,
+          markScrollWidth: mark.scrollWidth,
+          panelBottom: panel.getBoundingClientRect().bottom,
+          composerBottom: panel
+            .querySelector(".player-input-row")
+            .getBoundingClientRect().bottom,
+          fieldClientHeight: field.clientHeight,
+          fieldScrollHeight: field.scrollHeight,
+        };
+      });
+      const label = `${viewport.width}x${viewport.height}: ${JSON.stringify(layout)}`;
+      const hud = await storyPage.locator(".game-hud").boundingBox();
+      const scene = await storyPage.locator(".dialogue-scene").boundingBox();
+      const sprite = await storySprite.boundingBox();
+      // Brows to mouth span roughly 25% to 38% of this king portrait's height.
+      const face = {
+        top: sprite.y + sprite.height * 0.25,
+        bottom: sprite.y + sprite.height * 0.38,
+      };
+      assert.ok(
+        face.top >= hud.y + hud.height && face.bottom <= scene.y,
+        `The king's face must sit between the HUD and the dialogue panel at ${viewport.width}x${viewport.height}: ${JSON.stringify({ face, hud, scene, sprite })}`,
+      );
+      assert.ok(
+        layout.markScrollWidth <= layout.markClientWidth,
+        `The chapter title must stay inside its own header box at ${label}`,
+      );
+      assert.ok(
+        layout.composerBottom <= layout.panelBottom,
+        `The composer must be fully visible inside the conversation panel at ${label}`,
+      );
+      assert.ok(
+        layout.tallTextOverflow <= 0,
+        `The composer must stay inside the panel when text above it is taller at ${label}`,
+      );
+      assert.ok(
+        layout.fieldScrollHeight <= layout.fieldClientHeight,
+        `The composer placeholder must not be cut off at ${label}`,
+      );
+      assert.ok(
+        layout.wideTextScrollHeight <= layout.wideTextClientHeight,
+        `The composer placeholder must fit with a wider fallback font at ${label}`,
+      );
+      if (viewport.width >= 320) {
+        await assertSpeakerAndReplyFit(storyPage, `story ${viewport.width}px`);
+      } else {
+        // The story exchange is taller than a 280px transcript; the reply must still fit.
+        const reply = await storyPage
+          .locator(".chat-line.from-character")
+          .last()
+          .boundingBox();
+        const log = await storyPage.locator(".chat-transcript").boundingBox();
+        assert.ok(
+          reply &&
+            log &&
+            reply.y >= log.y - 1 &&
+            reply.y + reply.height <= log.y + log.height + 1,
+          `The latest reply must be fully visible at ${label}`,
+        );
+      }
+    }
     await storyPage.setViewportSize({ width: 390, height: 844 });
     await storyPage
       .getByRole("button", { name: "Open decision record, 1 decisions" })
@@ -1382,6 +1714,127 @@ try {
       "PASS: complete Yeonsangun historical route, typed hand-offs, 240-character input, mobile speaker/transcript geometry, saved four-choice recap, and ending.",
     );
 
+    const motionContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "no-preference",
+    });
+    const motionPage = await motionContext.newPage();
+    const motionErrors = [];
+    motionPage.on("pageerror", (error) => motionErrors.push(error.message));
+    await motionPage.goto(appUrl, { waitUntil: "networkidle" });
+    await motionPage
+      .getByRole("button", { name: /History-inspired fiction/ })
+      .click();
+    await motionPage.getByRole("button", { name: "Begin journey" }).click();
+    const motionInput = motionPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await motionInput.fill("Your Majesty, I come to report.");
+    await motionInput.press("Enter");
+    await motionPage
+      .getByText(/A new brush\. I can hear it from here/)
+      .waitFor();
+    const thresholdHandoff = motionPage.locator(".threshold-handoff");
+    await thresholdHandoff.waitFor();
+    assert.ok(
+      await thresholdHandoff.evaluate((element) =>
+        Boolean(
+          element.compareDocumentPosition(
+            document.querySelector(".world-shade"),
+          ) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      ),
+      "The world shade must paint over both the current and previous room.",
+    );
+    assert.match(
+      await thresholdHandoff.evaluate(
+        (element) => getComputedStyle(element).animationName,
+      ),
+      /threshold-handoff-fade/,
+      "The attendant-to-king hand-off must crossfade the threshold into the audience room.",
+    );
+    assert.ok(
+      (
+        await thresholdHandoff.evaluate(
+          (element) => getComputedStyle(element).backgroundImage,
+        )
+      ).includes("/assets/yeonsangun-threshold.webp"),
+      "The hand-off must retain the threshold image while the audience room appears.",
+    );
+    assert.equal(
+      await thresholdHandoff.evaluate(
+        (element) => getComputedStyle(element).animationPlayState,
+      ),
+      "running",
+      "The threshold hand-off must move when the story is playing.",
+    );
+    assert.equal(
+      await thresholdHandoff.evaluate(
+        (element) => getComputedStyle(element, "::after").animationPlayState,
+      ),
+      "running",
+      "The light crossing the threshold must move with the scene.",
+    );
+    await motionPage.getByRole("button", { name: "Pause game" }).click();
+    await motionPage
+      .getByRole("dialog", { name: "The court waits." })
+      .waitFor();
+    await motionPage.waitForFunction(() => {
+      const handoff = document.querySelector(".threshold-handoff");
+      return (
+        handoff?.getAnimations()[0]?.playState === "paused" &&
+        getComputedStyle(handoff).animationPlayState === "paused"
+      );
+    });
+    await motionPage.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    );
+    const pausedAnimationTime = await thresholdHandoff.evaluate(
+      (element) => element.getAnimations()[0]?.currentTime,
+    );
+    await motionPage.waitForTimeout(120);
+    assert.equal(
+      await thresholdHandoff.evaluate(
+        (element) => getComputedStyle(element).animationPlayState,
+      ),
+      "paused",
+      "Pausing the story must freeze the threshold hand-off.",
+    );
+    assert.ok(
+      Math.abs(
+        (await thresholdHandoff.evaluate(
+          (element) => element.getAnimations()[0]?.currentTime,
+        )) - pausedAnimationTime,
+      ) < 0.1,
+      "The hand-off animation time must stay fixed while the pause screen is open.",
+    );
+    assert.equal(
+      await thresholdHandoff.evaluate(
+        (element) => getComputedStyle(element, "::after").animationPlayState,
+      ),
+      "paused",
+      "The moving light must stay fixed while the pause screen is open.",
+    );
+    await motionPage.getByRole("button", { name: "Continue story" }).click();
+    await motionPage.waitForFunction(() => {
+      const layer = document.querySelector(".threshold-handoff");
+      return layer && getComputedStyle(layer).opacity === "0";
+    });
+    assert.deepEqual(
+      motionErrors,
+      [],
+      "The animated threshold hand-off must not produce browser errors.",
+    );
+    await motionContext.close();
+    console.log(
+      "PASS: threshold-to-audience hand-off crossfades and shifts the light; pause freezes it and reduced motion cuts directly.",
+    );
+
     const dramaContext = await browser.newContext({
       viewport: { width: 390, height: 844 },
       isMobile: true,
@@ -1446,7 +1899,7 @@ try {
     );
   }
   console.log(
-    "PASS: latest player/reply exchange fits at 360x640, 390x844, 375x667, 768x1024, 667x375, 844x390 and 1440x900; landscape portraits have an uncropped stage beside dialogue; short-landscape title clears at 390/560/600px; typed-only flow; unrecognised-text clarification; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
+    "PASS: latest player/reply exchange fits at 280x480, 360x640, 390x844, 375x667, 768x1024, 667x375, 844x390 and 1440x900; the title remains reachable at 280x480; landscape portraits have an uncropped stage beside dialogue; short-landscape title clears at 390/560/600px; typed-only flow; unrecognised-text clarification; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
   );
   await context.close();
 
