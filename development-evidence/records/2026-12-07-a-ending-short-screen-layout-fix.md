@@ -3,6 +3,7 @@
 - Developer: SolomonXI
 - Date: 7 December 2026, Europe/London
 - PR #7 source head before this change: `e2646e8dde119af5089ca9a3565907a18e32899d`
+- PR #7 fix commit: `e86e4884aaed793ce30891585675cb1c8f17e300`
 - Scope: keep the active speaker, final narration and return action readable at tablet and short-landscape sizes.
 
 ## What I found and changed
@@ -40,4 +41,4 @@ Each capture has an adjacent JSON manifest. They record the pre-fix Git head `e2
 
 ## Review boundary
 
-This evidence describes A's local changes; they are not yet part of a pushed commit or hosted-check result. B's review of `e2646e8` found no defect in that head and listed Korean-reader review and the PR #6 formal review state as open. I have not merged PR #7 or claimed joint readiness.
+These captures were taken from the working tree immediately before the fix was committed; their manifests accurately identify base `e2646e8` and the modified application tree. The fix is now pushed to PR #7 as `e86e488`. Both hosted “Tests and browser flow” jobs and GitGuardian passed on that exact head. B's review of `e2646e8` found no defect in that earlier head and listed Korean-reader review and the PR #6 formal review state as open. B's exact-head review of `e86e488` is still pending. I have not merged PR #7 or claimed joint readiness.
