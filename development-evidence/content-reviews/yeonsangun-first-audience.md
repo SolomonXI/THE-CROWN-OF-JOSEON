@@ -18,12 +18,12 @@ Independent source check by SolomonXI, 2026-12-07: I reopened S1 and checked its
 - S2: [Encyclopedia of Korean Culture, Yeonsangun](https://encykorea.aks.ac.kr/Article/E0036803)
 - S3: [Encyclopedia of Korean Culture, the 1498 literati purge](https://encykorea.aks.ac.kr/Article/E0019174)
 
-| Claim | Used where | Source |
-| --- | --- | --- |
-| Yeonsangun reigned 1494 to 1506 and was deposed in the 1506 coup | help "who is the king", historical endings | S2 |
-| Purges in 1498 and 1504 | help "what is real" | S2 |
-| The 1498 purge arose from Kim Il-son's draft record, which officials reported to the king | background only | S2, S3 |
-| In 1504 the king ordered all eunuchs to wear a wooden plaque with a four-line warning about the mouth and tongue | eunuch's first line (paraphrase), help "what is the token" | S1 |
+| Claim                                                                                                            | Used where                                                 | Source |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------ |
+| Yeonsangun reigned 1494 to 1506 and was deposed in the 1506 coup                                                 | help "who is the king", historical endings                 | S2     |
+| Purges in 1498 and 1504                                                                                          | help "what is real"                                        | S2     |
+| The 1498 purge arose from Kim Il-son's draft record, which officials reported to the king                        | background only                                            | S2, S3 |
+| In 1504 the king ordered all eunuchs to wear a wooden plaque with a four-line warning about the mouth and tongue | eunuch's first line (paraphrase), help "what is the token" | S1     |
 
 ## Not documented
 
@@ -31,14 +31,14 @@ The sources above do not show Yeonsangun asking to read a recorder's draft. S3 s
 
 ## Invented material
 
-The player, the eunuch, the meeting, the room, the date of the meeting within 1504, the request to read the draft, every spoken line, how the eunuch wears the plaque in this scene, and all five endings. The meeting is imagined as taking place after the 13 March 1504 order (lunar calendar, as the Annals date it). No line in the game is a quotation.
+The player, the eunuch, the meeting, the room, the date of the meeting within 1504, the request to read the draft, every spoken line, how the eunuch wears the plaque in this scene, and all five endings. The meeting is imagined as taking place after the order recorded for the 13th day of the third lunar month in Yeonsangun year 10 (1504). I am not asserting a Gregorian equivalent for that date. No line in the game is a quotation.
 
 ## Routes
 
-| Route | What differs |
-| --- | --- |
-| Historical | Two endings. Each says the player's page is invented, changes no known event, and states the 1506 removal |
-| Drama | Three endings, each opening with "Invented ending." The hidden-copy choice exists only here and needs honesty 3 or more |
+| Route      | What differs                                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Historical | Two endings. Each says the player's page is invented, changes no known event, and states the 1506 removal               |
+| Drama      | Three endings, each opening with "Invented ending." The hidden-copy choice exists only here and needs honesty 3 or more |
 
 The scenes before the endings are the same on both routes and are invented on both. The historical route label in the app must not suggest otherwise.
 

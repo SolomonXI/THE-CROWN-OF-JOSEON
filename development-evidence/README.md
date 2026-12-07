@@ -102,3 +102,4 @@ After capture, review the image and manifest, then commit and push both together
 - Intermediate full-route captures `20261207T011824Z`, `20261207T011827Z`, `20261207T011930Z` and `20261207T011932Z` are retained alongside their manifests; the workflow record explains how their manifest metadata was improved in the final `011958Z`/`012000Z` pair.
 - `gameplay/20261207T011737Z-solomonxi-yeonsangun-dramatic-ending-phone-390x844.png` is a failed blank-preview diagnostic from a malformed local Vite launch command; keep it with its failure manifest, not as success evidence.
 - `records/2026-12-07-a-acceptance-map-head-refresh.md` records the exact PR #7 head, the three passing hosted checks, and the still-missing B review at 03:00 London time.
+- `records/2026-12-07-a-corrected-annals-calendar-label.md` records the correction of a lunar-versus-Gregorian date ambiguity in the Yeonsangun source review.
