@@ -1,4 +1,8 @@
 :root {
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
   font-family: "Noto Sans", "Segoe UI", system-ui, sans-serif;
   color: #f5eee1;
   background: #101117;
@@ -117,9 +121,9 @@ textarea:focus-visible {
 .game-hud {
   position: absolute;
   z-index: 3;
-  top: clamp(1.4rem, 3.6vh, 3rem);
-  left: clamp(1.6rem, 4.4vw, 5rem);
-  right: clamp(1.6rem, 4.4vw, 5rem);
+  top: max(clamp(1.4rem, 3.6vh, 3rem), var(--safe-area-top));
+  left: max(clamp(1.6rem, 4.4vw, 5rem), var(--safe-area-left));
+  right: max(clamp(1.6rem, 4.4vw, 5rem), var(--safe-area-right));
   display: flex;
   align-items: center;
   gap: 2rem;
@@ -226,7 +230,7 @@ textarea:focus-visible {
   position: absolute;
   z-index: 2;
   top: 18%;
-  left: clamp(2rem, 8vw, 9rem);
+  left: max(clamp(2rem, 8vw, 9rem), var(--safe-area-left));
   width: min(570px, 47vw);
   padding: clamp(1rem, 2.4vw, 2.4rem) 0;
 }
@@ -350,9 +354,9 @@ textarea:focus-visible {
 .dialogue-scene {
   position: absolute;
   z-index: 2;
-  right: clamp(1.2rem, 4.6vw, 5rem);
-  bottom: clamp(1.7rem, 4vh, 3.2rem);
-  left: clamp(1.2rem, 4.6vw, 5rem);
+  right: max(clamp(1.2rem, 4.6vw, 5rem), var(--safe-area-right));
+  bottom: max(clamp(1.7rem, 4vh, 3.2rem), var(--safe-area-bottom));
+  left: max(clamp(1.2rem, 4.6vw, 5rem), var(--safe-area-left));
   min-height: 370px;
   padding: clamp(1.15rem, 2.3vw, 2rem) clamp(1.2rem, 3vw, 3rem) 1.2rem;
   border: 1px solid rgb(219 179 117 / 54%);
@@ -628,8 +632,8 @@ textarea:focus-visible {
 .game-version {
   position: absolute;
   z-index: 3;
-  right: 2rem;
-  bottom: 1.35rem;
+  right: max(2rem, var(--safe-area-right));
+  bottom: max(1.35rem, var(--safe-area-bottom));
   color: rgb(238 221 193 / 45%);
   font-size: 0.55rem;
   letter-spacing: 0.2em;
@@ -769,9 +773,9 @@ textarea:focus-visible {
     background-position: 57% center;
   }
   .game-hud {
-    left: 1.3rem;
-    right: 1.3rem;
-    top: 1.5rem;
+    left: max(1.3rem, var(--safe-area-left));
+    right: max(1.3rem, var(--safe-area-right));
+    top: max(1.5rem, var(--safe-area-top));
     gap: 0.7rem;
   }
   .chapter-mark {
@@ -805,16 +809,19 @@ textarea:focus-visible {
   }
   .title-screen {
     top: 18%;
-    left: 7vw;
-    width: 76vw;
+    left: max(7vw, var(--safe-area-left));
+    width: min(
+      76vw,
+      calc(100% - var(--safe-area-left) - var(--safe-area-right) - 2rem)
+    );
   }
   .title-screen h1 {
     font-size: clamp(3rem, 10vw, 5rem);
   }
   .dialogue-scene {
-    right: 0.85rem;
-    bottom: 0.85rem;
-    left: 0.85rem;
+    right: max(0.85rem, var(--safe-area-right));
+    bottom: max(0.85rem, var(--safe-area-bottom));
+    left: max(0.85rem, var(--safe-area-left));
     max-height: min(61vh, calc(100dvh - 110px));
     min-height: 0;
     padding: 1rem 1rem 0.8rem;
@@ -861,9 +868,9 @@ textarea:focus-visible {
     inset: 5px;
   }
   .game-hud {
-    top: 1rem;
-    left: 1rem;
-    right: 1rem;
+    top: max(1rem, var(--safe-area-top));
+    left: max(1rem, var(--safe-area-left));
+    right: max(1rem, var(--safe-area-right));
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto auto;
     gap: 0.3rem;
@@ -914,8 +921,11 @@ textarea:focus-visible {
   }
   .title-screen {
     top: 14%;
-    left: 8vw;
-    width: 84vw;
+    left: max(8vw, var(--safe-area-left));
+    width: min(
+      84vw,
+      calc(100% - var(--safe-area-left) - var(--safe-area-right) - 2rem)
+    );
     padding-top: 0;
   }
   .title-emblem {
@@ -1014,9 +1024,9 @@ textarea:focus-visible {
     max-width: 28vw;
   }
   .game-shell.is-playing .game-hud {
-    top: 0.65rem;
-    right: 1.1rem;
-    left: 1.1rem;
+    top: max(0.65rem, var(--safe-area-top));
+    right: max(1.1rem, var(--safe-area-right));
+    left: max(1.1rem, var(--safe-area-left));
     min-height: 44px;
     gap: 0.75rem;
   }
@@ -1032,12 +1042,15 @@ textarea:focus-visible {
     font-size: 0.82rem;
   }
   .game-shell.is-playing .dialogue-scene {
-    top: 4.4rem;
+    top: max(4.4rem, calc(var(--safe-area-top) + 4.4rem));
     right: auto;
-    bottom: 0.75rem;
-    left: 1rem;
+    bottom: max(0.75rem, var(--safe-area-bottom));
+    left: max(1rem, var(--safe-area-left));
     width: min(65vw, 720px);
-    max-height: calc(100dvh - 5.35rem);
+    max-height: calc(
+      100dvh - max(4.4rem, calc(var(--safe-area-top) + 4.4rem)) -
+        max(0.75rem, var(--safe-area-bottom))
+    );
     min-height: 0;
     padding: 0.65rem 0.9rem 0.5rem;
     overflow-y: auto;
@@ -1080,7 +1093,10 @@ textarea:focus-visible {
     position: relative;
     top: auto;
     left: auto;
-    width: min(760px, calc(100% - 3rem));
+    width: min(
+      760px,
+      calc(100% - var(--safe-area-left) - var(--safe-area-right) - 3rem)
+    );
     margin-inline: auto;
     padding: 0.75rem 0 1.5rem;
   }

@@ -112,6 +112,23 @@ try {
   });
 
   await page.goto(appUrl, { waitUntil: "networkidle" });
+  assert.match(
+    await page.locator('meta[name="viewport"]').getAttribute("content"),
+    /viewport-fit=cover/,
+    "The full-screen game must allow its layout to account for device safe areas.",
+  );
+  const titleSafeAreaStyle = await page.addStyleTag({
+    content:
+      ":root { --safe-area-top: 46px; --safe-area-right: 42px; --safe-area-bottom: 30px; --safe-area-left: 42px; }",
+  });
+  const titleSafeAreaBounds = await page.locator(".title-screen").boundingBox();
+  assert.ok(
+    titleSafeAreaBounds &&
+      titleSafeAreaBounds.x >= 42 &&
+      titleSafeAreaBounds.x + titleSafeAreaBounds.width <= 360 - 42,
+    `The phone title and route actions must stay inside simulated side insets: ${JSON.stringify(titleSafeAreaBounds)}`,
+  );
+  await titleSafeAreaStyle.evaluate((style) => style.remove());
   const retryContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
     reducedMotion: "reduce",
@@ -283,14 +300,23 @@ try {
     "A scene-specific background must reach the rendered stage.",
   );
   await page.setViewportSize({ width: 844, height: 390 });
+  const landscapeSafeAreaStyle = await page.addStyleTag({
+    content:
+      ":root { --safe-area-top: 46px; --safe-area-right: 42px; --safe-area-bottom: 30px; --safe-area-left: 42px; }",
+  });
   const landscapeHud = await page.locator(".game-hud").boundingBox();
   const landscapeScene = await page.locator(".dialogue-scene").boundingBox();
   assert.ok(
     landscapeHud &&
       landscapeScene &&
-      landscapeScene.y >= landscapeHud.y + landscapeHud.height,
-    "The conversation panel must clear the status HUD on a short landscape screen.",
+      landscapeHud.x >= 42 &&
+      landscapeHud.y >= 46 &&
+      landscapeScene.x >= 42 &&
+      landscapeScene.y >= landscapeHud.y + landscapeHud.height &&
+      landscapeScene.y + landscapeScene.height <= 390 - 30,
+    `The conversation panel must clear simulated notch and home-indicator insets without overlapping the HUD: ${JSON.stringify({ landscapeHud, landscapeScene })}`,
   );
+  await landscapeSafeAreaStyle.evaluate((style) => style.remove());
   await page.setViewportSize({ width: 360, height: 640 });
   assert.equal(
     await page.locator(".choice-list button").count(),
@@ -312,6 +338,26 @@ try {
       initialSpriteBox.y > mobileHudBox.y + mobileHudBox.height,
     "The mobile character must remain clear of the status controls.",
   );
+  const gameSafeAreaStyle = await page.addStyleTag({
+    content:
+      ":root { --safe-area-top: 46px; --safe-area-right: 42px; --safe-area-bottom: 30px; --safe-area-left: 42px; }",
+  });
+  const safeAreaHudBounds = await page.locator(".game-hud").boundingBox();
+  const safeAreaSceneBounds = await page
+    .locator(".dialogue-scene")
+    .boundingBox();
+  assert.ok(
+    safeAreaHudBounds && safeAreaHudBounds.x >= 42 && safeAreaHudBounds.y >= 46,
+    `The phone HUD must clear the simulated notch and side insets: ${JSON.stringify(safeAreaHudBounds)}`,
+  );
+  assert.ok(
+    safeAreaSceneBounds &&
+      safeAreaSceneBounds.x >= 42 &&
+      safeAreaSceneBounds.x + safeAreaSceneBounds.width <= 360 - 42 &&
+      safeAreaSceneBounds.y + safeAreaSceneBounds.height <= 640 - 30,
+    `The phone conversation and composer must clear simulated side and home-indicator insets: ${JSON.stringify(safeAreaSceneBounds)}`,
+  );
+  await gameSafeAreaStyle.evaluate((style) => style.remove());
 
   const input = page.getByRole("textbox", { name: /Write your message/ });
   assert.equal(await input.getAttribute("maxlength"), "240");
