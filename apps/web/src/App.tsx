@@ -717,7 +717,9 @@ function App() {
                   <span className="route-index">I</span>
                   <span>
                     <strong>History-inspired fiction (prototype)</strong>
-                    <small>A fictional court encounter.</small>
+                    <small>
+                      A fictional audience set in Yeonsangun's reign.
+                    </small>
                   </span>
                 </button>
                 <button
