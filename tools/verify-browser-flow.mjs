@@ -1415,6 +1415,66 @@ try {
         });
       }
     });
+    // The story episode shows two stats, which is the widest header content.
+    for (const viewport of [
+      { width: 280, height: 480 },
+      { width: 320, height: 568 },
+      { width: 360, height: 640 },
+    ]) {
+      await storyPage.setViewportSize(viewport);
+      await storyPage.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      const layout = await storyPage.evaluate(() => {
+        const mark = document.querySelector(".chapter-mark");
+        const panel = document.querySelector(".dialogue-scene");
+        const field = panel.querySelector("textarea");
+        panel.scrollTop = 0;
+        return {
+          markClientWidth: mark.clientWidth,
+          markScrollWidth: mark.scrollWidth,
+          panelBottom: panel.getBoundingClientRect().bottom,
+          composerBottom: panel
+            .querySelector(".player-input-row")
+            .getBoundingClientRect().bottom,
+          fieldClientHeight: field.clientHeight,
+          fieldScrollHeight: field.scrollHeight,
+        };
+      });
+      const label = `${viewport.width}x${viewport.height}: ${JSON.stringify(layout)}`;
+      assert.ok(
+        layout.markScrollWidth <= layout.markClientWidth,
+        `The chapter title must stay inside its own header box at ${label}`,
+      );
+      assert.ok(
+        layout.composerBottom <= layout.panelBottom,
+        `The composer must be fully visible inside the conversation panel at ${label}`,
+      );
+      assert.ok(
+        layout.fieldScrollHeight <= layout.fieldClientHeight,
+        `The composer placeholder must not be cut off at ${label}`,
+      );
+      if (viewport.width >= 320) {
+        await assertSpeakerAndReplyFit(storyPage, `story ${viewport.width}px`);
+      } else {
+        // The story exchange is taller than a 280px transcript; the reply must still fit.
+        const reply = await storyPage
+          .locator(".chat-line.from-character")
+          .last()
+          .boundingBox();
+        const log = await storyPage.locator(".chat-transcript").boundingBox();
+        assert.ok(
+          reply &&
+            log &&
+            reply.y >= log.y - 1 &&
+            reply.y + reply.height <= log.y + log.height + 1,
+          `The latest reply must be fully visible at ${label}`,
+        );
+      }
+    }
     await storyPage.setViewportSize({ width: 390, height: 844 });
     await storyPage
       .getByRole("button", { name: "Open decision record, 1 decisions" })

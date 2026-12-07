@@ -1038,6 +1038,39 @@ textarea:focus-visible {
   .game-shell.is-title .game-hud {
     display: none;
   }
+  /* The transcript gives up height first so the composer stays inside the panel. */
+  .game-shell.is-playing .dialogue-scene {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(
+      100dvh - 7.25rem - max(1rem, var(--safe-area-top)) -
+        max(0.9rem, var(--safe-area-bottom))
+    );
+  }
+  .game-shell.is-playing .speaker-line,
+  .game-shell.is-playing .player-input-row {
+    flex-shrink: 0;
+  }
+}
+
+/* Below 360px the stats and buttons leave no room beside the chapter title. */
+@media (max-width: 359px) {
+  .game-hud {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .chapter-mark {
+    grid-column: 1 / -1;
+  }
+  .chapter-mark strong {
+    max-width: none;
+  }
+}
+
+/* The placeholder wraps to two lines at this width. */
+@media (max-width: 319px) {
+  .phrase-form textarea {
+    min-height: 3.5rem;
+  }
 }
 
 @media (max-height: 600px) and (orientation: landscape) {
