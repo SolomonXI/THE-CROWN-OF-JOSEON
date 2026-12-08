@@ -1,7 +1,7 @@
 # Raise small-phone speaker labels to 12px
 
-Date: 2026-12-07 UTC  
-Author: SolomonXI  
+Date: 2026-12-07 UTC
+Author: SolomonXI
 Branch: `a-mobile-dialog-scroll-20261207`, PR #13 follow-up at base commit `f001ed907d1fce410279231f36e0b435c30382da`
 
 ## Review note
