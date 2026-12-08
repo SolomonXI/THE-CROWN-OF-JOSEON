@@ -1538,7 +1538,7 @@ try {
         !audienceBackground.includes("/assets/palace-kitchen.webp"),
       "The king's room must not reuse the threshold or kitchen setting.",
     );
-    const reducedMotionHandoff = storyPage.locator(".threshold-handoff");
+    const reducedMotionHandoff = storyPage.locator(".scene-handoff");
     await reducedMotionHandoff.waitFor();
     assert.equal(
       await reducedMotionHandoff.evaluate(
@@ -1849,7 +1849,7 @@ try {
     await motionPage
       .getByText(/A new brush\. I can hear it from here/)
       .waitFor();
-    const thresholdHandoff = motionPage.locator(".threshold-handoff");
+    const thresholdHandoff = motionPage.locator(".scene-handoff");
     await thresholdHandoff.waitFor();
     assert.ok(
       await thresholdHandoff.evaluate((element) =>
@@ -1865,7 +1865,7 @@ try {
       await thresholdHandoff.evaluate(
         (element) => getComputedStyle(element).animationName,
       ),
-      /threshold-handoff-fade/,
+      /scene-handoff-fade/,
       "The attendant-to-king hand-off must crossfade the threshold into the audience room.",
     );
     assert.ok(
@@ -1881,7 +1881,7 @@ try {
         (element) => getComputedStyle(element).animationPlayState,
       ),
       "running",
-      "The threshold hand-off must move when the story is playing.",
+      "The scene hand-off must move when the story is playing.",
     );
     assert.equal(
       await thresholdHandoff.evaluate(
@@ -1895,7 +1895,7 @@ try {
       .getByRole("dialog", { name: "The court waits." })
       .waitFor();
     await motionPage.waitForFunction(() => {
-      const handoff = document.querySelector(".threshold-handoff");
+      const handoff = document.querySelector(".scene-handoff");
       return (
         handoff?.getAnimations()[0]?.playState === "paused" &&
         getComputedStyle(handoff).animationPlayState === "paused"
@@ -1916,7 +1916,7 @@ try {
         (element) => getComputedStyle(element).animationPlayState,
       ),
       "paused",
-      "Pausing the story must freeze the threshold hand-off.",
+      "Pausing the story must freeze the scene hand-off.",
     );
     assert.ok(
       Math.abs(
@@ -1935,13 +1935,13 @@ try {
     );
     await motionPage.getByRole("button", { name: "Continue story" }).click();
     await motionPage.waitForFunction(() => {
-      const layer = document.querySelector(".threshold-handoff");
+      const layer = document.querySelector(".scene-handoff");
       return layer && getComputedStyle(layer).opacity === "0";
     });
     assert.deepEqual(
       motionErrors,
       [],
-      "The animated threshold hand-off must not produce browser errors.",
+      "The animated scene hand-off must not produce browser errors.",
     );
     await motionContext.close();
     console.log(
@@ -2049,6 +2049,110 @@ try {
   await storageContext.close();
   console.log(
     "PASS: the game continues when browser storage reads, writes and removals all throw, and explains that reload recovery is unavailable.",
+  );
+
+  const replayContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  const replayPage = await replayContext.newPage();
+  await pinTechnicalEpisode(replayPage);
+  let dropCommittedResponse = true;
+  const turnRequests = [];
+  await replayPage.route("**/api/sessions/*/turns", async (route) => {
+    const request = route.request().postDataJSON();
+    turnRequests.push(request);
+    if (dropCommittedResponse) {
+      dropCommittedResponse = false;
+      await route.fetch();
+      await route.abort("failed");
+      return;
+    }
+    await route.continue();
+  });
+  await replayPage.goto(appUrl, { waitUntil: "networkidle" });
+  await replayPage.getByRole("button", { name: "Begin journey" }).click();
+  await replayPage.locator(".dialogue-scene").waitFor();
+  const replayInput = replayPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await replayInput.fill("I can bring the ledger");
+  await replayInput.press("Enter");
+  await replayPage.getByRole("alert").waitFor();
+  assert.match(
+    await replayPage.getByRole("alert").innerText(),
+    /couldn't confirm whether that message reached the game/i,
+    "A committed turn with a lost response must explain the uncertain outcome.",
+  );
+  assert.equal(
+    await replayInput.inputValue(),
+    "I can bring the ledger",
+    "A committed turn with a lost response must keep its draft available to retry.",
+  );
+  await replayInput.press("Enter");
+  await replayPage.getByText("What can you show me?").waitFor();
+  assert.equal(turnRequests.length, 2);
+  assert.equal(
+    turnRequests[0].requestId,
+    turnRequests[1].requestId,
+    "A retry after a lost response must reuse the request ID for its committed turn.",
+  );
+  assert.equal(
+    turnRequests[0].expectedRevision,
+    turnRequests[1].expectedRevision,
+    "A replay must use the same expected revision as the original request.",
+  );
+  assert.equal(
+    await replayPage
+      .locator(".chat-line.from-player")
+      .filter({ hasText: "I can bring the ledger" })
+      .count(),
+    1,
+    "Replaying a committed turn must not duplicate the player's exchange.",
+  );
+  await replayContext.close();
+  console.log(
+    "PASS: a committed turn whose response is lost replays with the same request ID and displays once.",
+  );
+
+  const transitionContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  const transitionPage = await transitionContext.newPage();
+  await pinTechnicalEpisode(transitionPage);
+  await transitionPage.route("**/api/sessions/*/turns", async (route) => {
+    const response = await route.fetch();
+    const result = await response.json();
+    result.scene.backgroundImage = "/assets/palace-kitchen.webp";
+    await route.fulfill({ response, json: result });
+  });
+  await transitionPage.goto(appUrl, { waitUntil: "networkidle" });
+  await transitionPage.getByRole("button", { name: "Begin journey" }).click();
+  await transitionPage.locator(".dialogue-scene").waitFor();
+  const transitionInput = transitionPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await transitionInput.fill("I will bring the ledger");
+  await transitionInput.press("Enter");
+  await transitionPage.locator(".chat-line.from-character").last().waitFor();
+  const sceneHandoff = transitionPage.locator(".scene-handoff");
+  await sceneHandoff.waitFor();
+  assert.match(
+    await sceneHandoff.evaluate(
+      (element) => getComputedStyle(element).animationName,
+    ),
+    /scene-handoff-fade/,
+    "A scene background change must animate its outgoing authored background.",
+  );
+  assert.equal(
+    await sceneHandoff.evaluate((element) =>
+      element.style.getPropertyValue("background-image"),
+    ),
+    'url("/assets/joseon-king-interpretive.png")',
+    "The scene hand-off must retain the previous authored background.",
+  );
+  await transitionContext.close();
+  console.log(
+    "PASS: generic scene-background changes animate the outgoing authored art without a story-specific episode.",
   );
 } finally {
   await browser.close();
