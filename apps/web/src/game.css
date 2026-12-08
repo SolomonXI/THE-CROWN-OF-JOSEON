@@ -713,13 +713,18 @@ textarea:focus-visible {
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 1.5rem;
+  padding: max(1.5rem, var(--safe-area-top)) max(1.5rem, var(--safe-area-right))
+    max(1.5rem, var(--safe-area-bottom)) max(1.5rem, var(--safe-area-left));
   background: rgb(7 8 11 / 78%);
   backdrop-filter: blur(7px);
 }
 .memory-book {
   width: min(680px, 100%);
-  max-height: min(82vh, 760px);
+  max-height: min(
+    82vh,
+    calc(100dvh - var(--safe-area-top) - var(--safe-area-bottom) - 3rem),
+    760px
+  );
   overflow-y: auto;
   padding: clamp(1.3rem, 4vw, 2.7rem);
   border: 1px solid rgb(219 179 117 / 62%);

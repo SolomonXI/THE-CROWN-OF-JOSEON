@@ -799,6 +799,28 @@ try {
   await page.keyboard.press("Enter");
   const recordDialog = page.getByRole("dialog", { name: "What they remember" });
   await recordDialog.waitFor();
+  await page.evaluate(() => {
+    const root = document.documentElement.style;
+    root.setProperty("--safe-area-top", "40px");
+    root.setProperty("--safe-area-right", "40px");
+    root.setProperty("--safe-area-bottom", "44px");
+    root.setProperty("--safe-area-left", "48px");
+  });
+  await page.setViewportSize({ width: 360, height: 640 });
+  const memoryBounds = await page.locator(".memory-book").boundingBox();
+  assert.ok(
+    memoryBounds &&
+      memoryBounds.x >= 48 &&
+      memoryBounds.y >= 40 &&
+      memoryBounds.x + memoryBounds.width <= 320 &&
+      memoryBounds.y + memoryBounds.height <= 596,
+    `The decision record must stay inside the device safe area: ${JSON.stringify(memoryBounds)}`,
+  );
+  await page.evaluate(() => {
+    for (const edge of ["top", "right", "bottom", "left"]) {
+      document.documentElement.style.removeProperty(`--safe-area-${edge}`);
+    }
+  });
   await page.keyboard.press("Escape");
   await recordDialog.waitFor({ state: "hidden" });
   assert.equal(
