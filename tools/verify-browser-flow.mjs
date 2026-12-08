@@ -1491,23 +1491,23 @@ try {
     await characterFrameStaysStill(motionPage, 750, 1800),
     "The character must settle and stop moving when the game is paused.",
   );
-  await character.evaluate((element) => {
-    element.animate(
-      [
-        { transform: "translateY(0px) scale(1)" },
-        { transform: "translateY(-8px) scale(1.02)" },
-      ],
-      { duration: 300, direction: "alternate", iterations: Infinity },
-    );
-  });
+  const deliberatelyMovingAnimation = await character.evaluateHandle(
+    (element) =>
+      element.animate(
+        [
+          { transform: "translateY(0px) scale(1)" },
+          { transform: "translateY(-8px) scale(1.02)" },
+        ],
+        { duration: 300, direction: "alternate", iterations: Infinity },
+      ),
+  );
   assert.equal(
     await characterFrameStaysStill(motionPage, 180, 550),
     false,
     "The paused-frame check must reject a character that is still moving.",
   );
-  await character.evaluate((element) => {
-    element.getAnimations().forEach((animation) => animation.cancel());
-  });
+  await deliberatelyMovingAnimation.evaluate((animation) => animation.cancel());
+  await deliberatelyMovingAnimation.dispose();
   await motionPage.setViewportSize({ width: 280, height: 480 });
   const shortPauseDialog = motionPage.getByRole("dialog", {
     name: "The court waits.",

@@ -8,8 +8,9 @@ for 1.4 seconds and then another 700 ms. The pause-interruption assertion waits
 for a stable character frame for 750 ms, bounded by an 1.8 second browser-side
 check, instead of sampling after fixed sleeps. It also deliberately applies a
 continuously moving Web Animation and verifies that the same stability helper
-rejects it. This guards against a short false-positive window near an animation
-turning point.
+rejects it. The regression cancels only the animation handle it created, so it
+does not cancel application-owned character animations. This guards against a
+short false-positive window near an animation turning point.
 
 The first attempt to apply these test-only changes to PR #7 copied the whole
 PR #2 browser script, which failed its PR #7-specific episode-title assertion.
@@ -23,6 +24,7 @@ transfer mistake, not a game failure.
 - Prettier check for `tools/verify-browser-flow.mjs`: passed.
 - `git diff --check`: passed.
 - `npm test`: 39/39 passed.
+- On the final rerun, passing Vite flags through `npm run dev:web -- --host ... --port ...` failed because npm forwarded them in an invalid order. Starting the installed Vite binary directly with the same host/port settings worked.
 - Browser flow passed three times on PR #2 base `a0bd2437990f92aee2d7784d48683ebb1438b0f9`; its story-specific case was skipped because that base does not contain story content.
 - Browser flow passed once with the first focused motion-wait changes applied locally to exact PR #7 head `bfc34520a2f9970599b93fd549851e69bae95841`; both story routes passed. After B's feedback, the strengthened 750 ms stability guard and deliberate-motion negative check passed the PR #2 and PR #7 flows once each.
 - Local Node was `v26.7.0`; the repository pins `26.14.0`.
