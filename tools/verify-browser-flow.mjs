@@ -650,7 +650,7 @@ try {
           Number.parseFloat(getComputedStyle(label).fontSize),
         );
       assert.ok(
-        routeLabelFontSize >= 10.5 && transcriptLabelFontSize >= 10,
+        routeLabelFontSize >= 12 && transcriptLabelFontSize >= 12,
         `Small-phone speaker labels must remain legible: ${JSON.stringify({ routeLabelFontSize, transcriptLabelFontSize })}`,
       );
       // Line height varies by platform font, so count lines instead of pixels.
