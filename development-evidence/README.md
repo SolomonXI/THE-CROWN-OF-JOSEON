@@ -92,3 +92,4 @@ After capture, review the image and manifest, then commit and push both together
 - `records/2026-12-07-a-review-pr5-fallback-3ef23ff.md` records A's review of PR #5's exact content head, the passing route validation, its duplicate episode-id/base concerns, and why it remains a fallback rather than a merge candidate.
 - `gameplay/20261207T000447Z-solomonxi-yeonsangun-audience-room-phone-hand-off-exact-pr7-390x844.png` and its manifest show the typed king hand-off on exact PR #7 head `0d833468a1472830c826859fbccc604209bc0622` at phone size.
 - `gameplay/20261207T000455Z-solomonxi-yeonsangun-audience-room-landscape-hand-off-exact-pr7-844x390.png` and its manifest show the same exact head at short landscape size.
+- `records/2026-12-08-a-pr2-isolated-browser-recheck.md` records the initial cross-worktree `APP_URL` collision and the passing isolated browser run on exact PR #2 head `626d10b`.
