@@ -816,11 +816,20 @@ try {
       memoryBounds.y + memoryBounds.height <= 596,
     `The decision record must stay inside the device safe area: ${JSON.stringify(memoryBounds)}`,
   );
+  await page.setViewportSize({ width: 844, height: 390 });
+  const shortBounds = await page.locator(".memory-book").boundingBox();
+  assert.ok(
+    shortBounds &&
+      shortBounds.y >= 40 &&
+      shortBounds.y + shortBounds.height <= 346,
+    `The short-landscape decision record must stay inside the device safe area: ${JSON.stringify(shortBounds)}`,
+  );
   await page.evaluate(() => {
     for (const edge of ["top", "right", "bottom", "left"]) {
       document.documentElement.style.removeProperty(`--safe-area-${edge}`);
     }
   });
+  await page.setViewportSize({ width: 280, height: 480 });
   await page.keyboard.press("Escape");
   await recordDialog.waitFor({ state: "hidden" });
   assert.equal(

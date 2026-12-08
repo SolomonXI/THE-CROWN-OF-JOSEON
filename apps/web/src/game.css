@@ -722,7 +722,10 @@ textarea:focus-visible {
   width: min(680px, 100%);
   max-height: min(
     82vh,
-    calc(100dvh - var(--safe-area-top) - var(--safe-area-bottom) - 3rem),
+    calc(
+      100dvh - max(1.5rem, var(--safe-area-top)) -
+        max(1.5rem, var(--safe-area-bottom))
+    ),
     760px
   );
   overflow-y: auto;
