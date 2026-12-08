@@ -19,22 +19,30 @@ Independent source check by SolomonXI, 2026-12-07: I reopened S1 and checked its
 - S3: [Encyclopedia of Korean Culture, the 1498 literati purge](https://encykorea.aks.ac.kr/Article/E0019174)
 - S4: [Encyclopedia of Korean Culture, Seoul](https://encykorea.aks.ac.kr/Article/E0028073), Joseon section. Added 2026-12-07 after SolomonXI pointed out the missing mapping; I read it through Claude Code's page-fetch subagent. It says the capital moved to Hanyang in 1394 and Hanyangbu was renamed Hanseongbu the following year.
 - S5: [Encyclopedia of Korean Culture, City (도시)](https://encykorea.aks.ac.kr/Article/E0015742), early Joseon section. Second source for the same row, added 2026-12-07 at SolomonXI's request (issue #1, comment 7477543538). I read it through Claude Code's page-fetch subagent. It says the capital moved to Hanyang in 1394 and Hanyang became Hanseongbu in 1395.
+- S6: [Annals of King Yeonsangun, 11th day, 7th month, year 4 (1498)](https://sillok.history.go.kr/id/kja_10407011_001)
+- S7: [Annals of King Yeonsangun, 13th day, 7th month, year 4 (1498), item 3](https://sillok.history.go.kr/id/kja_10407013_003)
+
+SolomonXI found S6 and S7 and checked their published translations (issue #1, comment 7499825465). I then opened both pages on 2026-12-07 and read the published Korean translations with Claude Code. Each page also shows the classical Chinese text, which I have not reviewed. This is not a review by a Korean reader.
 
 | Claim                                                                                                            | Used where                                                 | Source |
 | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------ |
 | Yeonsangun reigned 1494 to 1506 and was deposed in the 1506 coup                                                 | help "who is the king", historical endings                 | S2     |
 | Purges in 1498 and 1504                                                                                          | help "what is real"                                        | S2     |
 | The 1498 purge arose from Kim Il-son's draft record, which officials reported to the king                        | background only                                            | S2, S3 |
+| In 1498 the king ordered Kim Il-son's drafts into the palace; officials objected, then sent six excerpts         | background only                                            | S6     |
+| Kim Il-son stated that he had copied Kim Jong-jik's lament for the Emperor Yi into his draft                     | background only                                            | S7     |
 | In 1504 the king ordered all eunuchs to wear a wooden plaque with a four-line warning about the mouth and tongue | eunuch's first line (paraphrase), help "what is the token" | S1     |
 | Hanyang became the Joseon capital in 1394 and was renamed Hanseongbu (Hanseong) the following year               | help "where am i"                                          | S4, S5 |
 
 ## Not documented
 
-The sources above do not show Yeonsangun asking to read a recorder's draft. S3 says the 1498 drafts reached him through officials' reports. An earlier version of this note relied on one Wikipedia page for the idea that he read historians' drafts; that claim is withdrawn. The scene borrows the recorder setting as fiction. The Annals entries for 1498 were not searched.
+I earlier wrote that no source here showed Yeonsangun asking to read a recorder's draft. S6 corrects that for 1498: the king ordered all of Kim Il-son's drafts into the palace, the compiling officials objected that a ruler does not read draft histories, he repeated the order, and he accepted six excerpted passages. S6 does not show that he received the complete drafts. I have searched only these two Annals entries for 1498.
+
+None of these sources shows a face-to-face request to a junior recorder, or any such request in 1504. The scene remains fiction.
 
 ## Invented material
 
-The player, the eunuch, the meeting, the room, the date of the meeting within 1504, the request to read the draft, every spoken line, how the eunuch wears the plaque in this scene, and all five endings. The meeting is imagined as taking place after the order recorded for the 13th day of the third lunar month in Yeonsangun year 10 (1504). I am not asserting a Gregorian equivalent for that date. No line in the game is a quotation.
+The player, the eunuch, the meeting, the room, the date of the meeting within 1504, the request to read the player's draft, every spoken line, how the eunuch wears the plaque in this scene, and all five endings. The meeting is imagined as taking place after the order recorded for the 13th day of the third lunar month in Yeonsangun year 10 (1504). I am not asserting a Gregorian equivalent for that date. No line in the game is a quotation.
 
 ## Routes
 
