@@ -2051,6 +2051,69 @@ try {
     "PASS: the game continues when browser storage reads, writes and removals all throw, and explains that reload recovery is unavailable.",
   );
 
+  const replayContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  const replayPage = await replayContext.newPage();
+  await pinTechnicalEpisode(replayPage);
+  let dropCommittedResponse = true;
+  const turnRequests = [];
+  await replayPage.route("**/api/sessions/*/turns", async (route) => {
+    const request = route.request().postDataJSON();
+    turnRequests.push(request);
+    if (dropCommittedResponse) {
+      dropCommittedResponse = false;
+      await route.fetch();
+      await route.abort("failed");
+      return;
+    }
+    await route.continue();
+  });
+  await replayPage.goto(appUrl, { waitUntil: "networkidle" });
+  await replayPage.getByRole("button", { name: "Begin journey" }).click();
+  await replayPage.locator(".dialogue-scene").waitFor();
+  const replayInput = replayPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await replayInput.fill("I can bring the ledger");
+  await replayInput.press("Enter");
+  await replayPage.getByRole("alert").waitFor();
+  assert.match(
+    await replayPage.getByRole("alert").innerText(),
+    /couldn't confirm whether that message reached the game/i,
+    "A committed turn with a lost response must explain the uncertain outcome.",
+  );
+  assert.equal(
+    await replayInput.inputValue(),
+    "I can bring the ledger",
+    "A committed turn with a lost response must keep its draft available to retry.",
+  );
+  await replayInput.press("Enter");
+  await replayPage.getByText("What can you show me?").waitFor();
+  assert.equal(turnRequests.length, 2);
+  assert.equal(
+    turnRequests[0].requestId,
+    turnRequests[1].requestId,
+    "A retry after a lost response must reuse the request ID for its committed turn.",
+  );
+  assert.equal(
+    turnRequests[0].expectedRevision,
+    turnRequests[1].expectedRevision,
+    "A replay must use the same expected revision as the original request.",
+  );
+  assert.equal(
+    await replayPage
+      .locator(".chat-line.from-player")
+      .filter({ hasText: "I can bring the ledger" })
+      .count(),
+    1,
+    "Replaying a committed turn must not duplicate the player's exchange.",
+  );
+  await replayContext.close();
+  console.log(
+    "PASS: a committed turn whose response is lost replays with the same request ID and displays once.",
+  );
+
   const transitionContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
   });

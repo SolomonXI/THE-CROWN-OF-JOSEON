@@ -270,6 +270,12 @@ function App() {
   const reducedMotion = useReducedMotion();
   const transcriptContainer = useRef<HTMLDivElement>(null);
   const previousScene = useRef<Scene | null>(null);
+  const pendingTurn = useRef<{
+    sessionId: string;
+    expectedRevision: number;
+    text: string;
+    requestId: string;
+  } | null>(null);
   const transcriptWasAtBottom = useRef(true);
   const transcriptResizing = useRef(false);
   const memoryDialog = useRef<HTMLDivElement>(null);
@@ -510,6 +516,19 @@ function App() {
     if (!session || busy) return false;
     setBusy(true);
     setError("");
+    const previousTurn = pendingTurn.current;
+    const requestId =
+      previousTurn?.sessionId === session.id &&
+      previousTurn.expectedRevision === session.scene.revision &&
+      previousTurn.text === turn.text
+        ? previousTurn.requestId
+        : crypto.randomUUID();
+    pendingTurn.current = {
+      sessionId: session.id,
+      expectedRevision: session.scene.revision,
+      text: turn.text,
+      requestId,
+    };
     try {
       const result = await request<TurnResult>(
         `/api/sessions/${session.id}/turns`,
@@ -518,10 +537,11 @@ function App() {
           body: JSON.stringify({
             ...turn,
             expectedRevision: session.scene.revision,
-            requestId: crypto.randomUUID(),
+            requestId,
           }),
         },
       );
+      pendingTurn.current = null;
       setSession({ id: session.id, scene: result.scene });
       const playerLine: ChatLine = {
         speaker: "player",
