@@ -10,6 +10,7 @@ import {
   RefObject,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -82,15 +83,45 @@ const routeNames: Record<Route, string> = {
 
 /** Sends a typed JSON request and turns API failures into readable game errors. */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...init?.headers },
-  });
-  const payload = await response.json();
-  if (!response.ok) {
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      ...init,
+      headers: { "Content-Type": "application/json", ...init?.headers },
+    });
+  } catch {
     throw new GameRequestError(
-      payload.error?.message ?? "The story could not be reached.",
-      payload.error?.code,
+      "The game server could not be reached. Check your connection and try again.",
+      "network_error",
+    );
+  }
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
+    throw new GameRequestError(
+      response.ok
+        ? "The game returned an unreadable response. Please try again."
+        : "The story could not be reached. Please try again.",
+      "invalid_response",
+      response.status,
+    );
+  }
+  if (!response.ok) {
+    const apiError =
+      payload && typeof payload === "object"
+        ? (payload as { error?: { message?: string; code?: string } }).error
+        : undefined;
+    throw new GameRequestError(
+      apiError?.message ?? "The story could not be reached.",
+      apiError?.code,
+      response.status,
+    );
+  }
+  if (payload === null || typeof payload !== "object") {
+    throw new GameRequestError(
+      "The game returned an unreadable response. Please try again.",
+      "invalid_response",
       response.status,
     );
   }
@@ -175,6 +206,7 @@ function useModalKeyboard(
   }, [close, dialogRef, open, triggerRef]);
 }
 
+/** Renders the decorative, screen-reader-hidden game mark. */
 function Seal() {
   return (
     <span className="game-seal" aria-hidden="true">
@@ -186,11 +218,41 @@ function Seal() {
   );
 }
 
+function keepLatestChatLineVisible(transcript: HTMLDivElement) {
+  const chatLines = transcript.querySelectorAll<HTMLElement>(".chat-line");
+  const latestLine = chatLines.item(chatLines.length - 1);
+  if (!latestLine) return;
+
+  const transcriptBounds = transcript.getBoundingClientRect();
+  const lineBounds = latestLine.getBoundingClientRect();
+  if (lineBounds.bottom > transcriptBounds.bottom) {
+    transcript.scrollTop += lineBounds.bottom - transcriptBounds.bottom;
+  } else if (lineBounds.top < transcriptBounds.top) {
+    transcript.scrollTop -= transcriptBounds.top - lineBounds.top;
+  }
+}
+
+function scrollTranscriptToLatest(transcript: HTMLDivElement) {
+  transcript.scrollTop = transcript.scrollHeight;
+}
+
+function alignLatestChatLineToTop(transcript: HTMLDivElement) {
+  const chatLines = transcript.querySelectorAll<HTMLElement>(".chat-line");
+  const latestLine = chatLines.item(chatLines.length - 1);
+  if (!latestLine) return;
+  transcript.scrollTop +=
+    latestLine.getBoundingClientRect().top -
+    transcript.getBoundingClientRect().top;
+}
+
 /** Renders the responsive story game and coordinates its saved conversation state. */
 function App() {
   const [route, setRoute] = useState<Route>("historical");
   const [episodeId, setEpisodeId] = useState("");
   const [session, setSession] = useState<Session | null>(null);
+  const [handoffBackground, setHandoffBackground] = useState<string | null>(
+    null,
+  );
   const [message, setMessage] = useState("");
   const [chat, setChat] = useState<ChatLine[]>([]);
   const [showMemory, setShowMemory] = useState(false);
@@ -199,13 +261,15 @@ function App() {
   const [storageWarning, setStorageWarning] = useState("");
   const [paused, setPaused] = useState(false);
   const [hasSave, setHasSave] = useState(false);
+  const [saveOutdated, setSaveOutdated] = useState(false);
   const [checkingSave, setCheckingSave] = useState(true);
+  const [loadingEpisodes, setLoadingEpisodes] = useState(true);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [confirmReplaceSave, setConfirmReplaceSave] = useState(false);
   const [replaceSaveError, setReplaceSaveError] = useState("");
   const reducedMotion = useReducedMotion();
-  const transcriptEnd = useRef<HTMLDivElement>(null);
   const transcriptContainer = useRef<HTMLDivElement>(null);
+  const previousScene = useRef<Scene | null>(null);
   const transcriptWasAtBottom = useRef(true);
   const transcriptResizing = useRef(false);
   const memoryDialog = useRef<HTMLDivElement>(null);
@@ -219,6 +283,22 @@ function App() {
   const beginTrigger = useRef<HTMLButtonElement>(null);
 
   const currentRoute = session?.scene.route ?? route;
+
+  useLayoutEffect(() => {
+    const currentScene = session?.scene ?? null;
+    const priorScene = previousScene.current;
+    const changesBackground =
+      priorScene?.backgroundImage &&
+      currentScene?.backgroundImage &&
+      priorScene.backgroundImage !== currentScene.backgroundImage;
+
+    setHandoffBackground(
+      changesBackground ? (priorScene?.backgroundImage ?? null) : null,
+    );
+
+    previousScene.current = currentScene;
+  }, [session]);
+
   const closeMemory = useCallback(() => setShowMemory(false), []);
   const closePause = useCallback(() => {
     setPaused(false);
@@ -275,6 +355,7 @@ function App() {
           ]);
         }
         setHasSave(true);
+        setSaveOutdated(false);
         setError("");
         setCheckingSave(false);
         replaceSaveDialogOpen.current = false;
@@ -289,6 +370,7 @@ function App() {
         ) {
           removeStoredValue(SAVE_KEY);
           setHasSave(false);
+          setSaveOutdated(false);
           restoreMessage =
             "This saved journey is no longer available. You can begin a new one.";
         } else if (
@@ -296,6 +378,7 @@ function App() {
           caught.code === "content_changed"
         ) {
           setHasSave(true);
+          setSaveOutdated(true);
           restoreMessage = caught.message;
         } else {
           setHasSave(true);
@@ -321,11 +404,11 @@ function App() {
 
   useEffect(() => {
     if (!transcriptWasAtBottom.current) return;
-    transcriptEnd.current?.scrollIntoView({
-      behavior: reducedMotion ? "auto" : "smooth",
-      block: "end",
-    });
-  }, [chat, busy, reducedMotion]);
+    const transcript = transcriptContainer.current;
+    if (!transcript) return;
+    if (session?.scene.ending) alignLatestChatLineToTop(transcript);
+    else scrollTranscriptToLatest(transcript);
+  }, [chat, busy, reducedMotion, session?.scene.ending]);
 
   useEffect(() => {
     const keepLatestReplyVisible = () => {
@@ -334,10 +417,11 @@ function App() {
       transcriptResizing.current = true;
       requestAnimationFrame(() => {
         if (shouldFollow) {
-          transcriptEnd.current?.previousElementSibling?.scrollIntoView({
-            behavior: "auto",
-            block: "nearest",
-          });
+          const transcript = transcriptContainer.current;
+          if (transcript) {
+            if (session?.scene.ending) alignLatestChatLineToTop(transcript);
+            else keepLatestChatLineVisible(transcript);
+          }
         }
         requestAnimationFrame(() => {
           transcriptResizing.current = false;
@@ -346,29 +430,36 @@ function App() {
     };
     window.addEventListener("resize", keepLatestReplyVisible);
     return () => window.removeEventListener("resize", keepLatestReplyVisible);
-  }, [session?.id]);
+  }, [session?.id, session?.scene.ending]);
 
   useEffect(() => {
     void restore();
   }, [restore]);
 
-  useEffect(() => {
-    void request<Episode[]>("/api/episodes")
-      .then((episodes) => {
-        const preferred = episodes.find(
-          (episode) => episode.id === "first-encounter",
-        );
-        setEpisodeId(preferred?.id ?? episodes[0]?.id ?? "");
-        if (!episodes.length) setError("No story is ready to play yet.");
-      })
-      .catch((caught) => {
-        setError(
-          caught instanceof Error
-            ? caught.message
-            : "The game could not connect to its story.",
-        );
-      });
+  const loadEpisodes = useCallback(async () => {
+    setLoadingEpisodes(true);
+    setError("");
+    try {
+      const episodes = await request<Episode[]>("/api/episodes");
+      const preferred = episodes.find(
+        (episode) => episode.id === "first-encounter",
+      );
+      setEpisodeId(preferred?.id ?? episodes[0]?.id ?? "");
+      if (!episodes.length) setError("No story is ready to play yet.");
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "The game could not connect to its story.",
+      );
+    } finally {
+      setLoadingEpisodes(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadEpisodes();
+  }, [loadEpisodes]);
 
   const start = async (newRoute: Route) => {
     transcriptWasAtBottom.current = true;
@@ -405,6 +496,7 @@ function App() {
       else setStorageWarning("");
       setPaused(false);
       setHasSave(true);
+      setSaveOutdated(false);
     } catch (caught) {
       setError(
         caught instanceof Error ? caught.message : "The story could not start.",
@@ -454,15 +546,18 @@ function App() {
       return true;
     } catch (caught) {
       const message =
-        caught instanceof Error
-          ? caught.message
-          : "That action could not be recorded.";
+        caught instanceof GameRequestError && caught.code === "network_error"
+          ? "I couldn't confirm whether that message reached the game. Your last scene and draft are still here. Check your connection, then try again."
+          : caught instanceof Error
+            ? caught.message
+            : "That action could not be recorded.";
       setError(message);
       if (
         caught instanceof GameRequestError &&
         caught.code === "content_changed"
       ) {
         setHasSave(true);
+        setSaveOutdated(true);
       } else if (caught instanceof GameRequestError && caught.status === 409) {
         const restored = await restore();
         if (restored) setError(message);
@@ -492,6 +587,7 @@ function App() {
     removeStoredValue(SAVE_KEY);
     if (session) removeStoredValue(`${CHAT_KEY}:${session.id}`);
     setHasSave(false);
+    setSaveOutdated(false);
   };
 
   return (
@@ -507,6 +603,13 @@ function App() {
         }
       >
         <div className="world-scene" aria-hidden="true" />
+        {handoffBackground && (
+          <div
+            className="scene-handoff"
+            style={{ backgroundImage: `url("${handoffBackground}")` }}
+            aria-hidden="true"
+          />
+        )}
         <div className="world-shade" aria-hidden="true" />
         {session && !session.scene.ending && session.scene.portrait && (
           <motion.img
@@ -665,7 +768,7 @@ function App() {
                   </span>
                 </button>
               </div>
-              {hasSave && (
+              {hasSave && !saveOutdated && (
                 <button
                   className="resume-button"
                   type="button"
@@ -679,7 +782,7 @@ function App() {
                 className="begin-button"
                 type="button"
                 ref={beginTrigger}
-                disabled={busy || checkingSave || !episodeId}
+                disabled={busy || checkingSave || loadingEpisodes || !episodeId}
                 onClick={() => {
                   if (hasSave) {
                     setReplaceSaveError("");
@@ -693,9 +796,11 @@ function App() {
                     ? "Preparing the scene…"
                     : checkingSave
                       ? "Checking saved journey…"
-                      : episodeId
-                        ? "Begin journey"
-                        : "Loading story…"}
+                      : loadingEpisodes
+                        ? "Loading story…"
+                        : episodeId
+                          ? "Begin journey"
+                          : "Story unavailable"}
                 </span>
                 <span aria-hidden="true">↗</span>
               </button>
@@ -711,6 +816,16 @@ function App() {
                 <p className="game-error" role="alert">
                   {error}
                 </p>
+              )}
+              {!episodeId && !loadingEpisodes && !checkingSave && (
+                <button
+                  className="resume-button"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void loadEpisodes()}
+                >
+                  Retry story connection
+                </button>
               )}
             </motion.section>
           ) : (
@@ -785,7 +900,6 @@ function App() {
                     The court is considering your words…
                   </p>
                 )}
-                <div ref={transcriptEnd} />
               </div>
               {session.scene.ending ? (
                 <div className="ending-actions">
@@ -868,24 +982,29 @@ function App() {
             <div className="pause-menu">
               <Seal />
               <h2 id="replace-save-title">
-                Your last decision is still saved.
+                {saveOutdated
+                  ? "This save is from an earlier story."
+                  : "Your last decision is still saved."}
               </h2>
               <p>
-                Starting a new journey will replace that saved progress. Would
-                you like to resume it or begin again?
+                {saveOutdated
+                  ? "It cannot be resumed. Starting a new journey will replace it on this device."
+                  : "Starting a new journey will replace that saved progress. Would you like to resume it or begin again?"}
               </p>
-              {replaceSaveError && (
+              {replaceSaveError && !saveOutdated && (
                 <p className="game-error" role="alert">
                   {replaceSaveError}
                 </p>
               )}
-              <button
-                className="begin-button"
-                type="button"
-                onClick={() => void restore({ focusComposer: true })}
-              >
-                Resume my saved journey
-              </button>
+              {!saveOutdated && (
+                <button
+                  className="begin-button"
+                  type="button"
+                  onClick={() => void restore({ focusComposer: true })}
+                >
+                  Resume my saved journey
+                </button>
+              )}
               <button
                 className="pause-link"
                 type="button"
