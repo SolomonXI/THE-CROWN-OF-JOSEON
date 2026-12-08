@@ -26,19 +26,28 @@ async function pinTechnicalEpisode(page) {
   });
 }
 
-// Wheel gestures, because scrollIntoView also moves overflow-hidden boxes.
+// Wheel gestures, because scrollIntoView can also move overflow-hidden boxes.
 async function assertDialogReachable(page, dialog, viewport) {
   await page.setViewportSize(viewport);
+  const shade = page.locator(".pause-shade");
+  assert.equal(
+    await shade.evaluate((element) => getComputedStyle(element).overflowY),
+    "auto",
+    "The modal shade must own its scroll area rather than relying on nested page scrolling.",
+  );
+  assert.ok(
+    await shade.evaluate(
+      (element) => element.scrollHeight > element.clientHeight,
+    ),
+    "The modal shade must scroll when its contents exceed a short viewport.",
+  );
   await page.mouse.move(viewport.width / 2, viewport.height / 2);
   for (const [delta, target] of [
-    [-2000, dialog.getByRole("heading")],
     [2000, dialog.getByRole("button").last()],
+    [-2000, dialog.getByRole("heading")],
   ]) {
-    // Several gestures: nested scrollers each take one gesture.
-    for (let gesture = 0; gesture < 3; gesture += 1) {
-      await page.mouse.wheel(0, delta);
-      await page.waitForTimeout(300);
-    }
+    await page.mouse.wheel(0, delta);
+    await page.waitForTimeout(600);
     const box = await target.boundingBox();
     assert.ok(
       box && box.y >= 0 && box.y + box.height <= viewport.height,
@@ -631,6 +640,19 @@ try {
     }
     if (viewport.width === 280) {
       const routeLabel = page.locator(".speaker-line small");
+      const routeLabelFontSize = await routeLabel.evaluate((label) =>
+        Number.parseFloat(getComputedStyle(label).fontSize),
+      );
+      const transcriptLabelFontSize = await page
+        .locator(".chat-speaker")
+        .first()
+        .evaluate((label) =>
+          Number.parseFloat(getComputedStyle(label).fontSize),
+        );
+      assert.ok(
+        routeLabelFontSize >= 12 && transcriptLabelFontSize >= 12,
+        `Small-phone speaker labels must remain legible: ${JSON.stringify({ routeLabelFontSize, transcriptLabelFontSize })}`,
+      );
       // Line height varies by platform font, so count lines instead of pixels.
       const routeLabelLayout = await routeLabel.evaluate((label) => {
         const box = label.getBoundingClientRect();
@@ -1023,6 +1045,10 @@ try {
     name: "This save is from an earlier story.",
   });
   await replaceDialog.waitFor();
+  await assertDialogReachable(page, replaceDialog, {
+    width: 280,
+    height: 480,
+  });
   assert.equal(
     await page.evaluate(() => localStorage.getItem("joseon-game-session")),
     originalSaveId,
@@ -1373,6 +1399,25 @@ try {
       Math.abs(pausedFrame.height - stillFrame.height) < 0.05,
     "The character must settle and stop moving when the game is paused.",
   );
+  await motionPage.setViewportSize({ width: 280, height: 480 });
+  const shortPauseDialog = motionPage.getByRole("dialog", {
+    name: "The court waits.",
+  });
+  await shortPauseDialog
+    .getByRole("button", { name: "Leave this journey" })
+    .click();
+  await assertDialogReachable(motionPage, shortPauseDialog, {
+    width: 280,
+    height: 480,
+  });
+  await shortPauseDialog.getByRole("button", { name: "Keep playing" }).click();
+  await shortPauseDialog
+    .getByRole("button", { name: "Leave this journey" })
+    .waitFor();
+  await shortPauseDialog
+    .getByRole("button", { name: "Continue story" })
+    .click();
+  await motionPage.locator(".dialogue-scene").waitFor();
   assert.deepEqual(
     motionErrors,
     [],

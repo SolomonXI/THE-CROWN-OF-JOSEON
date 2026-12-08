@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T22:22:19.298Z",
+  "author": "SolomonXI",
+  "scene": "tiny-phone-speaker-labels-after",
+  "why": "I checked the legibility of speaker labels and the latest exchange after the compact-phone fix.",
+  "flow": "play",
+  "route": "historical",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5189/",
+  "viewport": {
+    "width": 280,
+    "height": 480,
+    "mobileEmulation": true
+  },
+  "codeRevision": "c31c1257c3d71f77ed9b4841113ffd6d89a6a075",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261207T222217Z-solomonxi-tiny-phone-speaker-labels-after-280x480.png"
+}
