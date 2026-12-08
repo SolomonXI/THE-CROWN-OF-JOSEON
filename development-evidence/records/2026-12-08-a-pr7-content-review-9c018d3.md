@@ -12,5 +12,6 @@ This is a bounded A review of source labelling and unchanged story content, not 
 
 - `git diff --exit-code d870d0b..9c018d3 -- content/first-encounter.json`: passed; no authored story changes.
 - At `9c018d3`, hosted test/browser-flow runs `47963567173` and `47963554922`, plus GitGuardian, passed.
+- On the evidence candidate `bfbe2af8631f51f57ac23dc1a2bd87bac7ff97a3`, hosted Tests and browser flow run `47971430086` and GitGuardian both passed. The candidate changes documentation only, so the story/application tree is unchanged by this check run.
 - Initial `git diff --check 15b36ae..9c018d3` found trailing spaces on lines 3–4 of `2026-12-07-a-small-phone-label-legibility.md`. I removed those spaces; `git diff --cached --check 15b36ae121801effe053adcb8034ee376250ceb7` passes on the staged candidate.
 - `npm run validate:content`: passed for both historical and drama routes in the two current story files.
