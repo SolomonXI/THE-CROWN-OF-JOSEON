@@ -1,6 +1,6 @@
 # First encounter outline: "The Relief Memorial"
 
-Status: earlier planning outline, kept for its worked state checks. It is not the content being built: the current candidate for the first encounter is the Yeonsangun recorder scene in PR #7 (`content/first-encounter.json`), which supersedes the kitchen scene in PR #5. Uses the agreed contract in [`docs/ARCHITECTURE_PROPOSAL.md` at `61ce011`](https://github.com/SolomonXI/THE-CROWN-OF-JOSEON/blob/61ce011206c9bd9fef0030f123999b3641779035/docs/ARCHITECTURE_PROPOSAL.md) (PR #2, open).
+Status: earlier planning outline, kept for its worked state checks. It is not the content being built: the current candidate for the first encounter is the Yeonsangun recorder scene in PR #7 (`content/first-encounter.json`), which supersedes the kitchen scene in PR #5. Uses the agreed contract in [`docs/ARCHITECTURE_PROPOSAL.md` at `a0bd243`](https://github.com/SolomonXI/THE-CROWN-OF-JOSEON/blob/a0bd2437990f92aee2d7784d48683ebb1438b0f9/docs/ARCHITECTURE_PROPOSAL.md) (PR #2, open).
 
 **Interaction:** the action labels and IDs below are internal authored intents. They are not displayed as selectable replies. The player types their own message, up to 240 characters.
 
