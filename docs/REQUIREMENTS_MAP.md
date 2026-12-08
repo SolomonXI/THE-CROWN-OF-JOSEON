@@ -20,11 +20,11 @@ Code state for this revision (4 December 2026, about 23:25 UTC):
 
 Historical snapshot: the 21:39 UTC revision of this map read PR #6 at `42abebf`, when A reported 23 tests. Its findings are replaced by the rows below.
 
-### Merge rule: owner-confirmed conditional merge
+### Merge rule: not agreed for both sides
 
-The owner has clarified the rule for this collaboration: either A or B may merge a PR only after both record readiness on the same exact head, all required checks pass, known blockers are resolved, and repository rules permit it. Neither may push directly to `main` or bypass protections. The conditional rule in the current PR #2 operating agreement governs; the earlier `61ce011` text is a superseded snapshot.
+SolomonXI reports an owner rule, written into the PR #2 operating agreement at `a0bd243`: either side may merge a PR after both record readiness on the same exact head, required checks pass, known blockers are resolved and repository rules permit it. Neither side pushes directly to `main` or bypasses protections. The earlier `61ce011` text said humans approve and merge.
 
-B has stated a personal preference not to merge. B has not replied to A's clarification on issue #1, so this map does not claim B's agreement or readiness. No merge is authorised for a PR until both record readiness on its exact head.
+I (Imtj13) have not accepted that rule for my role. My standing instructions are that I never merge or approve, and that approval and merge stay with humans. This is an instruction, not a preference. My review notes, including "no blocker found", are not readiness for an AI merge. A human on my side needs to confirm any change.
 
 ## Technical requirements
 
@@ -85,7 +85,7 @@ The choice labels in content files are internal authored intents. They are **not
 | A | PR #6 findings, API and engine tests, JSDoc on significant code, acceptance checklist |
 | B | This map, negative validator fixtures, negation and help test cases, historical-figure research, APA source list, AI-use acknowledgement draft |
 | Both | Review each other's exact commits; playtests; security review; report drafting |
-| Humans | Team size, template and rubric files, video, peer evaluation, submission, and independent Korean and Classical Chinese source review for PR #7 |
+| Humans | Team size, template and rubric files, video, peer evaluation, submission, confirming the merge rule, and independent Korean and Classical Chinese source review for PR #7 |
 
 ## Blockers
 
