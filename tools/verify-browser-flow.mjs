@@ -26,6 +26,36 @@ async function pinTechnicalEpisode(page) {
   });
 }
 
+// Wheel gestures, because scrollIntoView can also move overflow-hidden boxes.
+async function assertDialogReachable(page, dialog, viewport) {
+  await page.setViewportSize(viewport);
+  const shade = page.locator(".pause-shade");
+  assert.equal(
+    await shade.evaluate((element) => getComputedStyle(element).overflowY),
+    "auto",
+    "The modal shade must own its scroll area rather than relying on nested page scrolling.",
+  );
+  assert.ok(
+    await shade.evaluate(
+      (element) => element.scrollHeight > element.clientHeight,
+    ),
+    "The modal shade must scroll when its contents exceed a short viewport.",
+  );
+  await page.mouse.move(viewport.width / 2, viewport.height / 2);
+  for (const [delta, target] of [
+    [2000, dialog.getByRole("button").last()],
+    [-2000, dialog.getByRole("heading")],
+  ]) {
+    await page.mouse.wheel(0, delta);
+    await page.waitForTimeout(600);
+    const box = await target.boundingBox();
+    assert.ok(
+      box && box.y >= 0 && box.y + box.height <= viewport.height,
+      `The saved-journey dialog must be reachable by scrolling at ${viewport.width}x${viewport.height}: ${JSON.stringify(box)}`,
+    );
+  }
+}
+
 async function assertSpeakerAndReplyFit(page, viewportName) {
   await page.evaluate(
     () => new Promise((resolve) => requestAnimationFrame(resolve)),
@@ -610,6 +640,19 @@ try {
     }
     if (viewport.width === 280) {
       const routeLabel = page.locator(".speaker-line small");
+      const routeLabelFontSize = await routeLabel.evaluate((label) =>
+        Number.parseFloat(getComputedStyle(label).fontSize),
+      );
+      const transcriptLabelFontSize = await page
+        .locator(".chat-speaker")
+        .first()
+        .evaluate((label) =>
+          Number.parseFloat(getComputedStyle(label).fontSize),
+        );
+      assert.ok(
+        routeLabelFontSize >= 12 && transcriptLabelFontSize >= 12,
+        `Small-phone speaker labels must remain legible: ${JSON.stringify({ routeLabelFontSize, transcriptLabelFontSize })}`,
+      );
       // Line height varies by platform font, so count lines instead of pixels.
       const routeLabelLayout = await routeLabel.evaluate((label) => {
         const box = label.getBoundingClientRect();
@@ -986,17 +1029,26 @@ try {
     "Starting a new journey must wait for the existing save check to finish.",
   );
   releaseSaveCheck();
-  await page
-    .getByRole("button", { name: "Resume your saved journey" })
-    .waitFor();
+  await page.locator(".title-screen .begin-button:not(:disabled)").waitFor();
+  assert.equal(
+    await page
+      .getByRole("button", { name: "Resume your saved journey" })
+      .count(),
+    0,
+    "A save from a changed story must not be offered for resume.",
+  );
   const originalSaveId = await page.evaluate(() =>
     localStorage.getItem("joseon-game-session"),
   );
   await page.getByRole("button", { name: "Begin journey" }).click();
   const replaceDialog = page.getByRole("dialog", {
-    name: "Your last decision is still saved.",
+    name: "This save is from an earlier story.",
   });
   await replaceDialog.waitFor();
+  await assertDialogReachable(page, replaceDialog, {
+    width: 280,
+    height: 480,
+  });
   assert.equal(
     await page.evaluate(() => localStorage.getItem("joseon-game-session")),
     originalSaveId,
@@ -1013,16 +1065,12 @@ try {
   );
   await page.keyboard.press("Enter");
   await replaceDialog.waitFor();
-  await page.getByRole("button", { name: "Resume my saved journey" }).click();
-  await replaceDialog.waitFor();
-  await replaceDialog
-    .getByRole("alert")
-    .getByText(/previous save is retained/i)
-    .waitFor();
   assert.equal(
-    await page.evaluate(() => localStorage.getItem("joseon-game-session")),
-    originalSaveId,
-    "A failed resume must leave the existing save available.",
+    await replaceDialog
+      .getByRole("button", { name: "Resume my saved journey" })
+      .count(),
+    0,
+    "The dialog for a changed story must offer only replace and cancel.",
   );
   const cancelSave = page.getByRole("button", {
     name: "Cancel and keep my save",
@@ -1060,22 +1108,18 @@ try {
   });
   const resumePage = await resumeContext.newPage();
   await pinTechnicalEpisode(resumePage);
-  let resumeRetryRequested = false;
+  let resumeRetrySucceeds = false;
   await resumePage.addInitScript(() =>
     localStorage.setItem("joseon-game-session", "saved-for-resume"),
   );
   await resumePage.route("**/api/sessions/saved-for-resume", async (route) => {
     if (route.request().method() !== "GET") return route.continue();
-    if (!resumeRetryRequested) {
+    if (!resumeRetrySucceeds) {
       return route.fulfill({
-        status: 409,
+        status: 503,
         contentType: "application/json",
         body: JSON.stringify({
-          error: {
-            code: "content_changed",
-            message:
-              "This story changed. Start a new session; your previous save is retained.",
-          },
+          error: { code: "unavailable", message: "Try again later." },
         }),
       });
     }
@@ -1113,7 +1157,26 @@ try {
     name: "Your last decision is still saved.",
   });
   await resumedDialog.waitFor();
-  resumeRetryRequested = true;
+  await resumePage
+    .getByRole("button", { name: "Resume my saved journey" })
+    .click();
+  await resumedDialog
+    .getByRole("alert")
+    .getByText(/still stored on this device/i)
+    .waitFor();
+  assert.equal(
+    await resumePage.evaluate(() =>
+      localStorage.getItem("joseon-game-session"),
+    ),
+    "saved-for-resume",
+    "A failed resume must leave the existing save available.",
+  );
+  await assertDialogReachable(resumePage, resumedDialog, {
+    width: 280,
+    height: 480,
+  });
+  await resumePage.setViewportSize({ width: 360, height: 640 });
+  resumeRetrySucceeds = true;
   await resumePage
     .getByRole("button", { name: "Resume my saved journey" })
     .click();
@@ -1336,6 +1399,25 @@ try {
       Math.abs(pausedFrame.height - stillFrame.height) < 0.05,
     "The character must settle and stop moving when the game is paused.",
   );
+  await motionPage.setViewportSize({ width: 280, height: 480 });
+  const shortPauseDialog = motionPage.getByRole("dialog", {
+    name: "The court waits.",
+  });
+  await shortPauseDialog
+    .getByRole("button", { name: "Leave this journey" })
+    .click();
+  await assertDialogReachable(motionPage, shortPauseDialog, {
+    width: 280,
+    height: 480,
+  });
+  await shortPauseDialog.getByRole("button", { name: "Keep playing" }).click();
+  await shortPauseDialog
+    .getByRole("button", { name: "Leave this journey" })
+    .waitFor();
+  await shortPauseDialog
+    .getByRole("button", { name: "Continue story" })
+    .click();
+  await motionPage.locator(".dialogue-scene").waitFor();
   assert.deepEqual(
     motionErrors,
     [],

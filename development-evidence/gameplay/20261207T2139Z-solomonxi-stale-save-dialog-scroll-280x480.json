@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T21:39:43Z",
+  "author": "SolomonXI",
+  "scene": "stale-save-dialog-after-one-scroll-gesture",
+  "why": "After one scroll gesture, the modal's final action is fully visible inside the viewport.",
+  "flow": "title",
+  "route": "historical",
+  "scenario": "A saved journey returns 409 content_changed; the player opens the replacement dialog and scrolls once.",
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5187/",
+  "viewport": {
+    "width": 280,
+    "height": 480,
+    "mobileEmulation": true
+  },
+  "codeRevision": "68a28212eb33a12270ddd7db882d74864750b2dd",
+  "workingTree": "application files match code revision",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261207T2139Z-solomonxi-stale-save-dialog-scroll-280x480.png"
+}
