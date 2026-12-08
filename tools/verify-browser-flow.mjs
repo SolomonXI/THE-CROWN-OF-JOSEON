@@ -26,6 +26,52 @@ async function pinTechnicalEpisode(page) {
   });
 }
 
+/** Waits for a character frame to stay still, or returns false on timeout. */
+async function characterFrameStaysStill(page, stableForMs, timeoutMs) {
+  return page.evaluate(
+    ({ stableForMs, timeoutMs }) =>
+      new Promise((resolve) => {
+        const character = document.querySelector(".character-sprite");
+        if (!character) {
+          resolve(false);
+          return;
+        }
+        const readFrame = () => {
+          const bounds = character.getBoundingClientRect();
+          return { y: bounds.y, height: bounds.height };
+        };
+        let previous = readFrame();
+        const startedAt = performance.now();
+        let stableSince = startedAt;
+        const sample = () => {
+          if (!character.isConnected) {
+            resolve(false);
+            return;
+          }
+          const current = readFrame();
+          const now = performance.now();
+          if (
+            Math.abs(current.y - previous.y) >= 0.05 ||
+            Math.abs(current.height - previous.height) >= 0.05
+          ) {
+            previous = current;
+            stableSince = now;
+          } else if (now - stableSince >= stableForMs) {
+            resolve(true);
+            return;
+          }
+          if (now - startedAt >= timeoutMs) {
+            resolve(false);
+            return;
+          }
+          requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      }),
+    { stableForMs, timeoutMs },
+  );
+}
+
 // Wheel gestures, because scrollIntoView can also move overflow-hidden boxes.
 async function assertDialogReachable(page, dialog, viewport) {
   await page.setViewportSize(viewport);
@@ -1441,35 +1487,27 @@ try {
     "paused",
     "The scene camera must pause with the game.",
   );
-  const characterElement = await character.elementHandle();
-  assert.ok(characterElement);
-  await motionPage.waitForFunction(
-    async (element) => {
-      const sample = () => {
-        const bounds = element.getBoundingClientRect();
-        return { y: bounds.y, height: bounds.height };
-      };
-      let previous = sample();
-      let stableSince = performance.now();
-      const startedAt = stableSince;
-      while (performance.now() - startedAt < 700) {
-        await new Promise((resolve) => requestAnimationFrame(resolve));
-        const current = sample();
-        if (
-          Math.abs(current.y - previous.y) >= 0.05 ||
-          Math.abs(current.height - previous.height) >= 0.05
-        ) {
-          previous = current;
-          stableSince = performance.now();
-        } else if (performance.now() - stableSince >= 180) {
-          return true;
-        }
-      }
-      return false;
-    },
-    characterElement,
-    { timeout: 1000 },
+  assert.ok(
+    await characterFrameStaysStill(motionPage, 750, 1800),
+    "The character must settle and stop moving when the game is paused.",
   );
+  await character.evaluate((element) => {
+    element.animate(
+      [
+        { transform: "translateY(0px) scale(1)" },
+        { transform: "translateY(-8px) scale(1.02)" },
+      ],
+      { duration: 300, direction: "alternate", iterations: Infinity },
+    );
+  });
+  assert.equal(
+    await characterFrameStaysStill(motionPage, 180, 550),
+    false,
+    "The paused-frame check must reject a character that is still moving.",
+  );
+  await character.evaluate((element) => {
+    element.getAnimations().forEach((animation) => animation.cancel());
+  });
   await motionPage.setViewportSize({ width: 280, height: 480 });
   const shortPauseDialog = motionPage.getByRole("dialog", {
     name: "The court waits.",

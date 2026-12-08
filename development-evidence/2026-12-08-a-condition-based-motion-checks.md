@@ -5,18 +5,26 @@
 On top of `32e297bfd3549893faf4324f012aa75885d23af3`, the browser flow now
 waits for the character's first measurable idle movement instead of sleeping
 for 1.4 seconds and then another 700 ms. The pause-interruption assertion waits
-for a stable character frame for 180 ms, bounded by a 700 ms browser-side check,
-instead of sampling after fixed 250 ms and 450 ms sleeps. This keeps the checks
-tied to visible behaviour and can finish as soon as the animation reaches the
-expected state.
+for a stable character frame for 750 ms, bounded by an 1.8 second browser-side
+check, instead of sampling after fixed sleeps. It also deliberately applies a
+continuously moving Web Animation and verifies that the same stability helper
+rejects it. This guards against a short false-positive window near an animation
+turning point.
+
+The first attempt to apply these test-only changes to PR #7 copied the whole
+PR #2 browser script, which failed its PR #7-specific episode-title assertion.
+I restored PR #7's original script and applied only the focused wait changes;
+the exact PR #7 browser flow then passed. The failed attempt was a test-script
+transfer mistake, not a game failure.
 
 ## Verification
 
 - `node --check tools/verify-browser-flow.mjs`: passed.
 - Prettier check for `tools/verify-browser-flow.mjs`: passed.
 - `git diff --check`: passed.
+- `npm test`: 39/39 passed.
 - Browser flow passed three times on PR #2 base `a0bd2437990f92aee2d7784d48683ebb1438b0f9`; its story-specific case was skipped because that base does not contain story content.
-- Browser flow passed once with the same test changes applied locally to exact PR #7 head `bfc34520a2f9970599b93fd549851e69bae95841`; both story routes passed.
+- Browser flow passed once with the first focused motion-wait changes applied locally to exact PR #7 head `bfc34520a2f9970599b93fd549851e69bae95841`; both story routes passed. After B's feedback, the strengthened 750 ms stability guard and deliberate-motion negative check passed the PR #2 and PR #7 flows once each.
 - Local Node was `v26.7.0`; the repository pins `26.14.0`.
 - The Playwright browser flow passed on the installed browser. No screenshot was created.
 
