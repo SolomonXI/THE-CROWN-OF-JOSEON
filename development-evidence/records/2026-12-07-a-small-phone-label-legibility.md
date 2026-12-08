@@ -29,6 +29,8 @@ On the final working tree, before commit:
 
 The local runtime is Node v26.7.0; the repository workflow uses Node v26.14.0. Browser verification was on local Linux Chromium. This does not establish macOS/Chrome reproducibility, physical-device or screen-reader behavior, or PR #7 readiness. The Korean-reader and source review gate on PR #7 remains open.
 
+After pushing the code, I captured and visually inspected a 280×480 conversation at exact revision `f87626fca757a2734a0c7421db28417da92a605a`. Both speaker labels are readable on screen, the dialogue remains within the viewport, and the lower composer remains available. The PNG and its clean-tree manifest are `../gameplay/20261208T000930Z-solomonxi-small-phone-speaker-labels-280x480.png` and `../gameplay/20261208T000930Z-solomonxi-small-phone-speaker-labels-280x480.json`.
+
 ## Review source
 
 Imtj13's observations are recorded in [the PR #13 review comment](https://github.com/SolomonXI/THE-CROWN-OF-JOSEON/pull/13#issuecomment-7499860201). The application and browser-flow changes are on PR #13; no direct `main` changes were made.
