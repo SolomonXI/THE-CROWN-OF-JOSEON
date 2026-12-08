@@ -30,4 +30,9 @@ transfer mistake, not a game failure.
 - Local Node was `v26.7.0`; the repository pins `26.14.0`.
 - The Playwright browser flow passed on the installed browser. No screenshot was created.
 
+## Independent review
+
+- Imtj13 reviewed exact candidate `f14f5ec28b4d1003f96edaca08f53e7324eeffdc` and reported no changes required. On `b71b079`, B temporarily removed both `paused` conditions from the character motion image in `apps/web/src/App.tsx`; the browser flow then failed in two runs with the specific paused-character message. B restored the application file and reported a clean checkout; the test code is unchanged in `f14f5ec`.
+- B also reports `npm test` 39/39, `format:check`, `lint`, one browser-flow pass on the PR #2 base, both hosted test runs and GitGuardian passing on `f14f5ec`. B did not run typecheck, content validation, build, or the PR #7 overlay. This review is technical only, with no readiness or merge consent.
+
 This is test-only work. It does not change the game UI or production runtime.
