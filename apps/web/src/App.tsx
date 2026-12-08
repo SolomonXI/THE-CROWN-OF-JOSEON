@@ -270,6 +270,12 @@ function App() {
   const reducedMotion = useReducedMotion();
   const transcriptContainer = useRef<HTMLDivElement>(null);
   const previousScene = useRef<Scene | null>(null);
+  const pendingTurn = useRef<{
+    sessionId: string;
+    expectedRevision: number;
+    text: string;
+    requestId: string;
+  } | null>(null);
   const transcriptWasAtBottom = useRef(true);
   const transcriptResizing = useRef(false);
   const memoryDialog = useRef<HTMLDivElement>(null);
@@ -287,19 +293,14 @@ function App() {
   useLayoutEffect(() => {
     const currentScene = session?.scene ?? null;
     const priorScene = previousScene.current;
-    const isThresholdHandoff =
-      priorScene?.nodeId === "n01_door" &&
-      priorScene.speakerId === "attendant" &&
-      priorScene.backgroundImage === "/assets/yeonsangun-threshold.webp" &&
-      currentScene?.nodeId === "n02_room" &&
-      currentScene.speakerId === "yeonsangun" &&
-      currentScene.backgroundImage === "/assets/palace-audience-room.webp";
+    const changesBackground =
+      priorScene?.backgroundImage &&
+      currentScene?.backgroundImage &&
+      priorScene.backgroundImage !== currentScene.backgroundImage;
 
-    if (isThresholdHandoff) {
-      setHandoffBackground(priorScene?.backgroundImage ?? null);
-    } else if (!currentScene || currentScene.nodeId !== "n02_room") {
-      setHandoffBackground(null);
-    }
+    setHandoffBackground(
+      changesBackground ? (priorScene?.backgroundImage ?? null) : null,
+    );
 
     previousScene.current = currentScene;
   }, [session]);
@@ -515,6 +516,19 @@ function App() {
     if (!session || busy) return false;
     setBusy(true);
     setError("");
+    const previousTurn = pendingTurn.current;
+    const requestId =
+      previousTurn?.sessionId === session.id &&
+      previousTurn.expectedRevision === session.scene.revision &&
+      previousTurn.text === turn.text
+        ? previousTurn.requestId
+        : crypto.randomUUID();
+    pendingTurn.current = {
+      sessionId: session.id,
+      expectedRevision: session.scene.revision,
+      text: turn.text,
+      requestId,
+    };
     try {
       const result = await request<TurnResult>(
         `/api/sessions/${session.id}/turns`,
@@ -523,10 +537,11 @@ function App() {
           body: JSON.stringify({
             ...turn,
             expectedRevision: session.scene.revision,
-            requestId: crypto.randomUUID(),
+            requestId,
           }),
         },
       );
+      pendingTurn.current = null;
       setSession({ id: session.id, scene: result.scene });
       const playerLine: ChatLine = {
         speaker: "player",
@@ -608,9 +623,9 @@ function App() {
         }
       >
         <div className="world-scene" aria-hidden="true" />
-        {handoffBackground && session?.scene.nodeId === "n02_room" && (
+        {handoffBackground && (
           <div
-            className="threshold-handoff"
+            className="scene-handoff"
             style={{ backgroundImage: `url("${handoffBackground}")` }}
             aria-hidden="true"
           />

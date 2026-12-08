@@ -71,7 +71,7 @@ textarea:focus-visible {
   transform: scale(1.015);
   animation: scene-drift 36s ease-in-out infinite alternate;
 }
-.threshold-handoff {
+.scene-handoff {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -79,9 +79,9 @@ textarea:focus-visible {
   background-position: center 43%;
   background-size: cover;
   pointer-events: none;
-  animation: threshold-handoff-fade 900ms ease-out both;
+  animation: scene-handoff-fade 900ms ease-out both;
 }
-.threshold-handoff::after {
+.scene-handoff::after {
   position: absolute;
   top: 14%;
   bottom: 22%;
@@ -95,13 +95,13 @@ textarea:focus-visible {
   );
   content: "";
   filter: blur(12px);
-  animation: threshold-light-travel 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: scene-handoff-light 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-.game-shell.is-paused .threshold-handoff,
-.game-shell.is-paused .threshold-handoff::after {
+.game-shell.is-paused .scene-handoff,
+.game-shell.is-paused .scene-handoff::after {
   animation-play-state: paused;
 }
-@keyframes threshold-handoff-fade {
+@keyframes scene-handoff-fade {
   from {
     opacity: 1;
   }
@@ -109,7 +109,7 @@ textarea:focus-visible {
     opacity: 0;
   }
 }
-@keyframes threshold-light-travel {
+@keyframes scene-handoff-light {
   0% {
     left: 8%;
     opacity: 0;
@@ -840,7 +840,7 @@ textarea:focus-visible {
     max-width: 57vw;
   }
   .world-scene,
-  .threshold-handoff {
+  .scene-handoff {
     background-position: 57% center;
   }
   .game-hud {
@@ -924,7 +924,7 @@ textarea:focus-visible {
 
 @media (max-width: 480px) {
   .world-scene,
-  .threshold-handoff {
+  .scene-handoff {
     background-position: 60% center;
   }
   .world-shade {
@@ -1354,12 +1354,12 @@ textarea:focus-visible {
     scroll-behavior: auto !important;
   }
   .world-scene,
-  .threshold-handoff {
+  .scene-handoff {
     animation: none !important;
     transform: scale(1.015);
   }
-  .threshold-handoff,
-  .threshold-handoff::after {
+  .scene-handoff,
+  .scene-handoff::after {
     animation: none !important;
     opacity: 0;
   }
