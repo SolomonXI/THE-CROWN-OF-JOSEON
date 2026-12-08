@@ -47,7 +47,16 @@ async function assertDialogReachable(page, dialog, viewport) {
     [-2000, dialog.getByRole("heading")],
   ]) {
     await page.mouse.wheel(0, delta);
-    await page.waitForTimeout(600);
+    const targetElement = await target.elementHandle();
+    assert.ok(targetElement, "The saved-journey target must remain mounted.");
+    await page.waitForFunction(
+      (element) => {
+        const bounds = element.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      },
+      targetElement,
+      { timeout: 2000 },
+    );
     const box = await target.boundingBox();
     assert.ok(
       box && box.y >= 0 && box.y + box.height <= viewport.height,
