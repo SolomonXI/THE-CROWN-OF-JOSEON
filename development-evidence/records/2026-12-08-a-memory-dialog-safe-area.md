@@ -25,4 +25,4 @@ Before the CSS fix, the new browser assertion failed as intended: with a 48px le
 
 The first format check stopped because Prettier needed to reflow the added CSS declaration. I ran Prettier on `apps/web/src/game.css`; the subsequent format check passed. The first post-fix combined verification command completed all checks above successfully.
 
-This is a focused modal-layout fix. It does not resolve PR #7's Korean-reader or classical-Chinese source gate. Hosted PR checks are pending and will be reported after the pull request is opened.
+This is a focused modal-layout fix. It does not resolve PR #7's Korean-reader or classical-Chinese source gate. Hosted verification on PR #17 head `b732acc94472e10c607ced6f0187bd4b27e4a8f2` passed: both Tests and browser flow runs (`47957213842`, `47957220663`) and GitGuardian Security Checks passed. The three required hosted checks are green; the PR remains open for independent review.
