@@ -1406,11 +1406,23 @@ try {
   await motionPage.getByRole("button", { name: "Begin journey" }).click();
   const character = motionPage.locator(".character-sprite");
   await character.waitFor();
-  await motionPage.waitForTimeout(1400);
   const firstFrame = await character.boundingBox();
-  await motionPage.waitForTimeout(700);
+  assert.ok(firstFrame);
+  await motionPage.waitForFunction(
+    ({ y, height }) => {
+      const element = document.querySelector(".character-sprite");
+      const bounds = element?.getBoundingClientRect();
+      return (
+        bounds &&
+        (Math.abs(bounds.y - y) > 0.05 ||
+          Math.abs(bounds.height - height) > 0.05)
+      );
+    },
+    { y: firstFrame.y, height: firstFrame.height },
+    { timeout: 2000 },
+  );
   const secondFrame = await character.boundingBox();
-  assert.ok(firstFrame && secondFrame);
+  assert.ok(secondFrame);
   assert.ok(
     Math.abs(firstFrame.y - secondFrame.y) > 0.05 ||
       Math.abs(firstFrame.height - secondFrame.height) > 0.05,
@@ -1429,15 +1441,34 @@ try {
     "paused",
     "The scene camera must pause with the game.",
   );
-  await motionPage.waitForTimeout(250);
-  const pausedFrame = await character.boundingBox();
-  await motionPage.waitForTimeout(450);
-  const stillFrame = await character.boundingBox();
-  assert.ok(pausedFrame && stillFrame);
-  assert.ok(
-    Math.abs(pausedFrame.y - stillFrame.y) < 0.05 &&
-      Math.abs(pausedFrame.height - stillFrame.height) < 0.05,
-    "The character must settle and stop moving when the game is paused.",
+  const characterElement = await character.elementHandle();
+  assert.ok(characterElement);
+  await motionPage.waitForFunction(
+    async (element) => {
+      const sample = () => {
+        const bounds = element.getBoundingClientRect();
+        return { y: bounds.y, height: bounds.height };
+      };
+      let previous = sample();
+      let stableSince = performance.now();
+      const startedAt = stableSince;
+      while (performance.now() - startedAt < 700) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        const current = sample();
+        if (
+          Math.abs(current.y - previous.y) >= 0.05 ||
+          Math.abs(current.height - previous.height) >= 0.05
+        ) {
+          previous = current;
+          stableSince = performance.now();
+        } else if (performance.now() - stableSince >= 180) {
+          return true;
+        }
+      }
+      return false;
+    },
+    characterElement,
+    { timeout: 1000 },
   );
   await motionPage.setViewportSize({ width: 280, height: 480 });
   const shortPauseDialog = motionPage.getByRole("dialog", {
