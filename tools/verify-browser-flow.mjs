@@ -213,8 +213,32 @@ try {
     "Beginning a journey must send the selected chapter to the game API.",
   );
   await chapterContext.close();
+  const desktopChapterContext = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: "reduce",
+  });
+  const desktopChapterPage = await desktopChapterContext.newPage();
+  await desktopChapterPage.route("**/api/episodes", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(chapterOptions),
+    }),
+  );
+  await desktopChapterPage.goto(appUrl, { waitUntil: "networkidle" });
+  const desktopChapterBegin = desktopChapterPage.getByRole("button", {
+    name: "Begin journey",
+  });
+  assert.ok(
+    await desktopChapterBegin.evaluate((button) => {
+      const bounds = button.getBoundingClientRect();
+      return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+    }),
+    "The primary action must be fully visible on a 1440×900 desktop screen.",
+  );
+  await desktopChapterContext.close();
   console.log(
-    "PASS: the phone chapter picker exposes every episode, updates selection and starts the selected chapter without horizontal overflow.",
+    "PASS: phone and desktop chapter pickers keep the primary action visible; the phone flow exposes every episode, updates selection and starts the selected chapter without horizontal overflow.",
   );
 
   const sourcesContext = await browser.newContext({

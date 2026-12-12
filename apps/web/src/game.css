@@ -463,6 +463,32 @@ textarea:focus-visible {
   font-size: 0.72rem;
 }
 
+/* Keep the complete chapter and route picker visible at common desktop heights. */
+@media (min-width: 821px) and (max-height: 950px) {
+  .game-shell.is-title .title-screen {
+    top: 8%;
+    padding-block: 0.75rem;
+  }
+  .game-shell.is-title .title-emblem {
+    width: 54px;
+    height: 54px;
+    margin-bottom: 0.65rem;
+  }
+  .game-shell.is-title .title-emblem .game-seal {
+    width: 34px;
+    height: 34px;
+  }
+  .game-shell.is-title .title-screen h1 {
+    font-size: clamp(3.4rem, 6vw, 5.25rem);
+  }
+  .game-shell.is-title .title-line {
+    margin: 0.75rem 0 1.1rem;
+  }
+  .game-shell.is-title .route-choice {
+    min-height: 64px;
+  }
+}
+
 .dialogue-scene {
   position: absolute;
   z-index: 2;
