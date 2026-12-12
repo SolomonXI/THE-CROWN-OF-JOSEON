@@ -2460,6 +2460,7 @@ try {
       "the-list-remains",
       "the-annalists-margin",
       "the-charge-in-the-record",
+      "the-school-is-remembered",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -4940,6 +4941,67 @@ try {
   await chargeContext.close();
   console.log(
     "PASS: The Charge in the Record exposes its two exact sources and completes the October 1520 historical route on a phone viewport.",
+  );
+
+  const schoolContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const schoolPage = await schoolContext.newPage();
+  const schoolErrors = [];
+  schoolPage.on("pageerror", (error) => schoolErrors.push(error.message));
+  await schoolPage.goto(appUrl, { waitUntil: "networkidle" });
+  await schoolPage
+    .getByRole("button", { name: "The School Is Remembered" })
+    .click();
+  await schoolPage.getByRole("button", { name: "History and sources" }).click();
+  const schoolSources = schoolPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await schoolSources
+    .getByText(/eleventh lunar month, day 16, item 3/)
+    .waitFor();
+  assert.deepEqual(
+    await schoolSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    ["https://sillok.history.go.kr/id/kka_11511016_003"],
+    "The November chapter must expose the exact primary source.",
+  );
+  await schoolSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await schoolPage.getByRole("button", { name: "Begin journey" }).click();
+  const schoolInput = schoolPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await schoolPage.getByText(/Hanseong, 16 November 1520/).waitFor();
+  await schoolInput.fill("Name Pak Ho as the official who raises the concern");
+  await schoolInput.press("Enter");
+  await schoolPage
+    .getByText(/Jungjong agrees\. The entry records a change to the schedule/)
+    .waitFor();
+  await schoolInput.fill(
+    "Separate the agreed timetable from visits the entry does not document",
+  );
+  await schoolInput.press("Enter");
+  await schoolInput.fill(
+    "Keep the decision without claiming the councillors all attended",
+  );
+  await schoolInput.press("Enter");
+  await schoolPage
+    .getByText(/It does not establish how faithfully the later turns were kept/)
+    .waitFor();
+  assert.deepEqual(
+    schoolErrors,
+    [],
+    "The historical November chapter flow must not produce browser errors.",
+  );
+  await schoolContext.close();
+  console.log(
+    "PASS: The School Is Remembered exposes its exact primary source and completes the November 1520 historical route on a phone viewport.",
   );
 
   const chronicleContext = await browser.newContext({
