@@ -1815,6 +1815,79 @@ try {
     "Tab must move focus after resuming without leaving a trap on the removed dialog.",
   );
 
+  let recoveredDraftSubmitted = false;
+  await resumePage.route(
+    "**/api/sessions/saved-for-resume/turns",
+    async (route) => {
+      assert.equal(
+        route.request().postDataJSON().text,
+        "I will carry it over",
+        "The recovered draft must be submitted without alteration.",
+      );
+      recoveredDraftSubmitted = true;
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          kind: "commitment",
+          reply: "I will bring it.",
+          scene: {
+            episodeTitle: "A fictional court encounter",
+            route: "historical",
+            revision: 1,
+            nodeId: "arrival",
+            speakerId: "attendant",
+            speaker: "Attendant",
+            text: "I will bring it.",
+            stats: { favour: 5, house_regard: 7 },
+            memories: [],
+            choices: [],
+          },
+        }),
+      });
+    },
+  );
+  const recoveredInput = resumePage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await recoveredInput.fill("I will carry it over");
+  const storedDraft = await resumePage.evaluate(() =>
+    JSON.parse(localStorage.getItem("joseon-game-draft:saved-for-resume")),
+  );
+  assert.equal(
+    storedDraft.text,
+    "I will carry it over",
+    "An unsent reply must be saved alongside the active chapter.",
+  );
+  await resumePage.reload({ waitUntil: "networkidle" });
+  await resumePage.locator(".dialogue-scene").waitFor();
+  await assert.equal(
+    await resumePage
+      .getByRole("textbox", { name: /Write your message/ })
+      .inputValue(),
+    "I will carry it over",
+    "Reloading an interrupted session must recover the unsent composer draft.",
+  );
+  await resumePage
+    .getByRole("textbox", { name: /Write your message/ })
+    .press("Enter");
+  await resumePage.getByText("I will bring it.").waitFor();
+  assert.equal(
+    recoveredDraftSubmitted,
+    true,
+    "The recovered draft should remain ready to send after reload.",
+  );
+  assert.equal(
+    await resumePage.evaluate(() =>
+      localStorage.getItem("joseon-game-draft:saved-for-resume"),
+    ),
+    null,
+    "A successfully sent draft must be cleared from local recovery storage.",
+  );
+  console.log(
+    "PASS: an unsent reply survives reload with its saved session and clears after successful submission.",
+  );
+
   const missingSaveContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,

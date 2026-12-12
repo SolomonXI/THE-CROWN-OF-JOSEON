@@ -52,6 +52,7 @@ type TurnResult = {
 const SAVE_KEY = "joseon-game-session";
 const SAVES_KEY = "joseon-game-chapter-sessions";
 const COMPLETED_KEY = "joseon-game-completed-journeys";
+const DRAFT_KEY = "joseon-game-draft";
 const CHAT_KEY = "joseon-game-chat";
 const MESSAGE_LIMIT = 240;
 type ChatLine = { speaker: "player" | "character"; name: string; text: string };
@@ -59,6 +60,7 @@ type StoredValue = { value: string | null; available: boolean };
 type SavedSessions = Record<string, string>;
 type CompletedJourneys = Record<string, boolean>;
 type SavedJourney = { episodeTitle: string; route: Route; sessionId: string };
+type SavedDraft = { text: string; token: string };
 
 const saveSlotKey = (chapterTitle: string, route: Route) =>
   `${chapterTitle}::${route}`;
@@ -136,6 +138,31 @@ function readCompletedJourneys(): CompletedJourneys {
 
 function writeCompletedJourneys(journeys: CompletedJourneys): boolean {
   return writeStoredValue(COMPLETED_KEY, JSON.stringify(journeys));
+}
+
+function readSavedDraft(sessionId: string): StoredValue & {
+  draft: SavedDraft | null;
+} {
+  const stored = readStoredValue(`${DRAFT_KEY}:${sessionId}`);
+  if (!stored.value) return { ...stored, draft: null };
+  try {
+    const parsed: unknown = JSON.parse(stored.value);
+    if (
+      !parsed ||
+      typeof parsed !== "object" ||
+      typeof (parsed as SavedDraft).text !== "string" ||
+      typeof (parsed as SavedDraft).token !== "string"
+    ) {
+      return { ...stored, draft: null };
+    }
+    return { ...stored, draft: parsed as SavedDraft };
+  } catch {
+    return { ...stored, draft: null };
+  }
+}
+
+function writeSavedDraft(sessionId: string, draft: SavedDraft): boolean {
+  return writeStoredValue(`${DRAFT_KEY}:${sessionId}`, JSON.stringify(draft));
 }
 
 const storageUnavailableMessage =
@@ -560,6 +587,10 @@ function App() {
         focusComposerAfterRestore.current = options.focusComposer === true;
         setSession(saved);
         setRoute(saved.scene.route);
+        const storedDraft = readSavedDraft(id);
+        if (!storedDraft.available)
+          setStorageWarning(storageUnavailableMessage);
+        setMessage(storedDraft.draft?.text ?? "");
         const storedChat = readStoredValue(`${CHAT_KEY}:${id}`);
         if (!storedChat.available) setStorageWarning(storageUnavailableMessage);
         if (storedChat.value) {
@@ -609,10 +640,14 @@ function App() {
           const remainingCompletions = { ...readCompletedJourneys() };
           for (const slot of removedSlots) delete remainingCompletions[slot];
           setCompletedJourneys(remainingCompletions);
-          if (!writeCompletedJourneys(remainingCompletions))
+          const completionsSaved = writeCompletedJourneys(remainingCompletions);
+          if (!completionsSaved) setStorageWarning(storageUnavailableMessage);
+          const activeId = readStoredValue(SAVE_KEY);
+          const activePointerRemoved =
+            activeId.value !== id || removeStoredValue(SAVE_KEY);
+          const draftRemoved = removeStoredValue(`${DRAFT_KEY}:${id}`);
+          if (!activePointerRemoved || !draftRemoved)
             setStorageWarning(storageUnavailableMessage);
-          if (readStoredValue(SAVE_KEY).value === id)
-            removeStoredValue(SAVE_KEY);
           setSaveOutdated(false);
           restoreMessage =
             "This saved journey is no longer available. You can begin a new one.";
@@ -720,6 +755,8 @@ function App() {
       });
       if (previousId && previousId !== created.id)
         removeStoredValue(`${CHAT_KEY}:${previousId}`);
+      if (previousId && previousId !== created.id)
+        removeStoredValue(`${DRAFT_KEY}:${previousId}`);
       const savedSession = writeStoredValue(SAVE_KEY, created.id);
       const chapterSaves = {
         ...readSavedSessions().sessions,
@@ -734,6 +771,7 @@ function App() {
       setCompletedJourneys(completions);
       const savedCompletions = writeCompletedJourneys(completions);
       setSession(created);
+      setMessage("");
       setRoute(newRoute);
       const firstLine: ChatLine = {
         speaker: "character",
@@ -846,9 +884,16 @@ function App() {
     const text = message.trim();
     if (!text) return;
     if (text.length > MESSAGE_LIMIT) return;
+    const submittedDraft = session ? readSavedDraft(session.id).draft : null;
+    const submittedSessionId = session?.id;
     transcriptWasAtBottom.current = true;
     void makeTurn({ text }).then((sent) => {
       if (sent) {
+        if (submittedSessionId && submittedDraft) {
+          const currentDraft = readSavedDraft(submittedSessionId).draft;
+          if (currentDraft?.token === submittedDraft.token)
+            removeStoredValue(`${DRAFT_KEY}:${submittedSessionId}`);
+        }
         setMessage((current) => (current.trim() === text ? "" : current));
       }
     });
@@ -896,6 +941,7 @@ function App() {
     setCompletedJourneys(remainingCompletions);
     const completionsSaved = writeCompletedJourneys(remainingCompletions);
     const chatRemoved = removeStoredValue(`${CHAT_KEY}:${journey.sessionId}`);
+    const draftRemoved = removeStoredValue(`${DRAFT_KEY}:${journey.sessionId}`);
     const activeId = readStoredValue(SAVE_KEY);
     const activePointerRemoved =
       activeId.value !== journey.sessionId || removeStoredValue(SAVE_KEY);
@@ -903,6 +949,7 @@ function App() {
       !indexSaved ||
       !completionsSaved ||
       !chatRemoved ||
+      !draftRemoved ||
       !activePointerRemoved
     )
       setStorageWarning(storageUnavailableMessage);
@@ -1506,7 +1553,20 @@ function App() {
                         ref={setPhraseInput}
                         id="player-phrase"
                         value={message}
-                        onChange={(event) => setMessage(event.target.value)}
+                        onChange={(event) => {
+                          const text = event.target.value;
+                          setMessage(text);
+                          if (!session) return;
+                          const key = `${DRAFT_KEY}:${session.id}`;
+                          const saved = text
+                            ? writeSavedDraft(session.id, {
+                                text,
+                                token: crypto.randomUUID(),
+                              })
+                            : removeStoredValue(key);
+                          if (!saved)
+                            setStorageWarning(storageUnavailableMessage);
+                        }}
                         onKeyDown={(event) => {
                           if (
                             event.key === "Enter" &&
