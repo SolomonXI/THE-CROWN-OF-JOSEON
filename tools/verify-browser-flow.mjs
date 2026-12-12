@@ -2458,6 +2458,7 @@ try {
       "a-mission-not-sent",
       "the-kings-account",
       "the-list-remains",
+      "the-annalists-margin",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -4815,6 +4816,61 @@ try {
   await listContext.close();
   console.log(
     "PASS: The List Remains exposes its two primary sources and completes its 1520 historical route on a phone viewport.",
+  );
+
+  const annalistContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const annalistPage = await annalistContext.newPage();
+  const annalistErrors = [];
+  annalistPage.on("pageerror", (error) => annalistErrors.push(error.message));
+  await annalistPage.goto(appUrl, { waitUntil: "networkidle" });
+  await annalistPage
+    .getByRole("button", { name: "The Annalist's Margin" })
+    .click();
+  await annalistPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const annalistSources = annalistPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await annalistSources
+    .getByText(/Annals of King Jungjong, year 15, ninth lunar month, day 30/)
+    .waitFor();
+  assert.equal(
+    await annalistSources.locator(".source-list a").getAttribute("href"),
+    "https://sillok.history.go.kr/id/kka_11509030_001",
+    "The retrospective chapter must expose its exact primary source.",
+  );
+  await annalistSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await annalistPage.getByRole("button", { name: "Begin journey" }).click();
+  const annalistInput = annalistPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await annalistPage.getByText(/Hanseong, 30 September 1520/).waitFor();
+  await annalistInput.fill("Name Jungjong as the speaker on faction");
+  await annalistInput.press("Enter");
+  await annalistPage.getByText(/Its historian's note says/).waitFor();
+  await annalistInput.fill(
+    "Mark the retrospective note as the historian's judgement",
+  );
+  await annalistInput.press("Enter");
+  await annalistPage
+    .getByText(/The entry preserves a court discussion/)
+    .waitFor();
+  assert.deepEqual(
+    annalistErrors,
+    [],
+    "The historical retrospective flow must not produce browser errors.",
+  );
+  await annalistContext.close();
+  console.log(
+    "PASS: The Annalist's Margin exposes its exact source and completes the 1520 historical route on a phone viewport.",
   );
 
   const chronicleContext = await browser.newContext({
