@@ -1,6 +1,6 @@
 # The Crown of Joseon
 
-A responsive React and Express conversational game. Its twenty-five public chapters and two routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players type free-form messages, can inspect historical sources and story notes, and can review saved decisions in a local journal. Chapter-authored standing labels and explanations appear in the HUD and Help panel, so the game makes its choice tracking explicit. Documented context and invented dialogue are distinguished in the game, with pre-play content notes where a chapter discusses a royal death sentence, suicide, proposed military capture or political purge.
+A responsive React and Express conversational game. Its twenty-six public chapters and two routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players type free-form messages, can inspect historical sources and story notes, and can review saved decisions in a local journal. Chapter-authored standing labels and explanations appear in the HUD and Help panel, so the game makes its choice tracking explicit. Documented context and invented dialogue are distinguished in the game, with pre-play content notes where a chapter discusses a royal death sentence, suicide, proposed military capture or political purge.
 
 Players can also download a Markdown copy of their current journey from the pause menu. It includes the conversation, recorded choices, route, historical context and cited sources; it is generated in the browser and is not uploaded.
 
@@ -70,3 +70,5 @@ npm run test:browser
 The browser test needs the API and web preview running. It exercises source links and keyboard focus, the technical test fixture, and the public chapters across their historical and dramatic routes. It also verifies independent resume and removal of saved routes. A story-flow skip means the story file was unavailable; it is not a pass for that story.
 
 The completed-ending replay flow and its phone/short-landscape screenshots are recorded in [`development-evidence/records/2026-12-12-a-ending-replay.md`](development-evidence/records/2026-12-12-a-ending-replay.md).
+
+**When the Petition Reached the Ministry** continues Lee Un's March 1521 report with the Ministry of Revenue's itemised reply: debt remission awaits a register, a horse-hide grain request is refused, and specified dues are remitted. The chapter distinguishes these rulings without claiming later implementation or effects.

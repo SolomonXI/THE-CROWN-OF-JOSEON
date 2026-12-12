@@ -83,6 +83,33 @@ const scenarios = {
     ],
     ending: /Approval is where this record ends/,
   },
+  "jeju-petition-mixed-ruling-historical": {
+    route: "historical",
+    steps: [
+      [
+        "Name Lee Un's petition, then identify the ministry as respondent",
+        /it requests a register of households and grain received/,
+      ],
+      [
+        "Record that reconsideration awaits household and grain records",
+        /says not to carry out the request/,
+      ],
+      [
+        "Keep the ministry, not the king's assent, as the source of this reply",
+        /The answer is not only refusal/,
+      ],
+      [
+        "Name the unpaid goods and the two-year half reduction separately",
+        /one matter awaited records, one request was refused/,
+      ],
+      [
+        "Close with the mixed decisions and leave later effects unclaimed",
+        /The entry records the decisions, not their later administration or effects/,
+      ],
+    ],
+    ending:
+      /The entry records the decisions, not their later administration or effects/,
+  },
 };
 const baseUrl = new URL(options.url ?? "http://127.0.0.1:5173/");
 const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);

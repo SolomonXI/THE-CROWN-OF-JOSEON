@@ -2465,6 +2465,7 @@ try {
       "the-arrow-and-its-measure",
       "salt-for-the-relief-stores",
       "fields-before-famine",
+      "when-the-petition-reached-hujo",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -5286,6 +5287,88 @@ try {
   await fieldsContext.close();
   console.log(
     "PASS: Fields Before Famine exposes its exact March 1521 source and completes the historical route on a phone viewport.",
+  );
+
+  const petitionContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const petitionPage = await petitionContext.newPage();
+  const petitionErrors = [];
+  petitionPage.on("pageerror", (error) => petitionErrors.push(error.message));
+  await petitionPage.goto(appUrl, { waitUntil: "networkidle" });
+  await petitionPage
+    .getByRole("button", { name: "When the Petition Reached the Ministry" })
+    .click();
+  await petitionPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const petitionSources = petitionPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await petitionSources
+    .getByText(/third lunar month, day 10, item 4/)
+    .waitFor();
+  assert.deepEqual(
+    await petitionSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    ["https://sillok.history.go.kr/id/kka_11603010_004"],
+    "The March 1521 petition chapter must expose its exact primary source.",
+  );
+  await petitionSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await petitionPage.getByRole("button", { name: "Begin journey" }).click();
+  const petitionInput = petitionPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await petitionPage
+    .getByText(/tenth day of the third lunar month, 1521\. Lee Un's report/)
+    .waitFor();
+  await petitionInput.fill(
+    "Keep the governor's requests separate from the ministry's replies",
+  );
+  await petitionInput.press("Enter");
+  await petitionPage
+    .getByText(/it requests a register of households and grain received/)
+    .waitFor();
+  await petitionInput.fill(
+    "Say the debt remission was deferred pending a register",
+  );
+  await petitionInput.press("Enter");
+  await petitionPage.getByText(/says not to carry out the request/).waitFor();
+  await petitionInput.fill(
+    "Keep the ministry not the king's assent as the source of this reply",
+  );
+  await petitionInput.press("Enter");
+  await petitionPage.getByText(/The answer is not only refusal/).waitFor();
+  await petitionInput.fill(
+    "Keep green tangerines ox hair and personal tribute distinct",
+  );
+  await petitionInput.press("Enter");
+  await petitionPage
+    .getByText(/one matter awaited records, one request was refused/)
+    .waitFor();
+  await petitionInput.fill(
+    "Say the entry records decisions but not their later effects",
+  );
+  await petitionInput.press("Enter");
+  await petitionPage
+    .getByText(
+      /The entry records the decisions, not their later administration or effects/,
+    )
+    .waitFor();
+  assert.deepEqual(
+    petitionErrors,
+    [],
+    "The historical March 1521 petition flow must not produce browser errors.",
+  );
+  await petitionContext.close();
+  console.log(
+    "PASS: When the Petition Reached the Ministry exposes its exact March 1521 source and completes the historical route on a phone viewport.",
   );
 
   const chronicleContext = await browser.newContext({
