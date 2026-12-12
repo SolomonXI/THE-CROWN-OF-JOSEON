@@ -13,6 +13,7 @@ The chapter keeps Go's qualified defence, the censors' criticism and the royal r
 - `tools/verify-browser-flow.mjs` checks the ordered chapter catalogue, exact source URL and the full historical route at 390×844, including the pre-play content note and the attributed defence and criticism.
 - `npm test -- --reporter=dot` passed: 135 tests across 26 files. `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run build` passed.
 - `APP_URL=http://127.0.0.1:5194/ npm run test:browser` passed the full Playwright suite against the local API and Vite preview. It includes chapter 22's source-panel link and the complete historical route on a 390×844 phone viewport.
+- Both hosted browser checks on head `86f875e` later timed out waiting for chapter 21's historical ending after its final typed choice. The browser flow now waits for the second choice's narrated response before submitting the last choice in chapters 21, 22 and 23. The full local Playwright suite passed again with these synchronisation points on the chapter 23 head; that push's hosted results are still being checked.
 - Three reviewed 390×844 captures show the selected chapter and content note, its dated source note, and the first typed historical exchange. Their manifests identify application commit `85df9b95e8424bb5e0054b29431b2421fec4f213` and confirm the application files match that revision:
   - `gameplay/20261212T213926Z-solomonxi-uncertain-title-phone-390x844.png`
   - `gameplay/20261212T213926Z-solomonxi-uncertain-source-phone-390x844.png`
