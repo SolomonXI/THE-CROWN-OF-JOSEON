@@ -1,0 +1,29 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T16:36:39.532Z",
+  "author": "SolomonXI",
+  "scene": "chapter-completion-progress",
+  "why": "Shows the chapter shelf marking the finished historical route and offering review of its ending",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "first-encounter",
+  "scenario": "chapter-completion",
+  "scenarioMessages": [
+    "I will write the truth",
+    "The time and who came",
+    "Hand him the draft",
+    "Record what was said and done"
+  ],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5182/",
+  "viewport": {
+    "width": 360,
+    "height": 640,
+    "mobileEmulation": true
+  },
+  "codeRevision": "8e519f6936f65d709f52efe5a99bce9eb44eab0f",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T163637Z-solomonxi-chapter-completion-progress-360x640.png"
+}
