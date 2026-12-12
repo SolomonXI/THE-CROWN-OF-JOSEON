@@ -2376,6 +2376,9 @@ try {
       const selectionAction = storyPage.getByRole("button", {
         name: "Return to chapter selection",
       });
+      const nextChapterAction = storyPage.getByRole("button", {
+        name: "Next chapter: A Line in the Annals",
+      });
       const [
         sceneBox,
         speakerBox,
@@ -2383,6 +2386,7 @@ try {
         replyBox,
         replayBox,
         selectionBox,
+        nextChapterBox,
         scrollTop,
       ] = await Promise.all([
         scene.boundingBox(),
@@ -2391,6 +2395,7 @@ try {
         latestReply.boundingBox(),
         replayAction.boundingBox(),
         selectionAction.boundingBox(),
+        nextChapterAction.boundingBox(),
         scene.evaluate((element) => element.scrollTop),
       ]);
       assert.ok(
@@ -2400,6 +2405,7 @@ try {
           replyBox &&
           replayBox &&
           selectionBox &&
+          nextChapterBox &&
           speakerBox.y >= sceneBox.y &&
           speakerBox.y + speakerBox.height <= sceneBox.y + sceneBox.height &&
           replyBox.y >= transcriptBox.y - 1 &&
@@ -2412,10 +2418,48 @@ try {
           selectionBox.y + selectionBox.height <=
             sceneBox.y + sceneBox.height &&
           selectionBox.y + selectionBox.height <= viewport.height &&
+          nextChapterBox.y >= sceneBox.y &&
+          nextChapterBox.y + nextChapterBox.height <=
+            sceneBox.y + sceneBox.height &&
+          nextChapterBox.y + nextChapterBox.height <= viewport.height &&
           scrollTop === 0,
-        `The ending speaker, final narration, and both replay/navigation actions must remain visible without scrolling the whole dialogue panel at ${viewport.name}: ${JSON.stringify({ sceneBox, speakerBox, transcriptBox, replyBox, replayBox, selectionBox, scrollTop })}`,
+        `The ending speaker, final narration, and replay/chapter navigation actions must remain visible without scrolling the whole dialogue panel at ${viewport.name}: ${JSON.stringify({ sceneBox, speakerBox, transcriptBox, replyBox, replayBox, selectionBox, nextChapterBox, scrollTop })}`,
       );
     }
+    await storyPage
+      .getByRole("button", { name: "Next chapter: A Line in the Annals" })
+      .click();
+    assert.equal(
+      await storyPage
+        .getByRole("button", { name: "A Line in the Annals" })
+        .getAttribute("aria-pressed"),
+      "true",
+      "Continuing from an ending must preselect the next chapter in sequence.",
+    );
+    assert.equal(
+      await storyPage.locator('.route-choice[aria-pressed="true"]').count(),
+      1,
+      "Continuing to the next chapter must preserve the finished route selection.",
+    );
+    assert.equal(
+      await storyPage
+        .getByRole("button", { name: "Resume this chapter" })
+        .count(),
+      0,
+      "Selecting the next chapter must not mistake the finished chapter's save for a save in the next chapter.",
+    );
+    await storyPage
+      .getByRole("button", { name: "The recorder and the king" })
+      .click();
+    await storyPage
+      .getByRole("button", { name: "Resume this chapter" })
+      .waitFor();
+    await storyPage
+      .getByRole("button", { name: "Resume this chapter" })
+      .click();
+    await storyPage
+      .getByRole("button", { name: "Replay this route" })
+      .waitFor();
     await storyPage.getByRole("button", { name: "Replay this route" }).click();
     const replayDialog = storyPage.getByRole("dialog", {
       name: "Your last decision in this chapter is still saved.",
@@ -2782,6 +2826,13 @@ try {
     await lastEntryInput.fill("Mark this as the court's account");
     await lastEntryInput.press("Enter");
     await lastEntryPage.getByText(/no such note is documented/i).waitFor();
+    assert.equal(
+      await lastEntryPage
+        .getByRole("button", { name: /Next chapter:/ })
+        .count(),
+      0,
+      "The final chapter must not offer a next-chapter action beyond the story arc.",
+    );
     assert.deepEqual(
       lastEntryErrors,
       [],

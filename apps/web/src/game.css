@@ -821,6 +821,14 @@ textarea:focus-visible {
   width: min(500px, 100%);
   text-align: center;
 }
+.ending-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.8rem;
+}
+.ending-navigation .pause-link {
+  flex: 1 1 11rem;
+}
 .game-version {
   position: absolute;
   z-index: 3;
@@ -1589,7 +1597,7 @@ textarea:focus-visible {
     gap: 0.45rem;
   }
   .game-shell.is-playing .dialogue-scene.is-ending .chat-transcript {
-    max-height: min(32vh, 120px);
+    max-height: min(29vh, 108px);
     min-height: 58px;
     padding-bottom: 2.5rem;
   }

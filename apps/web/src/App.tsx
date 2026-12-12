@@ -365,6 +365,8 @@ function App() {
   const currentChapterIndex = currentEpisode
     ? episodes.findIndex((episode) => episode.id === currentEpisode.id)
     : -1;
+  const nextChapter =
+    currentChapterIndex >= 0 ? episodes[currentChapterIndex + 1] : undefined;
 
   useLayoutEffect(() => {
     const currentScene = session?.scene ?? null;
@@ -736,6 +738,15 @@ function App() {
     }
     setSession(null);
     setSaveOutdated(false);
+  };
+
+  const chooseNextChapter = () => {
+    if (!session?.scene.ending || !nextChapter) return;
+    const nextChapterId = nextChapter.id;
+    const finishedRoute = session.scene.route;
+    backToTitle();
+    setEpisodeId(nextChapterId);
+    setRoute(finishedRoute);
   };
 
   /** Offers a safe replay without silently replacing the finished chapter save. */
@@ -1176,13 +1187,24 @@ function App() {
                   >
                     Replay this route
                   </button>
-                  <button
-                    className="pause-link"
-                    type="button"
-                    onClick={backToTitle}
-                  >
-                    Return to chapter selection
-                  </button>
+                  <div className="ending-navigation">
+                    {nextChapter && (
+                      <button
+                        className="pause-link"
+                        type="button"
+                        onClick={chooseNextChapter}
+                      >
+                        Next chapter: {nextChapter.title}
+                      </button>
+                    )}
+                    <button
+                      className="pause-link"
+                      type="button"
+                      onClick={backToTitle}
+                    >
+                      Return to chapter selection
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <>
