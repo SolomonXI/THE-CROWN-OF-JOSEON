@@ -2470,6 +2470,7 @@ try {
       "the-report-before-the-rite",
       "before-the-envoys-feast",
       "the-memorial-kept-in-view",
+      "the-register-of-the-rain",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -2537,6 +2538,73 @@ try {
   await memorialContext.close();
   console.log(
     "PASS: June 1521 memorial chapter source links, mobile historical route and bounded ending.",
+  );
+  const rainContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const rainPage = await rainContext.newPage();
+  const rainErrors = [];
+  rainPage.on("pageerror", (error) => rainErrors.push(error.message));
+  await rainPage.goto(appUrl, { waitUntil: "networkidle" });
+  await rainPage
+    .getByRole("button", { name: "The Register of the Rain" })
+    .click();
+  await rainPage.getByRole("button", { name: "History and sources" }).click();
+  const rainSources = rainPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await rainSources.waitFor();
+  assert.deepEqual(
+    await rainSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    [
+      "https://sillok.history.go.kr/id/kka_11607001_004",
+      "https://sillok.history.go.kr/id/kka_11607004_001",
+      "https://sillok.history.go.kr/id/kka_11607009_003",
+      "https://sillok.history.go.kr/id/kka_11607016_001",
+      "https://sillok.history.go.kr/id/kka_11607016_003",
+    ],
+    "The July flood chapter must link every dated report and the court discussion.",
+  );
+  await rainSources.getByRole("button", { name: "Return to the game" }).click();
+  await rainPage.getByRole("button", { name: "Begin journey" }).click();
+  const rainInput = rainPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  for (const [message, expectedText] of [
+    [
+      "Keep Yangju and Pocheon beside their separate counts",
+      /On 4 July, a separate entry reports nine deaths/,
+    ],
+    [
+      "Record the three households separately from the nine deaths",
+      /A 9 July entry describes a severe thunderstorm/,
+    ],
+    [
+      "Keep the report's words many and some without inventing a figure",
+      /On 16 July, Jungjong says deaths from the continuing rain/,
+    ],
+    [
+      "Record an order to discuss remission, not a completed grant",
+      /The entries cited here do not supply one total of victims or the result of that discussion/,
+    ],
+  ]) {
+    await rainInput.fill(message);
+    await rainInput.press("Enter");
+    await rainPage.getByText(expectedText).waitFor();
+  }
+  assert.deepEqual(
+    rainErrors,
+    [],
+    "The July flood chapter must not produce browser runtime errors.",
+  );
+  await rainContext.close();
+  console.log(
+    "PASS: July 1521 flood reports link to five primary sources, retain separate counts and end at the remission discussion.",
   );
   if (availableEpisodes.some((episode) => episode.id === "first-encounter")) {
     const thresholdBackground = "/assets/yeonsangun-threshold.webp";
