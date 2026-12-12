@@ -43,7 +43,7 @@ function reachableStates(route: Route): StoryState[] {
 describe("The Last Entry", () => {
   it("validates the 1506 source and separates the court record from fiction", () => {
     expect(() => validateEpisodeGraph(episode)).not.toThrow();
-    expect(episode.sequence).toBe(5);
+    expect(episode.sequence).toBe(6);
     expect(episode.historicalContext?.sources[0]?.url).toBe(
       "https://sillok.history.go.kr/id/kja_11209002_001",
     );

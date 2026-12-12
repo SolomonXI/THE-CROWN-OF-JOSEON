@@ -526,6 +526,12 @@ textarea:focus-visible {
     min-height: 44px;
     padding-block: 0.4rem;
   }
+  .game-shell.is-title .chapter-picker {
+    max-height: 220px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
   .game-shell.is-title .route-choice {
     min-height: 60px;
   }
@@ -1505,6 +1511,10 @@ textarea:focus-visible {
   }
   .game-shell.is-title .chapter-picker {
     margin-bottom: 0.4rem;
+    max-height: 210px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
   }
   .game-shell.is-title .chapter-content-note {
     margin-block: 0.25rem 0.1rem;

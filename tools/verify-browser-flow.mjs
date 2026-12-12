@@ -186,6 +186,15 @@ try {
       },
     },
     {
+      id: "ten-matters-before-the-throne",
+      title: "Ten Matters Before the Throne",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary:
+          "On the nineteenth day of the second lunar month of 1503, officials submitted a memorial setting out ten matters for the court.",
+      },
+    },
+    {
       id: "the-last-entry",
       title: "The Last Entry",
       routes: ["historical", "drama"],
@@ -211,7 +220,7 @@ try {
   const chapterChoices = chapterPage.locator(".chapter-choice");
   assert.equal(
     await chapterChoices.count(),
-    5,
+    6,
     "Every available episode must appear as an explicit chapter choice.",
   );
   assert.equal(
@@ -252,6 +261,11 @@ try {
   );
   assert.match(
     await chapterChoices.nth(4).innerText(),
+    /Ten Matters Before the Throne/,
+    "The title screen must include the sourced 1503 memorial between the 1502 and 1506 chapters.",
+  );
+  assert.match(
+    await chapterChoices.nth(5).innerText(),
     /The Last Entry/,
     "The title screen must include the sourced final chapter.",
   );
@@ -410,7 +424,7 @@ try {
   await authoredDesktopPage.goto(appUrl, { waitUntil: "networkidle" });
   assert.equal(
     await authoredDesktopPage.locator(".chapter-choice").count(),
-    5,
+    6,
     "The desktop title screen must show the authored public chapters.",
   );
   await authoredDesktopPage
@@ -1984,6 +1998,7 @@ try {
       "a-line-in-the-annals",
       "a-question-in-the-hall",
       "five-hundred-for-the-hall",
+      "ten-matters-before-the-throne",
       "the-last-entry",
     ],
     "Player-facing chapters must follow their authored story sequence.",
@@ -2583,6 +2598,74 @@ try {
     await labourContext.close();
     console.log(
       "PASS: sourced 1502 palace-labour chapter, primary-source link, historical ending, and condition-gated dramatic ending.",
+    );
+
+    const tenMattersContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const tenMattersPage = await tenMattersContext.newPage();
+    const tenMattersErrors = [];
+    tenMattersPage.on("pageerror", (error) =>
+      tenMattersErrors.push(error.message),
+    );
+    await tenMattersPage.goto(appUrl, { waitUntil: "networkidle" });
+    await tenMattersPage
+      .getByRole("button", { name: "Ten Matters Before the Throne" })
+      .click();
+    await tenMattersPage
+      .locator(".chapter-summary")
+      .getByText(/nineteenth day of the second lunar month of 1503/i)
+      .waitFor();
+    await tenMattersPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const tenMattersSources = tenMattersPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await tenMattersSources.waitFor();
+    assert.equal(
+      await tenMattersSources.locator(".source-list a").getAttribute("href"),
+      "https://sillok.history.go.kr/id/kja_10902019_006",
+      "The 1503 chapter must expose the cited memorial entry.",
+    );
+    await tenMattersSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await tenMattersPage.getByRole("button", { name: "Begin journey" }).click();
+    const tenMattersInput = tenMattersPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await tenMattersInput.fill("Lead with remonstrance");
+    await tenMattersInput.press("Enter");
+    await tenMattersPage.getByText(/The memorial argues its case/).waitFor();
+    await tenMattersInput.fill("Label them as the memorialists' arguments");
+    await tenMattersInput.press("Enter");
+    await tenMattersPage
+      .getByText(/does not provide a royal answer/i)
+      .waitFor();
+    await tenMattersPage
+      .getByRole("button", { name: "Return to chapter selection" })
+      .click();
+    await tenMattersPage
+      .getByRole("button", { name: /Dramatic retelling/ })
+      .click();
+    await tenMattersPage.getByRole("button", { name: "Begin journey" }).click();
+    await tenMattersInput.fill("Lead with remonstrance");
+    await tenMattersInput.press("Enter");
+    await tenMattersInput.fill("Question what happened after submission");
+    await tenMattersInput.press("Enter");
+    await tenMattersPage.getByText(/no such note is documented/i).waitFor();
+    assert.deepEqual(
+      tenMattersErrors,
+      [],
+      "The sourced memorial chapter must not produce browser runtime errors.",
+    );
+    await tenMattersContext.close();
+    console.log(
+      "PASS: sourced 1503 ten-matters memorial, primary source, attributed petition claims, unanswered historical route, and dramatic-only margin.",
     );
 
     const lastEntryContext = await browser.newContext({
