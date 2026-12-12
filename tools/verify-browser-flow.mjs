@@ -467,11 +467,20 @@ try {
     },
     {
       id: "at-the-historians-table",
-      title: "At the Historians' Table",
+      title: "An Order to Attend",
       routes: ["historical", "drama"],
       historicalContext: {
         summary:
           "In 1508, the Annals record an order for historians to attend banquets given to Royal Lectures officials.",
+      },
+    },
+    {
+      id: "the-weight-of-the-brush",
+      title: "The Weight of the Brush",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary:
+          "In 1514, the Annals record an order to select historians of talent and character.",
       },
     },
   ];
@@ -491,7 +500,7 @@ try {
   const chapterChoices = chapterPage.locator(".chapter-choice");
   assert.equal(
     await chapterChoices.count(),
-    9,
+    10,
     "Every available episode must appear as an explicit chapter choice.",
   );
   const campaignProgress = chapterPage.getByRole("progressbar", {
@@ -499,7 +508,7 @@ try {
   });
   assert.equal(
     await campaignProgress.getAttribute("max"),
-    "18",
+    "20",
     "Campaign progress must cover both authored routes in every public chapter.",
   );
   assert.equal(
@@ -2441,6 +2450,7 @@ try {
       "a-measure-of-mourning",
       "the-straight-brush",
       "at-the-historians-table",
+      "the-weight-of-the-brush",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -3065,7 +3075,7 @@ try {
     );
     await historiansPage.goto(appUrl, { waitUntil: "networkidle" });
     await historiansPage
-      .getByRole("button", { name: "At the Historians' Table" })
+      .getByRole("button", { name: "An Order to Attend" })
       .click();
     await historiansPage.getByRole("button", { name: "Begin journey" }).click();
     await historiansPage
@@ -3097,6 +3107,46 @@ try {
     await historiansContext.close();
     console.log(
       "PASS: 1508 historian-attendance chapter selection, mobile typed flow, and sourced ending.",
+    );
+
+    const weightContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const weightPage = await weightContext.newPage();
+    const weightErrors = [];
+    weightPage.on("pageerror", (error) => weightErrors.push(error.message));
+    await weightPage.goto(appUrl, { waitUntil: "networkidle" });
+    await weightPage
+      .getByRole("button", { name: "The Weight of the Brush" })
+      .click();
+    await weightPage.getByRole("button", { name: "Begin journey" }).click();
+    await weightPage.getByText(/another entry turns to their work/i).waitFor();
+    const weightInput = weightPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await weightInput.fill(
+      "Record talent and character as the stated standard",
+    );
+    await weightInput.press("Enter");
+    await weightPage
+      .getByText(/A standard tells us what the order values/i)
+      .waitFor();
+    await weightInput.fill("I will leave the selection open");
+    await weightInput.press("Enter");
+    await weightPage
+      .getByText(/Your imagined index preserves the order's standard/i)
+      .waitFor();
+    assert.deepEqual(
+      weightErrors,
+      [],
+      "The 1514 standards chapter must not produce browser runtime errors.",
+    );
+    await weightContext.close();
+    console.log(
+      "PASS: 1514 historian-selection chapter, mobile typed flow and sourced ending.",
     );
     console.log(
       "PASS: sourced 1498 archival chapter, selected chapter preview, direct primary-source link, historical route guard and dramatic-only ending.",

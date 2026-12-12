@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "id": "the-weight-of-the-brush",
+  "sequence": 11,
+  "title": "The Weight of the Brush",
+  "startNodeId": "standards-for-the-record",
+  "speakers": {
+    "narrator": "Narrator",
+    "senior_recorder": "Senior historiographer"
+  },
+  "portraits": {
+    "senior_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On the sixteenth day of the eleventh lunar month of 1514, Jungjong ordered the Ministry of Personnel to select historians of talent and character, noting that recording history was their dedicated and weighty duty.",
+    "dramatization": "You are again a fictional copyist, now indexing a later order. The Annals do not identify you, describe an appointment made in response, or explain how a candidate's character was judged. Your choices change only your imagined index, not the order or any appointment.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 9, eleventh lunar month, day 16, item 5 (1514)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_10911016_005",
+        "supports": "The entry records orders on several subjects. In one, Jungjong says historians devote themselves to writing records and their duty is not light, and orders the Ministry of Personnel to select people of talent and character. It does not name anyone selected in response or define how character should be judged."
+      }
+    ]
+  },
+  "stats": {
+    "precision": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Precision",
+      "description": "How clearly your imagined index separates a selection standard from a named appointment."
+    },
+    "scope": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Scope",
+      "description": "How carefully your imagined index keeps neighbouring instructions in view without blending them together."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes a 1514 order to select historians for their talent and character because record-writing is a weighty duty.",
+    "what is real": "The cited entry records the instruction and its stated reason. It does not name an appointee or explain how character was evaluated. The copyist, desk, dialogue and marginal question are invented; no choice changes the historical record."
+  },
+  "nodes": [
+    {
+      "id": "standards-for-the-record",
+      "speaker": "narrator",
+      "text": "Hanseong, 1514. Years after the order about historians attending Royal Lectures banquets, another entry turns to their work. Jungjong tells the Ministry of Personnel to select historians for talent and character, saying the duty of writing records is not light. The entry gives no names of people selected in response. What should your index make easiest to find?",
+      "choices": [
+        {
+          "id": "record_the_standard",
+          "text": "Record the stated standard and the weight of record-writing",
+          "aliases": [
+            "record talent and character as the stated standard",
+            "note that writing records is a weighty duty",
+            "index the selection instruction without inventing names",
+            "i will record the standard",
+            "keep the order and its reason together"
+          ],
+          "memory": "Your imagined index records the stated standard and reason without supplying an appointment. Precision rose by 1.",
+          "targetNodeId": "a-standard-is-not-a-name",
+          "effects": [{ "stat": "precision", "add": 1 }]
+        },
+        {
+          "id": "cross_reference_neighbouring_orders",
+          "text": "Cross-reference the neighbouring instruction about educating talent",
+          "aliases": [
+            "link this to the order about educating talent",
+            "cross reference the instruction about teachers",
+            "index the nearby education order without merging them",
+            "i will add a cross reference",
+            "keep neighbouring orders connected but distinct"
+          ],
+          "memory": "Your imagined index links the neighbouring education instruction while keeping the historian-selection order distinct. Scope rose by 1.",
+          "targetNodeId": "a-standard-is-not-a-name",
+          "effects": [{ "stat": "scope", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a-standard-is-not-a-name",
+      "speaker": "senior_recorder",
+      "text": "A standard tells us what the order values, not who was chosen. How will your imagined index handle what remains unknown?",
+      "choices": [
+        {
+          "id": "leave_the_selection_open",
+          "text": "Mark that the entry names a standard, not a selected historian",
+          "aliases": [
+            "leave the selected historians unnamed",
+            "record that no appointment is named here",
+            "mark the difference between a standard and a selection",
+            "i will leave the selection open",
+            "do not invent who was chosen"
+          ],
+          "memory": "Your imagined index leaves the appointment open because the cited instruction names no person selected in response.",
+          "targetNodeId": "ending_open_selection",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "question_the_standard",
+          "text": "Add a fictional margin asking who can judge a person's character",
+          "aliases": [
+            "ask who can judge character",
+            "add an imagined question about the standard",
+            "write a fictional margin questioning character assessment",
+            "i will question how character is judged",
+            "wonder how the ministry measures character"
+          ],
+          "memory": "Dramatic route only: your fictional margin asks how character might be judged. The entry does not pose or answer that question.",
+          "targetNodeId": "ending_question",
+          "condition": { "stat": "scope", "op": "gte", "value": 3 },
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_open_selection",
+      "speaker": "narrator",
+      "ending": "standard_preserved",
+      "routes": ["historical", "drama"],
+      "text": "Your imagined index preserves the order's standard, talent and character, and leaves the selection open. The cited entry treats writing records as a weighty duty but names no one chosen in response."
+    },
+    {
+      "id": "ending_question",
+      "speaker": "narrator",
+      "ending": "character_question_marked",
+      "routes": ["drama"],
+      "text": "Dramatic ending: your imagined margin asks who can judge a person's character. No such question appears in the cited entry, which records an instruction but names no appointee."
+    }
+  ]
+}
