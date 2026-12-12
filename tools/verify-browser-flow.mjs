@@ -2461,6 +2461,7 @@ try {
       "the-annalists-margin",
       "the-charge-in-the-record",
       "the-school-is-remembered",
+      "a-case-marked-uncertain",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -5002,6 +5003,71 @@ try {
   await schoolContext.close();
   console.log(
     "PASS: The School Is Remembered exposes its exact primary source and completes the November 1520 historical route on a phone viewport.",
+  );
+
+  const uncertainContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const uncertainPage = await uncertainContext.newPage();
+  const uncertainErrors = [];
+  uncertainPage.on("pageerror", (error) => uncertainErrors.push(error.message));
+  await uncertainPage.goto(appUrl, { waitUntil: "networkidle" });
+  await uncertainPage
+    .getByRole("button", { name: "A Case Marked Uncertain" })
+    .click();
+  await uncertainPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const uncertainSources = uncertainPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await uncertainSources
+    .getByText(/twelfth lunar month, day 15, item 2/)
+    .waitFor();
+  assert.deepEqual(
+    await uncertainSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    ["https://sillok.history.go.kr/id/kka_11512015_002"],
+    "The December chapter must expose the exact primary source.",
+  );
+  await uncertainSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await uncertainPage.getByRole("button", { name: "Begin journey" }).click();
+  const uncertainInput = uncertainPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await uncertainPage.getByText(/Hanseong, 15 December 1520/).waitFor();
+  await uncertainInput.fill(
+    "Name Go Hyeongsan as the official proposing military training",
+  );
+  await uncertainInput.press("Enter");
+  await uncertainPage
+    .getByText(/the censors continue to criticise him/)
+    .waitFor();
+  await uncertainInput.fill(
+    "Keep Go's qualified defence beside the censors' objection",
+  );
+  await uncertainInput.press("Enter");
+  await uncertainInput.fill(
+    "Record the rejected petition and leave the disputed conduct open",
+  );
+  await uncertainInput.press("Enter");
+  await uncertainPage
+    .getByText(/does not settle every claim or document the later training/)
+    .waitFor();
+  assert.deepEqual(
+    uncertainErrors,
+    [],
+    "The historical December chapter flow must not produce browser errors.",
+  );
+  await uncertainContext.close();
+  console.log(
+    "PASS: A Case Marked Uncertain exposes its primary source and completes the December 1520 historical route on a phone viewport.",
   );
 
   const chronicleContext = await browser.newContext({
