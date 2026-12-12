@@ -942,34 +942,69 @@ function App() {
                   <p className="chapter-picker-label">Choose a chapter</p>
                   {episodes.map((episode, index) => {
                     const selected = episode.id === episodeId;
-                    const chapterHasSave = Object.keys(savedSessions).some(
-                      (slot) => slot.startsWith(`${episode.title}::`),
-                    );
+                    const savedRoutes = episode.routes.flatMap((savedRoute) => {
+                      const sessionId =
+                        savedSessions[saveSlotKey(episode.title, savedRoute)];
+                      return sessionId
+                        ? [{ route: savedRoute, sessionId }]
+                        : [];
+                    });
                     return (
-                      <button
-                        className={`chapter-choice ${selected ? "selected" : ""}`}
-                        key={episode.id}
-                        data-episode-id={episode.id}
-                        type="button"
-                        onClick={() => {
-                          setEpisodeId(episode.id);
-                          setSaveOutdated(false);
-                        }}
-                        aria-pressed={selected}
-                      >
-                        <span className="chapter-index" aria-hidden="true">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <strong>{episode.title}</strong>
-                        {chapterHasSave && (
-                          <span className="chapter-saved">Journey saved</span>
-                        )}
-                        {selected && (
-                          <span className="chapter-selected" aria-hidden="true">
-                            Selected
+                      <div className="chapter-option" key={episode.id}>
+                        <button
+                          className={`chapter-choice ${selected ? "selected" : ""}`}
+                          data-episode-id={episode.id}
+                          type="button"
+                          onClick={() => {
+                            setEpisodeId(episode.id);
+                            setSaveOutdated(false);
+                          }}
+                          aria-pressed={selected}
+                        >
+                          <span className="chapter-index" aria-hidden="true">
+                            {String(index + 1).padStart(2, "0")}
                           </span>
+                          <strong>{episode.title}</strong>
+                          {savedRoutes.length > 0 && (
+                            <span className="chapter-saved">
+                              {savedRoutes.length === 1
+                                ? "Journey saved"
+                                : `${savedRoutes.length} journeys saved`}
+                            </span>
+                          )}
+                          {selected && (
+                            <span
+                              className="chapter-selected"
+                              aria-hidden="true"
+                            >
+                              Selected
+                            </span>
+                          )}
+                        </button>
+                        {savedRoutes.length > 0 && (
+                          <div className="chapter-resume-options">
+                            {savedRoutes.map(
+                              ({ route: savedRoute, sessionId }) => (
+                                <button
+                                  className="chapter-resume"
+                                  key={savedRoute}
+                                  type="button"
+                                  disabled={busy}
+                                  aria-label={`Resume ${routeNames[savedRoute]} journey for ${episode.title}`}
+                                  onClick={() =>
+                                    void restore({
+                                      focusComposer: true,
+                                      sessionId,
+                                    })
+                                  }
+                                >
+                                  Resume · {routeNames[savedRoute]}
+                                </button>
+                              ),
+                            )}
+                          </div>
                         )}
-                      </button>
+                      </div>
                     );
                   })}
                   {currentEpisode?.historicalContext && (

@@ -197,7 +197,10 @@ try {
       .locator(".begin-button:not(:disabled)")
       .waitFor({ state: "visible", timeout: 15_000 });
     if (flow === "saved" && route === "drama") {
-      await page.getByRole("button", { name: /Dramatic retelling/ }).click();
+      await page
+        .locator(".route-choice")
+        .filter({ hasText: "Dramatic retelling" })
+        .click();
     }
   } else if (flow === "sources") {
     captureStage = "opening the historical sources panel";

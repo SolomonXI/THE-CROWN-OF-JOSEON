@@ -328,6 +328,10 @@ textarea:focus-visible {
   margin-bottom: 0.9rem;
   border-top: 1px solid rgb(246 215 170 / 42%);
 }
+.chapter-option {
+  display: grid;
+  border-bottom: 1px solid rgb(246 215 170 / 26%);
+}
 .chapter-picker-label {
   margin: 0;
   padding: 0.5rem 0.3rem 0.4rem;
@@ -346,7 +350,7 @@ textarea:focus-visible {
   min-height: 54px;
   padding: 0.55rem 0.75rem 0.55rem 0.3rem;
   border: 0;
-  border-bottom: 1px solid rgb(246 215 170 / 26%);
+  border: 0;
   background: transparent;
   color: #f5eee1;
   text-align: left;
@@ -385,6 +389,31 @@ textarea:focus-visible {
   color: #c9d7b8;
   font-size: 0.68rem;
   letter-spacing: 0.04em;
+}
+.chapter-resume-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.55rem;
+  padding: 0 0.45rem 0.45rem 2.45rem;
+}
+.chapter-resume {
+  padding: 0.2rem 0;
+  border: 0;
+  background: transparent;
+  color: #d8c49f;
+  font: inherit;
+  font-size: 0.68rem;
+  text-align: left;
+  cursor: pointer;
+}
+.chapter-resume:hover:not(:disabled) {
+  color: #fff0cc;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.chapter-resume:disabled {
+  cursor: wait;
+  opacity: 0.62;
 }
 .chapter-summary {
   display: -webkit-box;

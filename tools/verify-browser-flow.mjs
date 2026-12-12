@@ -2449,7 +2449,7 @@ try {
       "Selecting the next chapter must not mistake the finished chapter's save for a save in the next chapter.",
     );
     await storyPage
-      .getByRole("button", { name: "The recorder and the king" })
+      .locator('.chapter-choice[data-episode-id="first-encounter"]')
       .click();
     await storyPage
       .getByRole("button", { name: "Resume this chapter" })
@@ -3263,6 +3263,7 @@ try {
   });
   const chapterSavesPage = await chapterSavesContext.newPage();
   await chapterSavesPage.goto(appUrl, { waitUntil: "networkidle" });
+  await chapterSavesPage.setViewportSize({ width: 320, height: 568 });
   await chapterSavesPage.getByRole("button", { name: "Begin journey" }).click();
   await chapterSavesPage.locator(".dialogue-scene").waitFor();
   const firstChapterId = await chapterSavesPage.evaluate(() =>
@@ -3285,6 +3286,9 @@ try {
   );
   await chapterSavesPage
     .getByRole("button", { name: "A Line in the Annals" })
+    .click();
+  await chapterSavesPage
+    .getByRole("button", { name: /Dramatic retelling/ })
     .click();
   await chapterSavesPage.getByRole("button", { name: "Begin journey" }).click();
   await chapterSavesPage.locator(".dialogue-scene").waitFor();
@@ -3310,10 +3314,37 @@ try {
     .getByRole("button", { name: "Return to chapter selection" })
     .click();
   await chapterSavesPage
-    .getByRole("button", { name: "The recorder and the king" })
+    .getByRole("button", {
+      name: "Resume Dramatic retelling journey for A Line in the Annals",
+    })
+    .click();
+  await chapterSavesPage.locator(".dialogue-scene").waitFor();
+  assert.equal(
+    await chapterSavesPage.evaluate(() =>
+      localStorage.getItem("joseon-game-session"),
+    ),
+    secondChapterId,
+    "A saved route button must restore its own chapter session.",
+  );
+  assert.equal(
+    await chapterSavesPage.evaluate(async (id) => {
+      const response = await fetch(`/api/sessions/${id}`);
+      return (await response.json()).scene.route;
+    }, secondChapterId),
+    "drama",
+    "A saved route button must restore its own route without requiring the player to select it first.",
+  );
+  await chapterSavesPage.getByRole("button", { name: "Pause game" }).click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Leave this journey" })
     .click();
   await chapterSavesPage
-    .getByRole("button", { name: "Resume this chapter" })
+    .getByRole("button", { name: "Return to chapter selection" })
+    .click();
+  await chapterSavesPage
+    .getByRole("button", {
+      name: "Resume History-inspired fiction journey for The recorder and the king",
+    })
     .click();
   await chapterSavesPage.locator(".dialogue-scene").waitFor();
   assert.equal(
@@ -3321,7 +3352,7 @@ try {
       localStorage.getItem("joseon-game-session"),
     ),
     firstChapterId,
-    "Resuming an earlier chapter must restore its own saved session.",
+    "A chapter save must remain independently resumable after directly restoring another chapter and route.",
   );
   await chapterSavesPage.getByRole("button", { name: "Pause game" }).click();
   await chapterSavesPage
