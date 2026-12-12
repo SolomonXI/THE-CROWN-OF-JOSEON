@@ -18,7 +18,7 @@ The same project commands work in PowerShell on Windows after Node is installed.
 
 The preview is `http://127.0.0.1:5173/` on that computer. A localhost address belongs to the computer running the server. Developer A and Developer B can run it at the same time on their own computers; their localhost links do not collide or expose one machine to the other. The API process does not watch its source files, so stop and restart `npm run dev` after changing API or shared-engine code before trusting browser results.
 
-With `npm run dev` still running, execute `npm run test:browser` in another terminal for the responsive browser checks. It verifies the prototype route disclosure, typed-only input, character cap, episode-authored chapter title, dynamic HUD stats, mobile send target and horizontal fit, dialog focus, preservation of a newer draft while a reply is pending, and changed-story save retention. It also checks the scene's reduced-motion behaviour, character idle movement, and pause interruption on desktop. The test checks the Express health endpoint and should be run separately on each developer's machine.
+With `npm run dev` still running, execute `npm run test:browser` in another terminal for the responsive browser checks. It verifies the chapter picker with multiple episodes, including selected-state and selected-episode submission, as well as the prototype route disclosure, typed-only input, character cap, episode-authored chapter title, dynamic HUD stats, mobile send target and horizontal fit, dialog focus, preservation of a newer draft while a reply is pending, and changed-story save retention. It also checks the scene's reduced-motion behaviour, character idle movement, and pause interruption on desktop. The test checks the Express health endpoint and should be run separately on each developer's machine.
 
 In a second terminal, capture a labelled title screen:
 
@@ -48,6 +48,8 @@ After capture, review the image and manifest, then commit and push both together
 - Do not put credentials, tokens or private personal information into evidence.
 
 ## Existing captures
+
+- `gameplay/20261212T103953Z-solomonxi-chapter-picker-phone-final-320x568.png` shows the chapter list, both route choices and the full Begin action together on a compact phone at code revision `c4ce1e9`. `gameplay/20261212T103955Z-solomonxi-chapter-picker-desktop-final-1440x900.png` shows the same title composition at desktop size. Their JSON manifests identify the exact preview revision and capture state. `records/2026-12-12-solo-chapter-picker.md` records the selection, short-phone layout fix and validation.
 
 - `gameplay/20261204-free-text-conversation.jpg` records a typed message, authored response and character counter from an earlier local run.
 - `gameplay/20261204-decision-memory-recap.jpg` records the decision recap from an earlier local run.

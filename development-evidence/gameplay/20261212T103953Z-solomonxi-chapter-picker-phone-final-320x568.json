@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T10:39:55.113Z",
+  "author": "SolomonXI",
+  "scene": "chapter-picker-phone-final",
+  "why": "The chapter picker, route choices and full Begin action are visible together on a compact phone.",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "c4ce1e90de55e5d6700f064ba6654b97e4182e1d",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T103953Z-solomonxi-chapter-picker-phone-final-320x568.png"
+}
