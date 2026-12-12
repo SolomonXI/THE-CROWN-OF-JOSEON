@@ -249,6 +249,7 @@ function alignLatestChatLineToTop(transcript: HTMLDivElement) {
 function App() {
   const [route, setRoute] = useState<Route>("historical");
   const [episodeId, setEpisodeId] = useState("");
+  const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [session, setSession] = useState<Session | null>(null);
   const [handoffBackground, setHandoffBackground] = useState<string | null>(
     null,
@@ -446,12 +447,13 @@ function App() {
     setLoadingEpisodes(true);
     setError("");
     try {
-      const episodes = await request<Episode[]>("/api/episodes");
-      const preferred = episodes.find(
+      const availableEpisodes = await request<Episode[]>("/api/episodes");
+      const preferred = availableEpisodes.find(
         (episode) => episode.id === "first-encounter",
       );
-      setEpisodeId(preferred?.id ?? episodes[0]?.id ?? "");
-      if (!episodes.length) setError("No story is ready to play yet.");
+      setEpisodes(availableEpisodes);
+      setEpisodeId(preferred?.id ?? availableEpisodes[0]?.id ?? "");
+      if (!availableEpisodes.length) setError("No story is ready to play yet.");
     } catch (caught) {
       setError(
         caught instanceof Error
@@ -758,6 +760,37 @@ function App() {
               <p className="title-line">
                 A story shaped by the choices you make.
               </p>
+              {episodes.length > 0 && (
+                <div
+                  className="chapter-picker"
+                  role="group"
+                  aria-label="Choose a chapter"
+                >
+                  <p className="chapter-picker-label">Choose a chapter</p>
+                  {episodes.map((episode, index) => {
+                    const selected = episode.id === episodeId;
+                    return (
+                      <button
+                        className={`chapter-choice ${selected ? "selected" : ""}`}
+                        key={episode.id}
+                        type="button"
+                        onClick={() => setEpisodeId(episode.id)}
+                        aria-pressed={selected}
+                      >
+                        <span className="chapter-index" aria-hidden="true">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <strong>{episode.title}</strong>
+                        {selected && (
+                          <span className="chapter-selected" aria-hidden="true">
+                            Selected
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
               <div
                 className="route-selection"
                 role="group"

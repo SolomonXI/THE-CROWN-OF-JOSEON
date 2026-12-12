@@ -127,6 +127,86 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
 
 const browser = await chromium.launch({ headless: true });
 try {
+  const chapterContext = await browser.newContext({
+    viewport: { width: 320, height: 568 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const chapterPage = await chapterContext.newPage();
+  const chapterOptions = [
+    {
+      id: "technical",
+      title: "A fictional court encounter",
+      routes: ["historical", "drama"],
+    },
+    {
+      id: "second-chapter",
+      title: "The recorder and the king",
+      routes: ["historical", "drama"],
+    },
+  ];
+  await chapterPage.route("**/api/episodes", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(chapterOptions),
+    }),
+  );
+  let requestedChapter;
+  await chapterPage.route("**/api/sessions", async (route) => {
+    requestedChapter = route.request().postDataJSON();
+    await route.continue({
+      postData: JSON.stringify({ ...requestedChapter, episodeId: "technical" }),
+    });
+  });
+  await chapterPage.goto(appUrl, { waitUntil: "networkidle" });
+  const chapterChoices = chapterPage.locator(".chapter-choice");
+  assert.equal(
+    await chapterChoices.count(),
+    2,
+    "Every available episode must appear as an explicit chapter choice.",
+  );
+  assert.equal(
+    await chapterChoices.nth(0).getAttribute("aria-pressed"),
+    "true",
+    "The first available chapter must have an announced default selection.",
+  );
+  await chapterChoices.nth(1).click();
+  assert.equal(
+    await chapterChoices.nth(1).getAttribute("aria-pressed"),
+    "true",
+    "Selecting a chapter must update the announced selection.",
+  );
+  const chapterBegin = chapterPage.getByRole("button", {
+    name: "Begin journey",
+  });
+  assert.ok(
+    await chapterBegin.evaluate((button) => {
+      const bounds = button.getBoundingClientRect();
+      return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+    }),
+    "The primary action must be fully visible on a short phone screen.",
+  );
+  await chapterBegin.scrollIntoViewIfNeeded();
+  assert.ok(
+    await chapterPage.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+    "The chapter picker must not introduce horizontal overflow on a narrow phone.",
+  );
+  await chapterBegin.click();
+  await chapterPage.locator(".dialogue-scene").waitFor();
+  assert.equal(
+    requestedChapter.episodeId,
+    "second-chapter",
+    "Beginning a journey must send the selected chapter to the game API.",
+  );
+  await chapterContext.close();
+  console.log(
+    "PASS: the phone chapter picker exposes every episode, updates selection and starts the selected chapter without horizontal overflow.",
+  );
+
   const context = await browser.newContext({
     viewport: { width: 360, height: 640 },
     isMobile: true,
