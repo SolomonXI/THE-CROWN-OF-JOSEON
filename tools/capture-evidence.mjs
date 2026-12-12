@@ -47,6 +47,24 @@ const scenarios = {
     ],
     ending: /You write it down and give the page to the archive/,
   },
+  "salt-relief-historical": {
+    route: "historical",
+    steps: [
+      [
+        "Name Seong Un's request and the king's assent",
+        /The line records a request and its acceptance/,
+      ],
+      [
+        "Record assent without claiming that supplies arrived",
+        /Your heading is almost ready/,
+      ],
+      [
+        "Close with the recorded request and assent, leaving delivery open",
+        /Your index records Seong Un's request/,
+      ],
+    ],
+    ending: /Your index records Seong Un's request/,
+  },
 };
 const baseUrl = new URL(options.url ?? "http://127.0.0.1:5173/");
 const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);

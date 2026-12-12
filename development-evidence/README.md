@@ -7,10 +7,13 @@
 - `records/2026-12-12-the-school-is-remembered.md` documents chapter 21's November 1520 source and verification of the agreed Sungkyunkwan attendance schedule without treating it as proof of later visits.
 - `records/2026-12-12-a-case-marked-uncertain.md` documents chapter 22's December 1520 military-training discussion and its distinction between advocacy, censure and the court's limited ruling.
 - `records/2026-12-12-the-arrow-and-its-measure.md` documents chapter 23's January 1521 weapons presentation, attributed measurements and royal orders without claiming an unrecorded trial.
+- `records/2026-12-12-salt-for-the-relief-stores.md` documents chapter 24's February 1521 relief petition, its accepted request and the distinction from any unrecorded delivery or result.
 
 Three reviewed 390×844 mobile captures for chapter 22 show its selected title and content note, its historical source panel, and its first typed exchange. Their manifests record application revision `85df9b95e8424bb5e0054b29431b2421fec4f213`.
 
 Three reviewed 390×844 mobile captures for chapter 23 show its selected title, historical source panel and opening typed exchange. Their manifests record application revision `deaf83d57846f5653557e18dfc22d78cecbab145`.
+
+Two reviewed 390×844 mobile captures for chapter 24 show the historical source panel and completed historical route. Their manifests identify base revision `dd2c697036b19d33644f9ac4c3b6003d02f47e` and flag the uncommitted application files used to capture the new chapter.
 
 This folder is the shared, versioned evidence record for the game. Screenshots and their JSON labels belong together in `gameplay/`. Failure reports, reproduction steps, fixes and retests belong in `records/`. The folder is separate from application code so reviewers can find the development trail without mixing it into the runtime.
 
@@ -41,7 +44,7 @@ npm run evidence:capture -- --author SolomonXI --name title-screen --why "Checks
 npm run evidence:capture -- --author SolomonXI --name history-and-sources --why "Checks the cited context and mobile scrolling on a short phone screen" --width 320 --height 568 --flow sources
 ```
 
-Capture a mobile viewport or a playable scene by changing the size and flow. `--flow sources` opens the player-facing historical note from the title screen. `--route drama` selects the dramatic route, and `--message "..."` types and sends one line before capture. Use a phrase authored for the episode selected by that branch. The `dramatic-ending` scenario plays and verifies the full dramatic episode, including its conditional ending and four-choice recap, before capturing the ending screen:
+Capture a mobile viewport or a playable scene by changing the size and flow. `--flow sources` opens the player-facing historical note from the title screen. `--route drama` selects the dramatic route, and `--message "..."` types and sends one line before capture. Use a phrase authored for the episode selected by that branch. The `dramatic-ending` scenario plays and verifies the full dramatic episode, including its conditional ending and four-choice recap, before capturing the ending screen; `salt-relief-historical` completes the sourced February 1521 historical route:
 
 If the preview is not on port 5173, pass its local address with `--url`; otherwise the capture can load a different worktree while recording this checkout's Git revision.
 
@@ -78,6 +81,7 @@ npm run evidence:capture -- --author SolomonXI --name journey-record-download --
 npm run evidence:capture -- --author SolomonXI --name mobile-technical-handoff --why "Checks typed dialogue, speaker handoff and touch layout in the technical encounter" --width 390 --height 844 --flow play --route historical --message "I can bring the ledger"
 npm run evidence:capture -- --author Imtj13 --name mobile-yeonsangun-handoff --why "Checks the eunuch-to-king handoff and touch layout in the Yeonsangun encounter" --width 390 --height 844 --flow play --route historical --message "Promise to hold your tongue"
 npm run evidence:capture -- --author SolomonXI --name yeonsangun-dramatic-ending-phone --why "Shows the typed dramatic route reaching its conditional hidden-copy ending and saved-decision affordance on a phone" --width 390 --height 844 --flow play --route drama --scenario dramatic-ending
+npm run evidence:capture -- --author SolomonXI --name february-relief-ending --why "Shows the sourced February 1521 relief chapter's historical ending on a phone" --width 390 --height 844 --chapter-id salt-for-the-relief-stores --flow play --route historical --scenario salt-relief-historical
 ```
 
 The technical encounter accepts `I can bring the ledger`. The Yeonsangun encounter does not: it accepts `Promise to hold your tongue` to hand the scene from the eunuch to the king.

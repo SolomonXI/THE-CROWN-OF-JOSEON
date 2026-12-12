@@ -2463,6 +2463,7 @@ try {
       "the-school-is-remembered",
       "a-case-marked-uncertain",
       "the-arrow-and-its-measure",
+      "salt-for-the-relief-stores",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -5141,6 +5142,72 @@ try {
   await arrowContext.close();
   console.log(
     "PASS: The Arrow and Its Measure exposes the January 1521 primary source and completes its historical route on a phone viewport.",
+  );
+
+  const reliefContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const reliefPage = await reliefContext.newPage();
+  const reliefErrors = [];
+  reliefPage.on("pageerror", (error) => reliefErrors.push(error.message));
+  await reliefPage.goto(appUrl, { waitUntil: "networkidle" });
+  await reliefPage
+    .getByRole("button", { name: "Salt for the Relief Stores" })
+    .click();
+  await reliefPage.getByRole("button", { name: "History and sources" }).click();
+  const reliefSources = reliefPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await reliefSources.getByText(/second lunar month, day 3, item 3/).waitFor();
+  assert.deepEqual(
+    await reliefSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    ["https://sillok.history.go.kr/id/kka_11602003_003"],
+    "The February 1521 chapter must expose the exact primary source.",
+  );
+  await reliefSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await reliefPage.getByRole("button", { name: "Begin journey" }).click();
+  const reliefInput = reliefPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await reliefPage
+    .getByText(
+      /3 February 1521\. A short entry names Gyeonggi Governor Seong Un/,
+    )
+    .waitFor();
+  await reliefInput.fill(
+    "Record that the governor petitioned and the king agreed",
+  );
+  await reliefInput.press("Enter");
+  await reliefPage
+    .getByText(/The line records a request and its acceptance/)
+    .waitFor();
+  await reliefInput.fill(
+    "Separate the king's agreement from proof of delivery",
+  );
+  await reliefInput.press("Enter");
+  await reliefPage.getByText(/Your heading is almost ready/).waitFor();
+  await reliefInput.fill("Say what the entry records and leave delivery open");
+  await reliefInput.press("Enter");
+  await reliefPage
+    .getByText(
+      /This brief entry supplies no quantities, recipients, delivery account or later result/,
+    )
+    .waitFor();
+  assert.deepEqual(
+    reliefErrors,
+    [],
+    "The historical February 1521 chapter flow must not produce browser errors.",
+  );
+  await reliefContext.close();
+  console.log(
+    "PASS: Salt for the Relief Stores exposes its exact February 1521 source and completes the historical route on a phone viewport.",
   );
 
   const chronicleContext = await browser.newContext({
