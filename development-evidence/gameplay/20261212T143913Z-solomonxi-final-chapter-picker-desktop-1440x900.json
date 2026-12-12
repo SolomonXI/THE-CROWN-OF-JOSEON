@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T14:39:15.082Z",
+  "author": "SolomonXI",
+  "scene": "final-chapter-picker-desktop",
+  "why": "Check all five chapters, the selected final-chapter summary, both route explanations and Begin at 1440×900",
+  "flow": "title",
+  "route": null,
+  "chapterId": "the-last-entry",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5194/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "b8282f692ec53d46b8c29fa5905babb9956e6b9c",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 7,
+  "screenshot": "development-evidence/gameplay/20261212T143913Z-solomonxi-final-chapter-picker-desktop-1440x900.png"
+}
