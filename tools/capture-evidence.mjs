@@ -67,10 +67,11 @@ if (
     "help",
     "saved",
     "delete-confirmation",
+    "journey-record",
   ].includes(flow)
 ) {
   throw new Error(
-    "--flow must be title, play, sources, help, saved or delete-confirmation.",
+    "--flow must be title, play, sources, help, saved, delete-confirmation or journey-record.",
   );
 }
 if (!["historical", "drama"].includes(route)) {
@@ -264,6 +265,21 @@ try {
         .waitFor({ state: "visible", timeout: 15_000 });
     }
 
+    if (flow === "journey-record") {
+      captureStage = "creating a choice and opening the journey record action";
+      const input = page.getByRole("textbox", { name: /Write your message/ });
+      await input.fill("I will write the truth");
+      await page.getByRole("button", { name: "Send phrase" }).click();
+      await page
+        .getByText(/A new brush\. I can hear it from here/)
+        .waitFor({ timeout: 15_000 });
+      await page.getByRole("button", { name: "Pause game" }).click();
+      await page
+        .getByRole("dialog", { name: "The court waits." })
+        .getByRole("button", { name: "Download journey record" })
+        .waitFor({ state: "visible", timeout: 15_000 });
+    }
+
     if (scenario) {
       captureStage = `playing the ${scenario} scenario`;
       const input = page.getByRole("textbox", { name: /Write your message/ });
@@ -370,7 +386,8 @@ try {
       flow === "play" ||
       flow === "help" ||
       flow === "saved" ||
-      flow === "delete-confirmation"
+      flow === "delete-confirmation" ||
+      flow === "journey-record"
         ? route
         : null,
     chapterId,
@@ -420,7 +437,8 @@ try {
       flow === "play" ||
       flow === "help" ||
       flow === "saved" ||
-      flow === "delete-confirmation"
+      flow === "delete-confirmation" ||
+      flow === "journey-record"
         ? route
         : null,
     chapterId,

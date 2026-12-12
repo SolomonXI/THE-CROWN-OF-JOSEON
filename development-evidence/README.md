@@ -56,6 +56,12 @@ Use `--flow delete-confirmation` to open the title-screen removal prompt for a s
 npm run evidence:capture -- --author SolomonXI --name saved-journey-removal --why "Checks the per-route removal confirmation on a phone" --width 390 --height 844 --flow delete-confirmation --route historical --chapter-id first-encounter
 ```
 
+Use `--flow journey-record` to show the phone-sized pause menu after one recorded choice. The menu offers a browser-local Markdown download of the transcript, decision record and cited chapter context:
+
+```sh
+npm run evidence:capture -- --author SolomonXI --name journey-record-download --why "Checks the private journey-record action beside the pause-menu controls on a phone" --width 360 --height 640 --flow journey-record --route historical --chapter-id first-encounter
+```
+
 ```sh
 npm run evidence:capture -- --author SolomonXI --name mobile-technical-handoff --why "Checks typed dialogue, speaker handoff and touch layout in the technical encounter" --width 390 --height 844 --flow play --route historical --message "I can bring the ledger"
 npm run evidence:capture -- --author Imtj13 --name mobile-yeonsangun-handoff --why "Checks the eunuch-to-king handoff and touch layout in the Yeonsangun encounter" --width 390 --height 844 --flow play --route historical --message "Promise to hold your tongue"

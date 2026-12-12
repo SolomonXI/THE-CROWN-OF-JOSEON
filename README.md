@@ -2,6 +2,8 @@
 
 A responsive React and Express conversational game. Its seven public Yeonsangun chapters and two routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players type free-form messages, can inspect historical sources and story notes, and can review saved decisions in a local journal. Chapter-authored standing labels and explanations appear in the HUD and Help panel, so the game makes its choice tracking explicit. Documented context and invented dialogue are distinguished in the game, with pre-play content notes where a chapter discusses a royal death sentence and suicide.
 
+Players can also download a Markdown copy of their current journey from the pause menu. It includes the conversation, recorded choices, route, historical context and cited sources; it is generated in the browser and is not uploaded.
+
 **The recorder and the king** opens the sequence with an Annals entry about Yeonsangun's order that palace eunuchs wear a wooden plaque bearing a four-line warning. Institutional histories also document the political purges of 1498 and 1504.
 
 **A Line in the Annals** follows the 1498 order to bring Kim Il-son's draft histories into the palace. The chapter keeps the historiographers' objection and the sealed selection distinct from the later royal-family request.

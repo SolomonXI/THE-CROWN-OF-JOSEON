@@ -121,6 +121,65 @@ const routeNames: Record<Route, string> = {
   drama: "Dramatic retelling",
 };
 
+const markdownText = (value: string) =>
+  value.replace(/[\\`*_{}\[\]()#+!|>]/g, "\\$&");
+
+const safeFilePart = (value: string) =>
+  value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("en-GB")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "journey";
+
+function makeJourneyRecord(
+  episodeTitle: string,
+  route: Route,
+  chat: ChatLine[],
+  memories: string[],
+  historicalContext?: HistoricalContext,
+) {
+  const lines = [
+    "# The Crown of Joseon",
+    "",
+    `## ${markdownText(episodeTitle)}`,
+    "",
+    `Route: ${markdownText(routeNames[route])}`,
+    "",
+    "## Conversation",
+    "",
+    ...chat.flatMap((line) => [
+      `**${markdownText(line.name)}**`,
+      ...line.text.split(/\r?\n/).map((part) => `> ${markdownText(part)}`),
+      "",
+    ]),
+    "## Decisions",
+    "",
+    ...(memories.length
+      ? memories.map((memory) => `- ${markdownText(memory)}`)
+      : ["No decisions have been recorded yet."]),
+  ];
+
+  if (historicalContext) {
+    lines.push("", "## Historical context", "", historicalContext.summary);
+    lines.push("", historicalContext.dramatization);
+    if (historicalContext.sources.length) {
+      lines.push("", "## Sources", "");
+      for (const source of historicalContext.sources) {
+        lines.push(
+          `- [${markdownText(source.title)}](${source.url})`,
+          `  - ${markdownText(source.publisher)}. ${markdownText(source.supports)}`,
+        );
+      }
+    }
+  }
+
+  return {
+    filename: `the-crown-of-joseon-${safeFilePart(episodeTitle)}-${route}.md`,
+    markdown: `${lines.join("\n").trimEnd()}\n`,
+  };
+}
+
 /** Sends a typed JSON request and turns API failures into readable game errors. */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
@@ -784,6 +843,27 @@ function App() {
     if (!indexSaved || !chatRemoved || !activePointerRemoved)
       setStorageWarning(storageUnavailableMessage);
     else setStorageWarning("");
+  };
+
+  const downloadJourneyRecord = () => {
+    if (!session) return;
+    const record = makeJourneyRecord(
+      session.scene.episodeTitle,
+      session.scene.route,
+      chat,
+      session.scene.memories,
+      historicalContext,
+    );
+    const url = URL.createObjectURL(
+      new Blob([record.markdown], { type: "text/markdown;charset=utf-8" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = record.filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const removeSavedJourney = async (
@@ -1521,6 +1601,13 @@ function App() {
                   History and sources
                 </button>
               )}
+              <button
+                className="pause-link"
+                type="button"
+                onClick={downloadJourneyRecord}
+              >
+                Download journey record
+              </button>
               {confirmLeave ? (
                 <div
                   className="leave-confirmation"
