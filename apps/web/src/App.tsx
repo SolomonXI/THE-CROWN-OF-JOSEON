@@ -50,10 +50,15 @@ type TurnResult = {
 };
 
 const SAVE_KEY = "joseon-game-session";
+const SAVES_KEY = "joseon-game-chapter-sessions";
 const CHAT_KEY = "joseon-game-chat";
 const MESSAGE_LIMIT = 240;
 type ChatLine = { speaker: "player" | "character"; name: string; text: string };
 type StoredValue = { value: string | null; available: boolean };
+type SavedSessions = Record<string, string>;
+
+const saveSlotKey = (chapterTitle: string, route: Route) =>
+  `${chapterTitle}::${route}`;
 
 /** Reads browser storage without letting privacy settings interrupt the game. */
 function readStoredValue(key: string): StoredValue {
@@ -82,6 +87,30 @@ function removeStoredValue(key: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Reads the chapter save index, ignoring malformed entries without losing saves. */
+function readSavedSessions(): StoredValue & { sessions: SavedSessions } {
+  const stored = readStoredValue(SAVES_KEY);
+  if (!stored.value) return { ...stored, sessions: {} };
+  try {
+    const parsed: unknown = JSON.parse(stored.value);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+      return { ...stored, sessions: {} };
+    const sessions = Object.fromEntries(
+      Object.entries(parsed).filter(
+        ([chapter, id]) => chapter.length > 0 && typeof id === "string",
+      ),
+    );
+    return { ...stored, sessions };
+  } catch {
+    return { ...stored, sessions: {} };
+  }
+}
+
+/** Persists one resumable session per chapter while leaving other chapters intact. */
+function writeSavedSessions(sessions: SavedSessions): boolean {
+  return writeStoredValue(SAVES_KEY, JSON.stringify(sessions));
 }
 
 const storageUnavailableMessage =
@@ -282,7 +311,9 @@ function App() {
   const [error, setError] = useState("");
   const [storageWarning, setStorageWarning] = useState("");
   const [paused, setPaused] = useState(false);
-  const [hasSave, setHasSave] = useState(false);
+  const [savedSessions, setSavedSessions] = useState<SavedSessions>(
+    () => readSavedSessions().sessions,
+  );
   const [saveOutdated, setSaveOutdated] = useState(false);
   const [checkingSave, setCheckingSave] = useState(true);
   const [loadingEpisodes, setLoadingEpisodes] = useState(true);
@@ -321,6 +352,15 @@ function App() {
       ? episode.title === session.scene.episodeTitle
       : episode.id === episodeId,
   );
+  const selectedSavedSession = currentEpisode
+    ? savedSessions[saveSlotKey(currentEpisode.title, route)]
+    : undefined;
+  const activeSessionId = readStoredValue(SAVE_KEY).value;
+  const legacySavedSession =
+    activeSessionId && !Object.values(savedSessions).includes(activeSessionId)
+      ? activeSessionId
+      : undefined;
+  const selectedSaveId = selectedSavedSession ?? legacySavedSession;
   const historicalContext = currentEpisode?.historicalContext;
   const currentChapterIndex = currentEpisode
     ? episodes.findIndex((episode) => episode.id === currentEpisode.id)
@@ -384,9 +424,15 @@ function App() {
   );
 
   const restore = useCallback(
-    async (options: { focusComposer?: boolean } = {}): Promise<boolean> => {
-      const storedId = readStoredValue(SAVE_KEY);
-      if (!storedId.available) setStorageWarning(storageUnavailableMessage);
+    async (
+      options: { focusComposer?: boolean; sessionId?: string } = {},
+    ): Promise<boolean> => {
+      const storedId = options.sessionId
+        ? { value: options.sessionId, available: true }
+        : readStoredValue(SAVE_KEY);
+      const storedSlots = readSavedSessions();
+      if (!storedId.available || !storedSlots.available)
+        setStorageWarning(storageUnavailableMessage);
       if (!storedId.value) {
         setCheckingSave(false);
         return false;
@@ -394,6 +440,14 @@ function App() {
       const id = storedId.value;
       try {
         const saved = await request<Session>(`/api/sessions/${id}`);
+        const chapterSaves = {
+          ...storedSlots.sessions,
+          [saveSlotKey(saved.scene.episodeTitle, saved.scene.route)]: id,
+        };
+        setSavedSessions(chapterSaves);
+        if (!writeSavedSessions(chapterSaves))
+          setStorageWarning(storageUnavailableMessage);
+        writeStoredValue(SAVE_KEY, id);
         focusComposerAfterRestore.current = options.focusComposer === true;
         setSession(saved);
         setRoute(saved.scene.route);
@@ -419,7 +473,6 @@ function App() {
             },
           ]);
         }
-        setHasSave(true);
         setSaveOutdated(false);
         setError("");
         setCheckingSave(false);
@@ -433,8 +486,16 @@ function App() {
           caught instanceof GameRequestError &&
           caught.code === "session_not_found"
         ) {
-          removeStoredValue(SAVE_KEY);
-          setHasSave(false);
+          const remainingSlots = Object.fromEntries(
+            Object.entries(storedSlots.sessions).filter(
+              ([, savedId]) => savedId !== id,
+            ),
+          );
+          setSavedSessions(remainingSlots);
+          if (!writeSavedSessions(remainingSlots))
+            setStorageWarning(storageUnavailableMessage);
+          if (readStoredValue(SAVE_KEY).value === id)
+            removeStoredValue(SAVE_KEY);
           setSaveOutdated(false);
           restoreMessage =
             "This saved journey is no longer available. You can begin a new one.";
@@ -442,11 +503,9 @@ function App() {
           caught instanceof GameRequestError &&
           caught.code === "content_changed"
         ) {
-          setHasSave(true);
           setSaveOutdated(true);
           restoreMessage = caught.message;
         } else {
-          setHasSave(true);
           restoreMessage =
             "Your saved journey could not be reached. It is still stored on this device; try again when the connection is available.";
         }
@@ -535,9 +594,9 @@ function App() {
     setChat([]);
     setShowMemory(false);
     try {
-      const previousSave = readStoredValue(SAVE_KEY);
-      if (!previousSave.available) setStorageWarning(storageUnavailableMessage);
-      const previousId = previousSave.value;
+      const previousId = currentEpisode
+        ? savedSessions[saveSlotKey(currentEpisode.title, newRoute)]
+        : undefined;
       const created = await request<Session>("/api/sessions", {
         method: "POST",
         body: JSON.stringify({ episodeId, route: newRoute }),
@@ -545,6 +604,13 @@ function App() {
       if (previousId && previousId !== created.id)
         removeStoredValue(`${CHAT_KEY}:${previousId}`);
       const savedSession = writeStoredValue(SAVE_KEY, created.id);
+      const chapterSaves = {
+        ...readSavedSessions().sessions,
+        [saveSlotKey(created.scene.episodeTitle, created.scene.route)]:
+          created.id,
+      };
+      setSavedSessions(chapterSaves);
+      const savedIndex = writeSavedSessions(chapterSaves);
       setSession(created);
       setRoute(newRoute);
       const firstLine: ChatLine = {
@@ -557,11 +623,10 @@ function App() {
         `${CHAT_KEY}:${created.id}`,
         JSON.stringify([firstLine]),
       );
-      if (!savedSession || !savedChat)
+      if (!savedSession || !savedIndex || !savedChat)
         setStorageWarning(storageUnavailableMessage);
       else setStorageWarning("");
       setPaused(false);
-      setHasSave(true);
       setSaveOutdated(false);
     } catch (caught) {
       setError(
@@ -636,7 +701,6 @@ function App() {
         caught instanceof GameRequestError &&
         caught.code === "content_changed"
       ) {
-        setHasSave(true);
         setSaveOutdated(true);
       } else if (caught instanceof GameRequestError && caught.status === 409) {
         const restored = await restore();
@@ -663,11 +727,30 @@ function App() {
 
   const backToTitle = () => {
     setPaused(false);
+    setConfirmLeave(false);
+    if (session) {
+      const matchingEpisode = episodes.find(
+        (episode) => episode.title === session.scene.episodeTitle,
+      );
+      if (matchingEpisode) setEpisodeId(matchingEpisode.id);
+    }
     setSession(null);
-    removeStoredValue(SAVE_KEY);
-    if (session) removeStoredValue(`${CHAT_KEY}:${session.id}`);
-    setHasSave(false);
     setSaveOutdated(false);
+  };
+
+  const deleteCurrentSave = () => {
+    if (!session) return;
+    const remainingSlots = { ...readSavedSessions().sessions };
+    delete remainingSlots[
+      saveSlotKey(session.scene.episodeTitle, session.scene.route)
+    ];
+    setSavedSessions(remainingSlots);
+    const indexSaved = writeSavedSessions(remainingSlots);
+    removeStoredValue(`${CHAT_KEY}:${session.id}`);
+    if (readStoredValue(SAVE_KEY).value === session.id)
+      removeStoredValue(SAVE_KEY);
+    if (!indexSaved) setStorageWarning(storageUnavailableMessage);
+    backToTitle();
   };
 
   return (
@@ -839,19 +922,28 @@ function App() {
                   <p className="chapter-picker-label">Choose a chapter</p>
                   {episodes.map((episode, index) => {
                     const selected = episode.id === episodeId;
+                    const chapterHasSave = Object.keys(savedSessions).some(
+                      (slot) => slot.startsWith(`${episode.title}::`),
+                    );
                     return (
                       <button
                         className={`chapter-choice ${selected ? "selected" : ""}`}
                         key={episode.id}
                         data-episode-id={episode.id}
                         type="button"
-                        onClick={() => setEpisodeId(episode.id)}
+                        onClick={() => {
+                          setEpisodeId(episode.id);
+                          setSaveOutdated(false);
+                        }}
                         aria-pressed={selected}
                       >
                         <span className="chapter-index" aria-hidden="true">
                           {String(index + 1).padStart(2, "0")}
                         </span>
                         <strong>{episode.title}</strong>
+                        {chapterHasSave && (
+                          <span className="chapter-saved">Journey saved</span>
+                        )}
                         {selected && (
                           <span className="chapter-selected" aria-hidden="true">
                             Selected
@@ -911,23 +1003,30 @@ function App() {
                   </span>
                 </button>
               </div>
-              {hasSave && !saveOutdated && (
-                <button
-                  className="resume-button"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void restore({ focusComposer: true })}
-                >
-                  Resume your saved journey
-                </button>
-              )}
+              {(selectedSavedSession || legacySavedSession) &&
+                !saveOutdated &&
+                !confirmReplaceSave && (
+                  <button
+                    className="resume-button"
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      void restore({
+                        focusComposer: true,
+                        sessionId: selectedSavedSession ?? legacySavedSession,
+                      })
+                    }
+                  >
+                    Resume this chapter
+                  </button>
+                )}
               <button
                 className="begin-button"
                 type="button"
                 ref={beginTrigger}
                 disabled={busy || checkingSave || loadingEpisodes || !episodeId}
                 onClick={() => {
-                  if (hasSave) {
+                  if (selectedSaveId) {
                     setReplaceSaveError("");
                     replaceSaveDialogOpen.current = true;
                     setConfirmReplaceSave(true);
@@ -1132,7 +1231,7 @@ function App() {
           )}
         </AnimatePresence>
 
-        {confirmReplaceSave && !session && (
+        {confirmReplaceSave && !session && selectedSaveId && (
           <div
             ref={replaceSaveDialog}
             className="pause-shade"
@@ -1146,27 +1245,33 @@ function App() {
               <h2 id="replace-save-title">
                 {saveOutdated
                   ? "This save is from an earlier story."
-                  : "Your last decision is still saved."}
+                  : "Your last decision in this chapter is still saved."}
               </h2>
               <p>
                 {saveOutdated
                   ? "It cannot be resumed. Starting a new journey will replace it on this device."
-                  : "Starting a new journey will replace that saved progress. Would you like to resume it or begin again?"}
+                  : "Would you like to resume this chapter or begin it again? Your other chapter and route saves will be kept."}
               </p>
               {replaceSaveError && !saveOutdated && (
                 <p className="game-error" role="alert">
                   {replaceSaveError}
                 </p>
               )}
-              {!saveOutdated && (
-                <button
-                  className="begin-button"
-                  type="button"
-                  onClick={() => void restore({ focusComposer: true })}
-                >
-                  Resume my saved journey
-                </button>
-              )}
+              {!saveOutdated &&
+                (selectedSavedSession || legacySavedSession) && (
+                  <button
+                    className="begin-button"
+                    type="button"
+                    onClick={() =>
+                      void restore({
+                        focusComposer: true,
+                        sessionId: selectedSavedSession ?? legacySavedSession,
+                      })
+                    }
+                  >
+                    Resume this chapter
+                  </button>
+                )}
               <button
                 className="pause-link"
                 type="button"
@@ -1175,7 +1280,7 @@ function App() {
                   void start(route);
                 }}
               >
-                Replace it with a new journey
+                Replace this chapter's save
               </button>
               <button
                 className="pause-link"
@@ -1224,8 +1329,8 @@ function App() {
                   aria-label="Confirm leaving this journey"
                 >
                   <p>
-                    Leave this journey? Its saved progress on this device will
-                    be removed.
+                    You can return to the chapter list with this save intact, or
+                    delete this chapter's save from this device.
                   </p>
                   <button
                     className="pause-link"
@@ -1239,7 +1344,14 @@ function App() {
                     type="button"
                     onClick={backToTitle}
                   >
-                    Leave and delete save
+                    Return to chapter selection
+                  </button>
+                  <button
+                    className="pause-link"
+                    type="button"
+                    onClick={deleteCurrentSave}
+                  >
+                    Delete this chapter's save
                   </button>
                 </div>
               ) : (

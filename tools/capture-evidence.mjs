@@ -12,7 +12,8 @@ const width = positiveInteger(options.width ?? "1440", "width");
 const height = positiveInteger(options.height ?? "900", "height");
 const flow = options.flow ?? (options.message ? "play" : "title");
 const route = options.route ?? "historical";
-const chapterId = options["chapter-id"] ?? null;
+const chapterId =
+  options["chapter-id"] ?? (flow === "saved" ? "first-encounter" : null);
 const scenario = options.scenario ?? null;
 const scenarios = {
   "dramatic-ending": {
@@ -56,8 +57,8 @@ if (scenario && options.message) {
   throw new Error("Use either --message or --scenario, not both.");
 }
 
-if (!["title", "play", "sources", "help"].includes(flow)) {
-  throw new Error("--flow must be title, play, sources or help.");
+if (!["title", "play", "sources", "help", "saved"].includes(flow)) {
+  throw new Error("--flow must be title, play, sources, help or saved.");
 }
 if (!["historical", "drama"].includes(route)) {
   throw new Error("--route must be either historical or drama.");
@@ -145,6 +146,30 @@ try {
     if (message.type() === "error") errors.push(message.text());
   });
 
+  if (flow === "saved") {
+    captureStage = "creating a saved chapter for the title screen preview";
+    const savedResponse = await fetch(new URL("/api/sessions", baseUrl), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ episodeId: chapterId, route }),
+    });
+    if (!savedResponse.ok)
+      throw new Error(
+        `The preview save could not be created (${savedResponse.status}).`,
+      );
+    const savedSession = await savedResponse.json();
+    const slot = `${savedSession.scene.episodeTitle}::${route}`;
+    await page.addInitScript(
+      ({ savedSlot, sessionId }) => {
+        localStorage.setItem(
+          "joseon-game-chapter-sessions",
+          JSON.stringify({ [savedSlot]: sessionId }),
+        );
+      },
+      { savedSlot: slot, sessionId: savedSession.id },
+    );
+  }
+
   captureStage = "opening the local preview";
   await page.goto(baseUrl.toString(), {
     waitUntil: "networkidle",
@@ -163,7 +188,7 @@ try {
     await chapter.click();
   }
 
-  if (flow === "title") {
+  if (flow === "title" || flow === "saved") {
     captureStage = "waiting for the title screen";
     await page
       .locator(".title-screen")
@@ -171,6 +196,9 @@ try {
     await page
       .locator(".begin-button:not(:disabled)")
       .waitFor({ state: "visible", timeout: 15_000 });
+    if (flow === "saved" && route === "drama") {
+      await page.getByRole("button", { name: /Dramatic retelling/ }).click();
+    }
   } else if (flow === "sources") {
     captureStage = "opening the historical sources panel";
     await page.getByRole("button", { name: "History and sources" }).click();
@@ -310,7 +338,8 @@ try {
     scene: name,
     why,
     flow,
-    route: flow === "play" || flow === "help" ? route : null,
+    route:
+      flow === "play" || flow === "help" || flow === "saved" ? route : null,
     chapterId,
     scenario,
     scenarioMessages: scenario
@@ -354,7 +383,8 @@ try {
     scene: name,
     why,
     flow,
-    route: flow === "play" || flow === "help" ? route : null,
+    route:
+      flow === "play" || flow === "help" || flow === "saved" ? route : null,
     chapterId,
     scenario,
     scenarioMessages: scenario

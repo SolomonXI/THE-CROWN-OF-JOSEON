@@ -1492,9 +1492,7 @@ try {
   releaseSaveCheck();
   await page.locator(".title-screen .begin-button:not(:disabled)").waitFor();
   assert.equal(
-    await page
-      .getByRole("button", { name: "Resume your saved journey" })
-      .count(),
+    await page.getByRole("button", { name: "Resume this chapter" }).count(),
     0,
     "A save from a changed story must not be offered for resume.",
   );
@@ -1528,7 +1526,7 @@ try {
   await replaceDialog.waitFor();
   assert.equal(
     await replaceDialog
-      .getByRole("button", { name: "Resume my saved journey" })
+      .getByRole("button", { name: "Resume this chapter" })
       .count(),
     0,
     "The dialog for a changed story must offer only replace and cancel.",
@@ -1553,7 +1551,7 @@ try {
   await page.getByRole("button", { name: "Begin journey" }).click();
   await replaceDialog.waitFor();
   await page
-    .getByRole("button", { name: "Replace it with a new journey" })
+    .getByRole("button", { name: "Replace this chapter's save" })
     .click();
   await page.locator(".dialogue-scene").waitFor();
   assert.notEqual(
@@ -1622,19 +1620,17 @@ try {
   await resumePage.goto(appUrl, { waitUntil: "networkidle" });
   await resumePage.locator(".title-screen").waitFor();
   await resumePage
-    .getByRole("button", { name: "Resume your saved journey" })
+    .getByRole("button", { name: "Resume this chapter" })
     .waitFor();
   await resumePage
     .locator(".title-screen .begin-button:not(:disabled)")
     .waitFor();
   await resumePage.locator(".title-screen .begin-button").click();
   const resumedDialog = resumePage.getByRole("dialog", {
-    name: "Your last decision is still saved.",
+    name: "Your last decision in this chapter is still saved.",
   });
   await resumedDialog.waitFor();
-  await resumePage
-    .getByRole("button", { name: "Resume my saved journey" })
-    .click();
+  await resumePage.getByRole("button", { name: "Resume this chapter" }).click();
   await resumedDialog
     .getByRole("alert")
     .getByText(/still stored on this device/i)
@@ -1652,9 +1648,7 @@ try {
   });
   await resumePage.setViewportSize({ width: 360, height: 640 });
   resumeRetrySucceeds = true;
-  await resumePage
-    .getByRole("button", { name: "Resume my saved journey" })
-    .click();
+  await resumePage.getByRole("button", { name: "Resume this chapter" }).click();
   await resumedDialog.waitFor({ state: "hidden" });
   await resumePage.locator(".dialogue-scene").waitFor();
   assert.equal(
@@ -1727,7 +1721,7 @@ try {
   );
   assert.equal(
     await missingSavePage
-      .getByRole("button", { name: "Resume your saved journey" })
+      .getByRole("button", { name: "Resume this chapter" })
       .count(),
     0,
     "The expired session must no longer be offered for resume.",
@@ -1792,12 +1786,12 @@ try {
     .waitFor();
   await connectionPage.getByRole("button", { name: "Begin journey" }).click();
   const connectionDialog = connectionPage.getByRole("dialog", {
-    name: "Your last decision is still saved.",
+    name: "Your last decision in this chapter is still saved.",
   });
   await connectionDialog.waitFor();
   connectionRecovered = true;
   await connectionPage
-    .getByRole("button", { name: "Resume my saved journey" })
+    .getByRole("button", { name: "Resume this chapter" })
     .click();
   await connectionDialog.waitFor({ state: "hidden" });
   await connectionPage.locator(".dialogue-scene").waitFor();
@@ -2377,6 +2371,19 @@ try {
       .getByRole("button", { name: /Dramatic retelling/ })
       .click();
     await annalsPage.getByRole("button", { name: "Begin journey" }).click();
+    await annalsPage.locator(".dialogue-scene").waitFor();
+    assert.equal(
+      await annalsPage.evaluate(
+        () =>
+          Object.keys(
+            JSON.parse(
+              localStorage.getItem("joseon-game-chapter-sessions") ?? "{}",
+            ),
+          ).filter((slot) => slot.startsWith("A Line in the Annals::")).length,
+      ),
+      2,
+      "Historical and dramatic retellings must have independent save slots within the same chapter.",
+    );
     await annalsInput.fill("Record the order");
     await annalsInput.press("Enter");
     await annalsPage.getByText(/The senior historians object/).waitFor();
@@ -2888,6 +2895,93 @@ try {
   await transitionContext.close();
   console.log(
     "PASS: generic scene-background changes animate the outgoing authored art without a story-specific episode.",
+  );
+
+  const chapterSavesContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  const chapterSavesPage = await chapterSavesContext.newPage();
+  await chapterSavesPage.goto(appUrl, { waitUntil: "networkidle" });
+  await chapterSavesPage.getByRole("button", { name: "Begin journey" }).click();
+  await chapterSavesPage.locator(".dialogue-scene").waitFor();
+  const firstChapterId = await chapterSavesPage.evaluate(() =>
+    localStorage.getItem("joseon-game-session"),
+  );
+  await chapterSavesPage.getByRole("button", { name: "Pause game" }).click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Leave this journey" })
+    .click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Return to chapter selection" })
+    .click();
+  await chapterSavesPage.locator(".title-screen").waitFor();
+  assert.equal(
+    await chapterSavesPage
+      .getByRole("button", { name: /The recorder and the king.*Journey saved/ })
+      .count(),
+    1,
+    "Returning to chapter selection must keep the current chapter visibly saved.",
+  );
+  await chapterSavesPage
+    .getByRole("button", { name: "A Line in the Annals" })
+    .click();
+  await chapterSavesPage.getByRole("button", { name: "Begin journey" }).click();
+  await chapterSavesPage.locator(".dialogue-scene").waitFor();
+  const secondChapterId = await chapterSavesPage.evaluate(() =>
+    localStorage.getItem("joseon-game-session"),
+  );
+  assert.notEqual(secondChapterId, firstChapterId);
+  const savedChapterIds = await chapterSavesPage.evaluate(() =>
+    Object.values(
+      JSON.parse(localStorage.getItem("joseon-game-chapter-sessions") ?? "{}"),
+    ),
+  );
+  assert.deepEqual(
+    new Set(savedChapterIds),
+    new Set([firstChapterId, secondChapterId]),
+    "Starting a different chapter must retain both chapter session IDs.",
+  );
+  await chapterSavesPage.getByRole("button", { name: "Pause game" }).click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Leave this journey" })
+    .click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Return to chapter selection" })
+    .click();
+  await chapterSavesPage
+    .getByRole("button", { name: "The recorder and the king" })
+    .click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Resume this chapter" })
+    .click();
+  await chapterSavesPage.locator(".dialogue-scene").waitFor();
+  assert.equal(
+    await chapterSavesPage.evaluate(() =>
+      localStorage.getItem("joseon-game-session"),
+    ),
+    firstChapterId,
+    "Resuming an earlier chapter must restore its own saved session.",
+  );
+  await chapterSavesPage.getByRole("button", { name: "Pause game" }).click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Leave this journey" })
+    .click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Delete this chapter's save" })
+    .click();
+  const remainingChapterIds = await chapterSavesPage.evaluate(() =>
+    Object.values(
+      JSON.parse(localStorage.getItem("joseon-game-chapter-sessions") ?? "{}"),
+    ),
+  );
+  assert.deepEqual(
+    remainingChapterIds,
+    [secondChapterId],
+    "Deleting one chapter save must leave the other chapter's progress intact.",
+  );
+  await chapterSavesContext.close();
+  console.log(
+    "PASS: separate chapters retain independent saves, resume correctly and delete without affecting other progress.",
   );
 } finally {
   await browser.close();

@@ -373,11 +373,18 @@ textarea:focus-visible {
   line-height: 1.3;
 }
 .chapter-selected {
+  grid-column: 2;
   color: #e0bb82;
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+.chapter-saved {
+  grid-column: 2;
+  color: #c9d7b8;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
 }
 .chapter-summary {
   display: -webkit-box;
@@ -1303,6 +1310,9 @@ textarea:focus-visible {
   }
   .chapter-selected {
     font-size: 0.55rem;
+  }
+  .chapter-saved {
+    font-size: 0.62rem;
   }
   .route-choice {
     grid-template-columns: 32px 1fr;
