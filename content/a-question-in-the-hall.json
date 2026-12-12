@@ -24,8 +24,20 @@
     ]
   },
   "stats": {
-    "candour": { "min": 0, "max": 5, "initial": 2 },
-    "restraint": { "min": 0, "max": 5, "initial": 2 }
+    "candour": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Candour",
+      "description": "How fully your imagined abstract sets out the reported sequence."
+    },
+    "restraint": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Restraint",
+      "description": "How carefully your abstract avoids adding judgement or detail."
+    }
   },
   "flags": [],
   "help": {

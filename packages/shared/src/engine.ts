@@ -268,10 +268,14 @@ export function validateEpisode(input: unknown): Episode {
   for (const [name, value] of Object.entries(e.stats)) {
     id(name);
     const s = object(value);
-    keys(s, ["min", "max", "initial"]);
+    keys(s, ["min", "max", "initial", "label", "description"]);
     integer(s.min);
     integer(s.max);
     integer(s.initial);
+    if (own(s, "label")) text(s.label, 48);
+    if (own(s, "description")) text(s.description, 240);
+    if (own(s, "label") !== own(s, "description"))
+      bad("Stat label and description must be provided together");
     if (s.min > s.max || s.initial < s.min || s.initial > s.max)
       bad("Stat range");
   }
@@ -455,6 +459,30 @@ export function view(e: Episode, s: StoryState): SceneView {
     text: n.text,
     ...(n.ending ? { ending: n.ending } : {}),
     stats: { ...s.stats },
+    ...(Object.values(e.stats).some((stat) => stat.label && stat.description)
+      ? {
+          statDefinitions: Object.fromEntries(
+            Object.entries(e.stats)
+              .filter(
+                (
+                  entry,
+                ): entry is [
+                  string,
+                  (typeof entry)[1] & { label: string; description: string },
+                ] => Boolean(entry[1].label && entry[1].description),
+              )
+              .map(([name, stat]) => [
+                name,
+                {
+                  label: stat.label,
+                  description: stat.description,
+                  min: stat.min,
+                  max: stat.max,
+                },
+              ]),
+          ),
+        }
+      : {}),
     memories: [...s.memories],
     choices: eligible(e, s).map((c) => ({ id: c.id, text: c.text })),
   };

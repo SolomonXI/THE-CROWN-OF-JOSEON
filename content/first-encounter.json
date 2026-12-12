@@ -50,12 +50,16 @@
     "favour": {
       "min": 0,
       "max": 5,
-      "initial": 2
+      "initial": 2,
+      "label": "Royal favour",
+      "description": "How the king regards your conduct in this imagined audience."
     },
     "honesty": {
       "min": 0,
       "max": 5,
-      "initial": 2
+      "initial": 2,
+      "label": "Candour",
+      "description": "Whether your answers keep faith with what you recorded."
     }
   },
   "flags": ["gaveDraft"],

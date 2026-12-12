@@ -70,6 +70,49 @@ describe("authored engine", () => {
       expect(() => validateEpisode({ ...fixture(), portraits })).toThrow();
     }
   });
+  it("projects authored stat labels and meaning without exposing mutable episode data", () => {
+    const e = validateEpisode({
+      ...fixture(),
+      stats: {
+        favour: {
+          ...fixture().stats.favour,
+          label: "Royal favour",
+          description: "How the king regards your conduct.",
+        },
+      },
+    });
+    const scene = view(e, initialState(e, "historical"));
+    expect(scene.statDefinitions).toEqual({
+      favour: {
+        label: "Royal favour",
+        description: "How the king regards your conduct.",
+        min: 0,
+        max: 10,
+      },
+    });
+    scene.statDefinitions!.favour.label = "Changed by the renderer";
+    expect(e.stats.favour.label).toBe("Royal favour");
+
+    const plain = validateEpisode(fixture());
+    expect(view(plain, initialState(plain, "historical"))).not.toHaveProperty(
+      "statDefinitions",
+    );
+  });
+  it("requires stat labels and descriptions as a bounded pair", () => {
+    const base = fixture();
+    for (const stat of [
+      { ...base.stats.favour, label: "Favour" },
+      {
+        ...base.stats.favour,
+        label: "Favour",
+        description: "x".repeat(241),
+      },
+    ]) {
+      expect(() =>
+        validateEpisode({ ...base, stats: { favour: stat } }),
+      ).toThrow();
+    }
+  });
   it("validates an optional local scene backdrop and exposes it to the renderer", () => {
     const backgroundImage = "/assets/palace-threshold.webp";
     const e = validateEpisode({

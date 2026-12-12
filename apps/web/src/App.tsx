@@ -29,6 +29,10 @@ type Scene = {
   text: string;
   ending?: string;
   stats: Record<string, number>;
+  statDefinitions?: Record<
+    string,
+    { label: string; description: string; min: number; max: number }
+  >;
   memories: string[];
   choices: { id: string; text: string }[];
 };
@@ -756,10 +760,16 @@ function App() {
                 <span
                   className="stat-value"
                   key={name}
-                  aria-label={`${name}: ${value}`}
+                  aria-label={
+                    session.scene.statDefinitions?.[name]
+                      ? `${session.scene.statDefinitions[name].label}: ${value} out of ${session.scene.statDefinitions[name].max}. ${session.scene.statDefinitions[name].description}`
+                      : `${name}: ${value}`
+                  }
                 >
                   <span className="hud-caption">
-                    {name.replaceAll("_", " ").toUpperCase()}
+                    {(session.scene.statDefinitions?.[name]?.label ?? name)
+                      .replaceAll("_", " ")
+                      .toUpperCase()}
                   </span>
                   <strong>{String(value).padStart(2, "0")}</strong>
                 </span>
@@ -1352,6 +1362,28 @@ function App() {
                 Your words guide the scene.
               </h2>
               <ul className="help-list">
+                {session.scene.statDefinitions && (
+                  <li>
+                    <strong>Your standing</strong>
+                    <p>
+                      These chapter-specific measures track how your choices
+                      shape the imagined record. They are not historical scores.
+                    </p>
+                    <ul className="standing-list">
+                      {Object.entries(session.scene.statDefinitions).map(
+                        ([name, definition]) => (
+                          <li key={name}>
+                            <strong>{definition.label}</strong>
+                            <span>
+                              {definition.description} Range: {definition.min}–
+                              {definition.max}.
+                            </span>
+                          </li>
+                        ),
+                      )}
+                    </ul>
+                  </li>
+                )}
                 <li>
                   <strong>Write naturally</strong>
                   <p>

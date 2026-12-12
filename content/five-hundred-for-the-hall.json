@@ -23,8 +23,20 @@
     ]
   },
   "stats": {
-    "candour": { "min": 0, "max": 5, "initial": 2 },
-    "precision": { "min": 0, "max": 5, "initial": 2 }
+    "candour": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Candour",
+      "description": "How clearly your imagined index preserves the request and its approval."
+    },
+    "precision": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Precision",
+      "description": "How clearly your imagined index identifies the building and work."
+    }
   },
   "flags": [],
   "help": {

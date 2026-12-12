@@ -48,6 +48,14 @@ export interface HistoricalContext {
   contentNote?: string;
   sources: HistoricalSource[];
 }
+/** Player-facing meaning for a chapter-specific standing value. */
+export interface StatDefinition {
+  min: number;
+  max: number;
+  initial: number;
+  label?: string;
+  description?: string;
+}
 /** A complete deterministic episode, independent of runtime AI services. */
 export interface Episode {
   schemaVersion: 1;
@@ -62,7 +70,7 @@ export interface Episode {
   portraits?: Record<string, string>;
   presentation?: { backgroundImage?: string };
   historicalContext?: HistoricalContext;
-  stats: Record<string, { min: number; max: number; initial: number }>;
+  stats: Record<string, StatDefinition>;
   flags: string[];
   help: Record<string, string>;
   nodes: Node[];
@@ -89,6 +97,10 @@ export interface SceneView {
   text: string;
   ending?: string;
   stats: Record<string, number>;
+  statDefinitions?: Record<
+    string,
+    { label: string; description: string; min: number; max: number }
+  >;
   memories: string[];
   choices: { id: string; text: string }[];
 }

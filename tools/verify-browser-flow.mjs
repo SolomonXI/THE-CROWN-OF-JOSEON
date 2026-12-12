@@ -838,6 +838,16 @@ try {
     "The help dialog must announce its heading on open without scrolling to its last action.",
   );
   await helpDialog.getByText(/it does not call a conversational AI/i).waitFor();
+  await helpDialog.getByText("Your standing", { exact: true }).waitFor();
+  await helpDialog.getByText("Favour", { exact: true }).waitFor();
+  await helpDialog
+    .getByText(/How warmly the king regards your action in this test story/)
+    .waitFor();
+  await page
+    .locator(
+      '.stat-value[aria-label="Favour: 5 out of 10. How warmly the king regards your action in this test story."]',
+    )
+    .waitFor();
   await helpDialog
     .getByText(/That reply does not advance the story or change your standing/)
     .waitFor();
@@ -984,7 +994,9 @@ try {
     "polite",
     "A screen reader must be told when a story action changes character standing.",
   );
-  await page.locator('[aria-label="favour: 10"]').waitFor();
+  await page
+    .locator('.stat-value[aria-label^="Favour: 10 out of 10."]')
+    .waitFor();
   assert.equal(
     await page
       .locator(".game-shell")
@@ -1587,6 +1599,20 @@ try {
           portrait: "/assets/kitchen-matron.webp",
           text: "Will you bring the ledger?",
           stats: { favour: 5, house_regard: 7 },
+          statDefinitions: {
+            favour: {
+              label: "Favour",
+              description: "The king's regard.",
+              min: 0,
+              max: 10,
+            },
+            house_regard: {
+              label: "House regard",
+              description: "The household's trust.",
+              min: 0,
+              max: 10,
+            },
+          },
           memories: [],
           choices: [],
         },
@@ -1636,8 +1662,12 @@ try {
     2,
     "The HUD must render every stat supplied by the active episode.",
   );
-  await resumePage.locator('[aria-label="favour: 5"]').waitFor();
-  await resumePage.locator('[aria-label="house_regard: 7"]').waitFor();
+  await resumePage
+    .locator('.stat-value[aria-label^="Favour: 5 out of 10."]')
+    .waitFor();
+  await resumePage
+    .locator('.stat-value[aria-label^="House regard: 7 out of 10."]')
+    .waitFor();
   await resumePage.waitForFunction(
     () => document.activeElement?.id === "player-phrase",
   );
@@ -2427,7 +2457,9 @@ try {
     await labourPage.getByRole("button", { name: "Begin journey" }).click();
     await labourInput.fill("Start with five hundred");
     await labourInput.press("Enter");
-    await labourPage.locator('.stat-value[aria-label="candour: 3"]').waitFor();
+    await labourPage
+      .locator('.stat-value[aria-label^="Candour: 3 out of 5."]')
+      .waitFor();
     await labourInput.fill("Question what happened to the workers");
     await labourInput.press("Enter");
     await labourPage
@@ -2508,7 +2540,9 @@ try {
     await reportPage.getByRole("button", { name: "Begin journey" }).click();
     await reportInput.fill("Record the date and official first");
     await reportInput.press("Enter");
-    await reportPage.locator('.stat-value[aria-label="candour: 3"]').waitFor();
+    await reportPage
+      .locator('.stat-value[aria-label^="Candour: 3 out of 5."]')
+      .waitFor();
     await reportPage
       .locator(".speaker-line small")
       .getByText("Dramatic retelling")

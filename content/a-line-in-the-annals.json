@@ -15,8 +15,20 @@
     "backgroundImage": "/assets/palace-audience-room.webp"
   },
   "stats": {
-    "candour": { "min": 0, "max": 5, "initial": 2 },
-    "standing": { "min": 0, "max": 5, "initial": 2 }
+    "candour": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Candour",
+      "description": "How plainly your imagined index records the order and objection."
+    },
+    "standing": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Standing",
+      "description": "The trust your careful work earns among the historiographers."
+    }
   },
   "flags": [],
   "help": {
