@@ -56,8 +56,8 @@ if (scenario && options.message) {
   throw new Error("Use either --message or --scenario, not both.");
 }
 
-if (!["title", "play", "sources"].includes(flow)) {
-  throw new Error("--flow must be title, play or sources.");
+if (!["title", "play", "sources", "help"].includes(flow)) {
+  throw new Error("--flow must be title, play, sources or help.");
 }
 if (!["historical", "drama"].includes(route)) {
   throw new Error("--route must be either historical or drama.");
@@ -200,6 +200,14 @@ try {
       .locator(".dialogue-scene")
       .waitFor({ state: "visible", timeout: 15_000 });
 
+    if (flow === "help") {
+      captureStage = "opening the gameplay help panel";
+      await page.getByRole("button", { name: "How to play" }).click();
+      await page
+        .getByRole("dialog", { name: "Your words guide the scene." })
+        .waitFor({ state: "visible", timeout: 15_000 });
+    }
+
     if (scenario) {
       captureStage = `playing the ${scenario} scenario`;
       const input = page.getByRole("textbox", { name: /Write your message/ });
@@ -302,7 +310,7 @@ try {
     scene: name,
     why,
     flow,
-    route: flow === "play" ? route : null,
+    route: flow === "play" || flow === "help" ? route : null,
     chapterId,
     scenario,
     scenarioMessages: scenario
@@ -346,7 +354,7 @@ try {
     scene: name,
     why,
     flow,
-    route: flow === "play" ? route : null,
+    route: flow === "play" || flow === "help" ? route : null,
     chapterId,
     scenario,
     scenarioMessages: scenario

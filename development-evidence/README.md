@@ -39,6 +39,7 @@ Use `--chapter-id` to select any authored chapter before capturing its preview, 
 npm run evidence:capture -- --author SolomonXI --name annals-chapter-preview-phone --why "Checks the sourced chapter summary and route choices on a phone" --width 390 --height 844 --chapter-id a-line-in-the-annals --flow title
 npm run evidence:capture -- --author SolomonXI --name annals-historical-handoff-phone --why "Checks the historian portrait and opening response in the new sourced chapter" --width 390 --height 844 --chapter-id a-line-in-the-annals --flow play --message "Record the order"
 npm run evidence:capture -- --author SolomonXI --name report-content-note-phone --why "Checks the content note and start action before the sensitive chapter begins" --width 320 --height 568 --chapter-id a-question-in-the-hall
+npm run evidence:capture -- --author SolomonXI --name typed-play-help-phone --why "Checks typed-only guidance, readable modal copy and the return action on a phone" --width 320 --height 568 --flow help
 ```
 
 The manifest stores the selected `chapterId`, so screenshots remain tied to the content shown when captured.

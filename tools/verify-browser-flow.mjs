@@ -34,16 +34,23 @@ async function pinTechnicalEpisode(page) {
 }
 
 // Wheel gestures, because scrollIntoView can also move overflow-hidden boxes.
-async function assertDialogReachable(page, dialog, viewport) {
+async function assertDialogReachable(
+  page,
+  dialog,
+  viewport,
+  scrollContainerSelector = ".pause-shade",
+) {
   await page.setViewportSize(viewport);
-  const shade = page.locator(".pause-shade");
+  const scrollContainer = page.locator(scrollContainerSelector);
   assert.equal(
-    await shade.evaluate((element) => getComputedStyle(element).overflowY),
+    await scrollContainer.evaluate(
+      (element) => getComputedStyle(element).overflowY,
+    ),
     "auto",
-    "The modal shade must own its scroll area rather than relying on nested page scrolling.",
+    "The dialog scroll container must own its scroll area rather than relying on nested page scrolling.",
   );
   assert.ok(
-    await shade.evaluate(
+    await scrollContainer.evaluate(
       (element) => element.scrollHeight > element.clientHeight,
     ),
     "The modal shade must scroll when its contents exceed a short viewport.",
@@ -58,7 +65,7 @@ async function assertDialogReachable(page, dialog, viewport) {
     const box = await target.boundingBox();
     assert.ok(
       box && box.y >= 0 && box.y + box.height <= viewport.height,
-      `The saved-journey dialog must be reachable by scrolling at ${viewport.width}x${viewport.height}: ${JSON.stringify(box)}`,
+      `The dialog must be reachable by scrolling at ${viewport.width}x${viewport.height}: ${JSON.stringify(box)}`,
     );
   }
 }
@@ -817,6 +824,72 @@ try {
   await gameSafeAreaStyle.evaluate((style) => style.remove());
 
   const input = page.getByRole("textbox", { name: /Write your message/ });
+  const howToPlay = page.getByRole("button", { name: "How to play" });
+  const openingTranscriptLength = await page.locator(".chat-line").count();
+  await input.fill("I will keep this draft while I read");
+  await howToPlay.click();
+  const helpDialog = page.getByRole("dialog", {
+    name: "Your words guide the scene.",
+  });
+  await helpDialog.waitFor();
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.id),
+    "help-title",
+    "The help dialog must announce its heading on open without scrolling to its last action.",
+  );
+  await helpDialog.getByText(/it does not call a conversational AI/i).waitFor();
+  await helpDialog
+    .getByText(/That reply does not advance the story or change your standing/)
+    .waitFor();
+  await assertDialogReachable(
+    page,
+    helpDialog,
+    { width: 320, height: 568 },
+    ".memory-book",
+  );
+  await page.keyboard.press("Shift+Tab");
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.textContent?.trim()),
+    "Return to the conversation ↗",
+    "Reverse tab from the help heading must remain inside the modal.",
+  );
+  await page.keyboard.press("Tab");
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.textContent?.trim()),
+    "Return to the conversation ↗",
+    "Forward tab from the last help action must wrap inside the modal.",
+  );
+  await assertDialogReachable(
+    page,
+    helpDialog,
+    { width: 280, height: 480 },
+    ".memory-book",
+  );
+  assert.equal(
+    await page.locator(".chat-line").count(),
+    openingTranscriptLength,
+    "Opening help must not submit a turn or advance the scene.",
+  );
+  assert.equal(
+    await page.locator(".choice-list button").count(),
+    0,
+    "The help panel must explain typed play without showing suggested replies.",
+  );
+  assert.equal(
+    await input.inputValue(),
+    "I will keep this draft while I read",
+    "Opening help must preserve the unsent player draft.",
+  );
+  await page.keyboard.press("Escape");
+  await helpDialog.waitFor({ state: "hidden" });
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute("aria-label") === "How to play",
+  );
+  assert.equal(
+    await input.inputValue(),
+    "I will keep this draft while I read",
+    "Closing help must return focus and retain the unsent draft.",
+  );
   assert.equal(await input.getAttribute("maxlength"), "240");
   assert.equal(await page.locator(".active-speaker").innerText(), "Attendant");
   await input.fill("x".repeat(241));
@@ -1214,6 +1287,7 @@ try {
     for (const target of [
       page.getByRole("button", { name: "Pause game" }),
       page.getByRole("button", { name: /Open decision record/ }),
+      page.getByRole("button", { name: "How to play" }),
     ]) {
       const bounds = await target.boundingBox();
       assert.ok(

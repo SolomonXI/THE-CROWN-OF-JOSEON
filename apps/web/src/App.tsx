@@ -153,6 +153,7 @@ function useModalKeyboard(
   triggerRef: RefObject<HTMLButtonElement | null>,
   close: () => void,
   focusDialog = false,
+  focusHeading = false,
 ) {
   useEffect(() => {
     if (!open) return;
@@ -167,7 +168,12 @@ function useModalKeyboard(
       ) ?? []),
     ];
     const initialItems = focusable();
-    (focusDialog ? dialog : (initialItems[0] ?? dialog))?.focus();
+    const heading = focusHeading
+      ? dialog?.querySelector<HTMLElement>("h1, h2, h3")
+      : null;
+    const initialFocus =
+      heading ?? (focusDialog ? dialog : (initialItems[0] ?? dialog));
+    initialFocus?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -189,6 +195,7 @@ function useModalKeyboard(
         event.shiftKey &&
         (document.activeElement === first ||
           document.activeElement === dialog ||
+          document.activeElement === initialFocus ||
           focusEscaped)
       ) {
         event.preventDefault();
@@ -197,6 +204,7 @@ function useModalKeyboard(
         !event.shiftKey &&
         (document.activeElement === last ||
           document.activeElement === dialog ||
+          document.activeElement === initialFocus ||
           focusEscaped)
       ) {
         event.preventDefault();
@@ -210,7 +218,7 @@ function useModalKeyboard(
       if (triggerRef.current?.isConnected) triggerRef.current.focus();
       else previousFocus?.focus();
     };
-  }, [close, dialogRef, focusDialog, open, triggerRef]);
+  }, [close, dialogRef, focusDialog, focusHeading, open, triggerRef]);
 }
 
 /** Renders the decorative, screen-reader-hidden game mark. */
@@ -263,6 +271,7 @@ function App() {
   );
   const [message, setMessage] = useState("");
   const [chat, setChat] = useState<ChatLine[]>([]);
+  const [showHelp, setShowHelp] = useState(false);
   const [showMemory, setShowMemory] = useState(false);
   const [showHistoricalSources, setShowHistoricalSources] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -288,6 +297,7 @@ function App() {
   const transcriptWasAtBottom = useRef(true);
   const transcriptResizing = useRef(false);
   const memoryDialog = useRef<HTMLDivElement>(null);
+  const helpDialog = useRef<HTMLDivElement>(null);
   const historicalSourcesDialog = useRef<HTMLDivElement>(null);
   const pauseDialog = useRef<HTMLDivElement>(null);
   const replaceSaveDialog = useRef<HTMLDivElement>(null);
@@ -295,6 +305,7 @@ function App() {
   const phraseInput = useRef<HTMLTextAreaElement>(null);
   const focusComposerAfterRestore = useRef(false);
   const memoryTrigger = useRef<HTMLButtonElement>(null);
+  const helpTrigger = useRef<HTMLButtonElement>(null);
   const historicalSourcesTrigger = useRef<HTMLButtonElement>(null);
   const restoreHistoricalSourcesFocus = useRef(false);
   const pauseTrigger = useRef<HTMLButtonElement>(null);
@@ -327,6 +338,7 @@ function App() {
   }, [session]);
 
   const closeMemory = useCallback(() => setShowMemory(false), []);
+  const closeHelp = useCallback(() => setShowHelp(false), []);
   const closeHistoricalSources = useCallback(() => {
     restoreHistoricalSourcesFocus.current = true;
     setShowHistoricalSources(false);
@@ -341,6 +353,7 @@ function App() {
     setReplaceSaveError("");
   }, []);
   useModalKeyboard(showMemory, memoryDialog, memoryTrigger, closeMemory);
+  useModalKeyboard(showHelp, helpDialog, helpTrigger, closeHelp, true, true);
   useModalKeyboard(
     paused && !showHistoricalSources,
     pauseDialog,
@@ -1045,6 +1058,15 @@ function App() {
               ) : (
                 <>
                   <div className="player-input-row">
+                    <button
+                      className="help-button"
+                      type="button"
+                      ref={helpTrigger}
+                      aria-label="How to play"
+                      onClick={() => setShowHelp(true)}
+                    >
+                      Help
+                    </button>
                     <form className="phrase-form" onSubmit={submitPhrase}>
                       <label className="sr-only" htmlFor="player-phrase">
                         Write your message to {session.scene.speaker}
@@ -1067,7 +1089,7 @@ function App() {
                         }}
                         maxLength={MESSAGE_LIMIT}
                         rows={1}
-                        placeholder="Write what you want to say…"
+                        placeholder="Your reply…"
                         autoComplete="off"
                       />
                       <span className="character-count" aria-live="off">
@@ -1306,6 +1328,58 @@ function App() {
                 className="begin-button"
                 type="button"
                 onClick={closeMemory}
+              >
+                Return to the conversation <span aria-hidden="true">↗</span>
+              </button>
+            </section>
+          </div>
+        )}
+        {showHelp && session && (
+          <div
+            ref={helpDialog}
+            className="memory-shade"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="help-title"
+            tabIndex={-1}
+          >
+            <section className="memory-book">
+              <div className="memory-book-top">
+                <Seal />
+                <span>HOW TO PLAY</span>
+              </div>
+              <h2 id="help-title" tabIndex={-1}>
+                Your words guide the scene.
+              </h2>
+              <ul className="help-list">
+                <li>
+                  <strong>Write naturally</strong>
+                  <p>
+                    Send a short message in your own words. The story checks it
+                    against actions written for this chapter. It does not call a
+                    conversational AI.
+                  </p>
+                </li>
+                <li>
+                  <strong>Unclear is safe</strong>
+                  <p>
+                    If your meaning is uncertain, the character will ask you to
+                    clarify. That reply does not advance the story or change
+                    your standing.
+                  </p>
+                </li>
+                <li>
+                  <strong>Review the record</strong>
+                  <p>
+                    Open Record to revisit remembered decisions. Pause the game
+                    to read this chapter's historical context and sources.
+                  </p>
+                </li>
+              </ul>
+              <button
+                className="begin-button"
+                type="button"
+                onClick={closeHelp}
               >
                 Return to the conversation <span aria-hidden="true">↗</span>
               </button>

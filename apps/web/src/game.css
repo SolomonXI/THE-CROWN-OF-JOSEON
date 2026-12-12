@@ -723,6 +723,12 @@ textarea:focus-visible {
   color: #ffe1ac;
   text-decoration: underline;
 }
+.help-button {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  padding: 0;
+}
 .help-button:disabled {
   opacity: 0.5;
 }
@@ -899,6 +905,30 @@ textarea:focus-visible {
   margin: 0;
   color: #eee3d4;
   font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.5;
+}
+.help-list {
+  display: grid;
+  gap: 0.3rem;
+  margin: 1.2rem 0;
+  padding: 0;
+  list-style: none;
+}
+.help-list li {
+  padding: 0.7rem 0;
+  border-top: 1px solid rgb(232 204 161 / 18%);
+}
+.help-list strong {
+  color: #d5a967;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.help-list p {
+  margin: 0.25rem 0 0;
+  color: #eee3d4;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.98rem;
   line-height: 1.5;
 }
 .memory-book .begin-button {
