@@ -14,6 +14,7 @@ import {
   useRef,
   useState,
 } from "react";
+import type { HistoricalContext } from "../../../packages/shared/src/types.js";
 
 type Route = "historical" | "drama";
 type Scene = {
@@ -32,7 +33,12 @@ type Scene = {
   choices: { id: string; text: string }[];
 };
 type Session = { id: string; scene: Scene };
-type Episode = { id: string; title: string; routes: Route[] };
+type Episode = {
+  id: string;
+  title: string;
+  routes: Route[];
+  historicalContext?: HistoricalContext;
+};
 type TurnResult = {
   kind: "help" | "clarification" | "commitment" | "ended";
   reply: string;
@@ -146,6 +152,7 @@ function useModalKeyboard(
   dialogRef: RefObject<HTMLDivElement | null>,
   triggerRef: RefObject<HTMLButtonElement | null>,
   close: () => void,
+  focusDialog = false,
 ) {
   useEffect(() => {
     if (!open) return;
@@ -160,7 +167,7 @@ function useModalKeyboard(
       ) ?? []),
     ];
     const initialItems = focusable();
-    (initialItems[0] ?? dialog)?.focus();
+    (focusDialog ? dialog : (initialItems[0] ?? dialog))?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -203,7 +210,7 @@ function useModalKeyboard(
       if (triggerRef.current?.isConnected) triggerRef.current.focus();
       else previousFocus?.focus();
     };
-  }, [close, dialogRef, open, triggerRef]);
+  }, [close, dialogRef, focusDialog, open, triggerRef]);
 }
 
 /** Renders the decorative, screen-reader-hidden game mark. */
@@ -249,6 +256,7 @@ function alignLatestChatLineToTop(transcript: HTMLDivElement) {
 function App() {
   const [route, setRoute] = useState<Route>("historical");
   const [episodeId, setEpisodeId] = useState("");
+  const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [session, setSession] = useState<Session | null>(null);
   const [handoffBackground, setHandoffBackground] = useState<string | null>(
     null,
@@ -256,6 +264,7 @@ function App() {
   const [message, setMessage] = useState("");
   const [chat, setChat] = useState<ChatLine[]>([]);
   const [showMemory, setShowMemory] = useState(false);
+  const [showHistoricalSources, setShowHistoricalSources] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [storageWarning, setStorageWarning] = useState("");
@@ -279,16 +288,25 @@ function App() {
   const transcriptWasAtBottom = useRef(true);
   const transcriptResizing = useRef(false);
   const memoryDialog = useRef<HTMLDivElement>(null);
+  const historicalSourcesDialog = useRef<HTMLDivElement>(null);
   const pauseDialog = useRef<HTMLDivElement>(null);
   const replaceSaveDialog = useRef<HTMLDivElement>(null);
   const replaceSaveDialogOpen = useRef(false);
   const phraseInput = useRef<HTMLTextAreaElement>(null);
   const focusComposerAfterRestore = useRef(false);
   const memoryTrigger = useRef<HTMLButtonElement>(null);
+  const historicalSourcesTrigger = useRef<HTMLButtonElement>(null);
+  const restoreHistoricalSourcesFocus = useRef(false);
   const pauseTrigger = useRef<HTMLButtonElement>(null);
   const beginTrigger = useRef<HTMLButtonElement>(null);
 
   const currentRoute = session?.scene.route ?? route;
+  const currentEpisode = episodes.find((episode) =>
+    session
+      ? episode.title === session.scene.episodeTitle
+      : episode.id === episodeId,
+  );
+  const historicalContext = currentEpisode?.historicalContext;
 
   useLayoutEffect(() => {
     const currentScene = session?.scene ?? null;
@@ -306,6 +324,10 @@ function App() {
   }, [session]);
 
   const closeMemory = useCallback(() => setShowMemory(false), []);
+  const closeHistoricalSources = useCallback(() => {
+    restoreHistoricalSourcesFocus.current = true;
+    setShowHistoricalSources(false);
+  }, []);
   const closePause = useCallback(() => {
     setPaused(false);
     setConfirmLeave(false);
@@ -316,7 +338,24 @@ function App() {
     setReplaceSaveError("");
   }, []);
   useModalKeyboard(showMemory, memoryDialog, memoryTrigger, closeMemory);
-  useModalKeyboard(paused, pauseDialog, pauseTrigger, closePause);
+  useModalKeyboard(
+    paused && !showHistoricalSources,
+    pauseDialog,
+    pauseTrigger,
+    closePause,
+  );
+  useModalKeyboard(
+    showHistoricalSources,
+    historicalSourcesDialog,
+    historicalSourcesTrigger,
+    closeHistoricalSources,
+    true,
+  );
+  useEffect(() => {
+    if (showHistoricalSources || !restoreHistoricalSourcesFocus.current) return;
+    restoreHistoricalSourcesFocus.current = false;
+    historicalSourcesTrigger.current?.focus();
+  }, [showHistoricalSources]);
   useModalKeyboard(
     confirmReplaceSave,
     replaceSaveDialog,
@@ -446,12 +485,13 @@ function App() {
     setLoadingEpisodes(true);
     setError("");
     try {
-      const episodes = await request<Episode[]>("/api/episodes");
-      const preferred = episodes.find(
+      const availableEpisodes = await request<Episode[]>("/api/episodes");
+      const preferred = availableEpisodes.find(
         (episode) => episode.id === "first-encounter",
       );
-      setEpisodeId(preferred?.id ?? episodes[0]?.id ?? "");
-      if (!episodes.length) setError("No story is ready to play yet.");
+      setEpisodes(availableEpisodes);
+      setEpisodeId(preferred?.id ?? availableEpisodes[0]?.id ?? "");
+      if (!availableEpisodes.length) setError("No story is ready to play yet.");
     } catch (caught) {
       setError(
         caught instanceof Error
@@ -829,6 +869,16 @@ function App() {
               <p className="route-note">
                 {routeNames[route]} · Choices are remembered as you play.
               </p>
+              {historicalContext && (
+                <button
+                  className="pause-link history-button"
+                  type="button"
+                  ref={historicalSourcesTrigger}
+                  onClick={() => setShowHistoricalSources(true)}
+                >
+                  History and sources
+                </button>
+              )}
               {storageWarning && (
                 <p className="game-warning" role="status">
                   {storageWarning}
@@ -1048,7 +1098,7 @@ function App() {
           </div>
         )}
 
-        {paused && session && (
+        {paused && session && !showHistoricalSources && (
           <div
             ref={pauseDialog}
             className="pause-shade"
@@ -1067,6 +1117,16 @@ function App() {
               >
                 Continue story
               </button>
+              {historicalContext && (
+                <button
+                  className="pause-link"
+                  type="button"
+                  ref={historicalSourcesTrigger}
+                  onClick={() => setShowHistoricalSources(true)}
+                >
+                  History and sources
+                </button>
+              )}
               {confirmLeave ? (
                 <div
                   className="leave-confirmation"
@@ -1102,6 +1162,54 @@ function App() {
                 </button>
               )}
             </div>
+          </div>
+        )}
+        {showHistoricalSources && historicalContext && (
+          <div
+            ref={historicalSourcesDialog}
+            className="source-shade"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="historical-sources-title"
+            tabIndex={-1}
+          >
+            <section className="source-panel">
+              <div className="memory-book-top">
+                <Seal />
+                <span>HISTORICAL NOTE</span>
+              </div>
+              <h2 id="historical-sources-title">History and sources</h2>
+              <p className="source-summary">{historicalContext.summary}</p>
+              <p className="source-dramatization">
+                <strong>What is invented</strong>
+                <span>{historicalContext.dramatization}</span>
+              </p>
+              <h3>References</h3>
+              <ol className="source-list">
+                {historicalContext.sources.map((source) => (
+                  <li key={source.url}>
+                    <a href={source.url} target="_blank" rel="noreferrer">
+                      {source.title}
+                      <span aria-hidden="true"> ↗</span>
+                    </a>
+                    <span className="source-publisher">{source.publisher}</span>
+                    <p>{source.supports}</p>
+                  </li>
+                ))}
+              </ol>
+              <p className="source-translation-note">
+                The references provide the documented context. This story
+                paraphrases that context; its dialogue is not quoted from the
+                records.
+              </p>
+              <button
+                className="begin-button"
+                type="button"
+                onClick={closeHistoricalSources}
+              >
+                Return to the game
+              </button>
+            </section>
           </div>
         )}
         {showMemory && session && (

@@ -127,6 +127,81 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
 
 const browser = await chromium.launch({ headless: true });
 try {
+  const sourcesContext = await browser.newContext({
+    viewport: { width: 320, height: 568 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const sourcesPage = await sourcesContext.newPage();
+  await sourcesPage.goto(appUrl, { waitUntil: "networkidle" });
+  const sourcesTrigger = sourcesPage.getByRole("button", {
+    name: "History and sources",
+  });
+  await sourcesTrigger.click();
+  const sourcesDialog = sourcesPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await sourcesDialog.waitFor();
+  assert.equal(
+    await sourcesDialog.evaluate((dialog) => document.activeElement === dialog),
+    true,
+    "The source dialog should open at its heading rather than scrolling the player into its references.",
+  );
+  assert.equal(
+    await sourcesDialog
+      .locator(".source-panel")
+      .evaluate((panel) => panel.scrollTop),
+    0,
+    "The source panel should open at the beginning of its scrollable content.",
+  );
+  assert.match(
+    await sourcesDialog.innerText(),
+    /the junior recorder, the eunuch's meeting with the king, this audience and every line of dialogue are invented/i,
+    "The source note must distinguish the recorded plaque from the invented scene.",
+  );
+  assert.equal(
+    await sourcesDialog
+      .locator('a[href="https://sillok.history.go.kr/id/kja_11003013_008"]')
+      .getAttribute("href"),
+    "https://sillok.history.go.kr/id/kja_11003013_008",
+    "Players must be able to open the primary record cited for the eunuch's warning plaque.",
+  );
+  await sourcesPage.keyboard.press("Escape");
+  await sourcesDialog.waitFor({ state: "detached" });
+  assert.equal(
+    await sourcesTrigger.evaluate(
+      (button) => document.activeElement === button,
+    ),
+    true,
+    "Closing the source dialog must restore focus to its trigger.",
+  );
+  await sourcesPage.getByRole("button", { name: "Begin journey" }).click();
+  await sourcesPage.locator(".dialogue-scene").waitFor();
+  await sourcesPage.getByRole("button", { name: "Pause game" }).click();
+  await sourcesPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  await sourcesPage
+    .getByRole("dialog", { name: "History and sources" })
+    .waitFor();
+  await sourcesPage.keyboard.press("Escape");
+  const pausedSourcesTrigger = sourcesPage.getByRole("button", {
+    name: "History and sources",
+  });
+  assert.equal(
+    await pausedSourcesTrigger.evaluate(
+      (button) => document.activeElement === button,
+    ),
+    true,
+    "Closing sources during play must return focus to the pause menu.",
+  );
+  await sourcesPage.keyboard.press("Escape");
+  await sourcesContext.close();
+  console.log(
+    "PASS: historical notes distinguish sourced context from fictional dialogue, open primary citations and return focus from title and pause menus.",
+  );
+
   const context = await browser.newContext({
     viewport: { width: 360, height: 640 },
     isMobile: true,

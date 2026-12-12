@@ -33,6 +33,19 @@ export interface Node {
   routes?: Route[];
   presentation?: { backgroundImage?: string };
 }
+/** A concise player-facing citation for a documented episode claim. */
+export interface HistoricalSource {
+  title: string;
+  publisher: string;
+  url: string;
+  supports: string;
+}
+/** Separates documented context from invented scenes and dialogue. */
+export interface HistoricalContext {
+  summary: string;
+  dramatization: string;
+  sources: HistoricalSource[];
+}
 /** A complete deterministic episode, independent of runtime AI services. */
 export interface Episode {
   schemaVersion: 1;
@@ -42,6 +55,7 @@ export interface Episode {
   speakers: Record<string, string>;
   portraits?: Record<string, string>;
   presentation?: { backgroundImage?: string };
+  historicalContext?: HistoricalContext;
   stats: Record<string, { min: number; max: number; initial: number }>;
   flags: string[];
   help: Record<string, string>;

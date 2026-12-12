@@ -1,6 +1,6 @@
 # The Crown of Joseon
 
-A responsive React and Express conversational game prototype. The conversation is authored in JSON and resolved by deterministic intent matching; it does not call an AI model at runtime. The player types free-form messages, and story decisions are saved in a local journal. The technical encounter is fictional test content. Yeonsangun story content lives on the separate content pull request until it is integrated.
+A responsive React and Express conversational game. Its two Yeonsangun story routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players type free-form messages, can inspect historical sources and story notes, and can review saved decisions in a local journal. The audience and dialogue are dramatised, with the documented context and primary citations shown in the game.
 
 ## Run the game locally
 
@@ -30,6 +30,9 @@ With the intended preview running, capture a screen and a JSON manifest that rec
 
 ```sh
 npm run evidence:capture -- --author SolomonXI --name yeonsangun-opening --why "Check the typed speaker hand-off on a short phone screen" --flow play --message "Your Majesty, I come to report." --width 375 --height 667
+
+# Capture the player-facing historical note and source links
+npm run evidence:capture -- --author SolomonXI --name history-and-sources --why "Check the scrollable citations on a short phone screen" --flow sources --width 320 --height 568
 ```
 
 Use `--url http://127.0.0.1:5174/` for the second preview. Screenshots and manifests are saved under `development-evidence/gameplay/`.
@@ -46,4 +49,4 @@ npm run build
 npm run test:browser
 ```
 
-The browser test needs the API and web preview running. It exercises the technical encounter and runs the Yeonsangun story flow when `first-encounter.json` is present in the API's checkout. A story-flow skip means the story file was unavailable; it is not a pass for that story.
+The browser test needs the API and web preview running. It exercises source links and keyboard focus, the technical encounter, and both Yeonsangun story routes. A story-flow skip means the story file was unavailable; it is not a pass for that story.

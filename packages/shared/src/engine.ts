@@ -48,6 +48,14 @@ const isLocalAssetPath = (path: unknown): path is string =>
   path.length <= 240 &&
   /^\/assets\/[A-Za-z0-9._/-]+\.(?:png|webp|jpe?g)$/i.test(path) &&
   !path.includes("..");
+const isSecureHttpsUrl = (href: string) => {
+  try {
+    const url = new URL(href);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+};
 /**
  * Prepares player text for deterministic matching against authored aliases.
  * It normalises Unicode, expands common English contractions and removes
@@ -200,6 +208,7 @@ export function validateEpisode(input: unknown): Episode {
     "speakers",
     "portraits",
     "presentation",
+    "historicalContext",
     "stats",
     "flags",
     "help",
@@ -229,6 +238,25 @@ export function validateEpisode(input: unknown): Episode {
     ) {
       bad("Invalid scene background path");
     }
+  }
+  if (own(e, "historicalContext")) {
+    const context = object(e.historicalContext);
+    keys(context, ["summary", "dramatization", "sources"]);
+    text(context.summary, 2000);
+    text(context.dramatization, 2000);
+    const sources = array(context.sources, 12);
+    if (!sources.length) bad("Historical context needs at least one source");
+    sources.forEach((entry) => {
+      const source = object(entry);
+      keys(source, ["title", "publisher", "url", "supports"]);
+      text(source.title, 180);
+      text(source.publisher, 180);
+      text(source.supports, 500);
+      const href = text(source.url, 500);
+      if (!isSecureHttpsUrl(href)) {
+        bad("Invalid historical source URL");
+      }
+    });
   }
   if (Object.keys(object(e.stats)).length > 12) bad("Stat count limit");
   for (const [name, value] of Object.entries(e.stats)) {

@@ -52,8 +52,8 @@ if (scenario && options.message) {
   throw new Error("Use either --message or --scenario, not both.");
 }
 
-if (!["title", "play"].includes(flow)) {
-  throw new Error("--flow must be either title or play.");
+if (!["title", "play", "sources"].includes(flow)) {
+  throw new Error("--flow must be title, play or sources.");
 }
 if (!["historical", "drama"].includes(route)) {
   throw new Error("--route must be either historical or drama.");
@@ -158,6 +158,21 @@ try {
     await page
       .locator(".begin-button:not(:disabled)")
       .waitFor({ state: "visible", timeout: 15_000 });
+  } else if (flow === "sources") {
+    captureStage = "opening the historical sources panel";
+    await page.getByRole("button", { name: "History and sources" }).click();
+    await page
+      .getByRole("dialog", { name: "History and sources" })
+      .waitFor({ state: "visible", timeout: 15_000 });
+    await page.waitForFunction(() => {
+      const dialog = document.querySelector(".source-shade");
+      const panel = document.querySelector(".source-panel");
+      return (
+        dialog instanceof HTMLElement &&
+        document.activeElement === dialog &&
+        panel?.scrollTop === 0
+      );
+    });
   } else {
     captureStage = "starting the selected story route";
     const routeButton = page.getByRole("button", {

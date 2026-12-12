@@ -24,9 +24,12 @@ In a second terminal, capture a labelled title screen:
 
 ```sh
 npm run evidence:capture -- --author SolomonXI --name title-screen --why "Checks the opening composition and route controls on desktop" --width 1440 --height 900 --flow title
+
+# Capture the opening historical note and its scrollable source list
+npm run evidence:capture -- --author SolomonXI --name history-and-sources --why "Checks the cited context and mobile scrolling on a short phone screen" --width 320 --height 568 --flow sources
 ```
 
-Capture a mobile viewport or a playable scene by changing the size and flow. `--route drama` selects the dramatic route, and `--message "..."` types and sends one line before capture. Use a phrase authored for the episode selected by that branch. The `dramatic-ending` scenario plays and verifies the full dramatic episode, including its conditional ending and four-choice recap, before capturing the ending screen:
+Capture a mobile viewport or a playable scene by changing the size and flow. `--flow sources` opens the player-facing historical note from the title screen. `--route drama` selects the dramatic route, and `--message "..."` types and sends one line before capture. Use a phrase authored for the episode selected by that branch. The `dramatic-ending` scenario plays and verifies the full dramatic episode, including its conditional ending and four-choice recap, before capturing the ending screen:
 
 ```sh
 npm run evidence:capture -- --author SolomonXI --name mobile-technical-handoff --why "Checks typed dialogue, speaker handoff and touch layout in the technical encounter" --width 390 --height 844 --flow play --route historical --message "I can bring the ledger"
@@ -45,7 +48,7 @@ After capture, review the image and manifest, then commit and push both together
 - Label every screenshot with what is visible and why it matters. Keep its JSON manifest beside it.
 - Record a success only after the capture visibly shows the intended state and the manifest identifies the code revision.
 - Record failed checks, incorrect output, severity, steps to reproduce, the fix and the retest in `records/`. Do not replace a failure with a later success; retain both so the history is clear.
-- Capture both developers' changes separately and review each other's images and code before calling a feature complete.
+- Capture each change on the exact tree being evaluated, then self-review its code, browser output, screenshots and manifests before calling it complete. Keep an independent peer review separate from self-review evidence.
 - Do not put credentials, tokens or private personal information into evidence.
 
 ## Existing captures

@@ -6,6 +6,36 @@
   "presentation": {
     "backgroundImage": "/assets/palace-audience-room.webp"
   },
+  "historicalContext": {
+    "summary": "The Annals record Yeonsangun's order that palace eunuchs wear a wooden plaque with a four-line warning. Institutional histories also document his reign and the political purges of 1498 and 1504.",
+    "dramatization": "The junior recorder, the eunuch's meeting with the king, this audience and every line of dialogue are invented. No dialogue is a historical quotation.",
+    "sources": [
+      {
+        "title": "Annals of King Yeonsangun, year 10, 3rd lunar month, day 13, item 8 (1504)",
+        "publisher": "National Institute of Korean History; translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kja_11003013_008",
+        "supports": "Records the four-line warning carved on a wooden plaque and ordered for palace eunuchs to wear."
+      },
+      {
+        "title": "Annals of King Yeonsangun, year 4, 7th lunar month, day 11 (1498)",
+        "publisher": "National Institute of Korean History",
+        "url": "https://sillok.history.go.kr/id/kja_10407011_001",
+        "supports": "Records the order to bring Kim Il-son's draft records into the palace and officials' objection."
+      },
+      {
+        "title": "Yeonsangun (연산군)",
+        "publisher": "Academy of Korean Studies, Encyclopedia of Korean Culture",
+        "url": "https://encykorea.aks.ac.kr/Article/E0036803",
+        "supports": "Documents the king's reign from 1494 to 1506 and the purges of 1498 and 1504."
+      },
+      {
+        "title": "The literati purge of 1498 (무오사화)",
+        "publisher": "Academy of Korean Studies, Encyclopedia of Korean Culture",
+        "url": "https://encykorea.aks.ac.kr/Article/E0019174",
+        "supports": "Provides context for the 1498 purge and its connection to Kim Il-son's draft record."
+      }
+    ]
+  },
   "speakers": {
     "narrator": "Narrator",
     "attendant": "Palace eunuch",
