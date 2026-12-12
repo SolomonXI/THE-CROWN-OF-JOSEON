@@ -165,6 +165,34 @@ function writeSavedDraft(sessionId: string, draft: SavedDraft): boolean {
   return writeStoredValue(`${DRAFT_KEY}:${sessionId}`, JSON.stringify(draft));
 }
 
+/** Recovers a usable transcript when browser storage contains stale or edited data. */
+function readSavedChat(sessionId: string, openingLine: ChatLine[]): ChatLine[] {
+  const stored = readStoredValue(`${CHAT_KEY}:${sessionId}`);
+  if (!stored.value) return openingLine;
+  try {
+    const parsed: unknown = JSON.parse(stored.value);
+    if (
+      Array.isArray(parsed) &&
+      parsed.length > 0 &&
+      parsed.every(
+        (line): line is ChatLine =>
+          !!line &&
+          typeof line === "object" &&
+          !Array.isArray(line) &&
+          ((line as ChatLine).speaker === "player" ||
+            (line as ChatLine).speaker === "character") &&
+          typeof (line as ChatLine).name === "string" &&
+          typeof (line as ChatLine).text === "string",
+      )
+    ) {
+      return parsed;
+    }
+  } catch {
+    // Keep the opening scene available if local transcript data is malformed.
+  }
+  return openingLine;
+}
+
 const storageUnavailableMessage =
   "This browser is blocking local storage. You can keep playing, but this device may not remember your journey if you leave or reload.";
 const routeNames: Record<Route, string> = {
@@ -593,26 +621,15 @@ function App() {
         setMessage(storedDraft.draft?.text ?? "");
         const storedChat = readStoredValue(`${CHAT_KEY}:${id}`);
         if (!storedChat.available) setStorageWarning(storageUnavailableMessage);
-        if (storedChat.value) {
-          try {
-            setChat(JSON.parse(storedChat.value) as ChatLine[]);
-          } catch {
-            const firstLine = {
-              speaker: "character" as const,
-              name: saved.scene.speaker,
-              text: saved.scene.text,
-            };
-            setChat([firstLine]);
-          }
-        } else {
-          setChat([
+        setChat(
+          readSavedChat(id, [
             {
               speaker: "character",
               name: saved.scene.speaker,
               text: saved.scene.text,
             },
-          ]);
-        }
+          ]),
+        );
         setSaveOutdated(false);
         setError("");
         setCheckingSave(false);

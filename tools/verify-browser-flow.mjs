@@ -1708,9 +1708,10 @@ try {
   const resumePage = await resumeContext.newPage();
   await pinTechnicalEpisode(resumePage);
   let resumeRetrySucceeds = false;
-  await resumePage.addInitScript(() =>
-    localStorage.setItem("joseon-game-session", "saved-for-resume"),
-  );
+  await resumePage.addInitScript(() => {
+    localStorage.setItem("joseon-game-session", "saved-for-resume");
+    localStorage.setItem("joseon-game-chat:saved-for-resume", "{}");
+  });
   await resumePage.route("**/api/sessions/saved-for-resume", async (route) => {
     if (route.request().method() !== "GET") return route.continue();
     if (!resumeRetrySucceeds) {
@@ -1791,6 +1792,7 @@ try {
   await resumePage.getByRole("button", { name: "Resume this chapter" }).click();
   await resumedDialog.waitFor({ state: "hidden" });
   await resumePage.locator(".dialogue-scene").waitFor();
+  await resumePage.getByText("Will you bring the ledger?").waitFor();
   assert.equal(
     await resumePage.locator(".stat-value").count(),
     2,

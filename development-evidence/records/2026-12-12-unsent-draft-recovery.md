@@ -19,4 +19,17 @@ This change is behavioural and has no new visual composition, so I did not make 
 
 ## Hosted browser-check follow-up
 
-Both GitHub runs for PR head `c6fee6853cf2b384c8d53116d48c5a5808a95357` failed in the existing 1503 dramatic-route browser scenario, waiting for the expected ending text. The recovery scenario and checks through the 1502 route had passed. The complete browser flow passed locally, but I tightened the 1503 test to wait for the selected route and verify the active scene route before sending its dramatic choices. That test-only adjustment is commit `3d2f39922958ff486152acf6ba5806815a09d73a`. The next hosted run will show whether this removes the CI failure; it is not yet verified by GitHub.
+Both GitHub runs for PR head `c6fee6853cf2b384c8d53116d48c5a5808a95357` failed in the existing 1503 dramatic-route browser scenario, waiting for the expected ending text. The recovery scenario and checks through the 1502 route had passed. I tightened the 1503 test to wait for the selected route and verify the active scene route before sending its dramatic choices. That test-only adjustment is commit `3d2f39922958ff486152acf6ba5806815a09d73a`. At head `840bd78da349da2b7386fbd79f2cb9afb6d5bcc1`, both the push and pull request GitHub runs passed, including the complete browser gameplay suite.
+
+## Malformed local transcript recovery
+
+When a saved session had valid JSON in its local transcript key but the value was not a transcript (for example `{}`), resume trusted the cast and passed the malformed value to the UI. Resume now accepts only non-empty arrays of player/character lines with string names and text, otherwise restoring the saved scene's opening line. The browser resume flow seeds a malformed transcript and verifies the opening scene remains visible before continuing and restoring the unsent draft.
+
+At the time of this addition, the malformed-transcript recovery change is locally verified but not yet included in a hosted run.
+
+- `npm test`: 75 tests passed across 11 files.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run validate:content`, and `npm run build`: passed.
+- `APP_URL=http://127.0.0.1:5175/ npm run test:browser`: passed across the full seven-chapter browser suite, including resume with a malformed transcript and draft recovery.
+- `git diff --check`: passed.
+
+The transcript guard is a storage-recovery behaviour change; it does not change the approved game layout, so a new screenshot would not add useful evidence. I reviewed the exact application and browser test changes. This coherent recovery addition will be batched into existing PR #25 rather than opening another PR.
