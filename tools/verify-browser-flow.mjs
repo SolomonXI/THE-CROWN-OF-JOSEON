@@ -11,7 +11,10 @@ const health = await fetch(healthUrl);
 assert.equal(health.status, 200, "The Express API must be running.");
 assert.deepEqual(await health.json(), { status: "ok" });
 
-async function pinTechnicalEpisode(page) {
+async function pinTechnicalEpisode(
+  page,
+  { includeHistoricalContext = false } = {},
+) {
   await page.route("**/api/episodes", (route) =>
     route.fulfill({
       status: 200,
@@ -21,6 +24,20 @@ async function pinTechnicalEpisode(page) {
           id: technicalEpisode.id,
           title: technicalEpisode.title,
           routes: ["historical", "drama"],
+          ...(includeHistoricalContext && {
+            historicalContext: {
+              summary: "A test note with a source-sized reading sample.",
+              dramatization: "This test conversation is invented.",
+              sources: [
+                {
+                  title: "Test source",
+                  publisher: "Test publisher",
+                  url: "https://example.org/source",
+                  supports: "A compact source description for the reader test.",
+                },
+              ],
+            },
+          }),
         },
       ],
     }),
@@ -141,6 +158,113 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
 
 const browser = await chromium.launch({ headless: true });
 try {
+  const readerContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  const readerPage = await readerContext.newPage();
+  const mirroredReaderPage = await readerContext.newPage();
+  await pinTechnicalEpisode(readerPage, { includeHistoricalContext: true });
+  await pinTechnicalEpisode(mirroredReaderPage);
+  await readerPage.goto(appUrl, { waitUntil: "networkidle" });
+  await mirroredReaderPage.goto(appUrl, { waitUntil: "networkidle" });
+  const readerPreferences = readerPage.locator(".reader-preferences").first();
+  await readerPreferences.locator("summary").click();
+  await readerPage
+    .getByRole("combobox", { name: "Reading text size" })
+    .selectOption("large");
+  assert.equal(
+    await readerPage.locator(".game-shell").getAttribute("data-reading-scale"),
+    "large",
+    "A reader preference must apply immediately on the title screen.",
+  );
+  await mirroredReaderPage.waitForFunction(
+    () =>
+      document
+        .querySelector(".game-shell")
+        ?.getAttribute("data-reading-scale") === "large",
+  );
+  await readerPage.reload({ waitUntil: "networkidle" });
+  assert.equal(
+    await readerPage.locator(".game-shell").getAttribute("data-reading-scale"),
+    "large",
+    "The reading preference must survive a reload.",
+  );
+  await readerPage.setViewportSize({ width: 280, height: 480 });
+  await readerPage.getByRole("button", { name: "Begin journey" }).click();
+  await readerPage.locator(".dialogue-scene").waitFor();
+  const readerInput = readerPage.getByRole("textbox", {
+    name: "Write your message to Attendant",
+  });
+  await readerInput.fill("x".repeat(240));
+  await readerInput.press("Enter");
+  await readerPage.getByText(/I could not make out what you mean/).waitFor();
+  await assertSpeakerAndReplyFit(readerPage, "large reader before resizing");
+  const largeDialogueSize = await readerPage
+    .locator(".chat-line p")
+    .first()
+    .evaluate((element) =>
+      Number.parseFloat(getComputedStyle(element).fontSize),
+    );
+  await readerPage.getByRole("button", { name: "Pause game" }).click();
+  const readerPauseDialog = readerPage.getByRole("dialog", {
+    name: "The court waits.",
+  });
+  await readerPauseDialog.waitFor();
+  await readerPauseDialog.locator(".reader-preferences summary").click();
+  await readerPauseDialog
+    .getByRole("combobox", { name: "Reading text size" })
+    .selectOption("largest");
+  const largestDialogueSize = await readerPage
+    .locator(".chat-line p")
+    .first()
+    .evaluate((element) =>
+      Number.parseFloat(getComputedStyle(element).fontSize),
+    );
+  assert.ok(
+    largestDialogueSize > largeDialogueSize,
+    "Each reading size must produce a visibly larger dialogue font.",
+  );
+  await readerPauseDialog
+    .getByRole("button", { name: "Continue story" })
+    .click();
+  await assertSpeakerAndReplyFit(readerPage, "largest reader after resizing");
+  await mirroredReaderPage.waitForFunction(
+    () =>
+      document
+        .querySelector(".game-shell")
+        ?.getAttribute("data-reading-scale") === "largest",
+  );
+  assert.ok(
+    await readerPage.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    "The largest reader size must not introduce horizontal overflow on a narrow phone.",
+  );
+  await readerInput.fill("unrecognised wording");
+  await readerInput.press("Enter");
+  await readerPage.getByText(/I could not make out what you mean/).waitFor();
+  await assertSpeakerAndReplyFit(readerPage, "largest reading phone");
+  await readerPage.setViewportSize({ width: 844, height: 390 });
+  await assertSpeakerAndReplyFit(readerPage, "largest reading landscape");
+  await readerPage.getByRole("button", { name: "Pause game" }).click();
+  await readerPauseDialog
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const sourceSummarySize = await readerPage
+    .locator(".source-summary")
+    .evaluate((element) =>
+      Number.parseFloat(getComputedStyle(element).fontSize),
+    );
+  assert.ok(
+    sourceSummarySize > largeDialogueSize,
+    "The historical source note must use the selected larger reading size.",
+  );
+  await readerContext.close();
+  console.log(
+    "PASS: standard, large and largest story text settings persist across reloads, sync across tabs, remain within a narrow phone and scale the source note.",
+  );
+
   const chapterContext = await browser.newContext({
     viewport: { width: 320, height: 568 },
     isMobile: true,
@@ -2922,6 +3046,7 @@ try {
       .waitFor();
     await tenMattersInput.fill("Lead with remonstrance");
     await tenMattersInput.press("Enter");
+    await tenMattersPage.getByText(/The memorial argues its case/).waitFor();
     await tenMattersInput.fill("Question what happened after submission");
     await tenMattersInput.press("Enter");
     await tenMattersPage.getByText(/no such note is documented/i).waitFor();
@@ -3025,6 +3150,9 @@ try {
     });
     await dayWasKeptDramaInput.fill("Lead with the question of virtue");
     await dayWasKeptDramaInput.press("Enter");
+    await dayWasKeptDramaPage
+      .getByText(/officials approved the proposal/i)
+      .waitFor();
     await dayWasKeptDramaInput.fill("Ask what the assent leaves unsaid");
     await dayWasKeptDramaInput.press("Enter");
     await dayWasKeptDramaPage

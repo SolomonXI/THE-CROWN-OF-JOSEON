@@ -54,8 +54,10 @@ const SAVES_KEY = "joseon-game-chapter-sessions";
 const COMPLETED_KEY = "joseon-game-completed-journeys";
 const DRAFT_KEY = "joseon-game-draft";
 const CHAT_KEY = "joseon-game-chat";
+const READING_SCALE_KEY = "joseon-game-reading-scale";
 const MESSAGE_LIMIT = 240;
 type ChatLine = { speaker: "player" | "character"; name: string; text: string };
+type ReadingScale = "standard" | "large" | "largest";
 type StoredValue = { value: string | null; available: boolean };
 type SavedSessions = Record<string, string>;
 type CompletedJourneys = Record<string, boolean>;
@@ -82,6 +84,40 @@ function writeStoredValue(key: string, value: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Reads a supported reading-size preference without trusting browser storage. */
+function readReadingScale(): ReadingScale {
+  const value = readStoredValue(READING_SCALE_KEY).value;
+  return value === "large" || value === "largest" ? value : "standard";
+}
+
+/** Offers a native, keyboard-friendly choice of story text size. */
+function ReadingSettings({
+  value,
+  onChange,
+}: {
+  value: ReadingScale;
+  onChange: (scale: ReadingScale) => void;
+}) {
+  return (
+    <details className="reader-preferences">
+      <summary>Reading preferences</summary>
+      <label className="reader-size-setting">
+        Reading text size
+        <select
+          aria-label="Reading text size"
+          value={value}
+          onChange={(event) => onChange(event.target.value as ReadingScale)}
+        >
+          <option value="standard">Standard</option>
+          <option value="large">Large</option>
+          <option value="largest">Largest</option>
+        </select>
+      </label>
+      <p>Applies to dialogue and the historical note on this device.</p>
+    </details>
+  );
 }
 
 /** Removes browser data without allowing a storage policy to break navigation. */
@@ -460,6 +496,8 @@ function App() {
   const [completedJourneys, setCompletedJourneys] = useState<CompletedJourneys>(
     () => readCompletedJourneys(),
   );
+  const [readingScale, setReadingScale] =
+    useState<ReadingScale>(readReadingScale);
   const [saveOutdated, setSaveOutdated] = useState(false);
   const [checkingSave, setCheckingSave] = useState(true);
   const [loadingEpisodes, setLoadingEpisodes] = useState(true);
@@ -473,6 +511,24 @@ function App() {
   const reducedMotion = useReducedMotion();
   const transcriptContainer = useRef<HTMLDivElement>(null);
   const previousScene = useRef<Scene | null>(null);
+
+  useEffect(() => {
+    const syncReadingScale = (event: StorageEvent) => {
+      if (event.key !== READING_SCALE_KEY) return;
+      const value = event.newValue;
+      setReadingScale(
+        value === "large" || value === "largest" ? value : "standard",
+      );
+    };
+    window.addEventListener("storage", syncReadingScale);
+    return () => window.removeEventListener("storage", syncReadingScale);
+  }, []);
+
+  const chooseReadingScale = (scale: ReadingScale) => {
+    setReadingScale(scale);
+    if (!writeStoredValue(READING_SCALE_KEY, scale))
+      setStorageWarning(storageUnavailableMessage);
+  };
   const pendingTurn = useRef<{
     sessionId: string;
     expectedRevision: number;
@@ -727,7 +783,7 @@ function App() {
     if (!transcript) return;
     if (session?.scene.ending) alignLatestChatLineToTop(transcript);
     else scrollTranscriptToLatest(transcript);
-  }, [chat, busy, reducedMotion, session?.scene.ending]);
+  }, [chat, busy, reducedMotion, readingScale, session?.scene.ending]);
 
   useEffect(() => {
     const keepLatestReplyVisible = () => {
@@ -1065,6 +1121,7 @@ function App() {
     <MotionConfig reducedMotion="user">
       <main
         className={`game-shell ${session ? "is-playing" : "is-title"} ${paused ? "is-paused" : ""} ${pageVisible ? "" : "is-page-hidden"}`}
+        data-reading-scale={readingScale}
         style={
           session?.scene.backgroundImage
             ? ({
@@ -1431,6 +1488,10 @@ function App() {
                     Resume this chapter
                   </button>
                 )}
+              <ReadingSettings
+                value={readingScale}
+                onChange={chooseReadingScale}
+              />
               <button
                 className="begin-button"
                 type="button"
@@ -1806,6 +1867,10 @@ function App() {
                   History and sources
                 </button>
               )}
+              <ReadingSettings
+                value={readingScale}
+                onChange={chooseReadingScale}
+              />
               <button
                 className="pause-link"
                 type="button"
