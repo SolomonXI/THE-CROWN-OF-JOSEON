@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T21:39:28.260Z",
+  "author": "SolomonXI",
+  "scene": "uncertain-title-phone",
+  "why": "Chapter 22 title and selected source note at phone size",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-case-marked-uncertain",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5194/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "85df9b95e8424bb5e0054b29431b2421fec4f213",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261212T213926Z-solomonxi-uncertain-title-phone-390x844.png"
+}

@@ -5,6 +5,9 @@
 - `records/2026-12-12-the-annalists-margin.md` documents chapter 19's source distinctions and end-to-end checks for the September 1520 court debate and appended historian's retrospective.
 - `records/2026-12-12-the-charge-in-the-record.md` documents chapter 20's source distinctions and end-to-end checks for the October 1520 court debate and its competing accounts.
 - `records/2026-12-12-the-school-is-remembered.md` documents chapter 21's November 1520 source and verification of the agreed Sungkyunkwan attendance schedule without treating it as proof of later visits.
+- `records/2026-12-12-a-case-marked-uncertain.md` documents chapter 22's December 1520 military-training discussion and its distinction between advocacy, censure and the court's limited ruling.
+
+Three reviewed 390×844 mobile captures for chapter 22 show its selected title and content note, its historical source panel, and its first typed exchange. Their manifests record application revision `85df9b95e8424bb5e0054b29431b2421fec4f213`.
 
 This folder is the shared, versioned evidence record for the game. Screenshots and their JSON labels belong together in `gameplay/`. Failure reports, reproduction steps, fixes and retests belong in `records/`. The folder is separate from application code so reviewers can find the development trail without mixing it into the runtime.
 
