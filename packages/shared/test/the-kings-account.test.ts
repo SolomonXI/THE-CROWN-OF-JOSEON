@@ -51,6 +51,7 @@ describe("The King's Account", () => {
       episode.historicalContext?.sources.map((source) => source.url),
     ).toEqual([
       "https://sillok.history.go.kr/id/kka_11411016_011",
+      "https://sillok.history.go.kr/id/kka_11412014_002",
       "https://sillok.history.go.kr/id/kka_11412027_001",
     ]);
     expect(episode.help["what is real"]).toMatch(
@@ -100,10 +101,16 @@ describe("The King's Account", () => {
     });
     expect(firstTurn.kind).toBe("commitment");
     expect(firstTurn.state.stats.distinction).toBe(3);
-    expect(firstTurn.scene.text).toMatch(/On 27 December/i);
+    expect(firstTurn.scene.text).toMatch(/On 14 December/i);
     expect(view(episode, firstTurn.state).choices).toHaveLength(2);
 
-    const result = turn(episode, firstTurn.state, {
+    const secondTurn = turn(episode, firstTurn.state, {
+      text: "Keep Jungjong's warning against punishing an entire group beside the demand",
+    });
+    expect(secondTurn.kind).toBe("commitment");
+    expect(secondTurn.scene.text).toMatch(/On 27 December/i);
+
+    const result = turn(episode, secondTurn.state, {
       text: "Record the king's later admission about his promotions",
     });
     expect(result.kind).toBe("commitment");
@@ -113,9 +120,15 @@ describe("The King's Account", () => {
       text: "Mark the grave penalty as proposed under a legal analogy, not as the outcome recorded here",
     });
     expect(dramaticStart.kind).toBe("commitment");
-    expect(view(episode, dramaticStart.state).choices).toHaveLength(3);
-    const question = turn(episode, dramaticStart.state, {
-      text: "Ask what happened between the officials' appeal and the king's proclamation",
+    expect(view(episode, dramaticStart.state).choices).toHaveLength(2);
+    const dramaticMiddle = turn(episode, dramaticStart.state, {
+      text: "Attribute the call for wider punishment to Chief Inspector Yi Hang",
+    });
+    expect(dramaticMiddle.kind).toBe("commitment");
+    expect(dramaticMiddle.scene.text).toMatch(/On 27 December/i);
+    expect(view(episode, dramaticMiddle.state).choices).toHaveLength(3);
+    const question = turn(episode, dramaticMiddle.state, {
+      text: "Ask what remains unresolved across the three court records",
     });
     expect(question.kind).toBe("commitment");
     expect(question.scene.ending).toBe("fictional_question_about_regret");

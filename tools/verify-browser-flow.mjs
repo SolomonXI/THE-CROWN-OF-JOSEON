@@ -3504,9 +3504,10 @@ try {
         .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
       [
         "https://sillok.history.go.kr/id/kka_11411016_011",
+        "https://sillok.history.go.kr/id/kka_11412014_002",
         "https://sillok.history.go.kr/id/kka_11412027_001",
       ],
-      "The king's account chapter must link to both dated Annals entries.",
+      "The king's account chapter must link to all three dated Annals entries.",
     );
     await accountSources
       .getByRole("button", { name: "Return to the game" })
@@ -3517,13 +3518,20 @@ try {
     await accountPage.locator(".begin-button:not(:disabled)").click();
     await accountPage
       .locator(".chapter-summary")
-      .getByText(/Two entries follow the 1519 court purge/i)
+      .getByText(/Three entries follow the 1519 court purge/i)
       .waitFor();
     const accountInput = accountPage.getByRole("textbox", {
       name: /Write your message/,
     });
     await accountInput.fill(
       "Mark the grave penalty as proposed under a legal analogy, not as the outcome recorded here",
+    );
+    await accountInput.press("Enter");
+    await accountPage
+      .getByText(/On 14 December, Chief Inspector Yi Hang/i)
+      .waitFor();
+    await accountInput.fill(
+      "Keep Jungjong's warning against punishing an entire group beside the demand",
     );
     await accountInput.press("Enter");
     await accountPage
@@ -3566,10 +3574,17 @@ try {
     );
     await accountDramaInput.press("Enter");
     await accountDramaPage
+      .getByText(/On 14 December, Chief Inspector Yi Hang/i)
+      .waitFor();
+    await accountDramaInput.fill(
+      "Attribute the call for wider punishment to Chief Inspector Yi Hang",
+    );
+    await accountDramaInput.press("Enter");
+    await accountDramaPage
       .getByText(/On 27 December, Jungjong's proclamation/i)
       .waitFor();
     await accountDramaInput.fill(
-      "Add a fictional margin asking what the two entries leave unresolved",
+      "Add a fictional margin asking what these court records leave unresolved",
     );
     await accountDramaInput.press("Enter");
     await accountDramaPage
@@ -3577,7 +3592,7 @@ try {
       .waitFor();
     await accountDramaContext.close();
     console.log(
-      "PASS: 1519 court-purge chapter, pre-play content note, both sources, mobile historical route, attributed royal account and labelled dramatic question.",
+      "PASS: 1519 court-purge chapter, pre-play content note, three sources, mobile historical route through all three entries, and labelled dramatic question.",
     );
     console.log(
       "PASS: sourced 1498 archival chapter, selected chapter preview, direct primary-source link, historical route guard and dramatic-only ending.",
