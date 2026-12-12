@@ -31,6 +31,22 @@ const scenarios = {
     ],
     ending: /The second page goes under a loose floorboard/,
   },
+  "chapter-completion": {
+    route: "historical",
+    steps: [
+      ["I will write the truth", /A new brush\. I can hear it from here/],
+      ["The time and who came", /Hours and names/],
+      [
+        "Hand him the draft",
+        /Now the account of this audience has to be written/,
+      ],
+      [
+        "Record what was said and done",
+        /You write it down and give the page to the archive/,
+      ],
+    ],
+    ending: /You write it down and give the page to the archive/,
+  },
 };
 const baseUrl = new URL(options.url ?? "http://127.0.0.1:5173/");
 const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
@@ -317,6 +333,25 @@ try {
         await page
           .getByRole("button", { name: "Return to the conversation" })
           .click();
+      }
+      if (scenario === "chapter-completion") {
+        if (
+          (await page.locator(".active-speaker").innerText()) !== "Narrator"
+        ) {
+          throw new Error("The historical chapter did not reach its ending.");
+        }
+        await page
+          .getByRole("button", { name: "Return to chapter selection" })
+          .click();
+        const completedChapter = page.locator(
+          '.chapter-choice[data-episode-id="first-encounter"]',
+        );
+        await completedChapter.getByText("Chapter complete").waitFor();
+        await page
+          .getByRole("button", {
+            name: "Review ending for The recorder and the king · History-inspired fiction",
+          })
+          .waitFor();
       }
     } else if (options.message) {
       const input = page.getByRole("textbox", { name: /Write your message/ });

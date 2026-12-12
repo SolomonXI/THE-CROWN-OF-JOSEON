@@ -1823,9 +1823,19 @@ try {
   });
   const missingSavePage = await missingSaveContext.newPage();
   await pinTechnicalEpisode(missingSavePage);
-  await missingSavePage.addInitScript(() =>
-    localStorage.setItem("joseon-game-session", "expired-session"),
-  );
+  await missingSavePage.addInitScript(() => {
+    localStorage.setItem("joseon-game-session", "expired-session");
+    localStorage.setItem(
+      "joseon-game-chapter-sessions",
+      JSON.stringify({
+        "A fictional court encounter::historical": "expired-session",
+      }),
+    );
+    localStorage.setItem(
+      "joseon-game-completed-journeys",
+      JSON.stringify({ "A fictional court encounter::historical": true }),
+    );
+  });
   await missingSavePage.route(
     "**/api/sessions/expired-session",
     async (route) =>
@@ -1851,6 +1861,13 @@ try {
     ),
     null,
     "A confirmed missing server session must clear its stale local identifier.",
+  );
+  assert.equal(
+    await missingSavePage.evaluate(() =>
+      localStorage.getItem("joseon-game-completed-journeys"),
+    ),
+    "{}",
+    "Removing an expired session must also remove its stale completion marker.",
   );
   assert.equal(
     await missingSavePage
@@ -2463,14 +2480,45 @@ try {
       0,
       "Selecting the next chapter must not mistake the finished chapter's save for a save in the next chapter.",
     );
+    const completedFirstChapter = storyPage.locator(
+      '.chapter-choice[data-episode-id="first-encounter"]',
+    );
+    assert.match(
+      await completedFirstChapter.innerText(),
+      /Chapter complete/,
+      "The chapter shelf must distinguish a finished route from an unfinished save.",
+    );
     await storyPage
-      .locator('.chapter-choice[data-episode-id="first-encounter"]')
-      .click();
+      .getByRole("button", { name: "A Line in the Annals" })
+      .waitFor();
+    await completedFirstChapter.click();
     await storyPage
-      .getByRole("button", { name: "Resume this chapter" })
+      .getByRole("button", {
+        name: "Review ending for The recorder and the king · History-inspired fiction",
+      })
       .waitFor();
     await storyPage
-      .getByRole("button", { name: "Resume this chapter" })
+      .getByRole("button", {
+        name: "Review ending for The recorder and the king · History-inspired fiction",
+      })
+      .click();
+    await storyPage
+      .getByRole("button", { name: "Replay this route" })
+      .waitFor();
+    assert.equal(
+      await storyPage.locator(".active-speaker").innerText(),
+      "Narrator",
+      "Reviewing a completed route must restore its ending rather than restart it.",
+    );
+    await storyPage
+      .getByRole("button", { name: "Return to chapter selection" })
+      .click();
+    await completedFirstChapter.waitFor();
+    await completedFirstChapter.click();
+    await storyPage
+      .getByRole("button", {
+        name: "Review ending for The recorder and the king · History-inspired fiction",
+      })
       .click();
     await storyPage
       .getByRole("button", { name: "Replay this route" })
@@ -2496,6 +2544,13 @@ try {
     await storyPage
       .getByText(/Wait\. Before the door opens, look at what hangs on my chest/)
       .waitFor();
+    assert.equal(
+      await storyPage.evaluate(() =>
+        localStorage.getItem("joseon-game-completed-journeys"),
+      ),
+      "{}",
+      "Confirming a replay must clear that route's completed status.",
+    );
     assert.equal(
       await storyPage.locator(".active-speaker").innerText(),
       "Palace eunuch",

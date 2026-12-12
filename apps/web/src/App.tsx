@@ -51,11 +51,13 @@ type TurnResult = {
 
 const SAVE_KEY = "joseon-game-session";
 const SAVES_KEY = "joseon-game-chapter-sessions";
+const COMPLETED_KEY = "joseon-game-completed-journeys";
 const CHAT_KEY = "joseon-game-chat";
 const MESSAGE_LIMIT = 240;
 type ChatLine = { speaker: "player" | "character"; name: string; text: string };
 type StoredValue = { value: string | null; available: boolean };
 type SavedSessions = Record<string, string>;
+type CompletedJourneys = Record<string, boolean>;
 type SavedJourney = { episodeTitle: string; route: Route; sessionId: string };
 
 const saveSlotKey = (chapterTitle: string, route: Route) =>
@@ -112,6 +114,28 @@ function readSavedSessions(): StoredValue & { sessions: SavedSessions } {
 /** Persists one resumable session per chapter while leaving other chapters intact. */
 function writeSavedSessions(sessions: SavedSessions): boolean {
   return writeStoredValue(SAVES_KEY, JSON.stringify(sessions));
+}
+
+/** Reads local completion markers without trusting malformed browser data. */
+function readCompletedJourneys(): CompletedJourneys {
+  const stored = readStoredValue(COMPLETED_KEY);
+  if (!stored.value) return {};
+  try {
+    const parsed: unknown = JSON.parse(stored.value);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+      return {};
+    return Object.fromEntries(
+      Object.entries(parsed).filter(
+        ([slot, completed]) => slot.length > 0 && completed === true,
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
+
+function writeCompletedJourneys(journeys: CompletedJourneys): boolean {
+  return writeStoredValue(COMPLETED_KEY, JSON.stringify(journeys));
 }
 
 const storageUnavailableMessage =
@@ -374,6 +398,9 @@ function App() {
   const [savedSessions, setSavedSessions] = useState<SavedSessions>(
     () => readSavedSessions().sessions,
   );
+  const [completedJourneys, setCompletedJourneys] = useState<CompletedJourneys>(
+    () => readCompletedJourneys(),
+  );
   const [saveOutdated, setSaveOutdated] = useState(false);
   const [checkingSave, setCheckingSave] = useState(true);
   const [loadingEpisodes, setLoadingEpisodes] = useState(true);
@@ -522,6 +549,13 @@ function App() {
         setSavedSessions(chapterSaves);
         if (!writeSavedSessions(chapterSaves))
           setStorageWarning(storageUnavailableMessage);
+        const slot = saveSlotKey(saved.scene.episodeTitle, saved.scene.route);
+        const completions = { ...readCompletedJourneys() };
+        if (saved.scene.ending) completions[slot] = true;
+        else delete completions[slot];
+        setCompletedJourneys(completions);
+        if (!writeCompletedJourneys(completions))
+          setStorageWarning(storageUnavailableMessage);
         writeStoredValue(SAVE_KEY, id);
         focusComposerAfterRestore.current = options.focusComposer === true;
         setSession(saved);
@@ -561,6 +595,9 @@ function App() {
           caught instanceof GameRequestError &&
           caught.code === "session_not_found"
         ) {
+          const removedSlots = Object.entries(storedSlots.sessions)
+            .filter(([, savedId]) => savedId === id)
+            .map(([slot]) => slot);
           const remainingSlots = Object.fromEntries(
             Object.entries(storedSlots.sessions).filter(
               ([, savedId]) => savedId !== id,
@@ -568,6 +605,11 @@ function App() {
           );
           setSavedSessions(remainingSlots);
           if (!writeSavedSessions(remainingSlots))
+            setStorageWarning(storageUnavailableMessage);
+          const remainingCompletions = { ...readCompletedJourneys() };
+          for (const slot of removedSlots) delete remainingCompletions[slot];
+          setCompletedJourneys(remainingCompletions);
+          if (!writeCompletedJourneys(remainingCompletions))
             setStorageWarning(storageUnavailableMessage);
           if (readStoredValue(SAVE_KEY).value === id)
             removeStoredValue(SAVE_KEY);
@@ -686,6 +728,11 @@ function App() {
       };
       setSavedSessions(chapterSaves);
       const savedIndex = writeSavedSessions(chapterSaves);
+      const slot = saveSlotKey(created.scene.episodeTitle, created.scene.route);
+      const completions = { ...readCompletedJourneys() };
+      delete completions[slot];
+      setCompletedJourneys(completions);
+      const savedCompletions = writeCompletedJourneys(completions);
       setSession(created);
       setRoute(newRoute);
       const firstLine: ChatLine = {
@@ -698,7 +745,7 @@ function App() {
         `${CHAT_KEY}:${created.id}`,
         JSON.stringify([firstLine]),
       );
-      if (!savedSession || !savedIndex || !savedChat)
+      if (!savedSession || !savedIndex || !savedChat || !savedCompletions)
         setStorageWarning(storageUnavailableMessage);
       else setStorageWarning("");
       setPaused(false);
@@ -743,6 +790,13 @@ function App() {
       );
       pendingTurn.current = null;
       setSession({ id: session.id, scene: result.scene });
+      if (result.scene.ending) {
+        const slot = saveSlotKey(result.scene.episodeTitle, result.scene.route);
+        const completions = { ...readCompletedJourneys(), [slot]: true };
+        setCompletedJourneys(completions);
+        if (!writeCompletedJourneys(completions))
+          setStorageWarning(storageUnavailableMessage);
+      }
       const playerLine: ChatLine = {
         speaker: "player",
         name: "You",
@@ -832,15 +886,25 @@ function App() {
   };
 
   const forgetSavedJourney = (journey: SavedJourney) => {
+    const slot = saveSlotKey(journey.episodeTitle, journey.route);
     const remainingSlots = { ...readSavedSessions().sessions };
-    delete remainingSlots[saveSlotKey(journey.episodeTitle, journey.route)];
+    delete remainingSlots[slot];
     setSavedSessions(remainingSlots);
     const indexSaved = writeSavedSessions(remainingSlots);
+    const remainingCompletions = { ...readCompletedJourneys() };
+    delete remainingCompletions[slot];
+    setCompletedJourneys(remainingCompletions);
+    const completionsSaved = writeCompletedJourneys(remainingCompletions);
     const chatRemoved = removeStoredValue(`${CHAT_KEY}:${journey.sessionId}`);
     const activeId = readStoredValue(SAVE_KEY);
     const activePointerRemoved =
       activeId.value !== journey.sessionId || removeStoredValue(SAVE_KEY);
-    if (!indexSaved || !chatRemoved || !activePointerRemoved)
+    if (
+      !indexSaved ||
+      !completionsSaved ||
+      !chatRemoved ||
+      !activePointerRemoved
+    )
       setStorageWarning(storageUnavailableMessage);
     else setStorageWarning("");
   };
@@ -1080,9 +1144,21 @@ function App() {
                       const sessionId =
                         savedSessions[saveSlotKey(episode.title, savedRoute)];
                       return sessionId
-                        ? [{ route: savedRoute, sessionId }]
+                        ? [
+                            {
+                              route: savedRoute,
+                              sessionId,
+                              completed:
+                                completedJourneys[
+                                  saveSlotKey(episode.title, savedRoute)
+                                ] === true,
+                            },
+                          ]
                         : [];
                     });
+                    const completedCount = savedRoutes.filter(
+                      ({ completed }) => completed,
+                    ).length;
                     return (
                       <div className="chapter-option" key={episode.id}>
                         <button
@@ -1101,9 +1177,13 @@ function App() {
                           <strong>{episode.title}</strong>
                           {savedRoutes.length > 0 && (
                             <span className="chapter-saved">
-                              {savedRoutes.length === 1
-                                ? "Journey saved"
-                                : `${savedRoutes.length} journeys saved`}
+                              {completedCount === savedRoutes.length
+                                ? "Chapter complete"
+                                : completedCount > 0
+                                  ? `${completedCount} route complete · ${savedRoutes.length - completedCount} saved`
+                                  : savedRoutes.length === 1
+                                    ? "Journey saved"
+                                    : `${savedRoutes.length} journeys saved`}
                             </span>
                           )}
                           {selected && (
@@ -1118,7 +1198,7 @@ function App() {
                         {savedRoutes.length > 0 && (
                           <div className="chapter-resume-options">
                             {savedRoutes.map(
-                              ({ route: savedRoute, sessionId }) => (
+                              ({ route: savedRoute, sessionId, completed }) => (
                                 <span
                                   className="chapter-save-actions"
                                   key={savedRoute}
@@ -1127,7 +1207,11 @@ function App() {
                                     className="chapter-resume"
                                     type="button"
                                     disabled={busy}
-                                    aria-label={`Resume ${routeNames[savedRoute]} journey for ${episode.title}`}
+                                    aria-label={
+                                      completed
+                                        ? `Review ending for ${episode.title} · ${routeNames[savedRoute]}`
+                                        : `Resume ${routeNames[savedRoute]} journey for ${episode.title}`
+                                    }
                                     onClick={() =>
                                       void restore({
                                         focusComposer: true,
@@ -1135,7 +1219,8 @@ function App() {
                                       })
                                     }
                                   >
-                                    Resume · {routeNames[savedRoute]}
+                                    {completed ? "Review ending" : "Resume"} ·{" "}
+                                    {routeNames[savedRoute]}
                                   </button>
                                   <button
                                     className="chapter-remove-save"
