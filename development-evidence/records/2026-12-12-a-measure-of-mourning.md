@@ -6,7 +6,7 @@ The player is an invented copyist who indexes the entries rather than a witness 
 
 ## Evidence and verification
 
-- `gameplay/20261212T185534Z-solomonxi-a-measure-of-mourning-title-phone-390x844.png` shows the new chapter selected in the mobile catalogue with its authored summary. `gameplay/20261212T185536Z-solomonxi-a-measure-of-mourning-opening-phone-390x844.png` shows the first played exchange and the mobile dialogue layout. Each capture has a JSON manifest with the application revision and viewport.
+- `gameplay/20261212T185706Z-solomonxi-a-measure-of-mourning-title-phone-390x844.png` shows the new chapter selected in the mobile catalogue with its authored summary. `gameplay/20261212T185708Z-solomonxi-a-measure-of-mourning-opening-phone-390x844.png` shows the first played exchange and the mobile dialogue layout. Both JSON manifests identify application revision `11cd7c59f384955616db197f205389c4a2bace6d`, confirm application files match it, and record the 390 × 844 mobile viewport.
 - `npm run validate:content` validated the episode graph and enumerated the historical and dramatic route states. Both routes reached the documented ending; only the dramatic route exposed the imagined margin.
 - The new unit suite checked both source URLs, the fictional framing, graph reachability, every authored alias on reachable states, and the route-gated margin.
 - The full browser flow selected the chapter via the next-chapter action, opened both primary source links, played the sourced illness report and funeral-debate sequence, and reached the historical ending without browser errors.
