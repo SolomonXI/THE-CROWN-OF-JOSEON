@@ -44,6 +44,12 @@ npm run evidence:capture -- --author SolomonXI --name typed-play-help-phone --wh
 
 The manifest stores the selected `chapterId`, so screenshots remain tied to the content shown when captured.
 
+Use `--flow saved` to seed a resumable chapter-and-route slot and capture the title selector's saved-progress state. It creates a temporary API session for the chosen chapter and route but does not set the active session, so the title screen stays open:
+
+```sh
+npm run evidence:capture -- --author SolomonXI --name saved-chapter-phone --why "Checks the saved marker and resume action on a phone" --width 320 --height 568 --flow saved --route historical --chapter-id first-encounter
+```
+
 ```sh
 npm run evidence:capture -- --author SolomonXI --name mobile-technical-handoff --why "Checks typed dialogue, speaker handoff and touch layout in the technical encounter" --width 390 --height 844 --flow play --route historical --message "I can bring the ledger"
 npm run evidence:capture -- --author Imtj13 --name mobile-yeonsangun-handoff --why "Checks the eunuch-to-king handoff and touch layout in the Yeonsangun encounter" --width 390 --height 844 --flow play --route historical --message "Promise to hold your tongue"
@@ -185,3 +191,4 @@ After capture, review the image and manifest, then commit and push both together
 - `records/2026-12-08-a-pr7-follow-up-resync.md` records the conflict-free resync of PR #7's PR #2 integration with the later PR #17–#19 follow-up line, exact merge parents and local validation, plus the outstanding review gates.
 - `records/2026-12-12-a-player-history-and-sources.md` records the player-facing historical note and citations, source-link validation, the focus/scroll regression and fix, the local suite results, and inspected final phone and desktop captures.
 - `gameplay/20261212T111331Z-solomonxi-historical-sources-phone-final-320x568.png` and `gameplay/20261212T111333Z-solomonxi-historical-sources-desktop-final-1440x900.png` show the historical note at phone and desktop sizes. Their manifests identify application revision `72bdc8a` and note that the application files matched it.
+- `records/2026-12-12-a-chapter-route-saves.md` records route-specific, non-destructive chapter save slots, the save selector and pause-menu changes, the full browser verification, the corrected asynchronous assertion, and the inspected mobile captures. `gameplay/20261212T135220Z-solomonxi-chapter-save-selector-phone-final-390x844.png` and `gameplay/20261212T135222Z-solomonxi-chapter-save-selector-compact-phone-final-320x568.png` show the saved marker and resume action; both manifests identify application revision `fb8052a`.
