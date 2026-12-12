@@ -741,9 +741,12 @@ try {
   });
   const authoredDesktopPage = await authoredDesktopContext.newPage();
   await authoredDesktopPage.goto(appUrl, { waitUntil: "networkidle" });
+  const authoredEpisodeCount = await fetch(new URL("/api/episodes", appUrl))
+    .then((response) => response.json())
+    .then((episodes) => episodes.length);
   assert.equal(
     await authoredDesktopPage.locator(".chapter-choice").count(),
-    7,
+    authoredEpisodeCount,
     "The desktop title screen must show the authored public chapters.",
   );
   await authoredDesktopPage
@@ -2412,6 +2415,7 @@ try {
       "ten-matters-before-the-throne",
       "the-day-was-kept",
       "the-last-entry",
+      "a-measure-of-mourning",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -2842,9 +2846,11 @@ try {
       .click();
     assert.match(
       await storyPage
-        .getByText("1 of 14 journeys completed", { exact: true })
+        .getByText(`1 of ${availableEpisodes.length * 2} journeys completed`, {
+          exact: true,
+        })
         .innerText(),
-      /1 of 14 journeys completed/,
+      new RegExp(`1 of ${availableEpisodes.length * 2} journeys completed`),
       "Returning from an ending must update campaign-wide route completion.",
     );
     await completedFirstChapter.waitFor();
@@ -3349,12 +3355,49 @@ try {
     await lastEntryInput.fill("Mark this as the court's account");
     await lastEntryInput.press("Enter");
     await lastEntryPage.getByText(/no such note is documented/i).waitFor();
-    assert.equal(
-      await lastEntryPage
-        .getByRole("button", { name: /Next chapter:/ })
-        .count(),
-      0,
-      "The final chapter must not offer a next-chapter action beyond the story arc.",
+    await lastEntryPage
+      .getByRole("button", { name: "Next chapter: A Measure of Mourning" })
+      .click();
+    await lastEntryPage.locator(".title-screen").waitFor();
+    await lastEntryPage
+      .getByRole("button", { name: "A Measure of Mourning" })
+      .waitFor();
+    await lastEntryPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const mourningSources = lastEntryPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await mourningSources.waitFor();
+    assert.deepEqual(
+      await mourningSources
+        .locator(".source-list a")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+      [
+        "https://sillok.history.go.kr/id/kka_10111007_004",
+        "https://sillok.history.go.kr/id/kka_10111008_002",
+      ],
+      "The sequel must expose both primary entries behind the illness report and funeral debate.",
+    );
+    await mourningSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await lastEntryPage.getByRole("button", { name: "Begin journey" }).click();
+    const mourningInput = lastEntryPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await mourningInput.fill("Mark it as a report from Gyodong");
+    await mourningInput.press("Enter");
+    await lastEntryPage.getByText(/The next day's entry reports/).waitFor();
+    await mourningInput.fill("Keep the debate and decision together");
+    await mourningInput.press("Enter");
+    await lastEntryPage
+      .getByText(/keeps the illness report, the reported day of death/i)
+      .waitFor();
+    assert.deepEqual(
+      lastEntryErrors,
+      [],
+      "The chapter transition and sequel must not produce browser runtime errors.",
     );
     assert.deepEqual(
       lastEntryErrors,
@@ -3363,7 +3406,7 @@ try {
     );
     await lastEntryContext.close();
     console.log(
-      "PASS: sourced 1506 final chapter, primary source, historical sequence and dramatic-only imagined margin.",
+      "PASS: sourced 1506 enthronement chapter, sequel transition, paired primary sources and witnessed-report distinction.",
     );
 
     const reportContext = await browser.newContext({
