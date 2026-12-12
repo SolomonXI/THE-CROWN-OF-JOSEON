@@ -5564,41 +5564,48 @@ try {
   await edictPage
     .getByText(/The index closes on a debate, not a resolution/i)
     .waitFor();
-  await edictPage.waitForFunction(() => {
-    const transcript = document.querySelector(".chat-transcript");
-    const latest = transcript?.querySelector(".chat-line:last-child");
-    return (
-      transcript instanceof HTMLElement &&
-      latest instanceof HTMLElement &&
-      Math.abs(
-        latest.getBoundingClientRect().top -
-          transcript.getBoundingClientRect().top,
-      ) <= 2
+  for (const viewport of [
+    { width: 280, height: 480 },
+    { width: 320, height: 568 },
+    { width: 390, height: 844 },
+  ]) {
+    await edictPage.setViewportSize(viewport);
+    await edictPage.waitForFunction(() => {
+      const transcript = document.querySelector(".chat-transcript");
+      const latest = transcript?.querySelector(".chat-line:last-child");
+      return (
+        transcript instanceof HTMLElement &&
+        latest instanceof HTMLElement &&
+        Math.abs(
+          latest.getBoundingClientRect().top -
+            transcript.getBoundingClientRect().top,
+        ) <= 2
+      );
+    });
+    const endingTranscript = await edictPage
+      .locator(".chat-transcript")
+      .boundingBox();
+    const endingLines = await edictPage
+      .locator(".chat-transcript .chat-line")
+      .evaluateAll((lines) =>
+        lines.map((line) => {
+          const bounds = line.getBoundingClientRect();
+          return { top: bounds.top, bottom: bounds.bottom };
+        }),
+      );
+    assert.ok(
+      endingTranscript &&
+        endingLines.at(-1) &&
+        Math.abs(endingLines.at(-1).top - endingTranscript.y) <= 2 &&
+        endingLines
+          .slice(0, -1)
+          .every((line) => line.bottom <= endingTranscript.y),
+      `The ending reply must begin cleanly at the transcript top without a clipped fragment at ${viewport.width}x${viewport.height}.`,
     );
-  });
-  const endingTranscript = await edictPage
-    .locator(".chat-transcript")
-    .boundingBox();
-  const endingLines = await edictPage
-    .locator(".chat-transcript .chat-line")
-    .evaluateAll((lines) =>
-      lines.map((line) => {
-        const bounds = line.getBoundingClientRect();
-        return { top: bounds.top, bottom: bounds.bottom };
-      }),
+    await edictPage.waitForFunction(
+      () => !document.querySelector(".transcript-latest"),
     );
-  assert.ok(
-    endingTranscript &&
-      endingLines.at(-1) &&
-      Math.abs(endingLines.at(-1).top - endingTranscript.y) <= 2 &&
-      endingLines
-        .slice(0, -1)
-        .every((line) => line.bottom <= endingTranscript.y),
-    "The ending reply must begin cleanly at the transcript top instead of leaving a clipped fragment of earlier dialogue.",
-  );
-  await edictPage.waitForFunction(
-    () => !document.querySelector(".transcript-latest"),
-  );
+  }
   assert.deepEqual(
     edictErrors,
     [],

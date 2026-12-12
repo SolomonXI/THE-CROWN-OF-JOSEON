@@ -18,7 +18,7 @@ The first completed-route phone capture exposed a cut-off fragment from the prev
 - `npx vitest run packages/shared/test/before-the-envoys-feast.test.ts --reporter=dot`: 4 tests passed, including all authored aliases, the exact source URL, content-note boundaries and ending at the recorded referral.
 - `npm test -- --reporter=dot`: 164 tests passed across 33 files.
 - `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build`, and `git diff --check`: passed.
-- `APP_URL=http://127.0.0.1:5198/ npm run test:browser`: passed. It exercised the exact primary source, warning note, phone-sized historical route, cleanly aligned ending reply and hidden latest-exchange control; no page errors were reported.
+- `APP_URL=http://127.0.0.1:5198/ npm run test:browser`: passed. It exercised the exact primary source, warning note, phone-sized historical route, cleanly aligned ending reply at 280×480, 320×568 and 390×844, and hidden latest-exchange control; no page errors were reported.
 
 ## Inspected captures
 
