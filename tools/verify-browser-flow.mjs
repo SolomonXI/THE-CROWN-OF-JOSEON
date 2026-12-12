@@ -2457,6 +2457,7 @@ try {
       "summoning-the-unseen-scholars",
       "a-mission-not-sent",
       "the-kings-account",
+      "the-list-remains",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -4773,6 +4774,47 @@ try {
   await chapterSavesContext.close();
   console.log(
     "PASS: separate chapters retain independent saves, resume correctly and delete without affecting other progress.",
+  );
+
+  const listContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  const listPage = await listContext.newPage();
+  await listPage.goto(appUrl, { waitUntil: "networkidle" });
+  await listPage.getByRole("button", { name: "The List Remains" }).click();
+  await listPage.getByRole("button", { name: "History and sources" }).click();
+  const listSources = listPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await listSources
+    .getByText(/Annals of King Jungjong, year 15, first lunar month, day 10/)
+    .waitFor();
+  await listSources
+    .getByText(/Annals of King Jungjong, year 15, first lunar month, day 19/)
+    .waitFor();
+  await listSources.getByRole("button", { name: "Return to the game" }).click();
+  await listPage.getByRole("button", { name: "Begin journey" }).click();
+  const listInput = listPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await listPage.getByText(/Hanseong, 10 January 1520/).waitFor();
+  await listInput.fill("Record that the king refused to cancel the list");
+  await listInput.press("Enter");
+  await listPage.getByText(/On 19 January/).waitFor();
+  await listInput.fill(
+    "Attribute the broad indictment to Nam Se-jun's memorial",
+  );
+  await listInput.press("Enter");
+  await listPage.getByText(/The January entries preserve a refusal/).waitFor();
+  assert.equal(
+    await listPage.locator(".chapter-mark strong").innerText(),
+    "The List Remains",
+    "The 1520 record chapter must be selectable and playable end to end.",
+  );
+  await listContext.close();
+  console.log(
+    "PASS: The List Remains exposes its two primary sources and completes its 1520 historical route on a phone viewport.",
   );
 
   const chronicleContext = await browser.newContext({

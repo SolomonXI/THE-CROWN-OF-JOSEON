@@ -1,6 +1,7 @@
 # Development evidence
 
 - `records/2026-12-12-the-kings-account.md` documents chapter 17's source distinctions, unit/browser checks and inspected phone evidence for three dated 1519 entries, including the December dispute over punishment.
+- `records/2026-12-12-the-list-remains.md` documents chapter 18's source distinctions and end-to-end checks for the January 1520 special-examination dispute and memorial.
 
 This folder is the shared, versioned evidence record for the game. Screenshots and their JSON labels belong together in `gameplay/`. Failure reports, reproduction steps, fixes and retests belong in `records/`. The folder is separate from application code so reviewers can find the development trail without mixing it into the runtime.
 
