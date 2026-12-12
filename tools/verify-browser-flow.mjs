@@ -2455,6 +2455,7 @@ try {
       "a-place-in-the-college",
       "study-among-daily-affairs",
       "summoning-the-unseen-scholars",
+      "a-mission-not-sent",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -3399,6 +3400,75 @@ try {
     await scholarsContext.close();
     console.log(
       "PASS: 1517 scholars chapter, direct source, mobile typed historical route and proposed-versus-completed distinction.",
+    );
+
+    const missionContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const missionPage = await missionContext.newPage();
+    const missionErrors = [];
+    missionPage.on("pageerror", (error) => missionErrors.push(error.message));
+    await missionPage.goto(appUrl, { waitUntil: "networkidle" });
+    await missionPage
+      .getByRole("button", { name: "A Mission Not Sent" })
+      .click();
+    await missionPage
+      .locator(".chapter-content-note")
+      .getByText(/proposed military capture and the risk of border conflict/i)
+      .waitFor();
+    await missionPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const missionSources = missionPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await missionSources.waitFor();
+    assert.deepEqual(
+      await missionSources
+        .locator(".source-list a")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+      [
+        "https://sillok.history.go.kr/id/kka_11308017_001",
+        "https://sillok.history.go.kr/id/kka_11308017_002",
+      ],
+      "The mission chapter must link directly to both dated Annals entries.",
+    );
+    await missionSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await missionPage.getByRole("button", { name: "Begin journey" }).click();
+    await missionPage
+      .locator(".chapter-summary")
+      .getByText(/17 August 1518/i)
+      .waitFor();
+    const missionInput = missionPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await missionInput.fill(
+      "Record that the king ordered another consultation",
+    );
+    await missionInput.press("Enter");
+    await missionPage
+      .getByText(
+        /the king says their view agrees with his: Yi Jibang is not to be sent/i,
+      )
+      .waitFor();
+    await missionInput.fill(
+      "Record the king's decision after the censors' memorial",
+    );
+    await missionInput.press("Enter");
+    await missionPage.getByText(/decision not to send Yi Jibang/i).waitFor();
+    assert.deepEqual(
+      missionErrors,
+      [],
+      "The 1518 decision chapter must not produce browser runtime errors.",
+    );
+    await missionContext.close();
+    console.log(
+      "PASS: 1518 decision chapter, pre-play content note, both direct sources, mobile typed historical route and two-entry outcome.",
     );
     console.log(
       "PASS: sourced 1498 archival chapter, selected chapter preview, direct primary-source link, historical route guard and dramatic-only ending.",

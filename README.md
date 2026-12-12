@@ -1,6 +1,6 @@
 # The Crown of Joseon
 
-A responsive React and Express conversational game. Its fifteen public chapters and two routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players type free-form messages, can inspect historical sources and story notes, and can review saved decisions in a local journal. Chapter-authored standing labels and explanations appear in the HUD and Help panel, so the game makes its choice tracking explicit. Documented context and invented dialogue are distinguished in the game, with pre-play content notes where a chapter discusses a royal death sentence and suicide.
+A responsive React and Express conversational game. Its sixteen public chapters and two routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players type free-form messages, can inspect historical sources and story notes, and can review saved decisions in a local journal. Chapter-authored standing labels and explanations appear in the HUD and Help panel, so the game makes its choice tracking explicit. Documented context and invented dialogue are distinguished in the game, with pre-play content notes where a chapter discusses a royal death sentence, suicide or proposed military capture.
 
 Players can also download a Markdown copy of their current journey from the pause menu. It includes the conversation, recorded choices, route, historical context and cited sources; it is generated in the browser and is not uploaded.
 
@@ -18,7 +18,7 @@ Players can also download a Markdown copy of their current journey from the paus
 
 **The Last Entry** concludes the sequence with the _Daily Records of King Yeonsangun_ entry for the second day of the ninth lunar month of 1506. It records Jungjong's enthronement and Yeonsangun's transfer to Gyodong; its invented copyist and private margin do not change that record.
 
-The later chapters continue into Jungjong's reign, following dated discussions of appointments, historical commentary, study and court service. **Summoning the Unseen Scholars** follows an August 1517 discussion about examining scholars gathered at Sungkyunkwan and summoning those who had kept away. It separates the proposals, the king's agreement and the appended historian's report, and does not claim the examination or summons took place.
+The later chapters continue into Jungjong's reign, following dated discussions of appointments, historical commentary, study and court service. **Summoning the Unseen Scholars** follows an August 1517 discussion about examining scholars gathered at Sungkyunkwan and summoning those who had kept away. It separates the proposals, the king's agreement and the appended historian's report, and does not claim the examination or summons took place. **A Mission Not Sent** links two August 1518 entries: the first records debate and an order to consult again over a proposed capture; the second records the censors' memorial and the king's decision not to send the officer. A pre-play content note flags the discussion of military capture and border conflict.
 
 ## Run the game locally
 
