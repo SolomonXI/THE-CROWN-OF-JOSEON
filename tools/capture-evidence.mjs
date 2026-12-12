@@ -346,7 +346,7 @@ try {
         const completedChapter = page.locator(
           '.chapter-choice[data-episode-id="first-encounter"]',
         );
-        await completedChapter.getByText("Chapter complete").waitFor();
+        await completedChapter.getByText("1 of 2 journeys complete").waitFor();
         await page
           .getByRole("button", {
             name: "Review ending for The recorder and the king · History-inspired fiction",

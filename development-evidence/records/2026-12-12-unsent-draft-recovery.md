@@ -36,4 +36,17 @@ The transcript guard is a storage-recovery behaviour change; it does not change 
 
 ## Hosted browser-check follow-up for transcript recovery
 
-The first hosted runs for head `ae401d602cbd1d2ee5864d147bb2fae3289194f9` passed the unit, type, lint, format, content and build steps but failed later in the existing 1505 dramatic-route scenario while waiting for its dramatic-only ending. The test had not confirmed that the route selector had switched before starting the scene. I added a wait for the selected dramatic route and for the started scene to report that route, matching the state assertions in the earlier dramatic-route scenario. The complete browser suite then passed locally on this correction, including the transcript recovery case. A hosted rerun is still needed to verify the correction on CI.
+The first hosted runs for head `ae401d602cbd1d2ee5864d147bb2fae3289194f9` passed the unit, type, lint, format, content and build steps but failed later in the existing 1505 dramatic-route scenario while waiting for its dramatic-only ending. The test had not confirmed that the route selector had switched before starting the scene. I added a wait for the selected dramatic route and for the started scene to report that route, matching the state assertions in the earlier dramatic-route scenario. The complete browser suite then passed locally on this correction, including the transcript recovery case. GitHub push and pull request runs on head `35a7eef36f0a7adefc07adc18c2e914342cc7006` subsequently passed.
+
+## Campaign-wide route completion
+
+The title chapter picker now reports completed journeys against the complete authored campaign, with a native progress bar derived from the seven chapter route lists and the locally stored completion flags. The browser flow checks the denominator against all 14 routes and verifies that completing the first historical route changes the display to `1 of 14 journeys completed`. The chapter row now reports `1 of 2 journeys complete`, rather than incorrectly labelling a chapter complete after only one of its two routes is finished. The indicator stays within the existing chapter-picker hierarchy and requires no extra screen or route.
+
+- `npm test`: 75 tests passed across 11 files.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run validate:content`, and `npm run build`: passed.
+- `APP_URL=http://127.0.0.1:5188/ npm run test:browser`: exited successfully; all chapter, save-recovery, responsiveness, and route flows passed, including the campaign-progress assertions.
+- `git diff --check`: passed after the source, browser-test and evidence edits.
+- Phone title-screen evidence: `development-evidence/gameplay/20261212T171348Z-solomonxi-campaign-wide-progress-390x844.png` and its manifest. The image confirms the new count and bar fit in the existing picker; lower route controls remain available by scrolling as before.
+- Partial-completion evidence: `development-evidence/gameplay/20261212T171819Z-solomonxi-one-of-two-routes-completed-390x844.png` and its manifest. The browser flow verifies that the count and chapter row agree after completing one route.
+
+This is a local change on the existing chapter-progress PR #25 branch. Hosted verification is pending for the campaign-wide indicator. I reviewed the exact UI, style, browser assertion and evidence changes; this does not alter the story layout or authored route content.

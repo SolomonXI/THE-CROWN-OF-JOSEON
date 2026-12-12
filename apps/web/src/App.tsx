@@ -515,6 +515,19 @@ function App() {
     : -1;
   const nextChapter =
     currentChapterIndex >= 0 ? episodes[currentChapterIndex + 1] : undefined;
+  const totalJourneys = episodes.reduce(
+    (total, episode) => total + episode.routes.length,
+    0,
+  );
+  const completedJourneyCount = episodes.reduce(
+    (total, episode) =>
+      total +
+      episode.routes.filter(
+        (episodeRoute) =>
+          completedJourneys[saveSlotKey(episode.title, episodeRoute)] === true,
+      ).length,
+    0,
+  );
 
   useLayoutEffect(() => {
     const currentScene = session?.scene ?? null;
@@ -1202,6 +1215,20 @@ function App() {
                   aria-label="Choose a chapter"
                 >
                   <p className="chapter-picker-label">Choose a chapter</p>
+                  <div className="campaign-progress">
+                    <div className="campaign-progress-copy">
+                      <span>Campaign progress</span>
+                      <span>
+                        {completedJourneyCount} of {totalJourneys} journeys
+                        completed
+                      </span>
+                    </div>
+                    <progress
+                      aria-label="Campaign journeys completed"
+                      max={totalJourneys}
+                      value={completedJourneyCount}
+                    />
+                  </div>
                   {episodes.map((episode, index) => {
                     const selected = episode.id === episodeId;
                     const savedRoutes = episode.routes.flatMap((savedRoute) => {
@@ -1220,8 +1247,11 @@ function App() {
                           ]
                         : [];
                     });
-                    const completedCount = savedRoutes.filter(
-                      ({ completed }) => completed,
+                    const completedCount = episode.routes.filter(
+                      (episodeRoute) =>
+                        completedJourneys[
+                          saveSlotKey(episode.title, episodeRoute)
+                        ] === true,
                     ).length;
                     return (
                       <div className="chapter-option" key={episode.id}>
@@ -1241,10 +1271,10 @@ function App() {
                           <strong>{episode.title}</strong>
                           {savedRoutes.length > 0 && (
                             <span className="chapter-saved">
-                              {completedCount === savedRoutes.length
+                              {completedCount === episode.routes.length
                                 ? "Chapter complete"
                                 : completedCount > 0
-                                  ? `${completedCount} route complete · ${savedRoutes.length - completedCount} saved`
+                                  ? `${completedCount} of ${episode.routes.length} journeys complete`
                                   : savedRoutes.length === 1
                                     ? "Journey saved"
                                     : `${savedRoutes.length} journeys saved`}

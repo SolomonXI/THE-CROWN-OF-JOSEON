@@ -232,6 +232,14 @@ try {
     7,
     "Every available episode must appear as an explicit chapter choice.",
   );
+  const campaignProgress = chapterPage.getByRole("progressbar", {
+    name: "Campaign journeys completed",
+  });
+  assert.equal(
+    await campaignProgress.getAttribute("max"),
+    "14",
+    "Campaign progress must cover both authored routes in every public chapter.",
+  );
   assert.equal(
     await chapterChoices.nth(0).getAttribute("aria-pressed"),
     "true",
@@ -2560,8 +2568,8 @@ try {
     );
     assert.match(
       await completedFirstChapter.innerText(),
-      /Chapter complete/,
-      "The chapter shelf must distinguish a finished route from an unfinished save.",
+      /1 of 2 journeys complete/,
+      "Finishing only the first of two authored routes must not label the whole chapter complete.",
     );
     await storyPage
       .getByRole("button", { name: "A Line in the Annals" })
@@ -2588,6 +2596,13 @@ try {
     await storyPage
       .getByRole("button", { name: "Return to chapter selection" })
       .click();
+    assert.match(
+      await storyPage
+        .getByText("1 of 14 journeys completed", { exact: true })
+        .innerText(),
+      /1 of 14 journeys completed/,
+      "Returning from an ending must update campaign-wide route completion.",
+    );
     await completedFirstChapter.waitFor();
     await completedFirstChapter.click();
     await storyPage
