@@ -995,7 +995,8 @@ function App() {
                   <span>
                     <strong>History-inspired fiction (prototype)</strong>
                     <small>
-                      A fictional audience set in Yeonsangun's reign.
+                      Keep the record grounded in known history; your audience
+                      remains fictional.
                     </small>
                   </span>
                 </button>
@@ -1008,7 +1009,10 @@ function App() {
                   <span className="route-index">II</span>
                   <span>
                     <strong>Dramatic retelling</strong>
-                    <small>Enter an imagined path through the court.</small>
+                    <small>
+                      Shape an imagined personal ending without changing
+                      documented events.
+                    </small>
                   </span>
                 </button>
               </div>

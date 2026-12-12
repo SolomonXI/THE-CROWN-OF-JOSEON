@@ -388,6 +388,36 @@ try {
     "The primary action must be fully visible on a 1440×900 desktop screen.",
   );
   await desktopChapterContext.close();
+  const authoredDesktopContext = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: "reduce",
+  });
+  const authoredDesktopPage = await authoredDesktopContext.newPage();
+  await authoredDesktopPage.goto(appUrl, { waitUntil: "networkidle" });
+  assert.equal(
+    await authoredDesktopPage.locator(".chapter-choice").count(),
+    4,
+    "The desktop title screen must show the authored public chapters.",
+  );
+  assert.ok(
+    await authoredDesktopPage
+      .getByRole("button", { name: "Begin journey" })
+      .evaluate((button) => {
+        const bounds = button.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      }),
+    "The primary action must fit beside the real first chapter's summary and route guidance on desktop.",
+  );
+  assert.ok(
+    await authoredDesktopPage.locator(".route-choice").evaluateAll((buttons) =>
+      buttons.every((button) => {
+        const bounds = button.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      }),
+    ),
+    "Both route explanations must remain visible on the real desktop title screen.",
+  );
+  await authoredDesktopContext.close();
   console.log(
     "PASS: phone and desktop chapter pickers keep the primary action visible; the phone flow exposes every episode, updates selection and starts the selected chapter without horizontal overflow.",
   );
@@ -618,6 +648,14 @@ try {
     name: /History-inspired fiction \(prototype\)/,
   });
   await historicalRoute.waitFor();
+  assert.match(
+    await historicalRoute.innerText(),
+    /Keep the record grounded in known history; your audience remains fictional\./,
+  );
+  assert.match(
+    await page.getByRole("button", { name: /Dramatic retelling/ }).innerText(),
+    /Shape an imagined personal ending without changing documented events\./,
+  );
   const beginButton = page.getByRole("button", { name: "Begin journey" });
   for (const viewport of [
     { width: 280, height: 480 },
@@ -745,7 +783,7 @@ try {
   await page.setViewportSize({ width: 360, height: 640 });
   assert.match(
     await historicalRoute.innerText(),
-    /A fictional audience set in Yeonsangun's reign/i,
+    /Keep the record grounded in known history; your audience remains fictional\./,
   );
   await page.getByRole("button", { name: "Begin journey" }).click();
   await page.locator(".dialogue-scene").waitFor();
