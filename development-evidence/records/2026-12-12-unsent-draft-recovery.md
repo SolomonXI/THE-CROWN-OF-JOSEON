@@ -33,3 +33,7 @@ At the time of this addition, the malformed-transcript recovery change is locall
 - `git diff --check`: passed.
 
 The transcript guard is a storage-recovery behaviour change; it does not change the approved game layout, so a new screenshot would not add useful evidence. I reviewed the exact application and browser test changes. This coherent recovery addition will be batched into existing PR #25 rather than opening another PR.
+
+## Hosted browser-check follow-up for transcript recovery
+
+The first hosted runs for head `ae401d602cbd1d2ee5864d147bb2fae3289194f9` passed the unit, type, lint, format, content and build steps but failed later in the existing 1505 dramatic-route scenario while waiting for its dramatic-only ending. The test had not confirmed that the route selector had switched before starting the scene. I added a wait for the selected dramatic route and for the started scene to report that route, matching the state assertions in the earlier dramatic-route scenario. The complete browser suite then passed locally on this correction, including the transcript recovery case. A hosted rerun is still needed to verify the correction on CI.

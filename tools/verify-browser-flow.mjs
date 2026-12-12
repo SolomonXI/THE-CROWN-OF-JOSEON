@@ -2993,9 +2993,18 @@ try {
     await dayWasKeptDramaPage
       .getByRole("button", { name: /Dramatic retelling/ })
       .click();
+    await dayWasKeptDramaPage.waitForFunction(() =>
+      document
+        .querySelector('.route-choice[aria-pressed="true"]')
+        ?.textContent?.includes("Dramatic retelling"),
+    );
     await dayWasKeptDramaPage
       .getByRole("button", { name: "Begin journey" })
       .click();
+    await dayWasKeptDramaPage
+      .locator(".speaker-line small")
+      .getByText("Dramatic retelling")
+      .waitFor();
     const dayWasKeptDramaInput = dayWasKeptDramaPage.getByRole("textbox", {
       name: /Write your message/,
     });
