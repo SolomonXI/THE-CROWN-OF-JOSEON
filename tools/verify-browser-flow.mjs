@@ -2469,8 +2469,74 @@ try {
       "when-the-court-read-the-sky",
       "the-report-before-the-rite",
       "before-the-envoys-feast",
+      "the-memorial-kept-in-view",
     ],
     "Player-facing chapters must follow their authored story sequence.",
+  );
+  const memorialContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const memorialPage = await memorialContext.newPage();
+  const memorialErrors = [];
+  memorialPage.on("pageerror", (error) => memorialErrors.push(error.message));
+  await memorialPage.goto(appUrl, { waitUntil: "networkidle" });
+  await memorialPage
+    .getByRole("button", { name: "The Memorial Kept in View" })
+    .click();
+  await memorialPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const memorialSources = memorialPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await memorialSources.waitFor();
+  assert.deepEqual(
+    await memorialSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    [
+      "https://sillok.history.go.kr/id/kka_11606006_006",
+      "https://sillok.history.go.kr/id/kka_11606007_001",
+    ],
+    "The memorial chapter must link the submission and its next-day response.",
+  );
+  await memorialSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await memorialPage.getByRole("button", { name: "Begin journey" }).click();
+  const memorialInput = memorialPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await memorialInput.fill("Keep all five proposals visible");
+  await memorialInput.press("Enter");
+  await memorialPage
+    .getByText(/On 7 June, Jungjong says the five matters are appropriate/)
+    .waitFor();
+  await memorialInput.fill(
+    "Separate the general approval from the answers about individual cases",
+  );
+  await memorialInput.press("Enter");
+  await memorialPage
+    .getByText(/Jungjong orders the Royal Secretariat/)
+    .waitFor();
+  await memorialInput.fill(
+    "Stop at the copying order without claiming a later review",
+  );
+  await memorialInput.press("Enter");
+  await memorialPage
+    .getByText(/do not establish whether the proposals were later carried out/)
+    .waitFor();
+  assert.deepEqual(
+    memorialErrors,
+    [],
+    "The memorial chapter must not produce browser runtime errors.",
+  );
+  await memorialContext.close();
+  console.log(
+    "PASS: June 1521 memorial chapter source links, mobile historical route and bounded ending.",
   );
   if (availableEpisodes.some((episode) => episode.id === "first-encounter")) {
     const thresholdBackground = "/assets/yeonsangun-threshold.webp";

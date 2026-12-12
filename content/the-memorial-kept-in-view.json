@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "id": "the-memorial-kept-in-view",
+  "sequence": 30,
+  "title": "The Memorial Kept in View",
+  "startNodeId": "five-points-on-the-desk",
+  "speakers": {
+    "narrator": "Narrator",
+    "court_recorder": "Court recorder"
+  },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On 6 June 1521, Hongmungwan vice chief Yoon Eunp'il and colleagues submitted five proposals on governing: sincerity, long-range planning, discipline, boundaries around palace affairs, and economy in public spending. The memorial cited current disputes and expenses. The next day's record says Jungjong considered all five matters appropriate, then answered particular points separately and ordered a copy of the memorial for frequent viewing. The entries record the submission, response and copying order, not how the proposals were carried out afterward.",
+    "dramatization": "You are an imagined court copyist arranging a memorial and its answer. The officials, memorial, royal response and copying order are historical; the desk, dialogue and marginal note are fictional. Your choices shape an index, not the court's actions or the memorial's later effect.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, sixth lunar month, day 6, item 6 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11606006_006",
+        "supports": "Yoon Eunp'il and other Hongmungwan officials submit five matters: sincerity, long-range planning, establishing discipline, maintaining boundaries around palace affairs, and economising public expenditure. The memorial criticises specific contemporary practices; its submission does not itself establish that the requested changes followed."
+      },
+      {
+        "title": "Annals of King Jungjong, year 16, sixth lunar month, day 7, item 1 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11606007_001",
+        "supports": "Jungjong says the five matters are appropriate, replies separately to current cases discussed in the memorial, and orders the Royal Secretariat to have it copied because he wishes to see it often. The entry records this response and order, not later implementation of the proposals."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your index names who submitted the memorial and who answered it."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your index separates proposals, the royal response and the copying order."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes Hongmungwan's five proposals to Jungjong and the king's order to have their memorial copied for frequent viewing in June 1521.",
+    "what is real": "The cited Annals entries record the five proposals, Jungjong's response to particular points, and his order to copy the memorial. They do not establish whether the proposals were later carried out. The copyist and private margin are fictional."
+  },
+  "nodes": [
+    {
+      "id": "five-points-on-the-desk",
+      "speaker": "narrator",
+      "text": "Hanseong, 6 June 1521. Yoon Eunp'il and fellow Hongmungwan officials submit five proposals: act with sincerity, plan for the long term, establish discipline, keep palace affairs within bounds, and economise public spending. Their memorial ties these principles to disputes and decisions of the day. How will you lay out the first page?",
+      "choices": [
+        {
+          "id": "name_the_memorialists",
+          "text": "Name Yoon and his colleagues as the memorial's authors",
+          "aliases": [
+            "name yoon and his colleagues as the memorial's authors",
+            "attribute the five proposals to yoon eunpil and hongmungwan",
+            "say the hongmungwan officials submitted the memorial",
+            "keep the memorialists attached to their advice",
+            "i will name the officials who submitted it"
+          ],
+          "memory": "Your index keeps the proposals attached to the officials who submitted them. Attribution rose by 1.",
+          "targetNodeId": "the-answer-is-not-one-line",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "keep_the_five_points_distinct",
+          "text": "Set out all five headings instead of reducing them to one maxim",
+          "aliases": [
+            "set out all five headings instead of reducing them to one maxim",
+            "list sincerity planning discipline palace boundaries and economy",
+            "preserve the five separate points of the memorial",
+            "keep all five proposals visible",
+            "i will keep the five points distinct"
+          ],
+          "memory": "Your index preserves the memorial's five separate headings rather than flattening them into a single maxim. Distinction rose by 1.",
+          "targetNodeId": "the-answer-is-not-one-line",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-answer-is-not-one-line",
+      "speaker": "court_recorder",
+      "text": "On 7 June, Jungjong says the five matters are appropriate. He then answers particular examples separately: some cases remain under the censors' consideration, an assault preceded an amnesty, and wedding provisions had precedent, though he says he will judge such matters in future. The reply does not describe the later fate of each proposal. What should your heading keep together?",
+      "choices": [
+        {
+          "id": "separate_the_reply_by_case",
+          "text": "Keep the king's general assent beside his separate replies to current cases",
+          "aliases": [
+            "keep the king's general assent beside his separate replies to current cases",
+            "separate the general approval from the answers about individual cases",
+            "record that the king addressed examples one by one",
+            "do not turn the reply into a blanket promise to act",
+            "i will distinguish assent from the case by case replies"
+          ],
+          "memory": "Your index distinguishes Jungjong's assessment of the five matters from his answers about particular cases. Distinction rose by 1.",
+          "targetNodeId": "copy-for-frequent-reading",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_reply_to_jungjong",
+          "text": "Name Jungjong as the speaker, while leaving later action open",
+          "aliases": [
+            "name jungjong as the speaker while leaving later action open",
+            "attribute the response to the king",
+            "say jungjong called the five matters appropriate",
+            "keep the royal answer with its speaker",
+            "i will name jungjong as the speaker"
+          ],
+          "memory": "Your index names Jungjong's response without claiming that the proposals were later implemented. Attribution rose by 1.",
+          "targetNodeId": "copy-for-frequent-reading",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "copy-for-frequent-reading",
+      "speaker": "narrator",
+      "text": "Jungjong orders the Royal Secretariat to transcribe the memorial, saying he wishes to see it often. The order is recorded; no later review appears in these entries. How will your final index mark the copy?",
+      "choices": [
+        {
+          "id": "close_at_the_copying_order",
+          "text": "Close with the recorded order to copy the memorial for frequent viewing",
+          "aliases": [
+            "close with the recorded order to copy the memorial for frequent viewing",
+            "record the order to transcribe the memorial",
+            "say the king ordered a copy because he wished to see it often",
+            "stop at the copying order without claiming a later review",
+            "i will close at the order to copy it"
+          ],
+          "memory": "Your final line records the transcription order and stops where the entries stop. Distinction rose by 1.",
+          "targetNodeId": "ending_the_copy_is_ordered",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "leave_a_fictional_margin",
+          "text": "In a fictional margin, wonder what the king later marked in the copy",
+          "aliases": [
+            "in a fictional margin wonder what the king later marked in the copy",
+            "ask what the king wrote in the copy afterward",
+            "leave an imagined question about the copy's later use",
+            "wonder whether he returned to the memorial",
+            "i will add a fictional question in the margin"
+          ],
+          "memory": "Dramatic route only: your imagined copyist wonders how the memorial was later used. The entries do not answer.",
+          "targetNodeId": "ending_a_margin_on_the_copy",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_the_copy_is_ordered",
+      "speaker": "narrator",
+      "ending": "the-copy-is-ordered",
+      "routes": ["historical", "drama"],
+      "text": "Your index preserves two days in sequence: Yoon Eunp'il and his colleagues submit five proposals; Jungjong considers them appropriate, answers particular cases and orders a copy for frequent viewing. The Annals entries do not establish whether the proposals were later carried out or what became of the copy."
+    },
+    {
+      "id": "ending_a_margin_on_the_copy",
+      "speaker": "narrator",
+      "ending": "a-margin-on-the-copy",
+      "routes": ["drama"],
+      "text": "Dramatic route only: your imagined copyist wonders whether Jungjong returned to the memorial he asked to see often. That question belongs to the fictional margin. The entries record the order for a copy, not any later reading or action."
+    }
+  ]
+}
