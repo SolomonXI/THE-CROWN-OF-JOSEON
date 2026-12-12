@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T19:48:03.694Z",
+  "author": "SolomonXI",
+  "scene": "a-place-in-the-college-title-mobile",
+  "why": "Check the 1515 chapter selection and source summary at phone size",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-place-in-the-college",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5192/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "8c63f7d0edd24626c03bcb89bac9f4e979a017c9",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T194802Z-solomonxi-a-place-in-the-college-title-mobile-390x844.png"
+}
