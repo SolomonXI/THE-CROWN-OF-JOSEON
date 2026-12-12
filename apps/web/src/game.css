@@ -801,7 +801,7 @@ textarea:focus-visible {
   font-size: 0.78rem;
 }
 .ending-title {
-  margin: 0.6rem 0;
+  margin: 0.1rem 0 0;
   color: #f1c986;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1.24rem;

@@ -2242,22 +2242,27 @@ try {
       const speaker = storyPage.locator(".speaker-line");
       const transcript = storyPage.locator(".chat-transcript");
       const latestReply = storyPage.locator(".chat-line.from-character").last();
-      const endingAction = storyPage.getByRole("button", {
-        name: "Return to the title screen",
+      const replayAction = storyPage.getByRole("button", {
+        name: "Replay this route",
+      });
+      const selectionAction = storyPage.getByRole("button", {
+        name: "Return to chapter selection",
       });
       const [
         sceneBox,
         speakerBox,
         transcriptBox,
         replyBox,
-        actionBox,
+        replayBox,
+        selectionBox,
         scrollTop,
       ] = await Promise.all([
         scene.boundingBox(),
         speaker.boundingBox(),
         transcript.boundingBox(),
         latestReply.boundingBox(),
-        endingAction.boundingBox(),
+        replayAction.boundingBox(),
+        selectionAction.boundingBox(),
         scene.evaluate((element) => element.scrollTop),
       ]);
       assert.ok(
@@ -2265,19 +2270,57 @@ try {
           speakerBox &&
           transcriptBox &&
           replyBox &&
-          actionBox &&
+          replayBox &&
+          selectionBox &&
           speakerBox.y >= sceneBox.y &&
           speakerBox.y + speakerBox.height <= sceneBox.y + sceneBox.height &&
           replyBox.y >= transcriptBox.y - 1 &&
           replyBox.y + replyBox.height <=
             transcriptBox.y + transcriptBox.height + 1 &&
-          actionBox.y >= sceneBox.y &&
-          actionBox.y + actionBox.height <= sceneBox.y + sceneBox.height &&
-          actionBox.y + actionBox.height <= viewport.height &&
+          replayBox.y >= sceneBox.y &&
+          replayBox.y + replayBox.height <= sceneBox.y + sceneBox.height &&
+          replayBox.y + replayBox.height <= viewport.height &&
+          selectionBox.y >= sceneBox.y &&
+          selectionBox.y + selectionBox.height <=
+            sceneBox.y + sceneBox.height &&
+          selectionBox.y + selectionBox.height <= viewport.height &&
           scrollTop === 0,
-        `The ending speaker, final narration, and return action must remain visible without scrolling the whole dialogue panel at ${viewport.name}: ${JSON.stringify({ sceneBox, speakerBox, transcriptBox, replyBox, actionBox, scrollTop })}`,
+        `The ending speaker, final narration, and both replay/navigation actions must remain visible without scrolling the whole dialogue panel at ${viewport.name}: ${JSON.stringify({ sceneBox, speakerBox, transcriptBox, replyBox, replayBox, selectionBox, scrollTop })}`,
       );
     }
+    await storyPage.getByRole("button", { name: "Replay this route" }).click();
+    const replayDialog = storyPage.getByRole("dialog", {
+      name: "Your last decision in this chapter is still saved.",
+    });
+    await replayDialog.waitFor();
+    await replayDialog
+      .getByRole("button", { name: "Cancel and keep my save" })
+      .click();
+    await storyPage
+      .getByRole("button", { name: "Resume this chapter" })
+      .waitFor();
+    await storyPage.getByRole("button", { name: "Begin journey" }).click();
+    await storyPage
+      .getByRole("dialog", {
+        name: "Your last decision in this chapter is still saved.",
+      })
+      .getByRole("button", { name: "Replace this chapter's save" })
+      .click();
+    await storyPage
+      .getByText(/Wait\. Before the door opens, look at what hangs on my chest/)
+      .waitFor();
+    assert.equal(
+      await storyPage.locator(".active-speaker").innerText(),
+      "Palace eunuch",
+      "Replaying an ending must restart the same chapter and route after confirmation.",
+    );
+    assert.equal(
+      await storyPage
+        .getByRole("button", { name: "Open decision record, 0 decisions" })
+        .count(),
+      1,
+      "A confirmed replay must begin with a fresh decision record.",
+    );
     assert.deepEqual(
       storyErrors,
       [],
@@ -2354,7 +2397,7 @@ try {
     );
     assert.equal(
       await annalsPage
-        .getByRole("button", { name: "Return to the title screen" })
+        .getByRole("button", { name: "Return to chapter selection" })
         .count(),
       0,
       "A dramatic-only choice must not end the historical route.",
@@ -2365,7 +2408,7 @@ try {
       .getByText(/Your invented index keeps the command and the objection/)
       .waitFor();
     await annalsPage
-      .getByRole("button", { name: "Return to the title screen" })
+      .getByRole("button", { name: "Return to chapter selection" })
       .click();
     await annalsPage
       .getByRole("button", { name: /Dramatic retelling/ })
@@ -2456,7 +2499,7 @@ try {
       )
       .waitFor();
     await labourPage
-      .getByRole("button", { name: "Return to the title screen" })
+      .getByRole("button", { name: "Return to chapter selection" })
       .click();
     await labourPage
       .getByRole("button", { name: /Dramatic retelling/ })
@@ -2533,13 +2576,13 @@ try {
       .waitFor();
     assert.equal(
       await reportPage
-        .getByRole("button", { name: "Return to the title screen" })
+        .getByRole("button", { name: "Return to chapter selection" })
         .count(),
       1,
       "The historical report chapter must reach its sourced ending.",
     );
     await reportPage
-      .getByRole("button", { name: "Return to the title screen" })
+      .getByRole("button", { name: "Return to chapter selection" })
       .click();
     await reportPage
       .getByRole("button", { name: /Dramatic retelling/ })

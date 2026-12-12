@@ -738,6 +738,15 @@ function App() {
     setSaveOutdated(false);
   };
 
+  /** Offers a safe replay without silently replacing the finished chapter save. */
+  const replayCurrentRoute = () => {
+    if (!session?.scene.ending) return;
+    backToTitle();
+    replaceSaveDialogOpen.current = true;
+    setReplaceSaveError("");
+    setConfirmReplaceSave(true);
+  };
+
   const deleteCurrentSave = () => {
     if (!session) return;
     const remainingSlots = { ...readSavedSessions().sessions };
@@ -1159,9 +1168,16 @@ function App() {
                   <button
                     className="game-choice"
                     type="button"
+                    onClick={replayCurrentRoute}
+                  >
+                    Replay this route
+                  </button>
+                  <button
+                    className="pause-link"
+                    type="button"
                     onClick={backToTitle}
                   >
-                    Return to the title screen
+                    Return to chapter selection
                   </button>
                 </div>
               ) : (
