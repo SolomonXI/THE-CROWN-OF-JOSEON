@@ -2454,6 +2454,7 @@ try {
       "three-names-in-the-register",
       "a-place-in-the-college",
       "study-among-daily-affairs",
+      "summoning-the-unseen-scholars",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -3338,6 +3339,66 @@ try {
     await affairsContext.close();
     console.log(
       "PASS: 1516 lecture chapter, both direct sources, mobile typed historical route and king's qualification.",
+    );
+
+    const scholarsContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const scholarsPage = await scholarsContext.newPage();
+    const scholarsErrors = [];
+    scholarsPage.on("pageerror", (error) => scholarsErrors.push(error.message));
+    await scholarsPage.goto(appUrl, { waitUntil: "networkidle" });
+    await scholarsPage
+      .getByRole("button", { name: "Summoning the Unseen Scholars" })
+      .click();
+    await scholarsPage
+      .locator(".chapter-summary")
+      .getByText(/20 August 1517/i)
+      .waitFor();
+    await scholarsPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const scholarsSources = scholarsPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await scholarsSources.waitFor();
+    assert.deepEqual(
+      await scholarsSources
+        .locator(".source-list a")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+      ["https://sillok.history.go.kr/id/kka_11208020_001"],
+      "The scholar chapter must link directly to its dated Annals entry.",
+    );
+    await scholarsSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await scholarsPage.getByRole("button", { name: "Begin journey" }).click();
+    const scholarsInput = scholarsPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await scholarsInput.fill("Mark that Cho proposed an examination");
+    await scholarsInput.press("Enter");
+    await scholarsPage
+      .getByText(/Choi Suk-saeng cautions that those who came merely/i)
+      .waitFor();
+    await scholarsInput.fill(
+      "Record that Shin proposed an order and the king agreed",
+    );
+    await scholarsInput.press("Enter");
+    await scholarsPage
+      .getByText(/does not turn either proposal into a completed examination/i)
+      .waitFor();
+    assert.deepEqual(
+      scholarsErrors,
+      [],
+      "The 1517 scholar chapter must not produce browser runtime errors.",
+    );
+    await scholarsContext.close();
+    console.log(
+      "PASS: 1517 scholars chapter, direct source, mobile typed historical route and proposed-versus-completed distinction.",
     );
     console.log(
       "PASS: sourced 1498 archival chapter, selected chapter preview, direct primary-source link, historical route guard and dramatic-only ending.",

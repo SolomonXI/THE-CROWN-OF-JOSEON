@@ -1,6 +1,6 @@
 # The Crown of Joseon
 
-A responsive React and Express conversational game. Its seven public Yeonsangun chapters and two routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players type free-form messages, can inspect historical sources and story notes, and can review saved decisions in a local journal. Chapter-authored standing labels and explanations appear in the HUD and Help panel, so the game makes its choice tracking explicit. Documented context and invented dialogue are distinguished in the game, with pre-play content notes where a chapter discusses a royal death sentence and suicide.
+A responsive React and Express conversational game. Its fifteen public chapters and two routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players type free-form messages, can inspect historical sources and story notes, and can review saved decisions in a local journal. Chapter-authored standing labels and explanations appear in the HUD and Help panel, so the game makes its choice tracking explicit. Documented context and invented dialogue are distinguished in the game, with pre-play content notes where a chapter discusses a royal death sentence and suicide.
 
 Players can also download a Markdown copy of their current journey from the pause menu. It includes the conversation, recorded choices, route, historical context and cited sources; it is generated in the browser and is not uploaded.
 
@@ -17,6 +17,8 @@ Players can also download a Markdown copy of their current journey from the paus
 **The Day Was Kept** follows a 1505 entry about observances for deceased rulers. It distinguishes the proposed order, officials' assent and the Annals' retrospective note that observances later ceased even for Lady Yun, without inventing a reason.
 
 **The Last Entry** concludes the sequence with the _Daily Records of King Yeonsangun_ entry for the second day of the ninth lunar month of 1506. It records Jungjong's enthronement and Yeonsangun's transfer to Gyodong; its invented copyist and private margin do not change that record.
+
+The later chapters continue into Jungjong's reign, following dated discussions of appointments, historical commentary, study and court service. **Summoning the Unseen Scholars** follows an August 1517 discussion about examining scholars gathered at Sungkyunkwan and summoning those who had kept away. It separates the proposals, the king's agreement and the appended historian's report, and does not claim the examination or summons took place.
 
 ## Run the game locally
 
@@ -65,6 +67,6 @@ npm run build
 npm run test:browser
 ```
 
-The browser test needs the API and web preview running. It exercises source links and keyboard focus, the technical test fixture, and all seven public Yeonsangun chapters across their historical and dramatic routes. It also verifies independent resume and removal of saved routes. A story-flow skip means the story file was unavailable; it is not a pass for that story.
+The browser test needs the API and web preview running. It exercises source links and keyboard focus, the technical test fixture, and the public chapters across their historical and dramatic routes. It also verifies independent resume and removal of saved routes. A story-flow skip means the story file was unavailable; it is not a pass for that story.
 
 The completed-ending replay flow and its phone/short-landscape screenshots are recorded in [`development-evidence/records/2026-12-12-a-ending-replay.md`](development-evidence/records/2026-12-12-a-ending-replay.md).
