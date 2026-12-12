@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "id": "the-report-before-the-rite",
+  "sequence": 28,
+  "title": "The Report Before the Rite",
+  "startNodeId": "a-rumour-at-court",
+  "speakers": { "narrator": "Narrator", "court_recorder": "Court recorder" },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": { "backgroundImage": "/assets/palace-audience-room.webp" },
+  "historicalContext": {
+    "summary": "In April 1521, reports reached the Joseon court that the Zhengde Emperor of Ming had died. On 18 April, Jungjong and his ministers debated whether private, indirect reports were sufficient grounds for formal mourning. On 26 April, interpreters relayed further accounts, including conflicting ages for the reported successor. The next day, a provincial report said local authorities at a post in Liaodong had confirmed the emperor's death; the court then held a mourning rite. The Annals record the reports and the court's actions, not an independent investigation of the emperor's death.",
+    "dramatization": "You are an imagined copyist assembling several dated reports for an index. The recorded discussions, messages and royal decision are historical; the copyist, desk and private margin are fictional. Keep each claim attached to the person or office that relayed it, and do not turn a reported confirmation into a first-hand observation by the copyist.",
+    "contentNote": "The 26 April entry relays an imperial order to select young women and child eunuch candidates for transfer. This records a coercive demand, not its fulfilment. The story treats the people affected as people, not as spectacle.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, fourth lunar month, day 18, item 4 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11604018_004",
+        "supports": "Jungjong says indirect, private reports should not alone determine the mourning rite and calls ministers to deliberate. He notes that the envoys may themselves have only heard the report on the road, and says the court should wait for clearer information."
+      },
+      {
+        "title": "Annals of King Jungjong, year 16, fourth lunar month, day 26, item 1 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11604026_001",
+        "supports": "Interpreters report what two returning Ming party members said they had heard. They give different ages for the reported new ruler. The entry also relays a coercive order concerning young women and child eunuch candidates; it documents the reported order, not whether it was carried out."
+      },
+      {
+        "title": "Annals of King Jungjong, year 16, fourth lunar month, day 27, item 2 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11604027_002",
+        "supports": "A report from the provincial governor says local officials at Tang Station reported the emperor's death and gave a date. Jungjong orders the court to perform the mourning rite that day. The Annals record this received report and the royal order."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How consistently your index names the person or office behind each report."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your record separates indirect rumour, reported confirmation and the court's action."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes how the Joseon court weighed indirect reports of the Zhengde Emperor's death before holding a formal mourning rite.",
+    "what is real": "The cited Annals entries record the court's discussion on 18 April, interpreters' relay of differing reports on 26 April, and a provincial report followed by Jungjong's order to mourn on 27 April. The 26 April account also relays a coercive order for transfers; it does not say whether it was fulfilled. The copyist and private margin are fictional."
+  },
+  "nodes": [
+    {
+      "id": "a-rumour-at-court",
+      "speaker": "narrator",
+      "text": "18 April 1521. Word says the Zhengde Emperor of Ming may have died. Jungjong tells his ministers that the report came privately and indirectly; a formal mourning rite should not rest on a whisper alone. Your first line must preserve the status of this information. What will you write?",
+      "choices": [
+        {
+          "id": "mark_indirect_report",
+          "text": "Mark the death as a report still awaiting clearer confirmation",
+          "aliases": [
+            "mark the death as a report still awaiting clearer confirmation",
+            "say the court has an indirect report not a confirmed notice",
+            "keep the emperor's death unconfirmed for now",
+            "record that the envoys may have heard it on the road",
+            "i will mark this as an indirect report"
+          ],
+          "memory": "Your first line keeps the report provisional and identifies what the court still needs: clearer information. Distinction rose by 1.",
+          "targetNodeId": "two-voices-one-message",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_jungjongs_deliberation",
+          "text": "Attribute the hesitation to Jungjong's recorded deliberation",
+          "aliases": [
+            "attribute the hesitation to Jungjong's recorded deliberation",
+            "say Jungjong questions whether the rumour warrants mourning",
+            "name the king as the speaker considering the report",
+            "record the king's concern about indirect information",
+            "i will attribute the hesitation to Jungjong"
+          ],
+          "memory": "Your index gives the question of evidence to the ruler who raises it, rather than to an unnamed court. Attribution rose by 1.",
+          "targetNodeId": "two-voices-one-message",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "two-voices-one-message",
+      "speaker": "court_recorder",
+      "text": "On 26 April, interpreters relay what two returning members of the Ming party said they had heard. They agree that the emperor died, but give different ages for the successor: one says thirteen, the other twenty-three. Their accounts are relayed testimony, not an edict delivered to this desk. How will you keep the disagreement?",
+      "choices": [
+        {
+          "id": "preserve_both_reported_ages",
+          "text": "Record both reported ages and name them as conflicting accounts",
+          "aliases": [
+            "record both reported ages and name them as conflicting accounts",
+            "say one messenger reported thirteen and the other twenty three",
+            "keep the messengers' different ages side by side",
+            "do not choose which reported age is correct",
+            "i will preserve both reported ages"
+          ],
+          "memory": "Your note preserves the disagreement between the two relayed accounts without selecting an unsupported answer. Distinction rose by 1.",
+          "targetNodeId": "an-order-in-a-report",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "name_the_interpreters_as_relayers",
+          "text": "Name the interpreters as relayers, not witnesses to the news",
+          "aliases": [
+            "name the interpreters as relayers not witnesses to the news",
+            "say the interpreters repeat what the envoys told them",
+            "attribute the information to the returning messengers",
+            "do not write the interpreters as eyewitnesses",
+            "i will name who relayed the report"
+          ],
+          "memory": "Your record follows the chain of speech instead of making the interpreters first-hand witnesses. Attribution rose by 1.",
+          "targetNodeId": "an-order-in-a-report",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "an-order-in-a-report",
+      "speaker": "narrator",
+      "text": "The same account relays an imperial demand to select young women and child eunuch candidates for transfer. You must identify this as a coercive order reported by the envoys, not as an action whose fulfilment this entry establishes. How will the index handle it?",
+      "choices": [
+        {
+          "id": "record_demand_without_claiming_execution",
+          "text": "Record the coercive demand, while leaving its execution unclaimed",
+          "aliases": [
+            "record the coercive demand while leaving its execution unclaimed",
+            "say the entry reports an order but not whether it was fulfilled",
+            "keep the order distinct from evidence of people being taken",
+            "document the demand without implying compliance",
+            "i will record the order without claiming it was carried out"
+          ],
+          "memory": "Your line does not erase the order or turn it into evidence of an unrecorded outcome. Distinction rose by 1.",
+          "targetNodeId": "the-border-report",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_demand_to_the_relay",
+          "text": "Attach the demand to the envoys' account as relayed by interpreters",
+          "aliases": [
+            "attach the demand to the envoys' account as relayed by interpreters",
+            "say interpreters report that the envoys described an imperial order",
+            "name the chain of speakers behind the reported demand",
+            "do not present the copyist as a witness to the order",
+            "i will attribute the demand to the relayed account"
+          ],
+          "memory": "Your index records who transmitted the account and keeps the fictional copyist outside the chain of witnesses. Attribution rose by 1.",
+          "targetNodeId": "the-border-report",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-border-report",
+      "speaker": "court_recorder",
+      "text": "On 27 April, a provincial report gives the court a further account: an official at Tang Station and the local commander said the emperor had died on 17 March and that mourning clothes had arrived. Jungjong then orders the rite. The Annals record a received report and a royal decision. What will your final heading preserve?",
+      "choices": [
+        {
+          "id": "pair_received_report_and_royal_order",
+          "text": "Pair the provincial report with Jungjong's order to mourn that day",
+          "aliases": [
+            "pair the provincial report with Jungjong's order to mourn that day",
+            "say local officials' report reached court then Jungjong ordered mourning",
+            "keep the received confirmation beside the royal decision",
+            "record the report's source and the court's response separately",
+            "i will record the report and the order as distinct acts"
+          ],
+          "memory": "Your heading connects the report to the decision without presenting either as the copyist's direct observation. Attribution rose by 1.",
+          "targetNodeId": "ending_the-rite-is-held",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "keep_the_sequence_not_the_rumour",
+          "text": "Close on the sequence from indirect news to reported confirmation and action",
+          "aliases": [
+            "close on the sequence from indirect news to reported confirmation and action",
+            "show first the rumour then the provincial report then the rite",
+            "do not collapse three stages into one confirmed message",
+            "keep the timing and source of each account distinct",
+            "i will keep the sequence of reports distinct"
+          ],
+          "memory": "Your final entry shows how the court's evidence changed, rather than rewriting the first rumour as certainty from the start. Distinction rose by 1.",
+          "targetNodeId": "ending_a-margin-for-the-messenger",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_the-rite-is-held",
+      "speaker": "narrator",
+      "ending": "the-rite-is-held",
+      "routes": ["historical", "drama"],
+      "text": "The index records the court's hesitation on 18 April, the conflicting ages and coercive order relayed on 26 April, and the provincial report that preceded Jungjong's mourning rite on 27 April. It preserves the chain of reports and the court's action without claiming an independent investigation or an unrecorded outcome for the order."
+    },
+    {
+      "id": "ending_a-margin-for-the-messenger",
+      "speaker": "narrator",
+      "ending": "a-margin-for-the-messenger",
+      "routes": ["drama"],
+      "text": "Dramatic route only: your imagined copyist leaves a private question about how news travelled from Liaodong to court. The Annals provide the reports and dates used in the entry; the margin is fiction and does not add another witness."
+    }
+  ]
+}

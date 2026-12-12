@@ -132,6 +132,28 @@ const scenarios = {
     ],
     ending: /does not establish a modern cause for the natural events/,
   },
+  "april-diplomatic-report-historical": {
+    route: "historical",
+    steps: [
+      [
+        "Keep the emperor's death unconfirmed for now",
+        /give different ages for the successor: one says thirteen/i,
+      ],
+      [
+        "Do not choose which reported age is correct",
+        /same account relays an imperial demand to select young women/i,
+      ],
+      [
+        "Document the demand without implying compliance",
+        /a provincial report gives the court a further account/i,
+      ],
+      [
+        "Keep the received confirmation beside the royal decision",
+        /preserves the chain of reports and the court's action/i,
+      ],
+    ],
+    ending: /preserves the chain of reports and the court's action/i,
+  },
 };
 const baseUrl = new URL(options.url ?? "http://127.0.0.1:5173/");
 const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);

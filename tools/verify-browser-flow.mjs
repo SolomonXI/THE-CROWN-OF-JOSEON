@@ -2467,6 +2467,7 @@ try {
       "fields-before-famine",
       "when-the-petition-reached-hujo",
       "when-the-court-read-the-sky",
+      "the-report-before-the-rite",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -5429,6 +5430,78 @@ try {
   await skyContext.close();
   console.log(
     "PASS: When the Court Read the Sky exposes its exact March 1521 source and completes its historical route on a phone viewport.",
+  );
+
+  const riteContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const ritePage = await riteContext.newPage();
+  const riteErrors = [];
+  ritePage.on("pageerror", (error) => riteErrors.push(error.message));
+  await ritePage.goto(appUrl, { waitUntil: "networkidle" });
+  await ritePage
+    .getByRole("button", { name: "The Report Before the Rite" })
+    .click();
+  await ritePage
+    .locator(".chapter-content-note")
+    .getByText(/coercive demand, not its fulfilment/i)
+    .waitFor();
+  await ritePage.getByRole("button", { name: "History and sources" }).click();
+  const riteSources = ritePage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await riteSources.waitFor();
+  assert.deepEqual(
+    await riteSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    [
+      "https://sillok.history.go.kr/id/kka_11604018_004",
+      "https://sillok.history.go.kr/id/kka_11604026_001",
+      "https://sillok.history.go.kr/id/kka_11604027_002",
+    ],
+    "The April 1521 chapter must expose each exact dated source in order.",
+  );
+  await riteSources.getByRole("button", { name: "Return to the game" }).click();
+  await ritePage.getByRole("button", { name: "Begin journey" }).click();
+  const riteInput = ritePage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await riteInput.fill("Keep the emperor's death unconfirmed for now");
+  await riteInput.press("Enter");
+  await ritePage
+    .getByText(/give different ages for the successor: one says thirteen/i)
+    .waitFor();
+  await riteInput.fill("Do not choose which reported age is correct");
+  await riteInput.press("Enter");
+  await ritePage
+    .getByText(
+      /same account relays an imperial demand to select young women and child eunuch candidates/i,
+    )
+    .waitFor();
+  await riteInput.fill("Document the demand without implying compliance");
+  await riteInput.press("Enter");
+  await ritePage
+    .getByText(/a provincial report gives the court a further account/i)
+    .waitFor();
+  await riteInput.fill(
+    "Keep the received confirmation beside the royal decision",
+  );
+  await riteInput.press("Enter");
+  await ritePage
+    .getByText(/preserves the chain of reports and the court's action/i)
+    .waitFor();
+  assert.deepEqual(
+    riteErrors,
+    [],
+    "The historical April 1521 route must not produce browser errors.",
+  );
+  await riteContext.close();
+  console.log(
+    "PASS: The Report Before the Rite exposes three exact April 1521 sources, foregrounds its coercion note and completes the historical route on a phone viewport.",
   );
 
   const chronicleContext = await browser.newContext({
