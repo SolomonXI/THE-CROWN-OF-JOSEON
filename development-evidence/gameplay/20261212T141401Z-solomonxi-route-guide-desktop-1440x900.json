@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T14:14:03.588Z",
+  "author": "SolomonXI",
+  "scene": "route-guide-desktop",
+  "why": "Review both route descriptions and the chapter premise on a desktop title screen",
+  "flow": "title",
+  "route": null,
+  "chapterId": null,
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5192/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "ee9a36fdf806cde9dc4cfd951c59846151f6460f",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261212T141401Z-solomonxi-route-guide-desktop-1440x900.png"
+}
