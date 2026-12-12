@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T11:24:09.067Z",
+  "author": "SolomonXI",
+  "scene": "combined-title-desktop-final",
+  "why": "Chapter choices and routes on a desktop title screen",
+  "flow": "title",
+  "route": null,
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "c2c68b42b840642a7e111c34f1ce4b4c32f83c6b",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261212T112406Z-solomonxi-combined-title-desktop-final-1440x900.png"
+}

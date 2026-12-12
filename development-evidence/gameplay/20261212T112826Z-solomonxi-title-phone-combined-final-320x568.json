@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T11:28:27.405Z",
+  "author": "SolomonXI",
+  "scene": "title-phone-combined-final",
+  "why": "Reviews chapter and route selection with the Begin action at 320x568",
+  "flow": "title",
+  "route": null,
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "3256a0b66dc396b2645e00921b329d8402f779ce",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 14,
+  "screenshot": "development-evidence/gameplay/20261212T112826Z-solomonxi-title-phone-combined-final-320x568.png"
+}
