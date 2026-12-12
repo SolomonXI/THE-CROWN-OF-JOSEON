@@ -185,6 +185,15 @@ try {
           "In 1502, officials requested 500 soldiers to help repaint Injeongjeon. The king approved the request.",
       },
     },
+    {
+      id: "the-last-entry",
+      title: "The Last Entry",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary:
+          "On the second day of the ninth lunar month of 1506, the Annals record Jungjong's enthronement and Yeonsangun's transfer to Gyodong.",
+      },
+    },
   ];
   await chapterPage.route("**/api/episodes", (route) =>
     route.fulfill({
@@ -202,7 +211,7 @@ try {
   const chapterChoices = chapterPage.locator(".chapter-choice");
   assert.equal(
     await chapterChoices.count(),
-    4,
+    5,
     "Every available episode must appear as an explicit chapter choice.",
   );
   assert.equal(
@@ -240,6 +249,11 @@ try {
     await chapterChoices.nth(3).innerText(),
     /Five Hundred for the Hall/,
     "The title screen must include the sourced fourth chapter.",
+  );
+  assert.match(
+    await chapterChoices.nth(4).innerText(),
+    /The Last Entry/,
+    "The title screen must include the sourced final chapter.",
   );
   assert.equal(
     await chapterPage.locator(".chapter-summary").isVisible(),
@@ -396,9 +410,16 @@ try {
   await authoredDesktopPage.goto(appUrl, { waitUntil: "networkidle" });
   assert.equal(
     await authoredDesktopPage.locator(".chapter-choice").count(),
-    4,
+    5,
     "The desktop title screen must show the authored public chapters.",
   );
+  await authoredDesktopPage
+    .getByRole("button", { name: "The Last Entry" })
+    .click();
+  await authoredDesktopPage
+    .locator(".chapter-summary")
+    .getByText(/second day of the ninth lunar month of 1506/i)
+    .waitFor();
   assert.ok(
     await authoredDesktopPage
       .getByRole("button", { name: "Begin journey" })
@@ -1963,6 +1984,7 @@ try {
       "a-line-in-the-annals",
       "a-question-in-the-hall",
       "five-hundred-for-the-hall",
+      "the-last-entry",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -2561,6 +2583,77 @@ try {
     await labourContext.close();
     console.log(
       "PASS: sourced 1502 palace-labour chapter, primary-source link, historical ending, and condition-gated dramatic ending.",
+    );
+
+    const lastEntryContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const lastEntryPage = await lastEntryContext.newPage();
+    const lastEntryErrors = [];
+    lastEntryPage.on("pageerror", (error) =>
+      lastEntryErrors.push(error.message),
+    );
+    await lastEntryPage.goto(appUrl, { waitUntil: "networkidle" });
+    await lastEntryPage.getByRole("button", { name: "The Last Entry" }).click();
+    await lastEntryPage
+      .locator(".chapter-summary")
+      .getByText(/second day of the ninth lunar month of 1506/i)
+      .waitFor();
+    await lastEntryPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const lastEntrySources = lastEntryPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await lastEntrySources.waitFor();
+    assert.equal(
+      await lastEntrySources.locator(".source-list a").getAttribute("href"),
+      "https://sillok.history.go.kr/id/kja_11209002_001",
+      "The final chapter must expose the primary entry for the second day of the ninth lunar month of 1506.",
+    );
+    await lastEntrySources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await lastEntryPage.getByRole("button", { name: "Begin journey" }).click();
+    const lastEntryInput = lastEntryPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await lastEntryInput.fill("Begin with the former king");
+    await lastEntryInput.press("Enter");
+    await lastEntryPage
+      .getByText(/One dated entry holds both changes/)
+      .waitFor();
+    await lastEntryInput.fill("Keep both events together");
+    await lastEntryInput.press("Enter");
+    await lastEntryPage
+      .getByText(/keeps the enthronement and the transfer on the same page/i)
+      .waitFor();
+    await lastEntryPage
+      .getByRole("button", { name: "Return to chapter selection" })
+      .click();
+    await lastEntryPage
+      .getByRole("button", { name: /Dramatic retelling/ })
+      .click();
+    await lastEntryPage.getByRole("button", { name: "Begin journey" }).click();
+    await lastEntryInput.fill("Begin with the former king");
+    await lastEntryInput.press("Enter");
+    await lastEntryPage
+      .getByText(/One dated entry holds both changes/)
+      .waitFor();
+    await lastEntryInput.fill("Mark this as the court's account");
+    await lastEntryInput.press("Enter");
+    await lastEntryPage.getByText(/no such note is documented/i).waitFor();
+    assert.deepEqual(
+      lastEntryErrors,
+      [],
+      "The sourced 1506 conclusion must not produce browser runtime errors.",
+    );
+    await lastEntryContext.close();
+    console.log(
+      "PASS: sourced 1506 final chapter, primary source, historical sequence and dramatic-only imagined margin.",
     );
 
     const reportContext = await browser.newContext({
