@@ -2462,6 +2462,7 @@ try {
       "the-charge-in-the-record",
       "the-school-is-remembered",
       "a-case-marked-uncertain",
+      "the-arrow-and-its-measure",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -4988,6 +4989,9 @@ try {
     "Separate the agreed timetable from visits the entry does not document",
   );
   await schoolInput.press("Enter");
+  await schoolPage
+    .getByText(/The record leaves a small but important gap between a decision/)
+    .waitFor();
   await schoolInput.fill(
     "Keep the decision without claiming the councillors all attended",
   );
@@ -5053,6 +5057,9 @@ try {
     "Keep Go's qualified defence beside the censors' objection",
   );
   await uncertainInput.press("Enter");
+  await uncertainPage
+    .getByText(/The entry preserves a recommendation, a continuing objection/)
+    .waitFor();
   await uncertainInput.fill(
     "Record the rejected petition and leave the disputed conduct open",
   );
@@ -5068,6 +5075,72 @@ try {
   await uncertainContext.close();
   console.log(
     "PASS: A Case Marked Uncertain exposes its primary source and completes the December 1520 historical route on a phone viewport.",
+  );
+
+  const arrowContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const arrowPage = await arrowContext.newPage();
+  const arrowErrors = [];
+  arrowPage.on("pageerror", (error) => arrowErrors.push(error.message));
+  await arrowPage.goto(appUrl, { waitUntil: "networkidle" });
+  await arrowPage
+    .getByRole("button", { name: "The Arrow and Its Measure" })
+    .click();
+  await arrowPage.getByRole("button", { name: "History and sources" }).click();
+  const arrowSources = arrowPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await arrowSources.getByText(/first lunar month, day 16, item 3/).waitFor();
+  assert.deepEqual(
+    await arrowSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    ["https://sillok.history.go.kr/id/kka_11601016_003"],
+    "The January 1521 chapter must expose the exact primary source.",
+  );
+  await arrowSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await arrowPage.getByRole("button", { name: "Begin journey" }).click();
+  const arrowInput = arrowPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await arrowPage
+    .getByText(/16th day of the first lunar month, 1521/)
+    .waitFor();
+  await arrowInput.fill(
+    "Keep the 300-geun order apart from the 120-geun crossbow",
+  );
+  await arrowInput.press("Enter");
+  await arrowPage
+    .getByText(/Seo Hu says his whip-branch arrow reached/)
+    .waitFor();
+  await arrowInput.fill(
+    "Attribute the 70-step account to Seo Hu and training rules to the king",
+  );
+  await arrowInput.press("Enter");
+  await arrowPage
+    .getByText(/The entry ends with instructions for training and manufacture/)
+    .waitFor();
+  await arrowInput.fill(
+    "Say what was ordered but not whether the weapons worked",
+  );
+  await arrowInput.press("Enter");
+  await arrowPage
+    .getByText(/does not document a later trial or combat use/)
+    .waitFor();
+  assert.deepEqual(
+    arrowErrors,
+    [],
+    "The historical January 1521 chapter flow must not produce browser errors.",
+  );
+  await arrowContext.close();
+  console.log(
+    "PASS: The Arrow and Its Measure exposes the January 1521 primary source and completes its historical route on a phone viewport.",
   );
 
   const chronicleContext = await browser.newContext({
