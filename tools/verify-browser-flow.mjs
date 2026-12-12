@@ -393,7 +393,16 @@ try {
       }),
       "The game title and subtitle must not collide.",
     );
-    await beginButton.scrollIntoViewIfNeeded();
+    await page.evaluate(() => {
+      const bounds = document
+        .querySelector(".begin-button")
+        .getBoundingClientRect();
+      if (bounds.bottom > window.innerHeight) {
+        window.scrollBy(0, bounds.bottom - window.innerHeight + 1);
+      } else if (bounds.top < 0) {
+        window.scrollBy(0, bounds.top - 1);
+      }
+    });
     assert.ok(
       await beginButton.evaluate((button) => {
         const bounds = button.getBoundingClientRect();
