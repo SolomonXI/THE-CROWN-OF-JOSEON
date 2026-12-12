@@ -65,6 +65,24 @@ const scenarios = {
     ],
     ending: /Your index records Seong Un's request/,
   },
+  "jeju-famine-fields-historical": {
+    route: "historical",
+    steps: [
+      [
+        "Name Lee Un as the petitioner and Jungjong as the one who agrees",
+        /The entry records a plan/,
+      ],
+      [
+        "Record approval of the plan without claiming cultivation began",
+        /Your heading can preserve the proposal/,
+      ],
+      [
+        "Name the approved plan and leave its execution open",
+        /Your index records Lee Un's proposal/,
+      ],
+    ],
+    ending: /Approval is where this record ends/,
+  },
 };
 const baseUrl = new URL(options.url ?? "http://127.0.0.1:5173/");
 const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);

@@ -2464,6 +2464,7 @@ try {
       "a-case-marked-uncertain",
       "the-arrow-and-its-measure",
       "salt-for-the-relief-stores",
+      "fields-before-famine",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -5208,6 +5209,83 @@ try {
   await reliefContext.close();
   console.log(
     "PASS: Salt for the Relief Stores exposes its exact February 1521 source and completes the historical route on a phone viewport.",
+  );
+
+  const fieldsContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const fieldsPage = await fieldsContext.newPage();
+  const fieldsErrors = [];
+  fieldsPage.on("pageerror", (error) => fieldsErrors.push(error.message));
+  await fieldsPage.goto(appUrl, { waitUntil: "networkidle" });
+  await fieldsPage
+    .getByRole("button", { name: "Fields Before Famine" })
+    .click();
+  await fieldsPage.getByRole("button", { name: "History and sources" }).click();
+  const fieldsSources = fieldsPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await fieldsSources.getByText(/third lunar month, day 8, item 4/).waitFor();
+  assert.deepEqual(
+    await fieldsSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    ["https://sillok.history.go.kr/id/kka_11603008_004"],
+    "The March 1521 chapter must expose its exact primary source.",
+  );
+  await fieldsSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await fieldsPage.getByRole("button", { name: "Begin journey" }).click();
+  const fieldsInput = fieldsPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await fieldsPage
+    .getByText(
+      /eighth day of the third lunar month, 1521\. Governor Lee Un reports/,
+    )
+    .waitFor();
+  await fieldsInput.fill(
+    "Record that the governor proposed and the king approved",
+  );
+  await fieldsInput.press("Enter");
+  await fieldsPage.getByText(/The entry records a plan/).waitFor();
+  await fieldsInput.fill("Separate royal assent from evidence of planting");
+  await fieldsInput.press("Enter");
+  await fieldsPage
+    .getByText(/Your heading can preserve the proposal/)
+    .waitFor();
+  await fieldsInput.fill(
+    "Say that the entry records approval but not cultivation",
+  );
+  await fieldsInput.press("Enter");
+  await fieldsPage
+    .getByText(
+      /does not establish that cultivation began, a harvest followed or relief succeeded/,
+    )
+    .waitFor();
+  assert.ok(
+    await fieldsPage.locator(".speaker-line").evaluate((speaker) => {
+      const transcript = document.querySelector(".transcript-frame");
+      return Boolean(
+        transcript &&
+        transcript.getBoundingClientRect().top >=
+          speaker.getBoundingClientRect().bottom,
+      );
+    }),
+    "On a phone, the speaker context must finish above the scrolling transcript.",
+  );
+  assert.deepEqual(
+    fieldsErrors,
+    [],
+    "The historical March 1521 chapter flow must not produce browser errors.",
+  );
+  await fieldsContext.close();
+  console.log(
+    "PASS: Fields Before Famine exposes its exact March 1521 source and completes the historical route on a phone viewport.",
   );
 
   const chronicleContext = await browser.newContext({

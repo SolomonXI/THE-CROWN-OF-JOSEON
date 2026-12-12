@@ -1,0 +1,28 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T22:28:21.194Z",
+  "author": "SolomonXI",
+  "scene": "march-jeju-fields-ending",
+  "why": "Shows the sourced March 1521 Jeju proposal and its evidence boundary on a phone",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "fields-before-famine",
+  "scenario": "jeju-famine-fields-historical",
+  "scenarioMessages": [
+    "Name Lee Un as the petitioner and Jungjong as the one who agrees",
+    "Record approval of the plan without claiming cultivation began",
+    "Name the approved plan and leave its execution open"
+  ],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5195/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "41e47811602aa060a6e12f2a2dbbb64fef42776e",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 8,
+  "screenshot": "development-evidence/gameplay/20261212T222819Z-solomonxi-march-jeju-fields-ending-390x844.png"
+}

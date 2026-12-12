@@ -8,12 +8,15 @@
 - `records/2026-12-12-a-case-marked-uncertain.md` documents chapter 22's December 1520 military-training discussion and its distinction between advocacy, censure and the court's limited ruling.
 - `records/2026-12-12-the-arrow-and-its-measure.md` documents chapter 23's January 1521 weapons presentation, attributed measurements and royal orders without claiming an unrecorded trial.
 - `records/2026-12-12-salt-for-the-relief-stores.md` documents chapter 24's February 1521 relief petition, its accepted request and the distinction from any unrecorded delivery or result.
+- `records/2026-12-12-fields-before-famine.md` documents chapter 25's March 1521 Jeju proposal for famine preparation and separates royal approval from unrecorded cultivation, harvest or relief.
 
 Three reviewed 390×844 mobile captures for chapter 22 show its selected title and content note, its historical source panel, and its first typed exchange. Their manifests record application revision `85df9b95e8424bb5e0054b29431b2421fec4f213`.
 
 Three reviewed 390×844 mobile captures for chapter 23 show its selected title, historical source panel and opening typed exchange. Their manifests record application revision `deaf83d57846f5653557e18dfc22d78cecbab145`.
 
 Two reviewed 390×844 mobile captures for chapter 24 show the historical source panel and completed historical route. Their manifests identify base revision `dd2c697036b19d33644f9ac4c3b6003d02f47e` and flag the uncommitted application files used to capture the new chapter.
+
+For chapter 25, `gameplay/20261212T222819Z-solomonxi-march-jeju-fields-ending-390x844.png` is the reviewed final mobile capture after tightening the speaker heading on portrait phones. The failed default-preview attempt is retained with its diagnostic image and failure manifest.
 
 This folder is the shared, versioned evidence record for the game. Screenshots and their JSON labels belong together in `gameplay/`. Failure reports, reproduction steps, fixes and retests belong in `records/`. The folder is separate from application code so reviewers can find the development trail without mixing it into the runtime.
 
@@ -82,6 +85,7 @@ npm run evidence:capture -- --author SolomonXI --name mobile-technical-handoff -
 npm run evidence:capture -- --author Imtj13 --name mobile-yeonsangun-handoff --why "Checks the eunuch-to-king handoff and touch layout in the Yeonsangun encounter" --width 390 --height 844 --flow play --route historical --message "Promise to hold your tongue"
 npm run evidence:capture -- --author SolomonXI --name yeonsangun-dramatic-ending-phone --why "Shows the typed dramatic route reaching its conditional hidden-copy ending and saved-decision affordance on a phone" --width 390 --height 844 --flow play --route drama --scenario dramatic-ending
 npm run evidence:capture -- --author SolomonXI --name february-relief-ending --why "Shows the sourced February 1521 relief chapter's historical ending on a phone" --width 390 --height 844 --chapter-id salt-for-the-relief-stores --flow play --route historical --scenario salt-relief-historical
+npm run evidence:capture -- --url http://127.0.0.1:5195/ --author SolomonXI --name march-jeju-fields-ending --why "Shows the sourced March 1521 Jeju proposal and its evidence boundary on a phone" --width 390 --height 844 --chapter-id fields-before-famine --flow play --route historical --scenario jeju-famine-fields-historical
 ```
 
 The technical encounter accepts `I can bring the ledger`. The Yeonsangun encounter does not: it accepts `Promise to hold your tongue` to hand the scene from the eunuch to the king.

@@ -1676,6 +1676,16 @@ textarea:focus-visible {
     display: flex;
     flex-direction: column;
   }
+  .game-shell.is-playing .speaker-context,
+  .game-shell.is-playing .speaker-line i {
+    display: none;
+  }
+  .game-shell.is-playing .speaker-line small {
+    flex-basis: 100%;
+    margin-left: 32px;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
   .game-shell.is-playing .transcript-frame {
     display: flex;
     flex: 1 1 auto;
