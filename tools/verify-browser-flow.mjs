@@ -2451,6 +2451,7 @@ try {
       "the-straight-brush",
       "at-the-historians-table",
       "the-weight-of-the-brush",
+      "three-names-in-the-register",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -3147,6 +3148,67 @@ try {
     await weightContext.close();
     console.log(
       "PASS: 1514 historian-selection chapter, mobile typed flow and sourced ending.",
+    );
+
+    const namesContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const namesPage = await namesContext.newPage();
+    const namesErrors = [];
+    namesPage.on("pageerror", (error) => namesErrors.push(error.message));
+    await namesPage.goto(appUrl, { waitUntil: "networkidle" });
+    await namesPage
+      .getByRole("button", { name: "Three Names in the Register" })
+      .click();
+    await namesPage
+      .locator(".chapter-summary")
+      .getByText(/eighth day of the sixth lunar month of 1515/i)
+      .waitFor();
+    await namesPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const namesSources = namesPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await namesSources.waitFor();
+    assert.equal(
+      await namesSources.locator(".source-list a").getAttribute("href"),
+      "https://sillok.history.go.kr/id/kka_11006008_002",
+      "The 1515 recommendation must link directly to the cited primary entry.",
+    );
+    await namesSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await namesPage.getByRole("button", { name: "Begin journey" }).click();
+    await namesPage
+      .getByText(/Ahn Dang reporting a Sungkyunkwan recommendation/i)
+      .waitFor();
+    const namesInput = namesPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await namesInput.fill("Keep the recommendation and approval in order");
+    await namesInput.press("Enter");
+    await namesPage
+      .getByText(
+        /entry records the king's approval, then gives a separate assessment/i,
+      )
+      .waitFor();
+    await namesInput.fill("Mark it as an attached historian's note");
+    await namesInput.press("Enter");
+    await namesPage
+      .getByText(/Your imagined index keeps Sungkyunkwan's recommendation/i)
+      .waitFor();
+    assert.deepEqual(
+      namesErrors,
+      [],
+      "The 1515 recommendation chapter must not produce browser runtime errors.",
+    );
+    await namesContext.close();
+    console.log(
+      "PASS: 1515 recommendation chapter, direct primary source, mobile route and distinction between decision and appended comment.",
     );
     console.log(
       "PASS: sourced 1498 archival chapter, selected chapter preview, direct primary-source link, historical route guard and dramatic-only ending.",

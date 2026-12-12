@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "id": "three-names-in-the-register",
+  "sequence": 12,
+  "title": "Three Names in the Register",
+  "startNodeId": "a-recommendation-and-a-ruling",
+  "speakers": {
+    "narrator": "Narrator",
+    "senior_recorder": "Senior historiographer"
+  },
+  "portraits": {
+    "senior_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On the eighth day of the sixth lunar month of 1515, Ahn Dang told Jungjong that Sungkyunkwan had recommended Cho Gwangjo, Kim Sik and Park Hun. He asked that their appointments be raised so their conduct could be observed; the king approved. The entry also appends a historian's note describing differences among the three.",
+    "dramatization": "You are an imagined copyist arranging an index from the entry, not a participant at court. The Annals do not identify you or record your dialogue. Your choices change only the fictional index; they do not change the recommendation, the king's approval or the attached historian's note.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 10, sixth lunar month, day 8, item 2 (1515)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics. English paraphrase prepared for this game.",
+        "url": "https://sillok.history.go.kr/id/kka_11006008_002",
+        "supports": "The entry records Ahn Dang reporting Sungkyunkwan's recommendation of Cho Gwangjo, Kim Sik and Park Hun for their learning and cultivated conduct. He asks for higher appointments so their conduct can be observed, and Jungjong approves. An appended historian's note describes each man's qualities differently. The entry does not report a later assessment of their conduct or identify the fictional copyist."
+      }
+    ]
+  },
+  "stats": {
+    "sequence": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Sequence",
+      "description": "How clearly your imagined index separates a recommendation, a request and the king's approval."
+    },
+    "attribution": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How carefully your imagined index distinguishes the court's decision from an attached historian's note."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes a 1515 recommendation of three scholars, Ahn Dang's request to raise their appointments and the king's approval.",
+    "what is real": "The entry records the recommendation, Ahn Dang's request, the king's approval and a separate historian's note comparing the men. It does not record a later assessment of their conduct. The copyist and dialogue are invented; no choice changes the historical record."
+  },
+  "nodes": [
+    {
+      "id": "a-recommendation-and-a-ruling",
+      "speaker": "narrator",
+      "text": "Hanseong, 1515. The dated entry records Ahn Dang reporting a Sungkyunkwan recommendation: Cho Gwangjo, Kim Sik and Park Hun. He says they were commended for their learning and cultivated conduct, then asks that their appointments be raised so their actions may be observed. Jungjong approves. An attached historian's note describes differences among the three. You are an imagined copyist preparing an index, not a witness at court. What should its order make easiest to recover?",
+      "choices": [
+        {
+          "id": "keep_recommendation_and_approval_in_order",
+          "text": "File the recommendation, Ahn Dang's request and the king's approval as distinct steps",
+          "aliases": [
+            "keep the recommendation and approval in order",
+            "separate the recommendation from the king's approval",
+            "record what Sungkyunkwan recommended before Ahn Dang's request",
+            "index the recommendation, request and royal approval in sequence",
+            "i will keep the decision steps distinct"
+          ],
+          "memory": "Your imagined index keeps the recommendation, Ahn Dang's request and the king's approval in sequence. Sequence rose by 1.",
+          "targetNodeId": "the-appended-assessment",
+          "effects": [{ "stat": "sequence", "add": 1 }]
+        },
+        {
+          "id": "cross_reference_the_historians_note",
+          "text": "Cross-reference the appended note without making it the reason for the ruling",
+          "aliases": [
+            "keep the historian's note separate from the ruling",
+            "cross reference the appended assessment",
+            "link the three names to the later note but keep its source clear",
+            "do not treat the historian's comments as Ahn Dang's words",
+            "i will mark the note's attribution"
+          ],
+          "memory": "Your imagined index links the names to the attached note while keeping its attribution distinct. Attribution rose by 1.",
+          "targetNodeId": "the-appended-assessment",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-appended-assessment",
+      "speaker": "senior_recorder",
+      "text": "The entry records the king's approval, then gives a separate assessment of each man. It does not say what later observation found. How will your index keep the comment from becoming a report of their future conduct?",
+      "choices": [
+        {
+          "id": "label_the_appended_note",
+          "text": "Label the comparison as an attached historian's note, not a later assessment",
+          "aliases": [
+            "mark it as an attached historian's note",
+            "keep the historian's comment separate from later conduct",
+            "do not turn the appended note into an observation report",
+            "label the comparison without inventing an outcome",
+            "i will keep the note's limits clear"
+          ],
+          "memory": "Your imagined index preserves the attached note as commentary and does not claim that it reports later conduct.",
+          "targetNodeId": "ending_distinctions",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "question_the_measure_of_conduct",
+          "text": "Add a fictional margin asking how an appointment might test a reputation",
+          "aliases": [
+            "ask how the appointment might test their reputation",
+            "add an imagined question about observed conduct",
+            "wonder what observation might show",
+            "write a fictional margin about reputation and conduct",
+            "i will question how reputation is tested"
+          ],
+          "memory": "Dramatic route only: your fictional margin wonders how conduct might be observed. The entry records no such question or later assessment.",
+          "targetNodeId": "ending_fictional_question",
+          "condition": { "stat": "attribution", "op": "gte", "value": 3 },
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_distinctions",
+      "speaker": "narrator",
+      "ending": "decision_and_comment_kept_distinct",
+      "routes": ["historical", "drama"],
+      "text": "Your imagined index keeps Sungkyunkwan's recommendation, Ahn Dang's request and Jungjong's approval in sequence. The attached historian's note describes the three men separately, but the entry does not report how their conduct was later observed."
+    },
+    {
+      "id": "ending_fictional_question",
+      "speaker": "narrator",
+      "ending": "reputation_question_marked",
+      "routes": ["drama"],
+      "text": "Dramatic ending: your imagined margin asks how conduct might test a reputation. No such question or later assessment appears in this entry, which records the recommendation, the king's approval and a separate historian's note."
+    }
+  ]
+}
