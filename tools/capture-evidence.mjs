@@ -13,7 +13,9 @@ const height = positiveInteger(options.height ?? "900", "height");
 const flow = options.flow ?? (options.message ? "play" : "title");
 const route = options.route ?? "historical";
 const chapterId =
-  options["chapter-id"] ?? (flow === "saved" ? "first-encounter" : null);
+  options["chapter-id"] ??
+  (["saved", "delete-confirmation"].includes(flow) ? "first-encounter" : null);
+let savedChapterTitle = null;
 const scenario = options.scenario ?? null;
 const scenarios = {
   "dramatic-ending": {
@@ -57,8 +59,19 @@ if (scenario && options.message) {
   throw new Error("Use either --message or --scenario, not both.");
 }
 
-if (!["title", "play", "sources", "help", "saved"].includes(flow)) {
-  throw new Error("--flow must be title, play, sources, help or saved.");
+if (
+  ![
+    "title",
+    "play",
+    "sources",
+    "help",
+    "saved",
+    "delete-confirmation",
+  ].includes(flow)
+) {
+  throw new Error(
+    "--flow must be title, play, sources, help, saved or delete-confirmation.",
+  );
 }
 if (!["historical", "drama"].includes(route)) {
   throw new Error("--route must be either historical or drama.");
@@ -146,7 +159,7 @@ try {
     if (message.type() === "error") errors.push(message.text());
   });
 
-  if (flow === "saved") {
+  if (flow === "saved" || flow === "delete-confirmation") {
     captureStage = "creating a saved chapter for the title screen preview";
     const savedResponse = await fetch(new URL("/api/sessions", baseUrl), {
       method: "POST",
@@ -158,6 +171,7 @@ try {
         `The preview save could not be created (${savedResponse.status}).`,
       );
     const savedSession = await savedResponse.json();
+    savedChapterTitle = savedSession.scene.episodeTitle;
     const slot = `${savedSession.scene.episodeTitle}::${route}`;
     await page.addInitScript(
       ({ savedSlot, sessionId }) => {
@@ -188,7 +202,7 @@ try {
     await chapter.click();
   }
 
-  if (flow === "title" || flow === "saved") {
+  if (flow === "title" || flow === "saved" || flow === "delete-confirmation") {
     captureStage = "waiting for the title screen";
     await page
       .locator(".title-screen")
@@ -201,6 +215,17 @@ try {
         .locator(".route-choice")
         .filter({ hasText: "Dramatic retelling" })
         .click();
+    }
+    if (flow === "delete-confirmation") {
+      captureStage = "opening the saved-journey removal prompt";
+      await page
+        .getByRole("button", {
+          name: `Remove ${route === "historical" ? "History-inspired fiction" : "Dramatic retelling"} saved journey for ${savedChapterTitle}`,
+        })
+        .click();
+      await page
+        .getByRole("dialog", { name: "Remove this saved journey?" })
+        .waitFor({ state: "visible", timeout: 15_000 });
     }
   } else if (flow === "sources") {
     captureStage = "opening the historical sources panel";
@@ -342,7 +367,12 @@ try {
     why,
     flow,
     route:
-      flow === "play" || flow === "help" || flow === "saved" ? route : null,
+      flow === "play" ||
+      flow === "help" ||
+      flow === "saved" ||
+      flow === "delete-confirmation"
+        ? route
+        : null,
     chapterId,
     scenario,
     scenarioMessages: scenario
@@ -387,7 +417,12 @@ try {
     why,
     flow,
     route:
-      flow === "play" || flow === "help" || flow === "saved" ? route : null,
+      flow === "play" ||
+      flow === "help" ||
+      flow === "saved" ||
+      flow === "delete-confirmation"
+        ? route
+        : null,
     chapterId,
     scenario,
     scenarioMessages: scenario

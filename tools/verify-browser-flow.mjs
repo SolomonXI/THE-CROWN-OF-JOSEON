@@ -3455,6 +3455,25 @@ try {
   const removeFirstSave = chapterSavesPage.getByRole("button", {
     name: "Remove History-inspired fiction saved journey for The recorder and the king",
   });
+  let removalRequests = 0;
+  await chapterSavesPage.route("**/api/sessions/*", async (route) => {
+    if (route.request().method() !== "DELETE") {
+      await route.continue();
+      return;
+    }
+    removalRequests++;
+    if (removalRequests === 1) {
+      await route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({
+          error: { code: "temporarily_unavailable", message: "Try again." },
+        }),
+      });
+      return;
+    }
+    await route.continue();
+  });
   await removeFirstSave.click();
   const removeSaveDialog = chapterSavesPage.getByRole("dialog", {
     name: "Remove this saved journey?",
@@ -3492,11 +3511,33 @@ try {
       name: "Remove History-inspired fiction saved journey for The recorder and the king",
     })
     .click();
-  await chapterSavesPage
+  const removalConfirmation = chapterSavesPage
     .getByRole("dialog", { name: "Remove this saved journey?" })
-    .getByRole("button", { name: "Remove saved journey" })
-    .click();
+    .getByRole("button", { name: "Remove saved journey" });
+  await removalConfirmation.click();
+  await removeSaveDialog.getByRole("alert").waitFor();
+  assert.deepEqual(
+    await chapterSavesPage.evaluate(() =>
+      Object.values(
+        JSON.parse(
+          localStorage.getItem("joseon-game-chapter-sessions") ?? "{}",
+        ),
+      ),
+    ),
+    [firstChapterId, secondChapterId],
+    "A failed removal request must leave both the server save and local resume entries available for retry.",
+  );
+  assert.equal(
+    await chapterSavesPage.evaluate(async (id) => {
+      const response = await fetch(`/api/sessions/${id}`);
+      return response.status;
+    }, firstChapterId),
+    200,
+    "A failed delete response must not remove the server-side journey.",
+  );
+  await removalConfirmation.click();
   await removeSaveDialog.waitFor({ state: "hidden" });
+  assert.equal(removalRequests, 2);
   const remainingChapterIds = await chapterSavesPage.evaluate(() =>
     Object.values(
       JSON.parse(localStorage.getItem("joseon-game-chapter-sessions") ?? "{}"),
