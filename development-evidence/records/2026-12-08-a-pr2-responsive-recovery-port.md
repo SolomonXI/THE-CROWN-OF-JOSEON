@@ -1,7 +1,7 @@
 # A local verification: story-free PR #2 UI port
 
-Date: 2026-12-08 02:00 UTC  
-Exact tested application head: `b7214c343979a07d8466903c62a847e531623403`  
+Date: 2026-12-08 02:00 UTC
+Exact tested application head: `b7214c343979a07d8466903c62a847e531623403`
 Base: PR #2 code at `15b36ae121801effe053adcb8034ee376250ceb7`; port source: PR #7 at `9c018d37b34ca0249065a93004c0e5e31012b940`
 
 I ported the responsive app shell and recovery fixes into the core PR without adding story JSON, source notes or image files. The four changed paths are `apps/web/index.html`, `apps/web/src/App.tsx`, `apps/web/src/game.css` and `tools/verify-browser-flow.mjs`. I kept the title copy generic and made the background hand-off work for any authored scene-background change rather than Yeonsangun-specific node IDs.

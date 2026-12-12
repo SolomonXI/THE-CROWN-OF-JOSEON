@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T19:57:00.533Z",
+  "author": "SolomonXI",
+  "scene": "king-face-clearance",
+  "why": "Check portrait clearance at the top of the narrow-phone breakpoint after a typed reply.",
+  "flow": "play",
+  "route": "historical",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Promise to hold your tongue",
+  "localPreview": "http://127.0.0.1:5198/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "3776c9f8e1cfb2498063ddaa6d73c3e3e34ad555",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261207T195659Z-solomonxi-king-face-clearance-320x568.png"
+}

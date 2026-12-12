@@ -1,7 +1,7 @@
 # A local verification: PR #2 at `15b36ae`
 
-Date: 2026-12-08 01:45 UTC  
-Exact tested head: `15b36ae121801effe053adcb8034ee376250ceb7`  
+Date: 2026-12-08 01:45 UTC
+Exact tested head: `15b36ae121801effe053adcb8034ee376250ceb7`
 Branch: `docs/ai-operating-agreement`
 
 I created a detached worktree at the exact PR head. Its `package-lock.json` hash matched the lockfile in the existing dependency installation. The project declares Node `26.14.0`; this environment provides `26.7.0`. Playwright was `1.65.2`.

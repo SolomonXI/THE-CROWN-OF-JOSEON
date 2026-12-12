@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-06T18:16:19.131Z",
+  "author": "Imtj13",
+  "scene": "short-landscape-844x390-play",
+  "why": "Check the short-landscape HUD overlap at c7840f8 in Developer B's Mac, macOS 13: Google Chrome via a local Playwright channel helper that answers only /favicon.ico with an empty 204",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "c7840f814ea7771a0a93af21dcfa0606dd370638",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T181614Z-imtj13-short-landscape-844x390-play-844x390.png"
+}

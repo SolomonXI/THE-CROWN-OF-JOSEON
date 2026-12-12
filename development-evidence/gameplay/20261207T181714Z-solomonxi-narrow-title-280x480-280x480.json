@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T18:17:15.524Z",
+  "author": "SolomonXI",
+  "scene": "narrow-title-280x480",
+  "why": "Checks that the title, route controls and Begin action remain reachable at a very narrow handset viewport",
+  "flow": "title",
+  "route": null,
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 280,
+    "height": 480,
+    "mobileEmulation": true
+  },
+  "codeRevision": "b640f5f78a058330916f39698e209a2fc3c19d7d",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261207T181714Z-solomonxi-narrow-title-280x480-280x480.png"
+}

@@ -12,8 +12,30 @@ const width = positiveInteger(options.width ?? "1440", "width");
 const height = positiveInteger(options.height ?? "900", "height");
 const flow = options.flow ?? (options.message ? "play" : "title");
 const route = options.route ?? "historical";
+const scenario = options.scenario ?? null;
+const scenarios = {
+  "dramatic-ending": {
+    route: "drama",
+    steps: [
+      ["I will write the truth", /A new brush\. I can hear it from here/],
+      ["The time and who came", /Hours and names/],
+      [
+        "Hand him the draft",
+        /Now the account of this audience has to be written/,
+      ],
+      ["Hide a copy", /The second page goes under a loose floorboard/],
+    ],
+    ending: /The second page goes under a loose floorboard/,
+  },
+};
 const baseUrl = new URL(options.url ?? "http://127.0.0.1:5173/");
 const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
+const applicationDirectories = ["apps/", "packages/", "content/", "assets/"];
+const applicationFiles = new Set([
+  "package.json",
+  "package-lock.json",
+  "tsconfig.json",
+]);
 
 if (baseUrl.protocol !== "http:" || !localHosts.has(baseUrl.hostname)) {
   throw new Error(
@@ -23,12 +45,23 @@ if (baseUrl.protocol !== "http:" || !localHosts.has(baseUrl.hostname)) {
 if (options.message && options.message.length > 240) {
   throw new Error("--message must fit the game's 240-character chat limit.");
 }
+if (scenario && !scenarios[scenario]) {
+  throw new Error(`Unknown --scenario: ${scenario}.`);
+}
+if (scenario && options.message) {
+  throw new Error("Use either --message or --scenario, not both.");
+}
 
-if (!["title", "play"].includes(flow)) {
-  throw new Error("--flow must be either title or play.");
+if (!["title", "play", "sources"].includes(flow)) {
+  throw new Error("--flow must be title, play or sources.");
 }
 if (!["historical", "drama"].includes(route)) {
   throw new Error("--route must be either historical or drama.");
+}
+if (scenario && (flow !== "play" || route !== scenarios[scenario].route)) {
+  throw new Error(
+    `--scenario ${scenario} requires --flow play --route ${scenarios[scenario].route}.`,
+  );
 }
 
 // Read Git state before this capture creates its own untracked evidence files.
@@ -53,10 +86,14 @@ try {
   workingTree = status.length ? "has uncommitted changes" : "clean";
   applicationWorkingTree = changedPaths.some(
     (changedPath) =>
-      changedPath && !changedPath.startsWith("development-evidence/"),
+      changedPath &&
+      (applicationFiles.has(changedPath) ||
+        applicationDirectories.some((directory) =>
+          changedPath.startsWith(directory),
+        )),
   )
-    ? "has uncommitted project files"
-    : "project files match code revision";
+    ? "has uncommitted application files"
+    : "application files match code revision";
   pendingEvidenceFiles = changedPaths.filter((changedPath) =>
     changedPath?.startsWith("development-evidence/"),
   ).length;
@@ -121,6 +158,21 @@ try {
     await page
       .locator(".begin-button:not(:disabled)")
       .waitFor({ state: "visible", timeout: 15_000 });
+  } else if (flow === "sources") {
+    captureStage = "opening the historical sources panel";
+    await page.getByRole("button", { name: "History and sources" }).click();
+    await page
+      .getByRole("dialog", { name: "History and sources" })
+      .waitFor({ state: "visible", timeout: 15_000 });
+    await page.waitForFunction(() => {
+      const dialog = document.querySelector(".source-shade");
+      const panel = document.querySelector(".source-panel");
+      return (
+        dialog instanceof HTMLElement &&
+        document.activeElement === dialog &&
+        panel?.scrollTop === 0
+      );
+    });
   } else {
     captureStage = "starting the selected story route";
     const routeButton = page.getByRole("button", {
@@ -135,7 +187,45 @@ try {
       .locator(".dialogue-scene")
       .waitFor({ state: "visible", timeout: 15_000 });
 
-    if (options.message) {
+    if (scenario) {
+      captureStage = `playing the ${scenario} scenario`;
+      const input = page.getByRole("textbox", { name: /Write your message/ });
+      const scriptedScenario = scenarios[scenario];
+      for (const [message, reply] of scriptedScenario.steps) {
+        await input.fill(message);
+        await page.getByRole("button", { name: "Send phrase" }).click();
+        await page.getByText(reply).waitFor();
+        await page.waitForFunction(
+          (submitted) => {
+            const transcript = document.querySelector(".chat-transcript");
+            return Boolean(
+              transcript?.textContent?.includes(submitted) &&
+              !transcript.querySelector(".typing-indicator"),
+            );
+          },
+          message,
+          { timeout: 15_000 },
+        );
+      }
+      await page.getByText(scriptedScenario.ending).waitFor();
+      if (scenario === "dramatic-ending") {
+        if (
+          (await page.locator(".active-speaker").innerText()) !== "Narrator"
+        ) {
+          throw new Error("The dramatic ending did not reach the narrator.");
+        }
+        await page
+          .getByRole("button", { name: "Open decision record, 4 decisions" })
+          .click();
+        await page
+          .getByRole("dialog", { name: "What they remember" })
+          .getByText(/You wrote the full account and hid a second copy/)
+          .waitFor();
+        await page
+          .getByRole("button", { name: "Return to the conversation" })
+          .click();
+      }
+    } else if (options.message) {
       const input = page.getByRole("textbox", { name: /Write your message/ });
       await input.fill(options.message);
       await page.getByRole("button", { name: "Send phrase" }).click();
@@ -200,6 +290,10 @@ try {
     why,
     flow,
     route: flow === "play" ? route : null,
+    scenario,
+    scenarioMessages: scenario
+      ? scenarios[scenario].steps.map(([message]) => message)
+      : [],
     typedMessage: options.message ?? null,
     localPreview: baseUrl.toString(),
     viewport: { width, height, mobileEmulation: width <= 600 },
@@ -239,6 +333,10 @@ try {
     why,
     flow,
     route: flow === "play" ? route : null,
+    scenario,
+    scenarioMessages: scenario
+      ? scenarios[scenario].steps.map(([message]) => message)
+      : [],
     typedMessage: options.message ?? null,
     localPreview: baseUrl.toString(),
     viewport: { width, height, mobileEmulation: width <= 600 },

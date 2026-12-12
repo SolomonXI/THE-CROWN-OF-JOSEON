@@ -878,6 +878,114 @@ textarea:focus-visible {
 .pause-link {
   margin-top: 1rem;
 }
+.history-button {
+  justify-content: flex-start;
+  margin-top: 0.2rem;
+}
+.source-shade {
+  position: fixed;
+  z-index: 7;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(1rem, var(--safe-area-top)) max(1rem, var(--safe-area-right))
+    max(1rem, var(--safe-area-bottom)) max(1rem, var(--safe-area-left));
+  background: rgb(7 8 11 / 82%);
+}
+.source-panel {
+  width: min(720px, 100%);
+  max-height: min(
+    84dvh,
+    calc(
+      100dvh - max(2rem, var(--safe-area-top)) -
+        max(2rem, var(--safe-area-bottom))
+    ),
+    760px
+  );
+  overflow-y: auto;
+  padding: clamp(1rem, 4vw, 2.4rem);
+  border: 1px solid rgb(219 179 117 / 62%);
+  border-top: 3px solid #bd8f56;
+  background: linear-gradient(140deg, #1b1a1b, #101116 72%);
+  box-shadow: 0 28px 90px #000;
+}
+.source-panel h2 {
+  margin: 1rem 0 0.65rem;
+  color: #f4e8d7;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.7rem, 5vw, 2.5rem);
+  font-weight: 400;
+}
+.source-summary,
+.source-dramatization,
+.source-list p {
+  color: #e4d8c8;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+.source-dramatization {
+  display: grid;
+  gap: 0.3rem;
+  margin: 1rem 0 1.4rem;
+  padding: 0.8rem 0.9rem;
+  border-left: 2px solid #c08a58;
+  background: rgb(107 50 41 / 18%);
+}
+.source-dramatization strong,
+.source-panel h3 {
+  color: #e0bb82;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.source-panel h3 {
+  margin: 0 0 0.35rem;
+}
+.source-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding-left: 1.3rem;
+}
+.source-list li {
+  padding: 0.75rem 0 0.25rem;
+  border-top: 1px solid rgb(232 204 161 / 20%);
+}
+.source-list a {
+  color: #f0cf98;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.98rem;
+  line-height: 1.4;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.source-list a:hover,
+.source-list a:focus-visible {
+  color: #ffe1ac;
+}
+.source-publisher {
+  display: block;
+  margin-top: 0.25rem;
+  color: #bcb2a5;
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+.source-list p {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+}
+.source-translation-note {
+  margin: 1.2rem 0 0.8rem;
+  color: #bcb2a5;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+.source-panel > .begin-button {
+  margin-top: 0.3rem;
+}
 .sr-only {
   position: absolute;
   width: 1px;

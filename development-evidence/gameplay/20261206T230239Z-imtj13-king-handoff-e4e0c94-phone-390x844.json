@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T23:02:43.697Z",
+  "author": "imtj13",
+  "scene": "post-handoff-king-portrait-e4e0c94-phone",
+  "why": "Developer B's Mac, macOS 13: Google Chrome via a local Playwright channel helper that answers only /favicon.ico with an empty 204. Frame taken after the typed hand-off: it shows the king portrait with the transcript and composer layout at merge e4e0c94 (PR7 branch with A's 4994aab). The threshold backdrop is not in this frame.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Your Majesty, I come to report what I have seen.",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "e4e0c9427ac01771bc12d4c1d7340dbc08e703bf",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T230239Z-imtj13-king-handoff-e4e0c94-phone-390x844.png"
+}

@@ -36,6 +36,9 @@ export function createApp(store: SessionStore, episodes: Episode[]) {
         id: e.id,
         title: e.title,
         routes: ["historical", "drama"],
+        ...(e.historicalContext
+          ? { historicalContext: e.historicalContext }
+          : {}),
       })),
     ),
   );

@@ -1,6 +1,6 @@
 # Isolated browser recheck on PR #2
 
-Date: 2026-12-08 (UTC)  
+Date: 2026-12-08 (UTC)
 Exact tested application head: `626d10be8640e08db3f3fd76f3eb668839a23097`
 
 I reran the browser suite against the current PR #2 checkout. My first invocation used the default `APP_URL` (`http://127.0.0.1:5173/`) and failed at the title subtitle assertion. The browser had reached a pre-existing Vite process from the separate `THE-CROWN-OF-JOSEON-responsive-ui` worktree, whose Yeonsangun-specific subtitle was not expected by this story-free PR #2 checkout. This was a test-environment collision, not an application failure. I retained the failed result here rather than treating it as a pass.

@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T20:27:58.759Z",
+  "author": "SolomonXI",
+  "scene": "compact-exchange-reviewed-final",
+  "why": "I checked that both conversation messages, the readable route label and full composer remain visible.",
+  "flow": "play",
+  "route": "historical",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5339/",
+  "viewport": {
+    "width": 280,
+    "height": 480,
+    "mobileEmulation": true
+  },
+  "codeRevision": "2f33e273bd72b7f6a636ee56944efd4708dc259b",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261207T202756Z-solomonxi-compact-exchange-reviewed-final-280x480.png"
+}

@@ -1,0 +1,23 @@
+{
+  "result": "failure",
+  "capturedAt": "2026-12-07T21:48:27Z",
+  "author": "SolomonXI",
+  "scene": "main-bound-stale-save-dialog-before-fixes",
+  "why": "I opened the replacement prompt for a saved journey that returns 409 content_changed on exact PR #2 head 15b36ae. Resume was still offered and the dialog heading started above the viewport.",
+  "flow": "title",
+  "route": "historical",
+  "scenario": "A saved journey returns 409 content_changed; the player opens the replacement dialog.",
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5192/",
+  "viewport": {
+    "width": 280,
+    "height": 480,
+    "mobileEmulation": true
+  },
+  "codeRevision": "15b36ae121801effe053adcb8034ee376250ceb7",
+  "workingTree": "clean application tree at exact PR #2 head",
+  "applicationWorkingTree": "matches code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261207T2148Z-solomonxi-mainbound-save-dialog-before-fix-280x480.png"
+}

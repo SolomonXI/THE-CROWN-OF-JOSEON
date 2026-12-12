@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T18:02:36.076Z",
+  "author": "SolomonXI",
+  "scene": "short-portrait-title-4e83205",
+  "why": "Exact application head 4e83205: title, route choices, begin action and route note after the short portrait HUD correction.",
+  "flow": "title",
+  "route": null,
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5177/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "4e83205cba94216a80a60258600c5e05a299b269",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261207T180234Z-solomonxi-short-portrait-title-4e83205-320x568.png"
+}
