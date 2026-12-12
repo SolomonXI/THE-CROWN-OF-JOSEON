@@ -456,6 +456,15 @@ try {
           "On the second day of the ninth lunar month of 1506, the Annals record Jungjong's enthronement and Yeonsangun's transfer to Gyodong.",
       },
     },
+    {
+      id: "the-straight-brush",
+      title: "The Straight Brush",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary:
+          "In 1507, the Annals record appointments to compile Yeonsangun's daily record and a later order opening the history office.",
+      },
+    },
   ];
   await chapterPage.route("**/api/episodes", (route) =>
     route.fulfill({
@@ -473,7 +482,7 @@ try {
   const chapterChoices = chapterPage.locator(".chapter-choice");
   assert.equal(
     await chapterChoices.count(),
-    7,
+    8,
     "Every available episode must appear as an explicit chapter choice.",
   );
   const campaignProgress = chapterPage.getByRole("progressbar", {
@@ -481,7 +490,7 @@ try {
   });
   assert.equal(
     await campaignProgress.getAttribute("max"),
-    "14",
+    "16",
     "Campaign progress must cover both authored routes in every public chapter.",
   );
   assert.equal(
@@ -533,20 +542,25 @@ try {
   assert.match(
     await chapterChoices.nth(6).innerText(),
     /The Last Entry/,
-    "The title screen must include the sourced final chapter.",
+    "The title screen must include the sourced 1506 chapter.",
   );
-  await chapterChoices.nth(6).click();
+  assert.match(
+    await chapterChoices.nth(7).innerText(),
+    /The Straight Brush/,
+    "The title screen must include the sourced 1507 follow-up.",
+  );
+  await chapterChoices.nth(7).click();
   assert.equal(
-    await chapterChoices.nth(6).getAttribute("aria-pressed"),
+    await chapterChoices.nth(7).getAttribute("aria-pressed"),
     "true",
     "The final chapter must remain selectable after scrolling the phone-sized picker.",
   );
   assert.equal(
     await chapterMark.locator("strong").innerText(),
-    "The Last Entry",
+    "The Straight Brush",
     "Selecting the final phone-picker item must update the chapter HUD.",
   );
-  const finalPhoneChoice = await chapterChoices.nth(6).evaluate((choice) => {
+  const finalPhoneChoice = await chapterChoices.nth(7).evaluate((choice) => {
     const choiceBounds = choice.getBoundingClientRect();
     const picker = choice.closest(".chapter-picker");
     const pickerBounds = picker.getBoundingClientRect();
@@ -2416,6 +2430,7 @@ try {
       "the-day-was-kept",
       "the-last-entry",
       "a-measure-of-mourning",
+      "the-straight-brush",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -3394,6 +3409,48 @@ try {
     await lastEntryPage
       .getByText(/keeps the illness report, the reported day of death/i)
       .waitFor();
+    await lastEntryPage
+      .getByRole("button", { name: "Next chapter: The Straight Brush" })
+      .click();
+    await lastEntryPage.locator(".title-screen").waitFor();
+    await lastEntryPage
+      .getByRole("button", { name: "The Straight Brush" })
+      .click();
+    await lastEntryPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const brushSources = lastEntryPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    assert.deepEqual(
+      await brushSources
+        .locator(".source-list a")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+      [
+        "https://sillok.history.go.kr/id/kka_10204011_005",
+        "https://sillok.history.go.kr/id/kka_10206002_006",
+      ],
+      "The next chapter must expose both primary entries about the compiler appointments and history office.",
+    );
+    await brushSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await lastEntryPage.getByRole("button", { name: "Begin journey" }).click();
+    const brushInput = lastEntryPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await brushInput.fill("Record the concern about favour and impartiality");
+    await brushInput.press("Enter");
+    await lastEntryPage
+      .getByText(/A later entry says the history office/)
+      .waitFor();
+    await brushInput.fill(
+      "Keep the April appointment and June opening separate",
+    );
+    await brushInput.press("Enter");
+    await lastEntryPage
+      .getByText(/keeps the appointment request of the fourth lunar month/i)
+      .waitFor();
     assert.deepEqual(
       lastEntryErrors,
       [],
@@ -3406,7 +3463,7 @@ try {
     );
     await lastEntryContext.close();
     console.log(
-      "PASS: sourced 1506 enthronement chapter, sequel transition, paired primary sources and witnessed-report distinction.",
+      "PASS: sourced 1506 and 1507 chapter transitions, paired primary sources and witnessed-report distinctions.",
     );
 
     const reportContext = await browser.newContext({
