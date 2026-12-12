@@ -3452,26 +3452,51 @@ try {
   await chapterSavesPage
     .getByRole("button", { name: "Return to chapter selection" })
     .click();
-  await chapterSavesPage
-    .getByRole("button", {
-      name: "Resume History-inspired fiction journey for The recorder and the king",
-    })
-    .click();
-  await chapterSavesPage.locator(".dialogue-scene").waitFor();
+  const removeFirstSave = chapterSavesPage.getByRole("button", {
+    name: "Remove History-inspired fiction saved journey for The recorder and the king",
+  });
+  await removeFirstSave.click();
+  const removeSaveDialog = chapterSavesPage.getByRole("dialog", {
+    name: "Remove this saved journey?",
+  });
+  await chapterSavesPage.setViewportSize({ width: 320, height: 568 });
+  const removeSaveControls = [
+    await removeSaveDialog.getByRole("heading").boundingBox(),
+    ...(await removeSaveDialog.getByRole("button").all()).map((button) =>
+      button.boundingBox(),
+    ),
+  ];
+  const removeSaveControlBounds = await Promise.all(removeSaveControls);
+  assert.ok(
+    removeSaveControlBounds.every(
+      (box) =>
+        box &&
+        box.x >= 0 &&
+        box.x + box.width <= 320 &&
+        box.y >= 0 &&
+        box.y + box.height <= 568,
+    ),
+    `The save-removal prompt must fit its short-phone viewport: ${JSON.stringify(removeSaveControlBounds)}`,
+  );
+  await chapterSavesPage.keyboard.press("Escape");
+  await removeSaveDialog.waitFor({ state: "hidden" });
   assert.equal(
     await chapterSavesPage.evaluate(() =>
-      localStorage.getItem("joseon-game-session"),
+      document.activeElement?.getAttribute("data-episode-id"),
     ),
-    firstChapterId,
-    "A chapter save must remain independently resumable after directly restoring another chapter and route.",
+    "first-encounter",
+    "Cancelling save removal must return focus to its chapter row.",
   );
-  await chapterSavesPage.getByRole("button", { name: "Pause game" }).click();
   await chapterSavesPage
-    .getByRole("button", { name: "Leave this journey" })
+    .getByRole("button", {
+      name: "Remove History-inspired fiction saved journey for The recorder and the king",
+    })
     .click();
   await chapterSavesPage
-    .getByRole("button", { name: "Delete this chapter's save" })
+    .getByRole("dialog", { name: "Remove this saved journey?" })
+    .getByRole("button", { name: "Remove saved journey" })
     .click();
+  await removeSaveDialog.waitFor({ state: "hidden" });
   const remainingChapterIds = await chapterSavesPage.evaluate(() =>
     Object.values(
       JSON.parse(localStorage.getItem("joseon-game-chapter-sessions") ?? "{}"),
@@ -3480,7 +3505,44 @@ try {
   assert.deepEqual(
     remainingChapterIds,
     [secondChapterId],
-    "Deleting one chapter save must leave the other chapter's progress intact.",
+    "Removing one journey from chapter selection must leave the other chapter and route save intact.",
+  );
+  assert.equal(
+    await chapterSavesPage.evaluate(() =>
+      localStorage.getItem("joseon-game-session"),
+    ),
+    secondChapterId,
+    "Removing a different chapter's save must not change the active resume pointer.",
+  );
+  assert.equal(
+    await chapterSavesPage.evaluate(
+      (id) => localStorage.getItem(`joseon-game-chat:${id}`),
+      firstChapterId,
+    ),
+    null,
+    "Removing a journey must also remove its local decision transcript.",
+  );
+  assert.equal(
+    await chapterSavesPage.evaluate(async (id) => {
+      const response = await fetch(`/api/sessions/${id}`);
+      return response.status;
+    }, firstChapterId),
+    404,
+    "Removing a journey must delete its server-side session as well as the browser save.",
+  );
+  await chapterSavesPage
+    .getByRole("button", {
+      name: "Resume Dramatic retelling journey for A Line in the Annals",
+    })
+    .click();
+  await chapterSavesPage.locator(".dialogue-scene").waitFor();
+  assert.equal(
+    await chapterSavesPage.evaluate(async (id) => {
+      const response = await fetch(`/api/sessions/${id}`);
+      return (await response.json()).scene.route;
+    }, secondChapterId),
+    "drama",
+    "The remaining route save must still resume after removing another journey.",
   );
   await chapterSavesContext.close();
   console.log(

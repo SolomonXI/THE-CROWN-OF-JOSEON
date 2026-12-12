@@ -61,6 +61,12 @@ export function createApp(store: SessionStore, episodes: Episode[]) {
   app.get("/api/sessions/:id", (req, res) =>
     res.json(store.get(req.params.id, episodes)),
   );
+  app.delete("/api/sessions/:id", (req, res) => {
+    store.delete(req.params.id);
+    // DELETE is deliberately idempotent so a retry can clear a local save even
+    // if the previous response was lost after the database commit.
+    res.json({ deleted: true });
+  });
   app.post("/api/sessions/:id/turns", (req, res) => {
     const v = body(req.body, [
       "text",
