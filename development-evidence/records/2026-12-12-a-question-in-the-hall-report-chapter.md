@@ -12,6 +12,8 @@ The player prepares a fictional archive abstract in two typed exchanges. The his
 
 The first short-phone visual review, `gameplay/20261212T122632Z-solomonxi-question-in-hall-content-note-short-phone-layout-320x568.png`, showed that the notice and full route descriptions pushed **Begin journey** below the fold. The follow-up keeps the warning, selected chapter and both route names visible, hides only the route sublines and generic route reminder on short portrait screens, and retains the primary action in the viewport. `20261212T123145Z...compact-retest-320x568.png` shows the correction; `...tall-phone-review-390x844.png` and `20261212T123220Z...desktop-review-1440x900.png` show the full premise, warning, route details and action at larger sizes. The initial failure and retests are retained separately in `gameplay/` with their manifests.
 
+After the feature commit, captures at `20261212T123954Z` were made from application revision `09dba746881b5d153b0e0e12cb0a0df1300a3e82` with a clean application tree. The 320×568, 390×844 and 1440×900 screenshots were visually inspected and retained with their manifests.
+
 ## Verification
 
 - `npm test`: 56 tests passed across 7 files, including graph reachability and every authored typed alias on both routes, the dramatic-only ending gate, and API propagation of the content note.
