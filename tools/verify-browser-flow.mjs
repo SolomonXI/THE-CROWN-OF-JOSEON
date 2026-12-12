@@ -465,6 +465,15 @@ try {
           "In 1507, the Annals record appointments to compile Yeonsangun's daily record and a later order opening the history office.",
       },
     },
+    {
+      id: "at-the-historians-table",
+      title: "At the Historians' Table",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary:
+          "In 1508, the Annals record an order for historians to attend banquets given to Royal Lectures officials.",
+      },
+    },
   ];
   await chapterPage.route("**/api/episodes", (route) =>
     route.fulfill({
@@ -482,7 +491,7 @@ try {
   const chapterChoices = chapterPage.locator(".chapter-choice");
   assert.equal(
     await chapterChoices.count(),
-    8,
+    9,
     "Every available episode must appear as an explicit chapter choice.",
   );
   const campaignProgress = chapterPage.getByRole("progressbar", {
@@ -490,7 +499,7 @@ try {
   });
   assert.equal(
     await campaignProgress.getAttribute("max"),
-    "16",
+    "18",
     "Campaign progress must cover both authored routes in every public chapter.",
   );
   assert.equal(
@@ -2431,6 +2440,7 @@ try {
       "the-last-entry",
       "a-measure-of-mourning",
       "the-straight-brush",
+      "at-the-historians-table",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -3041,6 +3051,53 @@ try {
       "The sourced archival chapter must not produce browser runtime errors.",
     );
     await annalsContext.close();
+
+    const historiansContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const historiansPage = await historiansContext.newPage();
+    const historiansErrors = [];
+    historiansPage.on("pageerror", (error) =>
+      historiansErrors.push(error.message),
+    );
+    await historiansPage.goto(appUrl, { waitUntil: "networkidle" });
+    await historiansPage
+      .getByRole("button", { name: "At the Historians' Table" })
+      .click();
+    await historiansPage.getByRole("button", { name: "Begin journey" }).click();
+    await historiansPage
+      .getByText(/one line in the Annals gives an instruction/i)
+      .waitFor();
+    const historiansInput = historiansPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await historiansInput.fill("Only record what the entry says");
+    await historiansInput.press("Enter");
+    await historiansPage
+      .getByText(/A careful heading can preserve the order/i)
+      .waitFor();
+    await historiansInput.fill("Leave open whether a banquet was held");
+    await historiansInput.press("Enter");
+    await historiansPage
+      .getByText(/Your imagined index preserves the order as an order/i)
+      .waitFor();
+    assert.equal(
+      await historiansPage.locator(".active-speaker").innerText(),
+      "Narrator",
+      "The sourced 1508 instruction must reach its authored ending.",
+    );
+    assert.deepEqual(
+      historiansErrors,
+      [],
+      "The 1508 historian instruction must not produce browser runtime errors.",
+    );
+    await historiansContext.close();
+    console.log(
+      "PASS: 1508 historian-attendance chapter selection, mobile typed flow, and sourced ending.",
+    );
     console.log(
       "PASS: sourced 1498 archival chapter, selected chapter preview, direct primary-source link, historical route guard and dramatic-only ending.",
     );

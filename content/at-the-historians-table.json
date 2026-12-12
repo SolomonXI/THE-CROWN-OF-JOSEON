@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "id": "at-the-historians-table",
+  "sequence": 10,
+  "title": "At the Historians' Table",
+  "startNodeId": "an-order-for-the-banquet",
+  "speakers": {
+    "narrator": "Narrator",
+    "senior_recorder": "Senior historiographer"
+  },
+  "portraits": {
+    "senior_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On the twenty-eighth day of the second lunar month of 1508, the Jungjong Sillok records an order that historians attend a banquet when one is given to officials of the Royal Lectures. The entry records the instruction, not whether a banquet took place.",
+    "dramatization": "You are a fictional junior copyist preparing an index from that single order. The Annals do not place you at a banquet or record your dialogue, desk, or marginal question. Your choices change only your imagined index, not the order or any event beyond it.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 3, second lunar month, day 28, item 4 (1508)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_10302028_004",
+        "supports": "The entry says that when a banquet is given to officials of the Royal Lectures, historians are also to attend. It records the order, not the occurrence of a particular banquet or the reason for the instruction."
+      }
+    ]
+  },
+  "stats": {
+    "precision": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Precision",
+      "description": "How carefully your imagined index distinguishes an order from an event that the source does not confirm."
+    },
+    "context": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Context",
+      "description": "How clearly your imagined index links an instruction to the officials and setting named in it."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes a 1508 order that historians attend banquets given to officials of the Royal Lectures.",
+    "what is real": "The Annals record the instruction. They do not establish that a particular banquet took place or explain why historians were to attend. The copyist, desk, dialogue and marginal question are invented; no choice changes the historical record."
+  },
+  "nodes": [
+    {
+      "id": "an-order-for-the-banquet",
+      "speaker": "narrator",
+      "text": "Hanseong, 1508. One line in the Annals gives an instruction: when a banquet is given to officials of the Royal Lectures, historians are to attend too. It does not say that a banquet was held that day. As an invented copyist, what should your index preserve first?",
+      "choices": [
+        {
+          "id": "preserve_the_instruction",
+          "text": "Keep the conditional order distinct from any report of a banquet",
+          "aliases": [
+            "record the order but do not say a banquet happened",
+            "keep the instruction separate from an event report",
+            "note that historians were ordered to attend when a banquet was given",
+            "i will preserve the conditional order",
+            "only record what the entry says"
+          ],
+          "memory": "Your imagined index labels this as an instruction, not proof that a banquet took place. Precision rose by 1.",
+          "targetNodeId": "place_the_entry",
+          "effects": [{ "stat": "precision", "add": 1 }]
+        },
+        {
+          "id": "cross_reference_the_setting",
+          "text": "Cross-reference the order with the officials of the Royal Lectures",
+          "aliases": [
+            "link the order to the royal lectures officials",
+            "cross reference the royal lectures setting",
+            "file it beside the officials named in the instruction",
+            "i will add a cross reference to the lecturers",
+            "connect the historians and royal lectures in the index"
+          ],
+          "memory": "Your imagined index links the instruction to the officials it names without adding an account of a banquet. Context rose by 1.",
+          "targetNodeId": "place_the_entry",
+          "effects": [{ "stat": "context", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "place_the_entry",
+      "speaker": "senior_recorder",
+      "text": "A careful heading can preserve the order without turning it into an event. Where will you place this line, and what will you leave open?",
+      "choices": [
+        {
+          "id": "date_the_instruction",
+          "text": "File the instruction under its date and leave the occasion unconfirmed",
+          "aliases": [
+            "file the order under the twenty eighth day of the second month",
+            "keep the date and leave the banquet unconfirmed",
+            "record the instruction as dated and do not infer a feast",
+            "i will date the order only",
+            "leave open whether a banquet was held"
+          ],
+          "memory": "Your imagined index preserves the date and does not turn the instruction into a report of an event.",
+          "targetNodeId": "ending_the_order",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "mark_an_imagined_question",
+          "text": "Add a fictional margin asking what a historian could witness",
+          "aliases": [
+            "add an imagined question about what historians could witness",
+            "ask what a historian might observe at a banquet",
+            "write a fictional margin about witnessing",
+            "i will mark an imagined question",
+            "wonder what historians could record"
+          ],
+          "memory": "Dramatic route only: your fictional margin wonders what a historian might witness. The source records no banquet or such question.",
+          "targetNodeId": "ending_question",
+          "condition": { "stat": "context", "op": "gte", "value": 3 },
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_the_order",
+      "speaker": "narrator",
+      "ending": "instruction_preserved",
+      "routes": ["historical", "drama"],
+      "text": "Your imagined index preserves the order as an order: historians are to attend when a banquet is given to officials of the Royal Lectures. The cited entry does not say that a banquet took place or explain the instruction."
+    },
+    {
+      "id": "ending_question",
+      "speaker": "narrator",
+      "ending": "witness_question_marked",
+      "routes": ["drama"],
+      "text": "Dramatic ending: the imagined margin asks what a historian might witness. No such question is documented, and the entry does not confirm a banquet occurred. Its order remains as the Annals record it."
+    }
+  ]
+}
