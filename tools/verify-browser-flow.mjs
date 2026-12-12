@@ -269,6 +269,59 @@ try {
     /The Last Entry/,
     "The title screen must include the sourced final chapter.",
   );
+  await chapterChoices.nth(5).click();
+  assert.equal(
+    await chapterChoices.nth(5).getAttribute("aria-pressed"),
+    "true",
+    "The final chapter must remain selectable after scrolling the phone-sized picker.",
+  );
+  assert.equal(
+    await chapterMark.locator("strong").innerText(),
+    "The Last Entry",
+    "Selecting the final phone-picker item must update the chapter HUD.",
+  );
+  const finalPhoneChoice = await chapterChoices.nth(5).evaluate((choice) => {
+    const choiceBounds = choice.getBoundingClientRect();
+    const picker = choice.closest(".chapter-picker");
+    const pickerBounds = picker.getBoundingClientRect();
+    return {
+      visible:
+        choiceBounds.top >= pickerBounds.top - 1 &&
+        choiceBounds.bottom <= pickerBounds.bottom + 1,
+      choice: { top: choiceBounds.top, bottom: choiceBounds.bottom },
+      picker: {
+        top: pickerBounds.top,
+        bottom: pickerBounds.bottom,
+        scrollTop: picker.scrollTop,
+        clientHeight: picker.clientHeight,
+        scrollHeight: picker.scrollHeight,
+      },
+    };
+  });
+  assert.ok(
+    finalPhoneChoice.visible,
+    `Selecting the last chapter must scroll it fully into view inside the phone-sized picker: ${JSON.stringify(finalPhoneChoice)}`,
+  );
+  assert.equal(
+    await chapterPage.locator(".route-choice").evaluateAll((buttons) =>
+      buttons.every((button) => {
+        const bounds = button.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      }),
+    ),
+    true,
+    "Scrolling to the last chapter must not hide either route choice on a short phone screen.",
+  );
+  assert.equal(
+    await chapterPage
+      .getByRole("button", { name: "Begin journey" })
+      .evaluate((button) => {
+        const bounds = button.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      }),
+    true,
+    "Scrolling to the last chapter must leave Begin visible on a short phone screen.",
+  );
   assert.equal(
     await chapterPage.locator(".chapter-summary").isVisible(),
     false,
