@@ -2456,6 +2456,7 @@ try {
       "study-among-daily-affairs",
       "summoning-the-unseen-scholars",
       "a-mission-not-sent",
+      "the-kings-account",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -3469,6 +3470,114 @@ try {
     await missionContext.close();
     console.log(
       "PASS: 1518 decision chapter, pre-play content note, both direct sources, mobile typed historical route and two-entry outcome.",
+    );
+
+    const accountContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const accountPage = await accountContext.newPage();
+    const accountErrors = [];
+    accountPage.on("pageerror", (error) => accountErrors.push(error.message));
+    await accountPage.goto(appUrl, { waitUntil: "networkidle" });
+    await accountPage
+      .getByRole("button", { name: "The King's Account" })
+      .click();
+    await accountPage
+      .locator(".chapter-content-note")
+      .getByText(
+        /1519 court purge, imprisonment and proposed severe punishments/i,
+      )
+      .waitFor();
+    await accountPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const accountSources = accountPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await accountSources.waitFor();
+    assert.deepEqual(
+      await accountSources
+        .locator(".source-list a")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+      [
+        "https://sillok.history.go.kr/id/kka_11411016_011",
+        "https://sillok.history.go.kr/id/kka_11412027_001",
+      ],
+      "The king's account chapter must link to both dated Annals entries.",
+    );
+    await accountSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await accountPage
+      .getByRole("button", { name: /History-inspired fiction \(prototype\)/ })
+      .click();
+    await accountPage.locator(".begin-button:not(:disabled)").click();
+    await accountPage
+      .locator(".chapter-summary")
+      .getByText(/Two entries follow the 1519 court purge/i)
+      .waitFor();
+    const accountInput = accountPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await accountInput.fill(
+      "Mark the grave penalty as proposed under a legal analogy, not as the outcome recorded here",
+    );
+    await accountInput.press("Enter");
+    await accountPage
+      .getByText(/On 27 December, Jungjong's proclamation/i)
+      .waitFor();
+    await accountInput.fill(
+      "Record the king's later admission about his promotions",
+    );
+    await accountInput.press("Enter");
+    await accountPage
+      .getByText(/retrospective account; your index cannot turn it into/i)
+      .waitFor();
+    assert.deepEqual(
+      accountErrors,
+      [],
+      "The 1519 historical account chapter must not produce browser errors.",
+    );
+    await accountContext.close();
+
+    const accountDramaContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const accountDramaPage = await accountDramaContext.newPage();
+    await accountDramaPage.goto(appUrl, { waitUntil: "networkidle" });
+    await accountDramaPage
+      .getByRole("button", { name: "The King's Account" })
+      .click();
+    await accountDramaPage
+      .getByRole("button", { name: "Dramatic retelling" })
+      .click();
+    await accountDramaPage.locator(".begin-button:not(:disabled)").click();
+    const accountDramaInput = accountDramaPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await accountDramaInput.fill(
+      "Mark the grave penalty as proposed under a legal analogy, not as the outcome recorded here",
+    );
+    await accountDramaInput.press("Enter");
+    await accountDramaPage
+      .getByText(/On 27 December, Jungjong's proclamation/i)
+      .waitFor();
+    await accountDramaInput.fill(
+      "Add a fictional margin asking what the two entries leave unresolved",
+    );
+    await accountDramaInput.press("Enter");
+    await accountDramaPage
+      .getByText(/The Annals do not record this question/i)
+      .waitFor();
+    await accountDramaContext.close();
+    console.log(
+      "PASS: 1519 court-purge chapter, pre-play content note, both sources, mobile historical route, attributed royal account and labelled dramatic question.",
     );
     console.log(
       "PASS: sourced 1498 archival chapter, selected chapter preview, direct primary-source link, historical route guard and dramatic-only ending.",

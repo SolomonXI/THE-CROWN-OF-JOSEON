@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "id": "the-kings-account",
+  "sequence": 17,
+  "title": "The King's Account",
+  "startNodeId": "a-sentence-under-review",
+  "speakers": {
+    "narrator": "Narrator",
+    "senior_recorder": "Senior historiographer"
+  },
+  "portraits": {
+    "senior_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "contentNote": "This chapter concerns the 1519 court purge, imprisonment and proposed severe punishments, including execution and exile. It contains no graphic violence.",
+    "summary": "Two entries follow the 1519 court purge. On 16 November, senior officials call the proposed punishment of Cho Gwangjo and others excessive and present Cho's prison memorial. On 27 December, Jungjong's proclamation acknowledges that he promoted the officials beyond their ranks, expresses painful self-reproach and calls for future harmony. The king's proclamation is his account, not a complete or neutral verdict.",
+    "dramatization": "You are an imagined copyist indexing two court records, not a participant or witness. The Annals record the officials' appeal and the king's later proclamation, not your private notes or questions. Your choices affect only your fictional headings; they do not change the sentence or establish that one account is complete.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 14, eleventh lunar month, day 16, item 11 (1519)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics. English paraphrase prepared for this game.",
+        "url": "https://sillok.history.go.kr/id/kka_11411016_011",
+        "supports": "Kim Jeon, Yi Janggon and Hong Suk tell the king that the proposed analogy to a law is excessively severe. The entry includes the grave penalty proposed under that analogy and Cho Gwangjo's prison memorial. These are a proposed legal basis and an appeal recorded in the proceedings, not a final sentence enacted by this entry."
+      },
+      {
+        "title": "Annals of King Jungjong, year 14, twelfth lunar month, day 27, item 1 (1519)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics. English paraphrase prepared for this game.",
+        "url": "https://sillok.history.go.kr/id/kka_11412027_001",
+        "supports": "Jungjong's proclamation says that his extraordinary promotions of Cho Gwangjo and others contributed to events that led to punishment reaching senior officials and the exile of attendants. The king expresses painful self-reproach and calls for harmony. This is the king's retrospective account, not an independent finding that settles every cause."
+      }
+    ]
+  },
+  "stats": {
+    "distinction": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How clearly your imagined index separates a proposed penalty from the later proclamation."
+    },
+    "attribution": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How carefully your imagined headings identify whose account is being recorded."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes senior officials' objection to a proposed severe punishment and Jungjong's later proclamation accepting some responsibility for his extraordinary promotions.",
+    "what is real": "The entries record senior officials calling the proposed punishment excessive, Cho Gwangjo's prison memorial, and a later royal proclamation of self-reproach and a wish for harmony. The king's account is not a neutral verdict on every cause. The copyist and dialogue are invented; no choice changes the historical record."
+  },
+  "nodes": [
+    {
+      "id": "a-sentence-under-review",
+      "speaker": "narrator",
+      "text": "Hanseong, 16 November 1519. Three senior officials say the punishment proposed under an analogy to law is far too severe. Their submission includes Cho Gwangjo's memorial from prison. You are an imagined copyist indexing the proceedings, not a witness. How should your first heading keep the proposal distinct from a sentence?",
+      "choices": [
+        {
+          "id": "mark_the_penalty_as_proposed",
+          "text": "Mark the grave penalty as proposed under a legal analogy, not as the outcome recorded here",
+          "aliases": [
+            "mark the grave penalty as proposed under a legal analogy not as the outcome recorded here",
+            "record that the officials called the proposed punishment excessive",
+            "do not say the proposed penalty was carried out",
+            "distinguish the suggested penalty from a final sentence",
+            "i will mark the punishment as proposed"
+          ],
+          "memory": "Your imagined heading marks the severe penalty as a proposal cited in the proceedings, not as a final outcome in this entry. Distinction rose by 1.",
+          "targetNodeId": "a-proclamation-weighs-its-own-account",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_appeal",
+          "text": "Name the officials who objected and keep Cho's prison memorial separate",
+          "aliases": [
+            "name the officials who objected and keep Cho's prison memorial separate",
+            "attribute the objection to Kim Jeon Yi Janggon and Hong Suk",
+            "record that the ministers objected to the excessive penalty",
+            "separate the officials appeal from Cho's memorial",
+            "i will attribute the objection and memorial"
+          ],
+          "memory": "Your imagined index attributes the objection to the three officials and distinguishes the memorial they submitted. Attribution rose by 1.",
+          "targetNodeId": "a-proclamation-weighs-its-own-account",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a-proclamation-weighs-its-own-account",
+      "speaker": "senior_recorder",
+      "text": "On 27 December, Jungjong's proclamation says that he promoted the officials beyond their ranks and without restraint. He says that this helped make matters difficult, that punishment reached senior officials and that attendants were exiled. The king expresses painful self-reproach, while also describing events as beyond his choice. How should your heading identify this account?",
+      "choices": [
+        {
+          "id": "attribute_the_royal_account",
+          "text": "Attribute both the self-reproach and the explanation to Jungjong's proclamation",
+          "aliases": [
+            "attribute both the self-reproach and the explanation to Jungjong's proclamation",
+            "record the king's later admission about his promotions",
+            "keep Jungjong's self-reproach with his account of events",
+            "name the king as the source of this retrospective explanation",
+            "i will attribute the king's account"
+          ],
+          "memory": "Your imagined heading preserves Jungjong's self-reproach as part of his own later account, not as an outside verdict. Attribution rose by 1.",
+          "targetNodeId": "ending_the_account_remains_attributed",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "mark_the_limits_of_regret",
+          "text": "Note his regret without treating it as a complete account of every cause",
+          "aliases": [
+            "note his regret without treating it as a complete account of every cause",
+            "do not treat the proclamation as an independent verdict",
+            "mark that the king's account does not explain everything",
+            "keep the causes open beyond the proclamation",
+            "i will mark the limit of this account"
+          ],
+          "memory": "Your imagined index records the king's regret and leaves the limits of his retrospective explanation visible. Distinction rose by 1.",
+          "targetNodeId": "ending_the_account_remains_attributed",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "question_the_record_between_edicts",
+          "text": "Add a fictional margin asking what the two entries leave unresolved",
+          "aliases": [
+            "add a fictional margin asking what the two entries leave unresolved",
+            "ask what happened between the officials appeal and the king's proclamation",
+            "question what the two records leave unsaid",
+            "write a private question about the interval between the entries",
+            "i will question the gap between the accounts"
+          ],
+          "memory": "Dramatic route only: your imagined copyist marks a question the sources do not answer. This is not an Annals entry.",
+          "targetNodeId": "ending_a_margin_on_regret",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_the_account_remains_attributed",
+      "speaker": "narrator",
+      "ending": "royal_account_attributed",
+      "routes": ["historical", "drama"],
+      "text": "The entries preserve the officials' objection to a proposed severe penalty, Cho's prison memorial and the king's later expression of regret. Jungjong's proclamation accepts a share of responsibility for his promotions but remains his retrospective account; your index cannot turn it into a neutral judgment on every cause."
+    },
+    {
+      "id": "ending_a_margin_on_regret",
+      "speaker": "narrator",
+      "ending": "fictional_question_about_regret",
+      "routes": ["drama"],
+      "text": "Dramatic route only: your imagined copyist wonders whether regret can repair the record. The Annals do not record this question, and the king's proclamation does not resolve every cause of the purge."
+    }
+  ]
+}
