@@ -2459,6 +2459,7 @@ try {
       "the-kings-account",
       "the-list-remains",
       "the-annalists-margin",
+      "the-charge-in-the-record",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -3423,6 +3424,10 @@ try {
       .getByText(/proposed military capture and the risk of border conflict/i)
       .waitFor();
     await missionPage
+      .locator(".chapter-summary")
+      .getByText(/17 August 1518/i)
+      .waitFor();
+    await missionPage
       .getByRole("button", { name: "History and sources" })
       .click();
     const missionSources = missionPage.getByRole("dialog", {
@@ -3443,10 +3448,6 @@ try {
       .getByRole("button", { name: "Return to the game" })
       .click();
     await missionPage.getByRole("button", { name: "Begin journey" }).click();
-    await missionPage
-      .locator(".chapter-summary")
-      .getByText(/17 August 1518/i)
-      .waitFor();
     const missionInput = missionPage.getByRole("textbox", {
       name: /Write your message/,
     });
@@ -3494,6 +3495,10 @@ try {
       )
       .waitFor();
     await accountPage
+      .locator(".chapter-summary")
+      .getByText(/Three entries follow the 1519 court purge/i)
+      .waitFor();
+    await accountPage
       .getByRole("button", { name: "History and sources" })
       .click();
     const accountSources = accountPage.getByRole("dialog", {
@@ -3518,10 +3523,6 @@ try {
       .getByRole("button", { name: /History-inspired fiction \(prototype\)/ })
       .click();
     await accountPage.locator(".begin-button:not(:disabled)").click();
-    await accountPage
-      .locator(".chapter-summary")
-      .getByText(/Three entries follow the 1519 court purge/i)
-      .waitFor();
     const accountInput = accountPage.getByRole("textbox", {
       name: /Write your message/,
     });
@@ -4871,6 +4872,74 @@ try {
   await annalistContext.close();
   console.log(
     "PASS: The Annalist's Margin exposes its exact source and completes the 1520 historical route on a phone viewport.",
+  );
+
+  const chargeContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const chargePage = await chargeContext.newPage();
+  const chargeErrors = [];
+  chargePage.on("pageerror", (error) => chargeErrors.push(error.message));
+  await chargePage.goto(appUrl, { waitUntil: "networkidle" });
+  await chargePage
+    .getByRole("button", { name: "The Charge in the Record" })
+    .click();
+  await chargePage.getByRole("button", { name: "History and sources" }).click();
+  const chargeSources = chargePage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await chargeSources
+    .getByText(/Annals of King Jungjong, year 15, tenth lunar month, day 1/)
+    .waitFor();
+  await chargeSources
+    .getByText(/Annals of King Jungjong, year 15, tenth lunar month, day 29/)
+    .waitFor();
+  assert.deepEqual(
+    await chargeSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    [
+      "https://sillok.history.go.kr/id/kka_11510001_001",
+      "https://sillok.history.go.kr/id/kka_11510029_001",
+    ],
+    "The October chapter must expose both exact primary sources.",
+  );
+  await chargeSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await chargePage.getByRole("button", { name: "Begin journey" }).click();
+  const chargeInput = chargePage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await chargePage.getByText(/Hanseong, 1 October 1520/).waitFor();
+  await chargeInput.fill("Name Seohu as the speaker making the allegations");
+  await chargeInput.press("Enter");
+  await chargePage
+    .getByText(/The same entry appends a historian's note/)
+    .waitFor();
+  await chargeInput.fill(
+    "Label the rebuttal as the historian's note and omit its personal ridicule",
+  );
+  await chargeInput.press("Enter");
+  await chargePage.getByText(/On 29 October/).waitFor();
+  await chargeInput.fill(
+    "Record both fears about how later readers may understand the punishment",
+  );
+  await chargeInput.press("Enter");
+  await chargePage
+    .getByText(/The October entries preserve accusations/)
+    .waitFor();
+  assert.deepEqual(
+    chargeErrors,
+    [],
+    "The historical October debate flow must not produce browser errors.",
+  );
+  await chargeContext.close();
+  console.log(
+    "PASS: The Charge in the Record exposes its two exact sources and completes the October 1520 historical route on a phone viewport.",
   );
 
   const chronicleContext = await browser.newContext({

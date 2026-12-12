@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T21:10:54.710Z",
+  "author": "SolomonXI",
+  "scene": "charge-record-title-phone",
+  "why": "Review the October 1520 chapter's selection card at a phone-sized viewport.",
+  "flow": "title",
+  "route": null,
+  "chapterId": "the-charge-in-the-record",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5192/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "fb078b32dee17ac993c0d9e6cceb7bbcbf996dc1",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 1,
+  "screenshot": "development-evidence/gameplay/20261212T211053Z-solomonxi-charge-record-title-phone-390x844.png"
+}
