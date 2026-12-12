@@ -2889,10 +2889,20 @@ try {
     await tenMattersPage
       .getByRole("button", { name: "Return to chapter selection" })
       .click();
-    await tenMattersPage
-      .getByRole("button", { name: /Dramatic retelling/ })
-      .click();
+    const dramaticRoute = tenMattersPage.getByRole("button", {
+      name: /Dramatic retelling/,
+    });
+    await dramaticRoute.click();
+    await tenMattersPage.waitForFunction(() =>
+      document
+        .querySelector('.route-choice[aria-pressed="true"]')
+        ?.textContent?.includes("Dramatic retelling"),
+    );
     await tenMattersPage.getByRole("button", { name: "Begin journey" }).click();
+    await tenMattersPage
+      .locator(".speaker-line small")
+      .getByText("Dramatic retelling")
+      .waitFor();
     await tenMattersInput.fill("Lead with remonstrance");
     await tenMattersInput.press("Enter");
     await tenMattersInput.fill("Question what happened after submission");
