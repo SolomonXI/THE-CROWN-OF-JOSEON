@@ -9,9 +9,18 @@ The chapter keeps the concern attached to Pak Ho, identifies the monthly timetab
 ## Verification
 
 - `npm run validate:content` passed. Chapter 21 has nine reachable historical states and twelve dramatic states; the question about later practice is dramatic-route-only.
-- The chapter-specific test validates the source link and source boundary, checks all authored aliases on each reachable route state, and checks both the historical ending and dramatic margin.
-- `tools/verify-browser-flow.mjs` now checks that the chapter appears in sequence, exposes the cited source, and completes its historical route on a 390×844 phone viewport without page errors.
-- Additional formatting, type, lint, build, full-suite and browser-flow results will be recorded after verification on the combined feature head.
+- `npm test -- --reporter=dot` passed: 131 tests across 25 files. The chapter-specific test checks its source link and source boundary, every authored alias on each reachable state, and the historical and dramatic endings. The first run caught a mismatch between an assertion's wording and the already-correct summary; I fixed the assertion, then reran the full suite successfully.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build` and `git diff --check` passed.
+- `APP_URL=http://127.0.0.1:5193/ npm run test:browser` passed the full browser flow, including the new source dialog, historical route and chapter sequence check at 390×844.
+
+## Visual evidence
+
+I inspected each capture. The selected chapter's dated summary and both routes fit on the title screen. The source panel at 390×844 is scrollable; at 390×1180 the note, citation and publisher are legible. The first dialogue capture shows the Pak Ho attribution, court recorder response and both chapter-specific HUD values on a phone.
+
+- `gameplay/20261212T212543Z-solomonxi-school-is-remembered-title-phone-390x844.png`
+- `gameplay/20261212T212549Z-solomonxi-school-is-remembered-source-phone-390x844.png`
+- `gameplay/20261212T212556Z-solomonxi-school-is-remembered-first-exchange-phone-390x844.png`
+- `gameplay/20261212T212610Z-solomonxi-school-is-remembered-source-tall-phone-390x1180.png`
 
 ## Self-review
 
