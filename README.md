@@ -52,3 +52,5 @@ npm run test:browser
 ```
 
 The browser test needs the API and web preview running. It exercises source links and keyboard focus, the technical test fixture, and all four public Yeonsangun chapters across their historical and dramatic routes. A story-flow skip means the story file was unavailable; it is not a pass for that story.
+
+The completed-ending replay flow and its phone/short-landscape screenshots are recorded in [`development-evidence/records/2026-12-12-a-ending-replay.md`](development-evidence/records/2026-12-12-a-ending-replay.md).
