@@ -2468,6 +2468,7 @@ try {
       "when-the-petition-reached-hujo",
       "when-the-court-read-the-sky",
       "the-report-before-the-rite",
+      "before-the-envoys-feast",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -5502,6 +5503,110 @@ try {
   await riteContext.close();
   console.log(
     "PASS: The Report Before the Rite exposes three exact April 1521 sources, foregrounds its coercion note and completes the historical route on a phone viewport.",
+  );
+
+  const edictContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const edictPage = await edictContext.newPage();
+  const edictErrors = [];
+  edictPage.on("pageerror", (error) => edictErrors.push(error.message));
+  await edictPage.goto(appUrl, { waitUntil: "networkidle" });
+  await edictPage
+    .getByRole("button", { name: "Before the Envoy's Feast" })
+    .click();
+  await edictPage
+    .locator(".chapter-content-note")
+    .getByText(
+      /coercive demand.*not whether anyone was selected or transferred/i,
+    )
+    .waitFor();
+  await edictPage.getByRole("button", { name: "History and sources" }).click();
+  const edictSources = edictPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await edictSources.waitFor();
+  assert.deepEqual(
+    await edictSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    ["https://sillok.history.go.kr/id/kka_11605025_002"],
+    "The May 1521 chapter must expose its exact dated source.",
+  );
+  await edictSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await edictPage.getByRole("button", { name: "Begin journey" }).click();
+  const edictInput = edictPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await edictInput.fill(
+    "Mark the question as unresolved rather than implying a decision",
+  );
+  await edictInput.press("Enter");
+  await edictPage
+    .getByText(/Yoon points to the new emperor's testament/i)
+    .waitFor();
+  await edictInput.fill(
+    "Keep the release instruction distinct from the eunuch petition",
+  );
+  await edictInput.press("Enter");
+  await edictPage
+    .getByText(
+      /Jungjong agrees that an edict difficult to carry out should be explained/i,
+    )
+    .waitFor();
+  await edictInput.fill("Stop at the referral to the State Council");
+  await edictInput.press("Enter");
+  await edictPage
+    .getByText(/The index closes on a debate, not a resolution/i)
+    .waitFor();
+  await edictPage.waitForFunction(() => {
+    const transcript = document.querySelector(".chat-transcript");
+    const latest = transcript?.querySelector(".chat-line:last-child");
+    return (
+      transcript instanceof HTMLElement &&
+      latest instanceof HTMLElement &&
+      Math.abs(
+        latest.getBoundingClientRect().top -
+          transcript.getBoundingClientRect().top,
+      ) <= 2
+    );
+  });
+  const endingTranscript = await edictPage
+    .locator(".chat-transcript")
+    .boundingBox();
+  const endingLines = await edictPage
+    .locator(".chat-transcript .chat-line")
+    .evaluateAll((lines) =>
+      lines.map((line) => {
+        const bounds = line.getBoundingClientRect();
+        return { top: bounds.top, bottom: bounds.bottom };
+      }),
+    );
+  assert.ok(
+    endingTranscript &&
+      endingLines.at(-1) &&
+      Math.abs(endingLines.at(-1).top - endingTranscript.y) <= 2 &&
+      endingLines
+        .slice(0, -1)
+        .every((line) => line.bottom <= endingTranscript.y),
+    "The ending reply must begin cleanly at the transcript top instead of leaving a clipped fragment of earlier dialogue.",
+  );
+  await edictPage.waitForFunction(
+    () => !document.querySelector(".transcript-latest"),
+  );
+  assert.deepEqual(
+    edictErrors,
+    [],
+    "The historical May 1521 route must not produce browser errors.",
+  );
+  await edictContext.close();
+  console.log(
+    "PASS: Before the Envoy's Feast exposes its exact May 1521 source, foregrounds the unresolved coercive order and completes its historical route on a phone viewport.",
   );
 
   const chronicleContext = await browser.newContext({

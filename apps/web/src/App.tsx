@@ -502,6 +502,18 @@ function alignLatestChatLineToTop(transcript: HTMLDivElement) {
     transcript.getBoundingClientRect().top;
 }
 
+function isLatestChatLineVisible(transcript: HTMLDivElement) {
+  const chatLines = transcript.querySelectorAll<HTMLElement>(".chat-line");
+  const latestLine = chatLines.item(chatLines.length - 1);
+  if (!latestLine) return false;
+  const transcriptBounds = transcript.getBoundingClientRect();
+  const latestBounds = latestLine.getBoundingClientRect();
+  return (
+    latestBounds.top >= transcriptBounds.top - 1 &&
+    latestBounds.bottom <= transcriptBounds.bottom + 1
+  );
+}
+
 /** Renders the responsive story game and coordinates its saved conversation state. */
 function App() {
   const [route, setRoute] = useState<Route>("historical");
@@ -1704,11 +1716,17 @@ function App() {
                   onScroll={(event) => {
                     const transcript = event.currentTarget;
                     if (transcriptResizing.current) return;
-                    const atLatest =
-                      transcript.scrollHeight -
-                        transcript.clientHeight -
-                        transcript.scrollTop <=
-                      24;
+                    const endingLatestIsPinned =
+                      session.scene.ending &&
+                      window.matchMedia(
+                        "(max-width: 480px) and (orientation: portrait)",
+                      ).matches;
+                    const atLatest = endingLatestIsPinned
+                      ? isLatestChatLineVisible(transcript)
+                      : transcript.scrollHeight -
+                          transcript.clientHeight -
+                          transcript.scrollTop <=
+                        24;
                     transcriptWasAtBottom.current = atLatest;
                     setShowLatestTranscript(!atLatest);
                   }}

@@ -1694,6 +1694,10 @@ textarea:focus-visible {
   .game-shell.is-playing .chat-transcript {
     flex: 1 1 auto;
   }
+  /* Leave enough scroll room to pin a long final reply at the top of a phone's transcript. */
+  .game-shell.is-playing .dialogue-scene.is-ending .chat-transcript {
+    padding-bottom: min(45vh, 14rem);
+  }
   .game-shell.is-playing .speaker-line,
   .game-shell.is-playing .player-input-row {
     flex-shrink: 0;

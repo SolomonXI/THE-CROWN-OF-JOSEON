@@ -154,6 +154,24 @@ const scenarios = {
     ],
     ending: /preserves the chain of reports and the court's action/i,
   },
+  "envoy-feast-historical": {
+    route: "historical",
+    steps: [
+      [
+        "Mark the question as unresolved rather than implying a decision",
+        /Yoon points to the new emperor's testament/i,
+      ],
+      [
+        "Keep the release instruction distinct from the eunuch petition",
+        /Jungjong agrees that an edict difficult to carry out should be explained/i,
+      ],
+      [
+        "Stop at the referral to the State Council",
+        /The index closes on a debate, not a resolution/i,
+      ],
+    ],
+    ending: /The index closes on a debate, not a resolution/i,
+  },
 };
 const baseUrl = new URL(options.url ?? "http://127.0.0.1:5173/");
 const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
