@@ -3268,6 +3268,81 @@ try {
       "running",
       "The light crossing the threshold must move with the scene.",
     );
+    const slowMotionStyle = await motionPage.addStyleTag({
+      content:
+        ".scene-handoff, .scene-handoff::after { animation-duration: 4s !important; }",
+    });
+    await motionPage.evaluate(() => {
+      Object.defineProperty(document, "visibilityState", {
+        configurable: true,
+        get: () => document.documentElement.dataset.testVisibility ?? "visible",
+      });
+      document.documentElement.dataset.testVisibility = "hidden";
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await motionPage.waitForFunction(() => {
+      const shell = document.querySelector(".game-shell");
+      const handoff = document.querySelector(".scene-handoff");
+      return (
+        shell?.classList.contains("is-page-hidden") &&
+        handoff?.getAnimations()[0]?.playState === "paused"
+      );
+    });
+    assert.equal(
+      await motionPage
+        .locator(".world-scene")
+        .evaluate((element) => getComputedStyle(element).animationPlayState),
+      "paused",
+      "The ambient scene drift must stop when the game tab is hidden.",
+    );
+    assert.equal(
+      await thresholdHandoff.evaluate(
+        (element) => getComputedStyle(element, "::after").animationPlayState,
+      ),
+      "paused",
+      "The threshold light must stop when the game tab is hidden.",
+    );
+    await motionPage.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    );
+    const hiddenHandoffTime = await thresholdHandoff.evaluate(
+      (element) => element.getAnimations()[0]?.currentTime,
+    );
+    await motionPage.waitForTimeout(180);
+    assert.ok(
+      Math.abs(
+        (await thresholdHandoff.evaluate(
+          (element) => element.getAnimations()[0]?.currentTime,
+        )) - hiddenHandoffTime,
+      ) < 0.1,
+      "The transition timeline must not advance while the tab is hidden.",
+    );
+    await motionPage.evaluate(() => {
+      document.documentElement.dataset.testVisibility = "visible";
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await motionPage.waitForFunction(() => {
+      const shell = document.querySelector(".game-shell");
+      const handoff = document.querySelector(".scene-handoff");
+      return (
+        !shell?.classList.contains("is-page-hidden") &&
+        handoff?.getAnimations()[0]?.playState === "running"
+      );
+    });
+    const resumedHandoffTime = await thresholdHandoff.evaluate(
+      (element) => element.getAnimations()[0]?.currentTime,
+    );
+    await motionPage.waitForTimeout(120);
+    assert.ok(
+      (await thresholdHandoff.evaluate(
+        (element) => element.getAnimations()[0]?.currentTime,
+      )) > resumedHandoffTime,
+      "The transition must resume from its saved time when the tab becomes visible.",
+    );
+    await slowMotionStyle.evaluate((element) => element.remove());
     await motionPage.getByRole("button", { name: "Pause game" }).click();
     await motionPage
       .getByRole("dialog", { name: "The court waits." })
@@ -3323,7 +3398,7 @@ try {
     );
     await motionContext.close();
     console.log(
-      "PASS: threshold-to-audience hand-off crossfades and shifts the light; pause freezes it and reduced motion cuts directly.",
+      "PASS: threshold-to-audience hand-off crossfades and shifts the light; hidden-tab and manual pauses freeze it, visibility restores motion and reduced motion cuts directly.",
     );
 
     const dramaContext = await browser.newContext({

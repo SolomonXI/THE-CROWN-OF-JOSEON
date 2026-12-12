@@ -450,6 +450,10 @@ function App() {
   const [error, setError] = useState("");
   const [storageWarning, setStorageWarning] = useState("");
   const [paused, setPaused] = useState(false);
+  const [pageVisible, setPageVisible] = useState(
+    () =>
+      typeof document === "undefined" || document.visibilityState === "visible",
+  );
   const [savedSessions, setSavedSessions] = useState<SavedSessions>(
     () => readSavedSessions().sessions,
   );
@@ -493,6 +497,15 @@ function App() {
   const restoreHistoricalSourcesFocus = useRef(false);
   const pauseTrigger = useRef<HTMLButtonElement>(null);
   const beginTrigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const syncPageVisibility = () =>
+      setPageVisible(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", syncPageVisibility);
+    syncPageVisibility();
+    return () =>
+      document.removeEventListener("visibilitychange", syncPageVisibility);
+  }, []);
 
   const currentRoute = session?.scene.route ?? route;
   const currentEpisode = episodes.find((episode) =>
@@ -1051,7 +1064,7 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       <main
-        className={`game-shell ${session ? "is-playing" : "is-title"} ${paused ? "is-paused" : ""}`}
+        className={`game-shell ${session ? "is-playing" : "is-title"} ${paused ? "is-paused" : ""} ${pageVisible ? "" : "is-page-hidden"}`}
         style={
           session?.scene.backgroundImage
             ? ({
@@ -1080,7 +1093,7 @@ function App() {
             style={{ transformOrigin: "bottom center" }}
             initial={reducedMotion ? false : { opacity: 0, x: 28, scale: 0.98 }}
             animate={
-              reducedMotion || paused
+              reducedMotion || paused || !pageVisible
                 ? { opacity: 1, x: 0, y: 0, scale: 1 }
                 : {
                     opacity: 1,
@@ -1092,7 +1105,7 @@ function App() {
             transition={
               reducedMotion
                 ? { duration: 0 }
-                : paused
+                : paused || !pageVisible
                   ? { duration: 0.16, ease: "easeOut" }
                   : {
                       opacity: { duration: 0.42, ease: [0.2, 0.75, 0.25, 1] },
