@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "id": "five-hundred-for-the-hall",
+  "sequence": 4,
+  "title": "Five Hundred for the Hall",
+  "startNodeId": "petition_arrives",
+  "speakers": {
+    "narrator": "Narrator"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On the fifth day of the third lunar month in 1502, officials responsible for palace works asked to assign 500 soldiers to repaint Injeongjeon. They said the work required military labour and no infantry were available. The king approved the request. This chapter paraphrases that short entry; it does not claim to show what happened to the workers.",
+    "dramatization": "You play an invented junior clerk asked to prepare an abstract of the petition. The clerk, desk, working papers and all dialogue are fictional. The source records the request and approval, not the clerk's actions. Your choices change only an imagined index and never the recorded decision or its consequences.",
+    "sources": [
+      {
+        "title": "Daily Records of King Yeonsangun, year 8, third lunar month, day 5, item 1 (1502)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kja_10803005_001",
+        "supports": "The entry records officials Lee Se-jwa and Kang Gwi-son asking to assign 500 soldiers for the repainting of Injeongjeon, explaining that the work required soldiers and no infantry were available, and the king's approval. This chapter paraphrases the Korean translation and makes no claim about the work's later outcome."
+      }
+    ]
+  },
+  "stats": {
+    "candour": { "min": 0, "max": 5, "initial": 2 },
+    "precision": { "min": 0, "max": 5, "initial": 2 }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional junior clerk indexes a 1502 request for 500 soldiers to help repaint Injeongjeon. The source records the request and the king's approval; it does not say what happened to the workers.",
+    "what is real": "The cited entry records the officials' request, their explanation that no infantry were available, and the king's approval. The clerk, desk, dialogue and choices are invented."
+  },
+  "nodes": [
+    {
+      "id": "petition_arrives",
+      "speaker": "narrator",
+      "text": "Hanseong, 1502. A palace-works petition reaches your desk: officials ask for 500 soldiers to help repaint Injeongjeon. Their report says the work needs military labour and no infantry are available. The entry records that the king approved the request. You are an invented junior clerk, not a witness, and the source says nothing here about the workers' later experience. What belongs at the head of your index?",
+      "choices": [
+        {
+          "id": "lead_with_request",
+          "text": "Lead with the number requested",
+          "aliases": [
+            "lead with the number requested",
+            "put five hundred first",
+            "begin with the requested soldiers",
+            "i will record the number",
+            "start with five hundred"
+          ],
+          "memory": "Your imagined index led with the number requested. Candour rose by 1.",
+          "targetNodeId": "petition_reason",
+          "effects": [{ "stat": "candour", "add": 1 }]
+        },
+        {
+          "id": "lead_with_work",
+          "text": "Lead with the work at Injeongjeon",
+          "aliases": [
+            "lead with the work",
+            "begin with repainting the hall",
+            "name injeongjeon first",
+            "i will record the building",
+            "start with the repainting"
+          ],
+          "memory": "Your imagined index led with the repair work. Precision rose by 1.",
+          "targetNodeId": "petition_reason",
+          "effects": [{ "stat": "precision", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "petition_reason",
+      "speaker": "narrator",
+      "text": "The officials' explanation and the king's approval sit in the same brief entry. You can keep the request and its reason together, or make a short pointer to the entry. The source establishes neither how long the work lasted nor what the soldiers experienced. How will your imagined index guide its reader?",
+      "choices": [
+        {
+          "id": "preserve_reason",
+          "text": "Keep the request beside its stated reason and approval",
+          "aliases": [
+            "keep the request and reason together",
+            "include the reason and approval",
+            "record the petition and the ruling",
+            "i will include the explanation",
+            "keep all three details in the index"
+          ],
+          "memory": "Your imagined index kept the request, stated reason and approval together. The Annals' short entry remains the source.",
+          "targetNodeId": "ending_context"
+        },
+        {
+          "id": "brief_reference",
+          "text": "Make a short reference to the full entry",
+          "aliases": [
+            "make a short reference",
+            "point readers to the full entry",
+            "keep the index brief",
+            "i will cite the entry",
+            "leave the details to the source"
+          ],
+          "memory": "Your imagined index stayed brief and sent its reader to the cited entry.",
+          "targetNodeId": "ending_reference"
+        },
+        {
+          "id": "ask_about_workers",
+          "text": "Add an imagined margin asking what the entry leaves unknown",
+          "aliases": [
+            "ask what the entry leaves unknown",
+            "question what happened to the workers",
+            "add a private margin question",
+            "i will mark what we do not know",
+            "write an imagined question"
+          ],
+          "memory": "Dramatic route only: your imagined margin asks what the entry leaves unknown. It is not part of the source.",
+          "targetNodeId": "ending_margin",
+          "condition": { "stat": "candour", "op": "gte", "value": 3 },
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_context",
+      "speaker": "narrator",
+      "ending": "request_recorded",
+      "text": "Your imagined index keeps the request, its stated reason and the approval together. The source records those points and no later account of the work. This chapter has not supplied one: its clerk and index are fictional, while the short court entry remains unchanged.",
+      "routes": ["historical", "drama"]
+    },
+    {
+      "id": "ending_reference",
+      "speaker": "narrator",
+      "ending": "entry_referenced",
+      "text": "Your imagined index points to the full entry instead of expanding it. The cited record establishes the request and approval, not the workers' later experience. Your brief reference adds no outcome to that source.",
+      "routes": ["historical", "drama"]
+    },
+    {
+      "id": "ending_margin",
+      "speaker": "narrator",
+      "ending": "imagined_margin",
+      "text": "Dramatic ending: your private margin asks what lies outside a short official entry. No such note is documented in the source. The question belongs only to your invented clerk, not to a historical worker or official.",
+      "routes": ["drama"]
+    }
+  ]
+}

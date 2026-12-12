@@ -169,6 +169,15 @@ try {
           "This chapter discusses a royal death sentence and suicide. The account avoids graphic detail.",
       },
     },
+    {
+      id: "five-hundred-for-the-hall",
+      title: "Five Hundred for the Hall",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary:
+          "In 1502, officials requested 500 soldiers to help repaint Injeongjeon. The king approved the request.",
+      },
+    },
   ];
   await chapterPage.route("**/api/episodes", (route) =>
     route.fulfill({
@@ -186,7 +195,7 @@ try {
   const chapterChoices = chapterPage.locator(".chapter-choice");
   assert.equal(
     await chapterChoices.count(),
-    3,
+    4,
     "Every available episode must appear as an explicit chapter choice.",
   );
   assert.equal(
@@ -219,6 +228,11 @@ try {
     await chapterChoices.nth(2).innerText(),
     /A Question in the Hall/,
     "The title screen must include the sourced third chapter.",
+  );
+  assert.match(
+    await chapterChoices.nth(3).innerText(),
+    /Five Hundred for the Hall/,
+    "The title screen must include the sourced fourth chapter.",
   );
   assert.equal(
     await chapterPage.locator(".chapter-summary").isVisible(),
@@ -263,6 +277,7 @@ try {
     "The chapter picker must not introduce horizontal overflow on a narrow phone.",
   );
   await chapterChoices.nth(2).click();
+  await chapterPage.evaluate(() => window.scrollTo(0, 0));
   const contentNote = chapterPage.locator(".chapter-content-note");
   assert.equal(
     await contentNote.isVisible(),
@@ -285,6 +300,15 @@ try {
       return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
     }),
     "The content note must not push Begin below the fold on a short phone.",
+  );
+  assert.ok(
+    await chapterPage.locator(".route-choice").evaluateAll((buttons) =>
+      buttons.every((button) => {
+        const bounds = button.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      }),
+    ),
+    "Both route labels must remain visible beside the sensitive content note on a short phone.",
   );
   await chapterBegin.click();
   await chapterPage.locator(".dialogue-scene").waitFor();
@@ -1798,7 +1822,12 @@ try {
   );
   assert.deepEqual(
     availableEpisodes.map((episode) => episode.id),
-    ["first-encounter", "a-line-in-the-annals", "a-question-in-the-hall"],
+    [
+      "first-encounter",
+      "a-line-in-the-annals",
+      "a-question-in-the-hall",
+      "five-hundred-for-the-hall",
+    ],
     "Player-facing chapters must follow their authored story sequence.",
   );
   if (availableEpisodes.some((episode) => episode.id === "first-encounter")) {
@@ -2263,6 +2292,81 @@ try {
     await annalsContext.close();
     console.log(
       "PASS: sourced 1498 archival chapter, selected chapter preview, direct primary-source link, historical route guard and dramatic-only ending.",
+    );
+
+    const labourContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const labourPage = await labourContext.newPage();
+    const labourErrors = [];
+    labourPage.on("pageerror", (error) => labourErrors.push(error.message));
+    await labourPage.goto(appUrl, { waitUntil: "networkidle" });
+    await labourPage
+      .getByRole("button", { name: "Five Hundred for the Hall" })
+      .click();
+    await labourPage
+      .locator(".chapter-summary")
+      .getByText(/On the fifth day of the third lunar month in 1502/)
+      .waitFor();
+    await labourPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const labourSources = labourPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await labourSources.waitFor();
+    assert.equal(
+      await labourSources.locator(".source-list a").getAttribute("href"),
+      "https://sillok.history.go.kr/id/kja_10803005_001",
+      "The fourth chapter must expose its exact primary source.",
+    );
+    await labourSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await labourPage.getByRole("button", { name: "Begin journey" }).click();
+    const labourInput = labourPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await labourInput.fill("Start with five hundred");
+    await labourInput.press("Enter");
+    await labourPage
+      .getByText(/The officials' explanation and the king's approval/)
+      .waitFor();
+    await labourInput.fill(
+      "Keep the request beside its stated reason and approval",
+    );
+    await labourInput.press("Enter");
+    await labourPage
+      .getByText(
+        /Your imagined index keeps the request, its stated reason and the approval together/,
+      )
+      .waitFor();
+    await labourPage
+      .getByRole("button", { name: "Return to the title screen" })
+      .click();
+    await labourPage
+      .getByRole("button", { name: /Dramatic retelling/ })
+      .click();
+    await labourPage.getByRole("button", { name: "Begin journey" }).click();
+    await labourInput.fill("Start with five hundred");
+    await labourInput.press("Enter");
+    await labourPage.locator('.stat-value[aria-label="candour: 3"]').waitFor();
+    await labourInput.fill("Question what happened to the workers");
+    await labourInput.press("Enter");
+    await labourPage
+      .getByText(/Dramatic ending: your private margin asks what lies outside/)
+      .waitFor();
+    assert.deepEqual(
+      labourErrors,
+      [],
+      "The labour chapter's complete route flows must not produce browser errors.",
+    );
+    await labourContext.close();
+    console.log(
+      "PASS: sourced 1502 palace-labour chapter, primary-source link, historical ending, and condition-gated dramatic ending.",
     );
 
     const reportContext = await browser.newContext({

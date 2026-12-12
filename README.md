@@ -1,6 +1,8 @@
 # The Crown of Joseon
 
-A responsive React and Express conversational game. Its three public Yeonsangun chapters and two routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players type free-form messages, can inspect historical sources and story notes, and can review saved decisions in a local journal. Documented context and invented dialogue are distinguished in the game, with a pre-play content note on the chapter about a state-ordered death and suicide.
+A responsive React and Express conversational game. Its four public Yeonsangun chapters and two routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players type free-form messages, can inspect historical sources and story notes, and can review saved decisions in a local journal. Documented context and invented dialogue are distinguished in the game, with a pre-play content note on the chapter about a state-ordered death and suicide.
+
+**Five Hundred for the Hall** follows an invented junior clerk's abstract of a 1502 request for soldiers to help repaint Injeongjeon. The primary source records the request and approval, not the later work or soldiers' experience. The chapter keeps that limit visible in its source note and endings.
 
 ## Run the game locally
 
@@ -49,4 +51,4 @@ npm run build
 npm run test:browser
 ```
 
-The browser test needs the API and web preview running. It exercises source links and keyboard focus, the technical test fixture, and all three public Yeonsangun chapters across their historical and dramatic routes. A story-flow skip means the story file was unavailable; it is not a pass for that story.
+The browser test needs the API and web preview running. It exercises source links and keyboard focus, the technical test fixture, and all four public Yeonsangun chapters across their historical and dramatic routes. A story-flow skip means the story file was unavailable; it is not a pass for that story.

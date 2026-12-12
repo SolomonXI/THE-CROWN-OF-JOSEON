@@ -1441,6 +1441,12 @@ textarea:focus-visible {
   .game-shell.is-title .chapter-summary {
     display: none;
   }
+  .game-shell.is-title .chapter-picker {
+    margin-bottom: 0.4rem;
+  }
+  .game-shell.is-title .chapter-content-note {
+    margin-block: 0.25rem 0.1rem;
+  }
   .game-shell.is-title .title-line,
   .game-shell.is-title .route-note {
     display: none;
@@ -1453,12 +1459,12 @@ textarea:focus-visible {
     margin: 0.45rem 0 0.55rem;
   }
   .game-shell.is-title .chapter-choice {
-    min-height: 46px;
-    padding-block: 0.35rem;
+    min-height: 42px;
+    padding-block: 0.2rem;
   }
   .game-shell.is-title .route-choice {
-    min-height: 54px;
-    padding-block: 0.35rem;
+    min-height: 46px;
+    padding-block: 0.2rem;
   }
   .game-shell.is-title .begin-button,
   .game-shell.is-title .resume-button {
@@ -1597,6 +1603,15 @@ textarea:focus-visible {
 
 /* Keep both sides of the latest exchange visible on the shortest phones. */
 @media (max-width: 320px) and (max-height: 600px) and (orientation: portrait) {
+  .game-shell.is-title .title-emblem {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 0.2rem;
+  }
+  .game-shell.is-title .title-emblem .game-seal {
+    width: 22px;
+    height: 22px;
+  }
   .game-shell.is-playing .dialogue-scene {
     padding: 0.4rem 0.6rem 0.35rem;
   }
