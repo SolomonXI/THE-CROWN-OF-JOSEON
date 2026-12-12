@@ -307,6 +307,9 @@ function App() {
       : episode.id === episodeId,
   );
   const historicalContext = currentEpisode?.historicalContext;
+  const currentChapterIndex = currentEpisode
+    ? episodes.findIndex((episode) => episode.id === currentEpisode.id)
+    : -1;
 
   useLayoutEffect(() => {
     const currentScene = session?.scene ?? null;
@@ -718,9 +721,15 @@ function App() {
           <div className="chapter-mark">
             <Seal />
             <div>
-              <span className="hud-caption">CHAPTER 01</span>
+              <span className="hud-caption">
+                {session
+                  ? `CHAPTER ${String(currentChapterIndex + 1).padStart(2, "0")}`
+                  : "CHAPTER SELECT"}
+              </span>
               <strong>
-                {session ? session.scene.episodeTitle : "A Court Divided"}
+                {session
+                  ? session.scene.episodeTitle
+                  : (currentEpisode?.title ?? "Choose a story")}
               </strong>
             </div>
           </div>
@@ -811,6 +820,7 @@ function App() {
                       <button
                         className={`chapter-choice ${selected ? "selected" : ""}`}
                         key={episode.id}
+                        data-episode-id={episode.id}
                         type="button"
                         onClick={() => setEpisodeId(episode.id)}
                         aria-pressed={selected}
@@ -827,6 +837,15 @@ function App() {
                       </button>
                     );
                   })}
+                  {currentEpisode?.historicalContext && (
+                    <p className="chapter-summary" aria-live="polite">
+                      {
+                        currentEpisode.historicalContext.summary.split(
+                          /(?<=[.!?])\s+/,
+                        )[0]
+                      }
+                    </p>
+                  )}
                 </div>
               )}
               <div

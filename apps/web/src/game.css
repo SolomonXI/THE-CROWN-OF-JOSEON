@@ -379,6 +379,19 @@ textarea:focus-visible {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+.chapter-summary {
+  display: -webkit-box;
+  max-width: 30rem;
+  margin: 0.55rem 0.75rem 0.15rem 2.5rem;
+  overflow: hidden;
+  color: #e4d8c8;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 80%);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
 .route-selection {
   display: grid;
   max-width: 500px;
@@ -1396,6 +1409,9 @@ textarea:focus-visible {
   .game-shell.is-title .title-emblem .game-seal {
     width: 29px;
     height: 29px;
+  }
+  .game-shell.is-title .chapter-summary {
+    display: none;
   }
   .game-shell.is-title .title-screen h1 {
     font-size: clamp(2.8rem, 13.5vw, 3.8rem);

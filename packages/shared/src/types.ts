@@ -51,6 +51,10 @@ export interface Episode {
   schemaVersion: 1;
   id: string;
   title: string;
+  /** Stable chapter order for the player-facing selector. */
+  sequence?: number;
+  /** Keeps deterministic test content out of the player-facing chapter catalogue. */
+  internal?: boolean;
   startNodeId: string;
   speakers: Record<string, string>;
   portraits?: Record<string, string>;

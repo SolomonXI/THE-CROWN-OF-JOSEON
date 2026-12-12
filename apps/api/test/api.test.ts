@@ -39,6 +39,36 @@ it("returns authored historical context and citations with the episode list", as
     store.close();
   }
 });
+it("keeps internal test episodes out of the player-facing chapter catalogue", async () => {
+  const internal = validateEpisode({
+    ...fixture(),
+    internal: true,
+    sequence: 0,
+  });
+  const laterEpisode = validateEpisode({
+    ...fixture(),
+    id: "later",
+    sequence: 2,
+  });
+  const earlierEpisode = validateEpisode({
+    ...fixture(),
+    id: "earlier",
+    sequence: 1,
+  });
+  const store = new SessionStore(":memory:");
+  try {
+    const response = await request(
+      createApp(store, [internal, laterEpisode, earlierEpisode]),
+    ).get("/api/episodes");
+    expect(response.status).toBe(200);
+    expect(response.body.map((episode: { id: string }) => episode.id)).toEqual([
+      "earlier",
+      "later",
+    ]);
+  } finally {
+    store.close();
+  }
+});
 it("creates a session and applies a replay-safe choice; refuses conflicts and route overrides", async () => {
   const { store, app } = setup();
   try {

@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "technical",
   "title": "A fictional court encounter",
+  "internal": true,
   "startNodeId": "arrival",
   "speakers": {
     "attendant": "Attendant",

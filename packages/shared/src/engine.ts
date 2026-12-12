@@ -204,6 +204,8 @@ export function validateEpisode(input: unknown): Episode {
     "schemaVersion",
     "id",
     "title",
+    "sequence",
+    "internal",
     "startNodeId",
     "speakers",
     "portraits",
@@ -217,6 +219,9 @@ export function validateEpisode(input: unknown): Episode {
   if (e.schemaVersion !== 1) bad("Unsupported schema");
   id(e.id);
   text(e.title);
+  if (own(e, "sequence")) integer(e.sequence);
+  if (own(e, "internal") && typeof e.internal !== "boolean")
+    bad("Invalid internal flag");
   id(e.startNodeId);
   Object.entries(object(e.speakers)).forEach(([k, v]) => {
     id(k);

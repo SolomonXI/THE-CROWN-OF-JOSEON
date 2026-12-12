@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "first-encounter",
+  "sequence": 1,
   "title": "The recorder and the king",
   "startNodeId": "n01_door",
   "presentation": {

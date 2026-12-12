@@ -12,6 +12,7 @@ const width = positiveInteger(options.width ?? "1440", "width");
 const height = positiveInteger(options.height ?? "900", "height");
 const flow = options.flow ?? (options.message ? "play" : "title");
 const route = options.route ?? "historical";
+const chapterId = options["chapter-id"] ?? null;
 const scenario = options.scenario ?? null;
 const scenarios = {
   "dramatic-ending": {
@@ -44,6 +45,9 @@ if (baseUrl.protocol !== "http:" || !localHosts.has(baseUrl.hostname)) {
 }
 if (options.message && options.message.length > 240) {
   throw new Error("--message must fit the game's 240-character chat limit.");
+}
+if (chapterId && !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(chapterId)) {
+  throw new Error("--chapter-id must be a valid authored chapter ID.");
 }
 if (scenario && !scenarios[scenario]) {
   throw new Error(`Unknown --scenario: ${scenario}.`);
@@ -149,6 +153,15 @@ try {
   await page
     .locator(".game-shell")
     .waitFor({ state: "visible", timeout: 15_000 });
+
+  if (chapterId) {
+    captureStage = `selecting chapter ${chapterId}`;
+    const chapter = page.locator(
+      `.chapter-choice[data-episode-id="${chapterId}"]`,
+    );
+    await chapter.waitFor({ state: "visible", timeout: 15_000 });
+    await chapter.click();
+  }
 
   if (flow === "title") {
     captureStage = "waiting for the title screen";
@@ -290,6 +303,7 @@ try {
     why,
     flow,
     route: flow === "play" ? route : null,
+    chapterId,
     scenario,
     scenarioMessages: scenario
       ? scenarios[scenario].steps.map(([message]) => message)
@@ -333,6 +347,7 @@ try {
     why,
     flow,
     route: flow === "play" ? route : null,
+    chapterId,
     scenario,
     scenarioMessages: scenario
       ? scenarios[scenario].steps.map(([message]) => message)

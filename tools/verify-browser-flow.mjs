@@ -1,23 +1,30 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const appUrl = process.env.APP_URL ?? "http://127.0.0.1:5173/";
+const technicalEpisode = JSON.parse(
+  readFileSync(new URL("../content/technical-encounter.json", import.meta.url)),
+);
 const healthUrl = new URL("/api/health", appUrl);
 const health = await fetch(healthUrl);
 assert.equal(health.status, 200, "The Express API must be running.");
 assert.deepEqual(await health.json(), { status: "ok" });
 
 async function pinTechnicalEpisode(page) {
-  await page.route("**/api/episodes", async (route) => {
-    const response = await route.fetch();
-    const episodes = await response.json();
-    const technical = episodes.find((episode) => episode.id === "technical");
-    assert.ok(
-      technical,
-      "The deterministic technical test episode must exist.",
-    );
-    await route.fulfill({ response, json: [technical] });
-  });
+  await page.route("**/api/episodes", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      json: [
+        {
+          id: technicalEpisode.id,
+          title: technicalEpisode.title,
+          routes: ["historical", "drama"],
+        },
+      ],
+    }),
+  );
   await page.route("**/api/sessions", async (route) => {
     const response = await route.fetch();
     const session = await response.json();
@@ -139,11 +146,17 @@ try {
       id: "technical",
       title: "A fictional court encounter",
       routes: ["historical", "drama"],
+      historicalContext: {
+        summary: "A test episode with a useful chapter preview.",
+      },
     },
     {
-      id: "second-chapter",
-      title: "The recorder and the king",
+      id: "a-line-in-the-annals",
+      title: "A Line in the Annals",
       routes: ["historical", "drama"],
+      historicalContext: {
+        summary: "A test preview about the bounds of a royal history.",
+      },
     },
   ];
   await chapterPage.route("**/api/episodes", (route) =>
@@ -156,9 +169,7 @@ try {
   let requestedChapter;
   await chapterPage.route("**/api/sessions", async (route) => {
     requestedChapter = route.request().postDataJSON();
-    await route.continue({
-      postData: JSON.stringify({ ...requestedChapter, episodeId: "technical" }),
-    });
+    await route.continue();
   });
   await chapterPage.goto(appUrl, { waitUntil: "networkidle" });
   const chapterChoices = chapterPage.locator(".chapter-choice");
@@ -177,16 +188,41 @@ try {
     /A fictional court encounter/,
     "The title screen must show the authored title for the first available chapter.",
   );
+  const chapterMark = chapterPage.locator(".chapter-mark");
+  assert.equal(
+    await chapterMark.locator(".hud-caption").innerText(),
+    "CHAPTER SELECT",
+    "The title screen HUD must identify itself as chapter selection.",
+  );
+  assert.equal(
+    await chapterMark.locator("strong").innerText(),
+    "A fictional court encounter",
+    "The title HUD must not name a different chapter than the selected one.",
+  );
   assert.match(
     await chapterChoices.nth(1).innerText(),
-    /The recorder and the king/,
+    /A Line in the Annals/,
     "The title screen must show the authored title for every available chapter.",
+  );
+  assert.equal(
+    await chapterPage.locator(".chapter-summary").isVisible(),
+    false,
+    "The optional chapter summary must give the primary action room on a short phone screen.",
   );
   await chapterChoices.nth(1).click();
   assert.equal(
     await chapterChoices.nth(1).getAttribute("aria-pressed"),
     "true",
     "Selecting a chapter must update the announced selection.",
+  );
+  assert.equal(
+    await chapterMark.locator(".hud-caption").innerText(),
+    "CHAPTER SELECT",
+  );
+  assert.equal(
+    await chapterMark.locator("strong").innerText(),
+    "A Line in the Annals",
+    "Changing chapters must update the title HUD label as well as the picker.",
   );
   const chapterBegin = chapterPage.getByRole("button", {
     name: "Begin journey",
@@ -209,10 +245,49 @@ try {
   await chapterPage.locator(".dialogue-scene").waitFor();
   assert.equal(
     requestedChapter.episodeId,
-    "second-chapter",
+    "a-line-in-the-annals",
     "Beginning a journey must send the selected chapter to the game API.",
   );
+  assert.equal(
+    await chapterMark.locator(".hud-caption").innerText(),
+    "CHAPTER 02",
+    "Starting a chapter must show its sequence number in the game HUD.",
+  );
+  assert.equal(
+    await chapterMark.locator("strong").innerText(),
+    "A Line in the Annals",
+    "Starting a chapter must retain its title in the game HUD.",
+  );
   await chapterContext.close();
+  const previewContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const previewPage = await previewContext.newPage();
+  await previewPage.route("**/api/episodes", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(chapterOptions),
+    }),
+  );
+  await previewPage.goto(appUrl, { waitUntil: "networkidle" });
+  assert.match(
+    await previewPage.locator(".chapter-summary").innerText(),
+    /A test episode with a useful chapter preview/,
+    "A taller phone must show the selected chapter's premise before play.",
+  );
+  await previewPage
+    .getByRole("button", { name: "A Line in the Annals" })
+    .click();
+  assert.match(
+    await previewPage.locator(".chapter-summary").innerText(),
+    /bounds of a royal history/,
+    "Changing chapters must update the selected premise with its title.",
+  );
+  await previewContext.close();
   const desktopChapterContext = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce",
@@ -1665,6 +1740,20 @@ try {
   const storyResponse = await fetch(new URL("/api/episodes", appUrl));
   assert.equal(storyResponse.status, 200);
   const availableEpisodes = await storyResponse.json();
+  assert.equal(
+    availableEpisodes.some((episode) => episode.id === "technical"),
+    false,
+    "Internal deterministic fixtures must not appear as playable chapters.",
+  );
+  assert.ok(
+    availableEpisodes.some((episode) => episode.id === "a-line-in-the-annals"),
+    "The sourced 1498 chapter must be available to players.",
+  );
+  assert.deepEqual(
+    availableEpisodes.map((episode) => episode.id),
+    ["first-encounter", "a-line-in-the-annals"],
+    "Player-facing chapters must follow their authored story sequence.",
+  );
   if (availableEpisodes.some((episode) => episode.id === "first-encounter")) {
     const thresholdBackground = "/assets/yeonsangun-threshold.webp";
     const storyContext = await browser.newContext({
@@ -2023,6 +2112,110 @@ try {
     await storyContext.close();
     console.log(
       "PASS: complete Yeonsangun historical route, typed hand-offs, 240-character input, mobile speaker/transcript geometry, saved four-choice recap, and ending.",
+    );
+
+    const annalsContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const annalsPage = await annalsContext.newPage();
+    const annalsErrors = [];
+    annalsPage.on("pageerror", (error) => annalsErrors.push(error.message));
+    await annalsPage.goto(appUrl, { waitUntil: "networkidle" });
+    await annalsPage
+      .getByRole("button", { name: "A Line in the Annals" })
+      .click();
+    assert.equal(
+      await annalsPage
+        .getByRole("button", { name: "A Line in the Annals" })
+        .getAttribute("data-episode-id"),
+      "a-line-in-the-annals",
+      "The selected chapter must expose its stable authored ID for evidence capture.",
+    );
+    await annalsPage
+      .locator(".chapter-summary")
+      .getByText(/Annals of King Yeonsangun record/)
+      .waitFor();
+    await annalsPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const annalsSources = annalsPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await annalsSources.waitFor();
+    assert.match(
+      await annalsSources.locator(".source-summary").innerText(),
+      /11th day of the seventh lunar month in 1498/,
+      "The selected chapter must show its dated historical framing before play.",
+    );
+    assert.equal(
+      await annalsSources.locator(".source-list a").getAttribute("href"),
+      "https://sillok.history.go.kr/id/kja_10407011_001",
+      "The chapter's source panel must link directly to the cited primary entry.",
+    );
+    await annalsSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await annalsPage.getByRole("button", { name: "Begin journey" }).click();
+    const annalsInput = annalsPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await annalsInput.fill("Record the order");
+    await annalsInput.press("Enter");
+    await annalsPage.getByText(/The senior historians object/).waitFor();
+    await annalsInput.fill("Record the objection");
+    await annalsInput.press("Enter");
+    await annalsPage
+      .getByText(/The Annals say the senior officials proposed selecting/)
+      .waitFor();
+    await annalsInput.fill("keep a private copy");
+    await annalsInput.press("Enter");
+    await annalsPage.getByText(/I could not make out what you mean/).waitFor();
+    assert.match(
+      await annalsPage.locator(".chat-line.from-character").last().innerText(),
+      /I could not make out what you mean/,
+      "An unavailable dramatic ending must ask for clarification without advancing the historical route.",
+    );
+    assert.equal(
+      await annalsPage
+        .getByRole("button", { name: "Return to the title screen" })
+        .count(),
+      0,
+      "A dramatic-only choice must not end the historical route.",
+    );
+    await annalsInput.fill("Index the order and objection together");
+    await annalsInput.press("Enter");
+    await annalsPage
+      .getByText(/Your invented index keeps the command and the objection/)
+      .waitFor();
+    await annalsPage
+      .getByRole("button", { name: "Return to the title screen" })
+      .click();
+    await annalsPage
+      .getByRole("button", { name: /Dramatic retelling/ })
+      .click();
+    await annalsPage.getByRole("button", { name: "Begin journey" }).click();
+    await annalsInput.fill("Record the order");
+    await annalsInput.press("Enter");
+    await annalsPage.getByText(/The senior historians object/).waitFor();
+    await annalsInput.fill("Record the objection");
+    await annalsInput.press("Enter");
+    await annalsPage
+      .getByText(/The Annals say the senior officials proposed selecting/)
+      .waitFor();
+    await annalsInput.fill("keep a private copy");
+    await annalsInput.press("Enter");
+    await annalsPage.getByText(/Dramatic ending: you imagine/).waitFor();
+    assert.deepEqual(
+      annalsErrors,
+      [],
+      "The sourced archival chapter must not produce browser runtime errors.",
+    );
+    await annalsContext.close();
+    console.log(
+      "PASS: sourced 1498 archival chapter, selected chapter preview, direct primary-source link, historical route guard and dramatic-only ending.",
     );
 
     const motionContext = await browser.newContext({
