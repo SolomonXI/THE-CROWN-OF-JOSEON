@@ -2453,6 +2453,7 @@ try {
       "the-weight-of-the-brush",
       "three-names-in-the-register",
       "a-place-in-the-college",
+      "study-among-daily-affairs",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -3271,6 +3272,72 @@ try {
     await collegeContext.close();
     console.log(
       "PASS: 1515 appointments chapter, direct primary source, mobile typed historical route and careful note attribution.",
+    );
+
+    const affairsContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const affairsPage = await affairsContext.newPage();
+    const affairsErrors = [];
+    affairsPage.on("pageerror", (error) => affairsErrors.push(error.message));
+    await affairsPage.goto(appUrl, { waitUntil: "networkidle" });
+    await affairsPage
+      .getByRole("button", { name: "Study Among the Daily Affairs" })
+      .click();
+    await affairsPage
+      .locator(".chapter-summary")
+      .getByText(/12 December 1516/i)
+      .waitFor();
+    await affairsPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const affairsSources = affairsPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await affairsSources.waitFor();
+    assert.deepEqual(
+      await affairsSources
+        .locator(".source-list a")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+      [
+        "https://sillok.history.go.kr/id/kka_11112012_003",
+        "https://sillok.history.go.kr/id/kka_11112012_004",
+      ],
+      "The lecture chapter must link to both dated Annals entries.",
+    );
+    await affairsSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await affairsPage.getByRole("button", { name: "Begin journey" }).click();
+    await affairsPage
+      .getByText(/The officials debate how study fits daily work/i)
+      .waitFor();
+    const affairsInput = affairsPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await affairsInput.fill("Link learning and public affairs");
+    await affairsInput.press("Enter");
+    await affairsPage
+      .getByText(/Another entry dated the same day records the king asking/i)
+      .waitFor();
+    await affairsInput.fill("Preserve the clarification");
+    await affairsInput.press("Enter");
+    await affairsPage
+      .getByText(
+        /preserving the Secretariat's clarification and the king's final qualification/i,
+      )
+      .waitFor();
+    assert.deepEqual(
+      affairsErrors,
+      [],
+      "The 1516 lecture chapter must not produce browser runtime errors.",
+    );
+    await affairsContext.close();
+    console.log(
+      "PASS: 1516 lecture chapter, both direct sources, mobile typed historical route and king's qualification.",
     );
     console.log(
       "PASS: sourced 1498 archival chapter, selected chapter preview, direct primary-source link, historical route guard and dramatic-only ending.",
