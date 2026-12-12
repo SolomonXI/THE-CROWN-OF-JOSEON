@@ -846,6 +846,14 @@ function App() {
                       }
                     </p>
                   )}
+                  {currentEpisode?.historicalContext?.contentNote && (
+                    <p className="chapter-content-note" role="note">
+                      <strong>Content note</strong>
+                      <span>
+                        {currentEpisode.historicalContext.contentNote}
+                      </span>
+                    </p>
+                  )}
                 </div>
               )}
               <div

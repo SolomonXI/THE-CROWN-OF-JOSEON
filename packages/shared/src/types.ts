@@ -44,6 +44,8 @@ export interface HistoricalSource {
 export interface HistoricalContext {
   summary: string;
   dramatization: string;
+  /** A visible notice shown before play for sensitive historical subject matter. */
+  contentNote?: string;
   sources: HistoricalSource[];
 }
 /** A complete deterministic episode, independent of runtime AI services. */

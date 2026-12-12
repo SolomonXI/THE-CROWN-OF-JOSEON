@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "id": "a-question-in-the-hall",
+  "sequence": 3,
+  "title": "A Question in the Hall",
+  "startNodeId": "report_arrives",
+  "speakers": {
+    "narrator": "Narrator"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On the ninth day of the fourth lunar month in 1504, the Annals record an official report about Yi Se-jwa, who had died after receiving a royal death sentence. The king asked about his final demeanour, then consulted two royal secretaries. This chapter discusses suicide without reenacting the death or describing its method.",
+    "dramatization": "You play an invented junior registrar who was not present in the historical events. The report and court response are paraphrased from the cited record; no historical dialogue is quoted. Your choices alter only an imagined abstract, not the events or the officials' recorded words.",
+    "contentNote": "This chapter discusses a royal death sentence and suicide. The account avoids reenacting the death or describing its method.",
+    "sources": [
+      {
+        "title": "Annals of King Yeonsangun, year 10, fourth lunar month, day 9, item 6 (1504)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kja_11004009_006",
+        "supports": "The entry records Uigeumbu official An Cheo-jik's report about Yi Se-jwa's death after a royal death sentence, the king's questions about Yi's demeanour, and two secretaries' response. The English summaries in this chapter are paraphrases of the cited Korean text."
+      }
+    ]
+  },
+  "stats": {
+    "candour": { "min": 0, "max": 5, "initial": 2 },
+    "restraint": { "min": 0, "max": 5, "initial": 2 }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An invented registrar prepares an abstract of a 1504 court report. The cited entry concerns Yi Se-jwa's death after a royal death sentence and the court's response. This chapter discusses suicide without graphic detail.",
+    "what is real": "The Annals entry records An Cheo-jik's report, questions asked at court and two secretaries' answer. The junior registrar, the abstract, the scenes and your choices are invented."
+  },
+  "nodes": [
+    {
+      "id": "report_arrives",
+      "speaker": "narrator",
+      "text": "Content note: this record concerns a royal death sentence and suicide. This scene does not reenact the death or describe its method.\n\nHanseong, 1504. An entry dated the ninth day of the fourth lunar month records an official's report about Yi Se-jwa, who died after a royal death sentence was conveyed to him. You are an invented junior registrar, not a witness. The source gives details this chapter leaves out. How will you begin an abstract for the archive?",
+      "choices": [
+        {
+          "id": "lead_with_report",
+          "text": "Record the date and the returning official first",
+          "aliases": [
+            "record the date and official first",
+            "lead with when the report arrived",
+            "name the reporting official before the outcome",
+            "i will date the report",
+            "start with the official's return"
+          ],
+          "memory": "Your invented abstract placed the date and reporting official before the outcome. Candour rose by 1.",
+          "targetNodeId": "court_inquiry",
+          "effects": [{ "stat": "candour", "add": 1 }]
+        },
+        {
+          "id": "lead_with_outcome",
+          "text": "Begin with the reported outcome",
+          "aliases": [
+            "begin with the reported outcome",
+            "write the outcome first",
+            "summarise the death sentence report",
+            "i will state the outcome",
+            "keep the opening brief"
+          ],
+          "memory": "Your brief abstract opened with the reported outcome. Restraint rose by 1.",
+          "targetNodeId": "court_inquiry",
+          "effects": [{ "stat": "restraint", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "court_inquiry",
+      "speaker": "narrator",
+      "text": "The same entry says the king asked about Yi's demeanour and then consulted two royal secretaries. They distinguished composure in a death for loyalty or righteousness from this case; their answer did not praise Yi's composure. You are editing an imagined abstract, not the Annals. What should its readers see together?",
+      "choices": [
+        {
+          "id": "keep_inquiry_and_answer",
+          "text": "Keep the inquiry and the secretaries' answer together",
+          "aliases": [
+            "keep the inquiry and answer together",
+            "include both questions and the reply",
+            "record the secretaries' distinction",
+            "i will include the court's answer",
+            "show what the court asked and answered"
+          ],
+          "memory": "Your abstract kept the king's inquiry beside the secretaries' response, without turning their words into a verdict of your own.",
+          "targetNodeId": "ending_context"
+        },
+        {
+          "id": "index_the_inquiry",
+          "text": "Index the inquiry and refer readers to the full entry",
+          "aliases": [
+            "index the inquiry",
+            "refer to the full entry",
+            "keep the abstract short",
+            "i will cite the full entry",
+            "leave the response in the source"
+          ],
+          "memory": "Your short index points readers to the full entry rather than restating the court's response.",
+          "targetNodeId": "ending_brief"
+        },
+        {
+          "id": "add_imagined_margin",
+          "text": "Imagine a private margin asking whose judgement survives",
+          "aliases": [
+            "add a private question",
+            "ask whose judgement survives",
+            "imagine a note in the margin",
+            "i question the record privately",
+            "write an imagined margin note"
+          ],
+          "memory": "Dramatic route only: you imagined a private question in the margin. It is not in the historical entry.",
+          "targetNodeId": "ending_margin",
+          "condition": { "stat": "candour", "op": "gte", "value": 3 },
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_context",
+      "speaker": "narrator",
+      "ending": "context_preserved",
+      "text": "Your invented abstract keeps the inquiry and answer side by side. The entry itself records a report of Yi Se-jwa's death, the king's questions and the secretaries' response. The abstract is yours; the source's account and order of events are unchanged. The historical entry includes graphic details this chapter deliberately omits.",
+      "routes": ["historical", "drama"]
+    },
+    {
+      "id": "ending_brief",
+      "speaker": "narrator",
+      "ending": "brief_index",
+      "text": "Your invented index stays brief and points to the full entry. Readers can consult the source's complete account and response; this summary neither changes their order nor replaces them. The historical entry includes graphic details this chapter deliberately omits.",
+      "routes": ["historical", "drama"]
+    },
+    {
+      "id": "ending_margin",
+      "speaker": "narrator",
+      "ending": "imagined_margin",
+      "text": "Dramatic ending: your private margin asks whose judgement survives in an official record. No such note is documented here. It is your invented response, not Yi Se-jwa's thought or a change to the recorded events.",
+      "routes": ["drama"]
+    }
+  ]
+}

@@ -158,6 +158,17 @@ try {
         summary: "A test preview about the bounds of a royal history.",
       },
     },
+    {
+      id: "a-question-in-the-hall",
+      title: "A Question in the Hall",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary:
+          "An invented registrar prepares an abstract of a court report.",
+        contentNote:
+          "This chapter discusses a royal death sentence and suicide. The account avoids graphic detail.",
+      },
+    },
   ];
   await chapterPage.route("**/api/episodes", (route) =>
     route.fulfill({
@@ -175,7 +186,7 @@ try {
   const chapterChoices = chapterPage.locator(".chapter-choice");
   assert.equal(
     await chapterChoices.count(),
-    2,
+    3,
     "Every available episode must appear as an explicit chapter choice.",
   );
   assert.equal(
@@ -204,10 +215,20 @@ try {
     /A Line in the Annals/,
     "The title screen must show the authored title for every available chapter.",
   );
+  assert.match(
+    await chapterChoices.nth(2).innerText(),
+    /A Question in the Hall/,
+    "The title screen must include the sourced third chapter.",
+  );
   assert.equal(
     await chapterPage.locator(".chapter-summary").isVisible(),
     false,
     "The optional chapter summary must give the primary action room on a short phone screen.",
+  );
+  assert.equal(
+    await chapterPage.locator(".chapter-content-note").count(),
+    0,
+    "Chapters without a content note must not show an empty warning.",
   );
   await chapterChoices.nth(1).click();
   assert.equal(
@@ -241,21 +262,45 @@ try {
     ),
     "The chapter picker must not introduce horizontal overflow on a narrow phone.",
   );
+  await chapterChoices.nth(2).click();
+  const contentNote = chapterPage.locator(".chapter-content-note");
+  assert.equal(
+    await contentNote.isVisible(),
+    true,
+    "A sensitive chapter must show its content note before play.",
+  );
+  assert.match(
+    await contentNote.innerText(),
+    /death sentence and suicide/i,
+    "The pre-play notice must describe the chapter's sensitive subject.",
+  );
+  assert.equal(
+    await chapterPage.locator(".route-choice").count(),
+    2,
+    "Both story routes must remain selectable beneath the warning.",
+  );
+  assert.ok(
+    await chapterBegin.evaluate((button) => {
+      const bounds = button.getBoundingClientRect();
+      return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+    }),
+    "The content note must not push Begin below the fold on a short phone.",
+  );
   await chapterBegin.click();
   await chapterPage.locator(".dialogue-scene").waitFor();
   assert.equal(
     requestedChapter.episodeId,
-    "a-line-in-the-annals",
+    "a-question-in-the-hall",
     "Beginning a journey must send the selected chapter to the game API.",
   );
   assert.equal(
     await chapterMark.locator(".hud-caption").innerText(),
-    "CHAPTER 02",
+    "CHAPTER 03",
     "Starting a chapter must show its sequence number in the game HUD.",
   );
   assert.equal(
     await chapterMark.locator("strong").innerText(),
-    "A Line in the Annals",
+    "A Question in the Hall",
     "Starting a chapter must retain its title in the game HUD.",
   );
   await chapterContext.close();
@@ -570,12 +615,14 @@ try {
         const heading = document
           .querySelector("#game-title")
           .getBoundingClientRect();
-        const subtitle = document
-          .querySelector(".title-line")
-          .getBoundingClientRect();
-        return heading.bottom <= subtitle.top;
+        const subtitle = document.querySelector(".title-line");
+        const subtitleStyle = getComputedStyle(subtitle);
+        return (
+          subtitleStyle.display === "none" ||
+          heading.bottom <= subtitle.getBoundingClientRect().top
+        );
       }),
-      "The game title and subtitle must not collide.",
+      "The game title and any visible subtitle must not collide.",
     );
     await page.evaluate(() => {
       const bounds = document
@@ -1751,7 +1798,7 @@ try {
   );
   assert.deepEqual(
     availableEpisodes.map((episode) => episode.id),
-    ["first-encounter", "a-line-in-the-annals"],
+    ["first-encounter", "a-line-in-the-annals", "a-question-in-the-hall"],
     "Player-facing chapters must follow their authored story sequence.",
   );
   if (availableEpisodes.some((episode) => episode.id === "first-encounter")) {
@@ -2216,6 +2263,91 @@ try {
     await annalsContext.close();
     console.log(
       "PASS: sourced 1498 archival chapter, selected chapter preview, direct primary-source link, historical route guard and dramatic-only ending.",
+    );
+
+    const reportContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const reportPage = await reportContext.newPage();
+    const reportErrors = [];
+    reportPage.on("pageerror", (error) => reportErrors.push(error.message));
+    await reportPage.goto(appUrl, { waitUntil: "networkidle" });
+    await reportPage
+      .getByRole("button", { name: "A Question in the Hall" })
+      .click();
+    assert.match(
+      await reportPage.locator(".chapter-content-note").innerText(),
+      /death sentence and suicide/i,
+      "The sensitive subject must be disclosed before the player begins.",
+    );
+    await reportPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const reportSources = reportPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await reportSources.waitFor();
+    assert.equal(
+      await reportSources.locator(".source-list a").getAttribute("href"),
+      "https://sillok.history.go.kr/id/kja_11004009_006",
+      "The chapter's history panel must open its cited primary entry.",
+    );
+    await reportSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await reportPage.getByRole("button", { name: "Begin journey" }).click();
+    const reportInput = reportPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await reportInput.fill("Record the date and official first");
+    await reportInput.press("Enter");
+    await reportPage
+      .getByText(/The same entry says the king asked about Yi's demeanour/)
+      .waitFor();
+    await reportInput.fill("Keep the inquiry and answer together");
+    await reportInput.press("Enter");
+    await reportPage
+      .getByText(
+        /Your invented abstract keeps the inquiry and answer side by side/,
+      )
+      .waitFor();
+    assert.equal(
+      await reportPage
+        .getByRole("button", { name: "Return to the title screen" })
+        .count(),
+      1,
+      "The historical report chapter must reach its sourced ending.",
+    );
+    await reportPage
+      .getByRole("button", { name: "Return to the title screen" })
+      .click();
+    await reportPage
+      .getByRole("button", { name: /Dramatic retelling/ })
+      .click();
+    await reportPage.getByRole("button", { name: "Begin journey" }).click();
+    await reportInput.fill("Record the date and official first");
+    await reportInput.press("Enter");
+    await reportPage.locator('.stat-value[aria-label="candour: 3"]').waitFor();
+    await reportPage
+      .locator(".speaker-line small")
+      .getByText("Dramatic retelling")
+      .waitFor();
+    await reportInput.fill("Add a private question");
+    await reportInput.press("Enter");
+    await reportPage
+      .getByText(/Dramatic ending: your private margin/)
+      .waitFor();
+    assert.deepEqual(
+      reportErrors,
+      [],
+      "The sourced report chapter must not produce browser runtime errors.",
+    );
+    await reportContext.close();
+    console.log(
+      "PASS: 1504 report chapter discloses its subject before play, links its primary source, and completes its historical and dramatic routes.",
     );
 
     const motionContext = await browser.newContext({

@@ -1,6 +1,6 @@
 # The Crown of Joseon
 
-A responsive React and Express conversational game. Its two Yeonsangun story routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players type free-form messages, can inspect historical sources and story notes, and can review saved decisions in a local journal. The audience and dialogue are dramatised, with the documented context and primary citations shown in the game.
+A responsive React and Express conversational game. Its three public Yeonsangun chapters and two routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players type free-form messages, can inspect historical sources and story notes, and can review saved decisions in a local journal. Documented context and invented dialogue are distinguished in the game, with a pre-play content note on the chapter about a state-ordered death and suicide.
 
 ## Run the game locally
 
@@ -49,4 +49,4 @@ npm run build
 npm run test:browser
 ```
 
-The browser test needs the API and web preview running. It exercises source links and keyboard focus, the technical encounter, and both Yeonsangun story routes. A story-flow skip means the story file was unavailable; it is not a pass for that story.
+The browser test needs the API and web preview running. It exercises source links and keyboard focus, the technical test fixture, and all three public Yeonsangun chapters across their historical and dramatic routes. A story-flow skip means the story file was unavailable; it is not a pass for that story.

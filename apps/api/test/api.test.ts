@@ -17,6 +17,7 @@ it("returns authored historical context and citations with the episode list", as
   episode.historicalContext = {
     summary: "The warning plaque is recorded in the Annals.",
     dramatization: "The meeting and dialogue in this episode are invented.",
+    contentNote: "This episode discusses a difficult historical event.",
     sources: [
       {
         title: "Annals of King Yeonsangun",

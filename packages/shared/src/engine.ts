@@ -246,9 +246,10 @@ export function validateEpisode(input: unknown): Episode {
   }
   if (own(e, "historicalContext")) {
     const context = object(e.historicalContext);
-    keys(context, ["summary", "dramatization", "sources"]);
+    keys(context, ["summary", "dramatization", "contentNote", "sources"]);
     text(context.summary, 2000);
     text(context.dramatization, 2000);
+    if (own(context, "contentNote")) text(context.contentNote, 500);
     const sources = array(context.sources, 12);
     if (!sources.length) bad("Historical context needs at least one source");
     sources.forEach((entry) => {
