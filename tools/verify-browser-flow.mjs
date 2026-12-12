@@ -196,6 +196,24 @@ try {
   });
   const selectionPage = await selectionContext.newPage();
   await selectionPage.goto(appUrl, { waitUntil: "networkidle" });
+  const playGuide = selectionPage.locator(".title-play-guide");
+  await playGuide.locator("summary").click();
+  await playGuide
+    .getByText(/does not use a conversational AI/)
+    .waitFor({ state: "visible" });
+  await selectionPage.setViewportSize({ width: 280, height: 480 });
+  await playGuide.locator("summary").scrollIntoViewIfNeeded();
+  assert.ok(
+    await playGuide.evaluate(
+      (guide) => guide.getBoundingClientRect().width <= window.innerWidth,
+    ),
+    "The expanded play guide must not overflow the narrow phone viewport.",
+  );
+  await selectionPage
+    .getByRole("button", { name: "Begin journey" })
+    .scrollIntoViewIfNeeded();
+  await selectionPage.setViewportSize({ width: 390, height: 844 });
+  await playGuide.locator("summary").click();
   await selectionPage.locator('[data-episode-id="the-day-was-kept"]').click();
   await selectionPage
     .getByRole("button", { name: "Dramatic retelling" })

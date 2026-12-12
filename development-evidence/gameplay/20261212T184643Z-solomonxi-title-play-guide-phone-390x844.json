@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T18:46:44.384Z",
+  "author": "SolomonXI",
+  "scene": "title-play-guide-phone",
+  "why": "Checks the new how-to-play disclosure in the responsive chapter-selection screen",
+  "flow": "title",
+  "route": null,
+  "chapterId": "first-encounter",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5181/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "86af4766331728b8b685c0af5235de173cb6e24e",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T184643Z-solomonxi-title-play-guide-phone-390x844.png"
+}

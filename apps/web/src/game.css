@@ -331,6 +331,37 @@ textarea:focus-visible {
   line-height: 1.5;
   text-shadow: 0 3px 12px #000;
 }
+.title-play-guide {
+  max-width: 30rem;
+  margin: -1.1rem 0 1.25rem;
+  color: #f0e6d9;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-shadow: 0 2px 9px rgb(0 0 0 / 90%);
+}
+.title-play-guide summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  width: fit-content;
+  color: #e9bf7f;
+  text-decoration: underline;
+  text-decoration-color: rgb(233 191 127 / 50%);
+  text-underline-offset: 0.24em;
+  cursor: pointer;
+}
+.title-play-guide summary:hover,
+.title-play-guide summary:focus-visible {
+  color: #fff0d7;
+  text-decoration-color: currentColor;
+}
+.title-play-guide > div {
+  max-width: 28rem;
+  padding: 0.15rem 0 0.35rem;
+}
+.title-play-guide p {
+  margin: 0 0 0.55rem;
+}
 .chapter-picker {
   display: grid;
   max-width: 500px;

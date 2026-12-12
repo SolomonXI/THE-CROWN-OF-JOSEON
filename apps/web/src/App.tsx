@@ -1378,6 +1378,22 @@ function App() {
               <p className="title-line">
                 A story shaped by the choices you make.
               </p>
+              <details className="title-play-guide">
+                <summary>How your words shape the story</summary>
+                <div>
+                  <p>
+                    Write what you want to say or do in your own words, in 240
+                    characters or fewer. The story matches your meaning to
+                    actions authored for this chapter; it does not use a
+                    conversational AI.
+                  </p>
+                  <p>
+                    If your intent is unclear, the character will ask you to
+                    clarify. That reply does not advance the story or change
+                    your standing.
+                  </p>
+                </div>
+              </details>
               {episodes.length > 0 && (
                 <div
                   className="chapter-picker"
