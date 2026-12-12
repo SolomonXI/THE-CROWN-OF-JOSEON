@@ -2452,6 +2452,7 @@ try {
       "at-the-historians-table",
       "the-weight-of-the-brush",
       "three-names-in-the-register",
+      "a-place-in-the-college",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -3209,6 +3210,67 @@ try {
     await namesContext.close();
     console.log(
       "PASS: 1515 recommendation chapter, direct primary source, mobile route and distinction between decision and appended comment.",
+    );
+
+    const collegeContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const collegePage = await collegeContext.newPage();
+    const collegeErrors = [];
+    collegePage.on("pageerror", (error) => collegeErrors.push(error.message));
+    await collegePage.goto(appUrl, { waitUntil: "networkidle" });
+    await collegePage
+      .getByRole("button", { name: "A Place in the College" })
+      .click();
+    await collegePage
+      .locator(".chapter-summary")
+      .getByText(/twenty-ninth day of the eighth lunar month of 1515/i)
+      .waitFor();
+    await collegePage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const collegeSources = collegePage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await collegeSources.waitFor();
+    assert.equal(
+      await collegeSources.locator(".source-list a").getAttribute("href"),
+      "https://sillok.history.go.kr/id/kka_11008029_002",
+      "The appointment chapter must link directly to its cited primary entry.",
+    );
+    await collegeSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await collegePage.getByRole("button", { name: "Begin journey" }).click();
+    await collegePage
+      .getByText(/Kim Anguk for the Ministry of Rites/i)
+      .waitFor();
+    const collegeInput = collegePage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await collegeInput.fill("Keep all three appointments with their offices");
+    await collegeInput.press("Enter");
+    await collegePage
+      .getByText(/The appended comments describe Kim Anguk and Cho Bang-eon/i)
+      .waitFor();
+    await collegeInput.fill("Do not extend the comments to Cho Gwangjo");
+    await collegeInput.press("Enter");
+    await collegePage
+      .getByText(
+        /The entry does not use those comments to explain Cho Gwangjo's appointment/i,
+      )
+      .waitFor();
+    assert.deepEqual(
+      collegeErrors,
+      [],
+      "The 1515 appointment chapter must not produce browser runtime errors.",
+    );
+    await collegeContext.close();
+    console.log(
+      "PASS: 1515 appointments chapter, direct primary source, mobile typed historical route and careful note attribution.",
     );
     console.log(
       "PASS: sourced 1498 archival chapter, selected chapter preview, direct primary-source link, historical route guard and dramatic-only ending.",
