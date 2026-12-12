@@ -16,3 +16,7 @@ Draft text stays on the player's device and is not added to the server-side sess
 - `git diff --check`: passed.
 
 This change is behavioural and has no new visual composition, so I did not make a redundant screenshot. I reviewed the exact application commit and browser-flow changes. This feature is added to the existing chapter-progress branch and PR, not a new PR.
+
+## Hosted browser-check follow-up
+
+Both GitHub runs for PR head `c6fee6853cf2b384c8d53116d48c5a5808a95357` failed in the existing 1503 dramatic-route browser scenario, waiting for the expected ending text. The recovery scenario and checks through the 1502 route had passed. The complete browser flow passed locally, but I tightened the 1503 test to wait for the selected route and verify the active scene route before sending its dramatic choices. That test-only adjustment is commit `3d2f39922958ff486152acf6ba5806815a09d73a`. The next hosted run will show whether this removes the CI failure; it is not yet verified by GitHub.
