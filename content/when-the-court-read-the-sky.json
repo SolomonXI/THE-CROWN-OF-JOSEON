@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "id": "when-the-court-read-the-sky",
+  "sequence": 27,
+  "title": "When the Court Read the Sky",
+  "startNodeId": "two-reports-one-day",
+  "speakers": { "narrator": "Narrator", "court_recorder": "Court recorder" },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": { "backgroundImage": "/assets/palace-audience-room.webp" },
+  "historicalContext": {
+    "summary": "On the twelfth day of the third lunar month in 1521, the Annals record a solar anomaly and an earthquake on the same day. Left and right chief councillors connect the calamities to failures of government and offer to resign; Chief State Councillor Kim Jeon sends a similar message. Jungjong refuses the resignations and calls for the court to correct its shortcomings. The entry records the court's interpretation, not a causal account of the events.",
+    "dramatization": "You are an imagined copyist arranging the day's report and court response. The recorded calamities, officials' words and royal replies are historical; the desk, copyist and private margin are fictional. Preserve the court's own interpretation as interpretation, not as a modern explanation of why an earthquake or solar anomaly occurred.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, third lunar month, day 12, item 1 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11603012_001",
+        "supports": "The entry records a solar anomaly and earthquake on the same day. Nam Gon and Yi Yu-cheong say the officials' laxity and accumulated legal cases may be relevant and offer to resign; Kim Jeon also presents his shortcomings as a possible failing. Jungjong refuses the resignations and calls for mutual correction and fearful self-examination. The entry does not provide a modern causal explanation for the natural events."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your index separates the recorded events from the court's interpretation."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your record distinguishes the resignations offered from those refused."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes a March 1521 Annals entry about two natural events, officials' interpretation and Jungjong's refusal of their resignations.",
+    "what is real": "The source records a solar anomaly and earthquake, ministers' interpretation and offered resignations, and Jungjong's refusal with a call for correction. It does not establish a modern causal relationship between the events and political conduct. The copyist and margin are fictional."
+  },
+  "nodes": [
+    {
+      "id": "two-reports-one-day",
+      "speaker": "narrator",
+      "text": "The twelfth day of the third lunar month, 1521. The entry reports a solar anomaly and an earthquake within the same day. It gives no modern account of their cause. Your first heading must keep the day's record within its limits. What will you write?",
+      "choices": [
+        {
+          "id": "record_cooccurrence_not_cause",
+          "text": "Record both events on the same day without claiming one caused the other",
+          "aliases": [
+            "record both events on the same day without claiming one caused the other",
+            "say the entry reports a solar anomaly and earthquake together",
+            "keep the same-day reports but do not infer causation",
+            "do not turn a court interpretation into a natural explanation",
+            "i will record the events without claiming their cause"
+          ],
+          "memory": "Your heading records the same-day events without supplying a cause the entry does not establish. Distinction rose by 1.",
+          "targetNodeId": "the-officials-interpret-the-signs",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_report_to_the_annals",
+          "text": "Keep the account within the dated Annals entry",
+          "aliases": [
+            "keep the account within the dated Annals entry",
+            "say what the record reports rather than add an explanation",
+            "attribute the dated account to this Annals entry",
+            "avoid claiming details the record does not give",
+            "i will stay within the annals report"
+          ],
+          "memory": "Your index stays with the dated account rather than adding detail about the natural events. Attribution rose by 1.",
+          "targetNodeId": "the-officials-interpret-the-signs",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-officials-interpret-the-signs",
+      "speaker": "court_recorder",
+      "text": "Left and right chief councillors Nam Gon and Yi Yu-cheong say the events leave them troubled. Referring to Jungjong's earlier concern about lax officials and accumulated court cases, they connect the calamities to failures of government and offer to resign. What voice belongs in your next line?",
+      "choices": [
+        {
+          "id": "attribute_the_interpretation_to_councillors",
+          "text": "Attribute the political reading and resignation offer to the councillors",
+          "aliases": [
+            "attribute the political reading and resignation offer to the councillors",
+            "say Nam Gon and Yi Yu cheong connect the events to government failings",
+            "keep the councillors' interpretation in their own voice",
+            "record their offer as a response not as a proven cause",
+            "i will attribute the interpretation to the councillors"
+          ],
+          "memory": "Your record attributes the proposed connection to the officials who make it. Attribution rose by 1.",
+          "targetNodeId": "the-king-refuses-the-resignations",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "separate_signs_from_explanation",
+          "text": "Keep the natural reports beside, but distinct from, the officials' interpretation",
+          "aliases": [
+            "keep the natural reports beside but distinct from the officials interpretation",
+            "do not state that government failures caused the events",
+            "mark this as the councillors' reading of the signs",
+            "separate what happened from what officials thought it meant",
+            "i will mark their reading as an interpretation"
+          ],
+          "memory": "Your index preserves the officials' interpretation without converting it into an established causal account. Distinction rose by 1.",
+          "targetNodeId": "the-king-refuses-the-resignations",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "the-king-refuses-the-resignations",
+      "speaker": "narrator",
+      "text": "Jungjong replies that dismissing the chief councillors whenever calamities occur is not admirable; he says the court should correct its shortcomings together and refuses their resignations. Kim Jeon then sends a similar offer, also refused, and Jungjong again calls for fearful self-examination. What will your heading say of the outcome?",
+      "choices": [
+        {
+          "id": "record_refusal_and_shared_correction",
+          "text": "Record that Jungjong refuses the offers and calls for mutual correction",
+          "aliases": [
+            "record that Jungjong refuses the offers and calls for mutual correction",
+            "say the resignations were refused not accepted",
+            "keep the royal reply distinct from the officials' offer",
+            "record the call for shared self correction",
+            "i will record the refusal and call for correction"
+          ],
+          "memory": "Your heading keeps the resignations offered separate from the king's refusal and reply. Distinction rose by 1.",
+          "targetNodeId": "where-the-entry-ends",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "keep_each_speaker_named",
+          "text": "Name the councillors' offer and Jungjong's answer as separate acts",
+          "aliases": [
+            "name the councillors' offer and Jungjong's answer as separate acts",
+            "attribute the resignations to the ministers and refusal to the king",
+            "do not say the officials simply left office",
+            "keep the offer and royal response in separate voices",
+            "i will name who offered and who refused"
+          ],
+          "memory": "Your index distinguishes the officials who offer to resign from the ruler who refuses. Attribution rose by 1.",
+          "targetNodeId": "where-the-entry-ends",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "where-the-entry-ends",
+      "speaker": "court_recorder",
+      "text": "The entry contains the day's reports, the officials' interpretation and resignation offers, and the king's repeated refusal. It does not supply an independent cause for the natural events. How will you close the historical index?",
+      "choices": [
+        {
+          "id": "close_with_attributed_reading",
+          "text": "Close with the court's attributed interpretation, not a causal claim",
+          "aliases": [
+            "close with the court's attributed interpretation not a causal claim",
+            "say the entry records the events and court response but proves no cause",
+            "leave the natural events without a modern explanation",
+            "stop where the dated entry stops",
+            "i will leave the cause unclaimed"
+          ],
+          "memory": "Your final line preserves the court's reading as an attributed interpretation and leaves causation unclaimed. Distinction rose by 1.",
+          "targetNodeId": "ending_reports-and-interpretation",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "leave_a_fictional_margin",
+          "text": "Leave a fictional question about what another record might add",
+          "aliases": [
+            "leave a fictional question about what another record might add",
+            "ask what a separate account of the natural events might show",
+            "mark an unanswered question without giving a cause",
+            "leave a private margin for future evidence",
+            "i will leave a question for another record"
+          ],
+          "memory": "Dramatic route only: the imagined copyist leaves a question for another account. The private margin is fiction and does not answer the question.",
+          "targetNodeId": "ending_a-question-in-the-margin",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_reports-and-interpretation",
+      "speaker": "narrator",
+      "ending": "reports-and-interpretation",
+      "routes": ["historical", "drama"],
+      "text": "Your index records a solar anomaly and earthquake on the same day, then distinguishes the councillors' political reading and resignation offers from Jungjong's repeated refusal and call for correction. The Annals preserve the court's interpretation; this entry does not establish a modern cause for the natural events."
+    },
+    {
+      "id": "ending_a-question-in-the-margin",
+      "speaker": "narrator",
+      "ending": "a-question-in-the-margin",
+      "routes": ["drama"],
+      "text": "Dramatic route only: your imagined copyist leaves a private question about what another record might add. The margin is fiction. The Annals entry records the events and court response but does not supply a modern causal explanation."
+    }
+  ]
+}

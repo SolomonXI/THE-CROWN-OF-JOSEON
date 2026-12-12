@@ -2466,6 +2466,7 @@ try {
       "salt-for-the-relief-stores",
       "fields-before-famine",
       "when-the-petition-reached-hujo",
+      "when-the-court-read-the-sky",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -5369,6 +5370,65 @@ try {
   await petitionContext.close();
   console.log(
     "PASS: When the Petition Reached the Ministry exposes its exact March 1521 source and completes the historical route on a phone viewport.",
+  );
+
+  const skyContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const skyPage = await skyContext.newPage();
+  const skyErrors = [];
+  skyPage.on("pageerror", (error) => skyErrors.push(error.message));
+  await skyPage.goto(appUrl, { waitUntil: "networkidle" });
+  await skyPage
+    .getByRole("button", { name: "When the Court Read the Sky" })
+    .click();
+  await skyPage.getByRole("button", { name: "History and sources" }).click();
+  const skySources = skyPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await skySources.getByText(/third lunar month, day 12, item 1/).waitFor();
+  assert.deepEqual(
+    await skySources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    ["https://sillok.history.go.kr/id/kka_11603012_001"],
+    "The March 1521 court chapter must expose its exact primary source.",
+  );
+  await skySources.getByRole("button", { name: "Return to the game" }).click();
+  await skyPage.getByRole("button", { name: "Begin journey" }).click();
+  const skyInput = skyPage.getByRole("textbox", { name: /Write your message/ });
+  await skyPage
+    .getByText(/twelfth day of the third lunar month, 1521\. The entry reports/)
+    .waitFor();
+  await skyInput.fill("Keep the same-day reports but do not infer causation");
+  await skyInput.press("Enter");
+  await skyPage.getByText(/offer to resign/).waitFor();
+  await skyInput.fill(
+    "Keep the councillors' interpretation in their own voice",
+  );
+  await skyInput.press("Enter");
+  await skyPage
+    .getByText(/Jungjong replies that dismissing the chief councillors/)
+    .waitFor();
+  await skyInput.fill("Keep the offer and royal response in separate voices");
+  await skyInput.press("Enter");
+  await skyPage.getByText(/entry contains the day's reports/).waitFor();
+  await skyInput.fill("Stop where the dated entry stops");
+  await skyInput.press("Enter");
+  await skyPage
+    .getByText(/does not establish a modern cause for the natural events/)
+    .waitFor();
+  assert.deepEqual(
+    skyErrors,
+    [],
+    "The historical March 1521 court flow must not produce browser errors.",
+  );
+  await skyContext.close();
+  console.log(
+    "PASS: When the Court Read the Sky exposes its exact March 1521 source and completes its historical route on a phone viewport.",
   );
 
   const chronicleContext = await browser.newContext({

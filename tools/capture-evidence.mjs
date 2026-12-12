@@ -110,6 +110,28 @@ const scenarios = {
     ending:
       /The entry records the decisions, not their later administration or effects/,
   },
+  "court-natural-events-historical": {
+    route: "historical",
+    steps: [
+      [
+        "Record both events on the same day without claiming one caused the other",
+        /Left and right chief councillors Nam Gon and Yi Yu-cheong/,
+      ],
+      [
+        "Attribute the political reading and resignation offer to the councillors",
+        /Jungjong replies that dismissing the chief councillors/,
+      ],
+      [
+        "Record that Jungjong refuses the offers and calls for mutual correction",
+        /The entry contains the day's reports/,
+      ],
+      [
+        "Close with the court's attributed interpretation, not a causal claim",
+        /does not establish a modern cause for the natural events/,
+      ],
+    ],
+    ending: /does not establish a modern cause for the natural events/,
+  },
 };
 const baseUrl = new URL(options.url ?? "http://127.0.0.1:5173/");
 const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);

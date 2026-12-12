@@ -10,6 +10,7 @@
 - `records/2026-12-12-salt-for-the-relief-stores.md` documents chapter 24's February 1521 relief petition, its accepted request and the distinction from any unrecorded delivery or result.
 - `records/2026-12-12-fields-before-famine.md` documents chapter 25's March 1521 Jeju proposal for famine preparation and separates royal approval from unrecorded cultivation, harvest or relief.
 - `records/2026-12-12-when-the-petition-reached-the-ministry.md` documents chapter 26's itemised March 1521 reply to Lee Un, with deferred, refused and remitted measures kept distinct.
+- `records/2026-12-12-when-the-court-read-the-sky.md` documents chapter 27's same-day 1521 solar anomaly and earthquake report, separating the court's attributed interpretation from a causal explanation.
 
 Three reviewed 390×844 mobile captures for chapter 22 show its selected title and content note, its historical source panel, and its first typed exchange. Their manifests record application revision `85df9b95e8424bb5e0054b29431b2421fec4f213`.
 
@@ -244,3 +245,5 @@ After capture, review the image and manifest, then commit and push both together
 - `records/2026-12-12-summoning-the-unseen-scholars.md` records the 1517 proposals on examining and summoning scholars, the king's agreement, and the separate appended historian's comment. It notes 107 passing unit tests, a full browser run against the isolated preview and the failed stale-preview attempt. `gameplay/20261212T200249Z-solomonxi-summoning-unseen-scholars-source-mobile-390x844.png` shows the dated source panel at 390×844; its manifest identifies the capture state.
 - `records/2026-12-12-a-mission-not-sent.md` records the two sourced 1518 entries on the proposed Sokgonai capture and the later decision not to send Yi Jibang, preserving the censors' attribution for the earlier raid claim. It documents 111 passing tests, content validation, the full browser run and its initial transition-timing failure/fix. Three paired title, source-panel and played-story captures show the chapter at 390×844; the source capture shows the second link continuing below the scrollable panel's initial viewport.
 - `gameplay/20261212T223740Z-solomonxi-jeju-petition-mixed-ruling-ending-390x844.png` and its manifest show chapter 26's historical ending on a 390×844 phone viewport; `records/2026-12-12-when-the-petition-reached-the-ministry.md` records the source scope and checks.
+
+- `gameplay/20261212T224442Z-solomonxi-court-natural-events-ending-390x844.png` and its manifest show chapter 27's historical ending on a phone viewport; `records/2026-12-12-when-the-court-read-the-sky.md` records the source scope and checks.
