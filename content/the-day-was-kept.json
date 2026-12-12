@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "id": "the-day-was-kept",
+  "sequence": 6,
+  "title": "The Day Was Kept",
+  "startNodeId": "question-of-rites",
+  "speakers": {
+    "narrator": "Narrator"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On the thirteenth day of the fourth lunar month in 1505, Yeonsangun asked whether state observances for deceased rulers should depend on their virtue. He proposed ending the observances for Queen Insu and Queen Gonghye while retaining one for his birth mother, Lady Yun. The Annals say officials approved the order; the entry's retrospective note says the observances were later discontinued even for Lady Yun. It does not explain why.",
+    "dramatization": "You are an invented junior copyist asked to make an index entry from this record. The copyist, desk, dialogue and choices are fictional. Your choices change only that imagined index; they do not alter the order, the rites or what the Annals record.",
+    "sources": [
+      {
+        "title": "Annals of King Yeonsangun, year 11, fourth lunar month, day 13, item 3 (1505)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kja_11104013_003",
+        "supports": "The entry records Yeonsangun asking whether state death-anniversary observances prioritised virtue, proposing that observances for Queen Insu and Queen Gonghye cease while his birth mother Lady Yun's continued, and receiving the officials' assent. Its retrospective closing note says royal observances later ceased, including Lady Yun's. The chapter paraphrases this entry and does not invent a motive or a response beyond the recorded assent."
+      }
+    ]
+  },
+  "stats": {
+    "candour": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Candour",
+      "description": "How fully your imagined index preserves the order and its later qualification."
+    },
+    "precision": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Precision",
+      "description": "How clearly your imagined index distinguishes the proposal, assent and retrospective note."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An invented copyist indexes a 1505 record about royal death-anniversary observances. The entry records a proposed distinction among queens, official assent and a retrospective note that observances later ceased even for Lady Yun.",
+    "what is real": "The cited Annals entry records the proposal, the officials' assent and a later retrospective note. The copyist and all choices are invented; they do not change the order or its documented consequences."
+  },
+  "nodes": [
+    {
+      "id": "question-of-rites",
+      "speaker": "narrator",
+      "text": "Hanseong, 1505, the thirteenth day of the fourth lunar month. An entry records the king asking whether state observances for the dead should be decided by virtue. He proposes ending the rites for two deceased queens, while keeping them for his birth mother, Lady Yun. You are an invented copyist, not a witness. The source tells us what was proposed, not why. What belongs at the head of your index?",
+      "choices": [
+        {
+          "id": "index_the_question",
+          "text": "Index the question about virtue and observance",
+          "aliases": [
+            "index the question about virtue",
+            "lead with the question of virtue",
+            "put the rule for observances first",
+            "record what standard he asked about",
+            "begin with the question asked at court"
+          ],
+          "memory": "Your imagined index leads with the question the entry records, without supplying a motive. Candour rose by 1.",
+          "targetNodeId": "order-and-aftermath",
+          "effects": [{ "stat": "candour", "add": 1 }]
+        },
+        {
+          "id": "index_the_distinction",
+          "text": "Index the distinction the proposed order makes",
+          "aliases": [
+            "index the distinction between the queens",
+            "lead with which rites were proposed to stop",
+            "start with the difference in the order",
+            "record which observances would continue",
+            "show who was included in the proposal"
+          ],
+          "memory": "Your imagined index names the distinction in the proposal and leaves its rationale open. Precision rose by 1.",
+          "targetNodeId": "order-and-aftermath",
+          "effects": [{ "stat": "precision", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "order-and-aftermath",
+      "speaker": "narrator",
+      "text": "The entry says the officials approved the proposal. Its closing note looks beyond that exchange: royal death-anniversary observances later ceased, even for Lady Yun. Keep the order and the later note together, or make the change of scope easiest to find?",
+      "choices": [
+        {
+          "id": "keep_the_sequence",
+          "text": "Keep proposal, assent and later note in sequence",
+          "aliases": [
+            "keep the whole sequence together",
+            "record the proposal then the later note",
+            "include the assent and aftermath",
+            "show the order and what the entry says followed",
+            "preserve both parts of the record"
+          ],
+          "memory": "Your index preserves the entry's sequence and separates the recorded proposal from its retrospective note.",
+          "targetNodeId": "ending-sequence"
+        },
+        {
+          "id": "cross_reference_the_later_note",
+          "text": "Cross-reference the later note beside the order",
+          "aliases": [
+            "cross reference the later note",
+            "put the later note beside the order",
+            "make the change in scope easy to find",
+            "index the later cessation separately",
+            "point readers to the final note"
+          ],
+          "memory": "Your index points readers to the later note without turning it into an explanation of the original proposal.",
+          "targetNodeId": "ending-cross-reference"
+        },
+        {
+          "id": "question_the_assent",
+          "text": "Add an imagined margin asking what assent leaves unsaid",
+          "aliases": [
+            "ask what the assent leaves unsaid",
+            "write an imagined question beside the assent",
+            "add a private margin about the officials",
+            "question what the source does not tell us",
+            "wonder what agreement can conceal"
+          ],
+          "memory": "Dramatic route only: your invented margin asks what the assent leaves unsaid. The source documents no such question or private reaction.",
+          "targetNodeId": "ending-margin",
+          "condition": { "stat": "candour", "op": "gte", "value": 3 },
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending-sequence",
+      "speaker": "narrator",
+      "ending": "proposal-and-aftermath",
+      "routes": ["historical", "drama"],
+      "text": "Your imagined index keeps the proposal, officials' assent and the Annals' retrospective note in sequence. The entry says the observances later ceased even for Lady Yun. It does not state why that later change occurred. The copyist and index are inventions; the recorded order remains unchanged."
+    },
+    {
+      "id": "ending-cross-reference",
+      "speaker": "narrator",
+      "ending": "later-note-indexed",
+      "routes": ["historical", "drama"],
+      "text": "Your imagined index cross-references the later note. The entry records official assent to the proposed distinction, then says observances later ceased even for Lady Yun. It gives no reason for that later change. The fictional index adds a path through the record, not a cause."
+    },
+    {
+      "id": "ending-margin",
+      "speaker": "narrator",
+      "ending": "assent-questioned",
+      "routes": ["drama"],
+      "text": "Dramatic ending: your private margin asks what an official assent can leave undocumented. No such question is recorded. The source preserves the proposal, the officials' approval and a retrospective note, but not a private response from the copyist or the officials."
+    }
+  ]
+}

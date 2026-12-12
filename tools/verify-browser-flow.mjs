@@ -195,6 +195,15 @@ try {
       },
     },
     {
+      id: "the-day-was-kept",
+      title: "The Day Was Kept",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary:
+          "A 1505 entry records an order about royal death-anniversary observances and a later note about their cessation.",
+      },
+    },
+    {
       id: "the-last-entry",
       title: "The Last Entry",
       routes: ["historical", "drama"],
@@ -220,7 +229,7 @@ try {
   const chapterChoices = chapterPage.locator(".chapter-choice");
   assert.equal(
     await chapterChoices.count(),
-    6,
+    7,
     "Every available episode must appear as an explicit chapter choice.",
   );
   assert.equal(
@@ -266,12 +275,17 @@ try {
   );
   assert.match(
     await chapterChoices.nth(5).innerText(),
+    /The Day Was Kept/,
+    "The title screen must include the sourced 1505 chapter before the 1506 conclusion.",
+  );
+  assert.match(
+    await chapterChoices.nth(6).innerText(),
     /The Last Entry/,
     "The title screen must include the sourced final chapter.",
   );
-  await chapterChoices.nth(5).click();
+  await chapterChoices.nth(6).click();
   assert.equal(
-    await chapterChoices.nth(5).getAttribute("aria-pressed"),
+    await chapterChoices.nth(6).getAttribute("aria-pressed"),
     "true",
     "The final chapter must remain selectable after scrolling the phone-sized picker.",
   );
@@ -280,7 +294,7 @@ try {
     "The Last Entry",
     "Selecting the final phone-picker item must update the chapter HUD.",
   );
-  const finalPhoneChoice = await chapterChoices.nth(5).evaluate((choice) => {
+  const finalPhoneChoice = await chapterChoices.nth(6).evaluate((choice) => {
     const choiceBounds = choice.getBoundingClientRect();
     const picker = choice.closest(".chapter-picker");
     const pickerBounds = picker.getBoundingClientRect();
@@ -477,7 +491,7 @@ try {
   await authoredDesktopPage.goto(appUrl, { waitUntil: "networkidle" });
   assert.equal(
     await authoredDesktopPage.locator(".chapter-choice").count(),
-    6,
+    7,
     "The desktop title screen must show the authored public chapters.",
   );
   await authoredDesktopPage
@@ -2052,6 +2066,7 @@ try {
       "a-question-in-the-hall",
       "five-hundred-for-the-hall",
       "ten-matters-before-the-throne",
+      "the-day-was-kept",
       "the-last-entry",
     ],
     "Player-facing chapters must follow their authored story sequence.",
@@ -2763,6 +2778,102 @@ try {
     await tenMattersContext.close();
     console.log(
       "PASS: sourced 1503 ten-matters memorial, primary source, attributed petition claims, unanswered historical route, and dramatic-only margin.",
+    );
+
+    const dayWasKeptContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const dayWasKeptPage = await dayWasKeptContext.newPage();
+    const dayWasKeptErrors = [];
+    dayWasKeptPage.on("pageerror", (error) =>
+      dayWasKeptErrors.push(error.message),
+    );
+    await dayWasKeptPage.goto(appUrl, { waitUntil: "networkidle" });
+    await dayWasKeptPage
+      .getByRole("button", { name: "The Day Was Kept" })
+      .click();
+    await dayWasKeptPage
+      .locator(".chapter-summary")
+      .getByText(/thirteenth day of the fourth lunar month in 1505/i)
+      .waitFor();
+    await dayWasKeptPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const dayWasKeptSources = dayWasKeptPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await dayWasKeptSources.waitFor();
+    assert.equal(
+      await dayWasKeptSources.locator(".source-list a").getAttribute("href"),
+      "https://sillok.history.go.kr/id/kja_11104013_003",
+      "The 1505 chapter must expose the exact primary entry behind its summary.",
+    );
+    await dayWasKeptSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await dayWasKeptPage.getByRole("button", { name: "Begin journey" }).click();
+    const dayWasKeptInput = dayWasKeptPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await dayWasKeptInput.fill("Lead with the question of virtue");
+    await dayWasKeptInput.press("Enter");
+    await dayWasKeptPage
+      .getByText(/The entry says the officials approved/)
+      .waitFor();
+    await dayWasKeptInput.fill("Keep the whole sequence together");
+    await dayWasKeptInput.press("Enter");
+    await dayWasKeptPage
+      .getByText(/does not state why that later change occurred/i)
+      .waitFor();
+    assert.deepEqual(
+      dayWasKeptErrors,
+      [],
+      "The sourced 1505 chapter must not produce browser runtime errors.",
+    );
+    await dayWasKeptContext.close();
+
+    const dayWasKeptDramaContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const dayWasKeptDramaPage = await dayWasKeptDramaContext.newPage();
+    const dayWasKeptDramaErrors = [];
+    dayWasKeptDramaPage.on("pageerror", (error) =>
+      dayWasKeptDramaErrors.push(error.message),
+    );
+    await dayWasKeptDramaPage.goto(appUrl, { waitUntil: "networkidle" });
+    await dayWasKeptDramaPage
+      .getByRole("button", { name: "The Day Was Kept" })
+      .click();
+    await dayWasKeptDramaPage
+      .getByRole("button", { name: /Dramatic retelling/ })
+      .click();
+    await dayWasKeptDramaPage
+      .getByRole("button", { name: "Begin journey" })
+      .click();
+    const dayWasKeptDramaInput = dayWasKeptDramaPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await dayWasKeptDramaInput.fill("Lead with the question of virtue");
+    await dayWasKeptDramaInput.press("Enter");
+    await dayWasKeptDramaInput.fill("Ask what the assent leaves unsaid");
+    await dayWasKeptDramaInput.press("Enter");
+    await dayWasKeptDramaPage
+      .getByText(/No such question is recorded/i)
+      .waitFor();
+    assert.deepEqual(
+      dayWasKeptDramaErrors,
+      [],
+      "The dramatic margin must not produce browser runtime errors.",
+    );
+    await dayWasKeptDramaContext.close();
+    console.log(
+      "PASS: sourced 1505 observance chapter, exact source link, proposal and retrospective sequence, and dramatic-only imagined margin.",
     );
 
     const lastEntryContext = await browser.newContext({
