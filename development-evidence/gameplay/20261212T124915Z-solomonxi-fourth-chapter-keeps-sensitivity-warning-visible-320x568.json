@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T12:49:17.201Z",
+  "author": "SolomonXI",
+  "scene": "fourth-chapter-keeps-sensitivity-warning-visible",
+  "why": "Regression check that four chapter rows still leave the sensitive warning, both routes, and Begin action visible",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-question-in-the-hall",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5176/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "8dafa711e670a5d9f416fad3d87e0943f7835f2d",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 5,
+  "screenshot": "development-evidence/gameplay/20261212T124915Z-solomonxi-fourth-chapter-keeps-sensitivity-warning-visible-320x568.png"
+}
