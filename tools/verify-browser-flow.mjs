@@ -200,6 +200,36 @@ try {
   await readerInput.press("Enter");
   await readerPage.getByText(/I could not make out what you mean/).waitFor();
   await assertSpeakerAndReplyFit(readerPage, "large reader before resizing");
+  for (let turn = 0; turn < 2; turn++) {
+    const previousLines = await readerPage.locator(".chat-line").count();
+    await readerInput.fill("unrecognised wording");
+    await readerInput.press("Enter");
+    await readerPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.ok(
+    await readerPage
+      .locator(".chat-transcript")
+      .evaluate((element) => element.scrollHeight > element.clientHeight),
+    "The transcript navigation check must use a conversation with scrollback.",
+  );
+  await readerPage.locator(".chat-transcript").evaluate((element) => {
+    element.scrollTop = 0;
+  });
+  const latestExchange = readerPage.getByRole("button", {
+    name: /Latest exchange/,
+  });
+  await latestExchange.waitFor();
+  const latestExchangeBounds = await latestExchange.boundingBox();
+  assert.ok(
+    latestExchangeBounds && latestExchangeBounds.height >= 44,
+    "The transcript's jump-to-latest action must remain comfortably tappable.",
+  );
+  await latestExchange.click();
+  await latestExchange.waitFor({ state: "hidden" });
+  await assertSpeakerAndReplyFit(readerPage, "latest exchange navigation");
   const largeDialogueSize = await readerPage
     .locator(".chat-line p")
     .first()
@@ -242,8 +272,12 @@ try {
     "The largest reader size must not introduce horizontal overflow on a narrow phone.",
   );
   await readerInput.fill("unrecognised wording");
+  const previousLargestLines = await readerPage.locator(".chat-line").count();
   await readerInput.press("Enter");
-  await readerPage.getByText(/I could not make out what you mean/).waitFor();
+  await readerPage.waitForFunction(
+    (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+    previousLargestLines,
+  );
   await assertSpeakerAndReplyFit(readerPage, "largest reading phone");
   await readerPage.setViewportSize({ width: 844, height: 390 });
   await assertSpeakerAndReplyFit(readerPage, "largest reading landscape");
@@ -262,7 +296,7 @@ try {
   );
   await readerContext.close();
   console.log(
-    "PASS: standard, large and largest story text settings persist across reloads, sync across tabs, remain within a narrow phone and scale the source note.",
+    "PASS: standard, large and largest story text settings persist across reloads, sync across tabs, support scrollback navigation, remain within a narrow phone and scale the source note.",
   );
 
   const chapterContext = await browser.newContext({
@@ -3747,6 +3781,24 @@ try {
   const firstChapterId = await chapterSavesPage.evaluate(() =>
     localStorage.getItem("joseon-game-session"),
   );
+  const chapterInput = chapterSavesPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  for (let turn = 0; turn < 3; turn++) {
+    const previousLines = await chapterSavesPage.locator(".chat-line").count();
+    await chapterInput.fill("unrecognised wording");
+    await chapterInput.press("Enter");
+    await chapterSavesPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  await chapterSavesPage.locator(".chat-transcript").evaluate((element) => {
+    element.scrollTop = 0;
+  });
+  await chapterSavesPage
+    .getByRole("button", { name: /Latest exchange/ })
+    .waitFor();
   await chapterSavesPage.getByRole("button", { name: "Pause game" }).click();
   await chapterSavesPage
     .getByRole("button", { name: "Leave this journey" })
@@ -3762,6 +3814,33 @@ try {
     1,
     "Returning to chapter selection must keep the current chapter visibly saved.",
   );
+  await chapterSavesPage
+    .getByRole("button", {
+      name: "Resume History-inspired fiction journey for The recorder and the king",
+    })
+    .click();
+  await chapterSavesPage.locator(".dialogue-scene").waitFor();
+  await chapterSavesPage
+    .getByRole("button", { name: /Latest exchange/ })
+    .waitFor({ state: "hidden" });
+  await chapterSavesPage.waitForFunction(() => {
+    const transcript = document.querySelector(".chat-transcript");
+    return (
+      transcript instanceof HTMLElement &&
+      transcript.scrollHeight -
+        transcript.clientHeight -
+        transcript.scrollTop <=
+        24
+    );
+  });
+  await assertSpeakerAndReplyFit(chapterSavesPage, "resumed saved scrollback");
+  await chapterSavesPage.getByRole("button", { name: "Pause game" }).click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Leave this journey" })
+    .click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Return to chapter selection" })
+    .click();
   await chapterSavesPage
     .getByRole("button", { name: "A Line in the Annals" })
     .click();
