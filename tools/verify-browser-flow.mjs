@@ -627,6 +627,14 @@ try {
       routes: ["historical", "drama"],
       historicalContext: {
         summary: "A test episode with a useful chapter preview.",
+        sources: [
+          {
+            title: "Veritable Records of the Joseon Dynasty",
+            publisher: "National Institute of Korean History",
+            url: "https://example.org/veritable-records",
+            supports: "The court entry recorded for this chapter.",
+          },
+        ],
       },
     },
     {
@@ -838,6 +846,17 @@ try {
     await chapterPage.locator(".chapter-search-selection").innerText(),
     /Selected chapter remains A fictional court encounter/,
     "Filtering must make clear that search results do not silently change the chosen chapter.",
+  );
+  await chapterSearch.fill("National Institute of Korean History");
+  assert.equal(
+    await chapterChoices.count(),
+    1,
+    "Chapter search must include the publisher of a cited historical source.",
+  );
+  assert.equal(
+    await chapterChoices.first().getAttribute("data-episode-id"),
+    "technical",
+    "Source searches must return the chapter that cites the source.",
   );
   const chapterViewport = chapterPage.viewportSize();
   await chapterPage.setViewportSize({ width: 280, height: 480 });

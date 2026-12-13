@@ -959,6 +959,13 @@ function App() {
     const searchableText = [
       episode.title,
       episode.historicalContext?.summary ?? "",
+      episode.historicalContext?.dramatization ?? "",
+      episode.historicalContext?.contentNote ?? "",
+      ...(episode.historicalContext?.sources?.flatMap((source) => [
+        source.title,
+        source.publisher,
+        source.supports,
+      ]) ?? []),
     ]
       .join(" ")
       .toLocaleLowerCase("en-GB");
@@ -1927,7 +1934,7 @@ function App() {
                       type="search"
                       value={chapterSearch}
                       onChange={(event) => setChapterSearch(event.target.value)}
-                      placeholder="Search title or historical note"
+                      placeholder="Search title, historical note, or source"
                       autoComplete="off"
                       spellCheck={false}
                     />
