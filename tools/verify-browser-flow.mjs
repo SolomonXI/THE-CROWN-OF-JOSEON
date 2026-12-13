@@ -1434,6 +1434,97 @@ try {
     "PASS: the September 1521 follow-up docket links its primary source and completes a mobile historical route while preserving the separate road and rank decisions.",
   );
 
+  const accusationContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const accusationPage = await accusationContext.newPage();
+  const accusationErrors = [];
+  accusationPage.on("pageerror", (error) =>
+    accusationErrors.push(error.message),
+  );
+  await accusationPage.goto(appUrl, { waitUntil: "networkidle" });
+  await accusationPage
+    .locator('[data-episode-id="the-names-under-accusation"]')
+    .click();
+  assert.equal(
+    await accusationPage.locator(".chapter-mark strong").innerText(),
+    "The Names Under Accusation",
+    "The October investigation chapter must be selectable from the live catalogue.",
+  );
+  assert.match(
+    await accusationPage.locator(".chapter-content-note").innerText(),
+    /coercive questioning including beatings, executions and punishment of relatives/i,
+    "The chapter must disclose its sensitive material before play.",
+  );
+  await accusationPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const accusationSources = accusationPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await accusationSources.waitFor();
+  for (const id of [
+    "kka_11610011_002",
+    "kka_11610016_001",
+    "kka_11610016_005",
+    "kka_11610017_008",
+    "kka_11610027_002",
+  ]) {
+    assert.equal(
+      await accusationSources
+        .locator(`a[href="https://sillok.history.go.kr/id/${id}"]`)
+        .count(),
+      1,
+      `The chapter must expose the exact Annals article ${id}.`,
+    );
+  }
+  await accusationSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await accusationPage.getByRole("button", { name: "Begin journey" }).click();
+  await accusationPage.locator(".dialogue-scene").waitFor();
+  const accusationInput = accusationPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "mark this as an accusation",
+    "label it testimony under coercive questioning",
+    "record the executions and family punishment",
+    "attribute the question to jungjong",
+  ]) {
+    const previousLines = await accusationPage.locator(".chat-line").count();
+    await accusationInput.fill(phrase);
+    await accusationInput.press("Enter");
+    await accusationPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.equal(
+    await accusationPage
+      .locator(".dialogue-scene")
+      .evaluate((scene) => scene.classList.contains("is-ending")),
+    true,
+    "The historical route must reach its authored ending.",
+  );
+  assert.match(
+    await accusationPage.locator(".dialogue-scene").innerText(),
+    /do not independently establish the alleged plot/i,
+    "The ending must keep the accusation distinct from independently verified fact.",
+  );
+  assert.deepEqual(
+    accusationErrors,
+    [],
+    "The chapter's mobile route must not raise browser errors.",
+  );
+  await accusationContext.close();
+  console.log(
+    "PASS: The Names Under Accusation discloses its content note, links five exact Annals articles and completes its attributed historical route on a phone.",
+  );
+
   const sourcesContext = await browser.newContext({
     viewport: { width: 320, height: 568 },
     isMobile: true,
@@ -3194,6 +3285,7 @@ try {
       "silver-for-the-treasury",
       "the-road-of-appeals",
       "two-questions-before-court",
+      "the-names-under-accusation",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
