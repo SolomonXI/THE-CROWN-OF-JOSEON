@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T03:39:38.499Z",
+  "author": "SolomonXI",
+  "scene": "2021-examination-before-year-end-title",
+  "why": "Check the 12 December chapter preview and scope note on a narrow phone",
+  "flow": "title",
+  "route": null,
+  "chapterId": "an-examination-before-year-end",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:53932/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "dfdd1ffbe91ff1ae681bfe3b16b448bdcd61976d",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261213T033937Z-solomonxi-2021-examination-before-year-end-title-390x844.png"
+}
