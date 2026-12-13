@@ -1761,6 +1761,75 @@ try {
     "PASS: A House for the Tablet discloses its source, links the exact Annals article and completes a mobile route without claiming the order was carried out.",
   );
 
+  const examinationContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const examinationPage = await examinationContext.newPage();
+  const examinationErrors = [];
+  examinationPage.on("pageerror", (error) =>
+    examinationErrors.push(error.message),
+  );
+  await examinationPage.goto(appUrl, { waitUntil: "networkidle" });
+  await examinationPage
+    .locator('[data-episode-id="an-examination-before-year-end"]')
+    .click();
+  assert.equal(
+    await examinationPage.locator(".chapter-mark strong").innerText(),
+    "An Examination Before Year-End",
+    "The December examination chapter must be selectable from the live catalogue.",
+  );
+  await examinationPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const examinationSources = examinationPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await examinationSources.waitFor();
+  assert.equal(
+    await examinationSources
+      .locator('a[href="https://sillok.history.go.kr/id/wka_11612012_001"]')
+      .count(),
+    1,
+    "The chapter must expose the exact Annals article.",
+  );
+  await examinationSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await examinationPage.getByRole("button", { name: "Begin journey" }).click();
+  await examinationPage.locator(".dialogue-scene").waitFor();
+  const examinationInput = examinationPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "keep the original principle visible",
+    "separate the examination and appointment",
+  ]) {
+    const previousLines = await examinationPage.locator(".chat-line").count();
+    await examinationInput.fill(phrase);
+    await examinationInput.press("Enter");
+    await examinationPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await examinationPage.locator(".dialogue-scene").innerText(),
+    /does not say how a later examination proceeded/i,
+    "The ending must stay within the decision recorded in the source.",
+  );
+  assert.deepEqual(
+    examinationErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await examinationContext.close();
+  console.log(
+    "PASS: An Examination Before Year-End links its primary Annals entry and completes a mobile route while keeping the exam rule and personnel request distinct.",
+  );
+
   const sourcesContext = await browser.newContext({
     viewport: { width: 320, height: 568 },
     isMobile: true,
@@ -3525,6 +3594,7 @@ try {
       "who-is-named-who-is-heard",
       "the-day-and-the-night",
       "a-house-for-the-tablet",
+      "an-examination-before-year-end",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
