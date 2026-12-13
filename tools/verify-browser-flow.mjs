@@ -1687,6 +1687,80 @@ try {
     "PASS: The Day and the Night discloses its contextual note, links both exact Annals entries and completes a mobile route without connecting the records.",
   );
 
+  const tabletHouseContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const tabletHousePage = await tabletHouseContext.newPage();
+  const tabletHouseErrors = [];
+  tabletHousePage.on("pageerror", (error) =>
+    tabletHouseErrors.push(error.message),
+  );
+  await tabletHousePage.goto(appUrl, { waitUntil: "networkidle" });
+  await tabletHousePage
+    .locator('[data-episode-id="a-house-for-the-tablet"]')
+    .click();
+  assert.equal(
+    await tabletHousePage.locator(".chapter-mark strong").innerText(),
+    "A House for the Tablet",
+    "The 15 November chapter must be selectable from the live catalogue.",
+  );
+  assert.match(
+    await tabletHousePage.locator(".chapter-content-note").innerText(),
+    /official wording is presented as the Annals' wording/i,
+    "The chapter must frame the Annals' official label before play.",
+  );
+  await tabletHousePage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const tabletHouseSources = tabletHousePage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await tabletHouseSources.waitFor();
+  assert.equal(
+    await tabletHouseSources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11611015_001"]')
+      .count(),
+    1,
+    "The chapter must expose its exact Annals article.",
+  );
+  await tabletHouseSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await tabletHousePage.getByRole("button", { name: "Begin journey" }).click();
+  await tabletHousePage.locator(".dialogue-scene").waitFor();
+  const tabletHouseInput = tabletHousePage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "attribute the report to jungjong",
+    "label this as an order",
+  ]) {
+    const previousLines = await tabletHousePage.locator(".chat-line").count();
+    await tabletHouseInput.fill(phrase);
+    await tabletHouseInput.press("Enter");
+    await tabletHousePage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await tabletHousePage.locator(".dialogue-scene").innerText(),
+    /not confirmation that the transfer occurred/i,
+    "The ending must preserve the difference between an order and its completion.",
+  );
+  assert.deepEqual(
+    tabletHouseErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await tabletHouseContext.close();
+  console.log(
+    "PASS: A House for the Tablet discloses its source, links the exact Annals article and completes a mobile route without claiming the order was carried out.",
+  );
+
   const sourcesContext = await browser.newContext({
     viewport: { width: 320, height: 568 },
     isMobile: true,
@@ -3450,6 +3524,7 @@ try {
       "the-names-under-accusation",
       "who-is-named-who-is-heard",
       "the-day-and-the-night",
+      "a-house-for-the-tablet",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
