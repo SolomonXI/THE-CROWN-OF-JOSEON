@@ -811,6 +811,95 @@ try {
     "PASS: phone and desktop chapter pickers keep the primary action visible; the phone flow exposes every episode, updates selection and starts the selected chapter without horizontal overflow.",
   );
 
+  const stationContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  const stationPage = await stationContext.newPage();
+  await stationPage.goto(appUrl, { waitUntil: "networkidle" });
+  const stationEpisode = stationPage.locator(
+    '[data-episode-id="the-road-of-appeals"]',
+  );
+  await stationEpisode.click();
+  assert.equal(
+    await stationPage.locator(".chapter-mark strong").innerText(),
+    "The Road of Appeals",
+    "The September 1521 chapter must be selectable from the live episode catalogue.",
+  );
+  await stationPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const stationSources = stationPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await stationSources.waitFor();
+  assert.equal(
+    await stationSources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11609021_003"]')
+      .count(),
+    1,
+    "The relay-station episode must expose its September 1521 primary source.",
+  );
+  assert.match(
+    await stationSources.innerText(),
+    /the entry records no approval or implementation/i,
+    "The source note must separate the requested relief from a recorded decision.",
+  );
+  await stationSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await stationPage.getByRole("button", { name: "Begin journey" }).click();
+  await stationPage.locator(".dialogue-scene").waitFor();
+  const stationInput = stationPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const [phrase, step] of [
+    [
+      "name an yun deok as the official reporting the stations condition",
+      "the report's attribution",
+    ],
+    [
+      "record a request to remit the station clerks field tax",
+      "the requested tax relief",
+    ],
+    [
+      "label both as precedents cited by an yun deok in support of relief",
+      "the cited precedents",
+    ],
+    [
+      "close with an instruction to consult leaving the outcome unrecorded",
+      "the consultation instruction",
+    ],
+  ]) {
+    const previousLines = await stationPage.locator(".chat-line").count();
+    await stationInput.fill(phrase);
+    await stationInput.press("Enter");
+    await stationPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+    assert.ok(
+      await stationPage.locator(".chat-line.from-character").last().innerText(),
+      `The playable relay-station chapter must return a character response after recording ${step}.`,
+    );
+  }
+  assert.equal(
+    await stationPage
+      .locator(".dialogue-scene")
+      .evaluate((scene) => scene.classList.contains("is-ending")),
+    true,
+    "The historical route through the relay-station chapter must reach its authored ending.",
+  );
+  assert.match(
+    await stationPage.locator(".dialogue-scene").innerText(),
+    /does not claim that the requested tax relief or transport measures were approved/i,
+    "The ending must not invent an outcome absent from the cited entry.",
+  );
+  await stationContext.close();
+  console.log(
+    "PASS: the September 1521 relay-station chapter is selectable, exposes its primary source and completes its historical route without inventing an approval.",
+  );
+
   const sourcesContext = await browser.newContext({
     viewport: { width: 320, height: 568 },
     isMobile: true,
@@ -2472,6 +2561,7 @@ try {
       "the-memorial-kept-in-view",
       "the-register-of-the-rain",
       "silver-for-the-treasury",
+      "the-road-of-appeals",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
