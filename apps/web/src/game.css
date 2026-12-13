@@ -372,6 +372,13 @@ textarea:focus-visible {
   display: grid;
   border-bottom: 1px solid rgb(246 215 170 / 26%);
 }
+.chapter-results {
+  max-height: min(18rem, 34svh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: rgb(224 187 130 / 65%) rgb(16 17 23 / 55%);
+  scrollbar-width: thin;
+}
 .chapter-picker-label {
   margin: 0;
   padding: 0.5rem 0.3rem 0.4rem;
@@ -1712,6 +1719,9 @@ textarea:focus-visible {
     gap: 0.45rem;
     min-height: 50px;
     padding-block: 0.45rem;
+  }
+  .chapter-results {
+    max-height: min(14rem, 30svh);
   }
   .chapter-choice strong {
     font-size: 0.88rem;

@@ -2423,6 +2423,115 @@ try {
     "PASS: A Meal in the Courtyard links its primary article, discloses the source's limits and completes the mobile historical route without inventing particulars.",
   );
 
+  const haloContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const haloPage = await haloContext.newPage();
+  const haloErrors = [];
+  haloPage.on("pageerror", (error) => haloErrors.push(error.message));
+  await haloPage.goto(appUrl, { waitUntil: "networkidle" });
+  await haloPage.locator('[data-episode-id="a-ring-around-the-sun"]').click();
+  assert.ok(
+    await haloPage
+      .getByRole("button", { name: "Begin journey" })
+      .evaluate((button) => {
+        const bounds = button.getBoundingClientRect();
+        return (
+          bounds.top >= 0 &&
+          bounds.bottom <= window.innerHeight &&
+          document.activeElement === button
+        );
+      }),
+    "Selecting a chapter from the scrollable archive must reveal and focus the primary action.",
+  );
+  assert.equal(
+    await haloPage.locator(".chapter-mark strong").innerText(),
+    "A Ring Around the Sun",
+    "The second New Year notice must be selectable as its own chapter.",
+  );
+  assert.match(
+    await haloPage.locator(".chapter-content-note").innerText(),
+    /do not explain it[\s\S]*not present the observation as an omen or forecast/i,
+    "The source boundary must prevent the halo being presented as a prediction.",
+  );
+  await haloPage.getByRole("button", { name: "History and sources" }).click();
+  const haloSources = haloPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await haloSources.waitFor();
+  assert.equal(
+    await haloSources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11801001_003"]')
+      .count(),
+    1,
+    "The chapter must link the exact same-day Annals article.",
+  );
+  await haloSources.getByRole("button", { name: "Return to the game" }).click();
+  await haloPage.getByRole("button", { name: "Dramatic retelling" }).click();
+  await haloPage.getByRole("button", { name: "Begin journey" }).click();
+  await haloPage.locator(".dialogue-scene").waitFor();
+  const haloInput = haloPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "name only the halo",
+    "leave a fictional margin question",
+  ]) {
+    const previousLines = await haloPage.locator(".chat-line").count();
+    await haloInput.fill(phrase);
+    await haloInput.press("Enter");
+    await haloPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await haloPage.locator(".dialogue-scene").innerText(),
+    /The margin is fiction and supplies no answer/i,
+    "The dramatic route must label the copyist's question as fiction.",
+  );
+  assert.deepEqual(
+    haloErrors,
+    [],
+    "The same-day chapter's mobile route must not raise browser errors.",
+  );
+  await haloContext.close();
+
+  const compactHaloContext = await browser.newContext({
+    viewport: { width: 280, height: 480 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const compactHaloPage = await compactHaloContext.newPage();
+  await compactHaloPage.goto(appUrl, { waitUntil: "networkidle" });
+  await compactHaloPage
+    .locator('[data-episode-id="a-ring-around-the-sun"]')
+    .click();
+  assert.ok(
+    await compactHaloPage
+      .getByRole("button", { name: "Begin journey" })
+      .evaluate((button) => {
+        const bounds = button.getBoundingClientRect();
+        return (
+          bounds.top >= 0 &&
+          bounds.bottom <= window.innerHeight &&
+          bounds.left >= 0 &&
+          bounds.right <= window.innerWidth &&
+          document.activeElement === button &&
+          document.documentElement.scrollWidth <= window.innerWidth
+        );
+      }),
+    "The primary action must remain visible without horizontal overflow on the smallest supported phone viewport.",
+  );
+  await compactHaloContext.close();
+  console.log(
+    "PASS: A Ring Around the Sun links the same-day source, rejects an invented omen, completes its mobile dramatic route without errors, and keeps the focused primary action visible at 280x480.",
+  );
+
   const sourcesContext = await browser.newContext({
     viewport: { width: 320, height: 568 },
     isMobile: true,
@@ -4196,6 +4305,7 @@ try {
       "the-earthquake-in-one-line",
       "before-the-next-envoy",
       "a-meal-in-the-courtyard",
+      "a-ring-around-the-sun",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
