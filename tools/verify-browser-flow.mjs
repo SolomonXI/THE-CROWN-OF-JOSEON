@@ -196,6 +196,8 @@ try {
   });
   const selectionPage = await selectionContext.newPage();
   await selectionPage.goto(appUrl, { waitUntil: "networkidle" });
+  const mirroredSelectionPage = await selectionContext.newPage();
+  await mirroredSelectionPage.goto(appUrl, { waitUntil: "networkidle" });
   const playGuide = selectionPage.locator(".title-play-guide");
   await playGuide.locator("summary").click();
   await playGuide
@@ -218,6 +220,15 @@ try {
   await selectionPage
     .getByRole("button", { name: "Dramatic retelling" })
     .click();
+  await mirroredSelectionPage.waitForFunction(
+    () =>
+      document
+        .querySelector('[data-episode-id="the-day-was-kept"]')
+        ?.getAttribute("aria-pressed") === "true" &&
+      document
+        .querySelectorAll(".route-choice")[1]
+        ?.getAttribute("aria-pressed") === "true",
+  );
   await selectionPage.reload({ waitUntil: "networkidle" });
   assert.equal(
     await selectionPage
@@ -279,6 +290,33 @@ try {
   await readerPage.setViewportSize({ width: 280, height: 480 });
   await readerPage.getByRole("button", { name: "Begin journey" }).click();
   await readerPage.locator(".dialogue-scene").waitFor();
+  await mirroredReaderPage.waitForFunction(() =>
+    document
+      .querySelector(".chapter-saved")
+      ?.textContent?.includes("Journey saved"),
+  );
+  await readerPage.evaluate(() =>
+    localStorage.setItem(
+      "joseon-game-completed-journeys",
+      JSON.stringify({
+        "A fictional court encounter::historical": true,
+        "A fictional court encounter::drama": true,
+      }),
+    ),
+  );
+  await mirroredReaderPage.waitForFunction(() =>
+    document
+      .querySelector(".chapter-saved")
+      ?.textContent?.includes("Chapter complete"),
+  );
+  assert.equal(
+    await readerPage.locator(".dialogue-scene").count(),
+    1,
+    "Campaign progress from another tab must not replace the current conversation.",
+  );
+  console.log(
+    "PASS: title selection, saved journeys and chapter completion sync across tabs while the active conversation stays in place.",
+  );
   assert.equal(
     await readerPage
       .locator(".choice-list")

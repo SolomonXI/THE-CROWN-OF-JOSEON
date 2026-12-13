@@ -592,16 +592,37 @@ function App() {
   const previousScene = useRef<Scene | null>(null);
 
   useEffect(() => {
-    const syncReadingScale = (event: StorageEvent) => {
-      if (event.key !== READING_SCALE_KEY) return;
-      const value = event.newValue;
-      setReadingScale(
-        value === "large" || value === "largest" ? value : "standard",
-      );
+    const syncSavedCampaign = (event: StorageEvent) => {
+      if (event.key === null || event.key === SAVES_KEY)
+        setSavedSessions(readSavedSessions().sessions);
+      if (event.key === null || event.key === COMPLETED_KEY)
+        setCompletedJourneys(readCompletedJourneys());
+      if (event.key === null || event.key === READING_SCALE_KEY) {
+        const value =
+          event.key === null
+            ? readStoredValue(READING_SCALE_KEY).value
+            : event.newValue;
+        setReadingScale(
+          value === "large" || value === "largest" ? value : "standard",
+        );
+      }
+      if (
+        (event.key === null || event.key === TITLE_SELECTION_KEY) &&
+        !session
+      ) {
+        const selection = readTitleSelection();
+        const selectedEpisode = episodes.find(
+          (episode) => episode.id === selection?.episodeId,
+        );
+        if (selection && selectedEpisode?.routes.includes(selection.route)) {
+          setEpisodeId(selection.episodeId);
+          setRoute(selection.route);
+        }
+      }
     };
-    window.addEventListener("storage", syncReadingScale);
-    return () => window.removeEventListener("storage", syncReadingScale);
-  }, []);
+    window.addEventListener("storage", syncSavedCampaign);
+    return () => window.removeEventListener("storage", syncSavedCampaign);
+  }, [episodes, session]);
 
   useEffect(() => {
     const compactViewport = window.matchMedia(COMPACT_CHOICES_MEDIA_QUERY);
