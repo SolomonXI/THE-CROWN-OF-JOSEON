@@ -858,6 +858,11 @@ try {
     "technical",
     "Source searches must return the chapter that cites the source.",
   );
+  assert.match(
+    await chapterChoices.first().innerText(),
+    /Source match: Veritable Records of the Joseon Dynasty/,
+    "Source searches must identify the citation that matched.",
+  );
   const chapterViewport = chapterPage.viewportSize();
   await chapterPage.setViewportSize({ width: 280, height: 480 });
   assert.ok(

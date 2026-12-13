@@ -544,6 +544,12 @@ textarea:focus-visible {
   font-weight: 500;
   line-height: 1.3;
 }
+.chapter-search-source {
+  grid-column: 2 / -1;
+  color: #d8c5a6;
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
 .chapter-selected {
   grid-column: 2;
   color: #e0bb82;
@@ -1715,6 +1721,9 @@ textarea:focus-visible {
   }
   .chapter-saved {
     font-size: 0.62rem;
+  }
+  .chapter-search-source {
+    font-size: 0.58rem;
   }
   .route-choice {
     grid-template-columns: 32px 1fr;

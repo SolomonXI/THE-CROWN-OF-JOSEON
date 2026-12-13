@@ -956,16 +956,17 @@ function App() {
   );
   const matchingEpisodes = episodes.flatMap((episode, index) => {
     const query = chapterSearch.trim().toLocaleLowerCase("en-GB");
+    const sources = episode.historicalContext?.sources ?? [];
     const searchableText = [
       episode.title,
       episode.historicalContext?.summary ?? "",
       episode.historicalContext?.dramatization ?? "",
       episode.historicalContext?.contentNote ?? "",
-      ...(episode.historicalContext?.sources?.flatMap((source) => [
+      ...sources.flatMap((source) => [
         source.title,
         source.publisher,
         source.supports,
-      ]) ?? []),
+      ]),
     ]
       .join(" ")
       .toLocaleLowerCase("en-GB");
@@ -1984,6 +1985,17 @@ function App() {
                     )}
                   {matchingEpisodes.length ? (
                     matchingEpisodes.map(({ episode, index }) => {
+                      const searchQuery = chapterSearch
+                        .trim()
+                        .toLocaleLowerCase("en-GB");
+                      const matchedSource =
+                        searchQuery &&
+                        episode.historicalContext?.sources?.find((source) =>
+                          [source.title, source.publisher, source.supports]
+                            .join(" ")
+                            .toLocaleLowerCase("en-GB")
+                            .includes(searchQuery),
+                        );
                       const selected = episode.id === episodeId;
                       const savedRoutes = episode.routes.flatMap(
                         (savedRoute) => {
@@ -2024,6 +2036,11 @@ function App() {
                               {String(index + 1).padStart(2, "0")}
                             </span>
                             <strong>{episode.title}</strong>
+                            {matchedSource && (
+                              <span className="chapter-search-source">
+                                Source match: {matchedSource.title}
+                              </span>
+                            )}
                             {savedRoutes.length > 0 && (
                               <span className="chapter-saved">
                                 {completedCount === episode.routes.length
