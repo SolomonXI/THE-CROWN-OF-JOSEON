@@ -494,6 +494,90 @@ try {
       },
     },
   ];
+  const progressContext = await browser.newContext({
+    viewport: { width: 320, height: 568 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  await progressContext.addInitScript(() => {
+    localStorage.setItem(
+      "joseon-game-chapter-sessions",
+      JSON.stringify({
+        "A Line in the Annals::historical": "saved-in-progress",
+        "A Question in the Hall::historical": "saved-partial",
+      }),
+    );
+    localStorage.setItem(
+      "joseon-game-completed-journeys",
+      JSON.stringify({
+        "A Question in the Hall::historical": true,
+        "The Day Was Kept::historical": true,
+        "The Day Was Kept::drama": true,
+      }),
+    );
+  });
+  const progressPage = await progressContext.newPage();
+  await progressPage.route("**/api/episodes", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(chapterOptions),
+    }),
+  );
+  await progressPage.goto(appUrl, { waitUntil: "networkidle" });
+  const progressFilter = progressPage.getByRole("combobox", {
+    name: "Chapter progress",
+  });
+  const progressChoices = progressPage.locator(".chapter-choice");
+  await progressFilter.selectOption("completed");
+  assert.equal(
+    await progressChoices.count(),
+    1,
+    "The completed filter must only show chapters with every route ending recorded.",
+  );
+  assert.equal(
+    await progressChoices.first().getAttribute("data-episode-id"),
+    "the-day-was-kept",
+  );
+  await progressPage
+    .getByText(/progress filters do not change your selection/)
+    .waitFor();
+  await progressFilter.selectOption("in-progress");
+  assert.equal(
+    await progressChoices.count(),
+    2,
+    "Saved journeys and chapters with one of several endings must remain in progress until every route is complete.",
+  );
+  await progressFilter.selectOption("not-started");
+  assert.equal(
+    await progressChoices.count(),
+    7,
+    "The not-started filter must exclude saved and partially completed chapters.",
+  );
+  await progressPage
+    .getByRole("searchbox", { name: "Find a chapter" })
+    .fill("1503");
+  assert.equal(
+    await progressChoices.count(),
+    1,
+    "Chapter search must combine with progress filtering instead of resetting it.",
+  );
+  assert.equal(
+    await progressChoices.first().getAttribute("data-episode-id"),
+    "ten-matters-before-the-throne",
+  );
+  assert.ok(
+    await progressPage.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+    "Search and progress filters must fit a narrow phone viewport.",
+  );
+  await progressContext.close();
+  console.log(
+    "PASS: the chapter archive filters not-started, in-progress, and fully completed chapters, combines with search, and fits a narrow phone.",
+  );
+
   await chapterPage.route("**/api/episodes", (route) =>
     route.fulfill({
       status: 200,
@@ -529,7 +613,7 @@ try {
   );
   assert.equal(
     await chapterPage.locator(".chapter-search [role='status']").innerText(),
-    "1 of 10 chapters match",
+    "1 of 10 chapters shown",
     "The live search status must announce the number of matching chapters.",
   );
   assert.match(
@@ -555,7 +639,9 @@ try {
     "A search with no matches must hide chapter choices without hiding the empty state.",
   );
   await chapterPage
-    .getByText("No chapters match that search. Try a title or year.")
+    .getByText(
+      "No chapters match these filters. Try another search or progress setting.",
+    )
     .waitFor();
   await chapterPage
     .getByRole("button", { name: "Clear chapter search" })

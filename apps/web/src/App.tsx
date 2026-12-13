@@ -62,6 +62,9 @@ const MESSAGE_LIMIT = 240;
 type ChatLine = { speaker: "player" | "character"; name: string; text: string };
 type ReadingScale = "standard" | "large" | "largest";
 type TitleSelection = { episodeId: string; route: Route };
+type ChapterProgressFilter =
+  "all" | "not-started" | "in-progress" | "completed";
+type ChapterProgress = Exclude<ChapterProgressFilter, "all">;
 type StoredValue = { value: string | null; available: boolean };
 type SavedSessions = Record<string, string>;
 type CompletedJourneys = Record<string, boolean>;
@@ -70,6 +73,25 @@ type SavedDraft = { text: string; token: string };
 
 const saveSlotKey = (chapterTitle: string, route: Route) =>
   `${chapterTitle}::${route}`;
+
+/** Groups chapters by saved routes and endings without treating one ending as full completion. */
+function chapterProgress(
+  episode: Episode,
+  sessions: SavedSessions,
+  completions: CompletedJourneys,
+): ChapterProgress {
+  const routeProgress = episode.routes.map((route) => {
+    const slot = saveSlotKey(episode.title, route);
+    return {
+      saved: Boolean(sessions[slot]),
+      completed: completions[slot] === true,
+    };
+  });
+  if (routeProgress.every(({ completed }) => completed)) return "completed";
+  if (routeProgress.some(({ saved, completed }) => saved || completed))
+    return "in-progress";
+  return "not-started";
+}
 
 /** Reads browser storage without letting privacy settings interrupt the game. */
 function readStoredValue(key: string): StoredValue {
@@ -542,6 +564,8 @@ function App() {
     () => readSavedSessions().sessions,
   );
   const [chapterSearch, setChapterSearch] = useState("");
+  const [chapterProgressFilter, setChapterProgressFilter] =
+    useState<ChapterProgressFilter>("all");
   const [completedJourneys, setCompletedJourneys] = useState<CompletedJourneys>(
     () => readCompletedJourneys(),
   );
@@ -660,9 +684,14 @@ function App() {
     ]
       .join(" ")
       .toLocaleLowerCase("en-GB");
-    return !query || searchableText.includes(query) ? [{ episode, index }] : [];
+    const matchesSearch = !query || searchableText.includes(query);
+    const matchesProgress =
+      chapterProgressFilter === "all" ||
+      chapterProgress(episode, savedSessions, completedJourneys) ===
+        chapterProgressFilter;
+    return matchesSearch && matchesProgress ? [{ episode, index }] : [];
   });
-  const selectedChapterMatchesSearch = matchingEpisodes.some(
+  const selectedChapterMatchesFilters = matchingEpisodes.some(
     ({ episode }) => episode.id === episodeId,
   );
   const completedJourneyCount = episodes.reduce(
@@ -1500,18 +1529,38 @@ function App() {
                       </button>
                     )}
                     <span role="status" aria-live="polite">
-                      {matchingEpisodes.length === episodes.length
+                      {matchingEpisodes.length === episodes.length &&
+                      chapterProgressFilter === "all"
                         ? `${episodes.length} chapters available`
-                        : `${matchingEpisodes.length} of ${episodes.length} chapters match`}
+                        : `${matchingEpisodes.length} of ${episodes.length} chapters shown`}
                     </span>
                   </div>
-                  {chapterSearch &&
+                  <div className="chapter-progress-filter">
+                    <label htmlFor="chapter-progress-filter">
+                      Chapter progress
+                    </label>
+                    <select
+                      id="chapter-progress-filter"
+                      value={chapterProgressFilter}
+                      onChange={(event) =>
+                        setChapterProgressFilter(
+                          event.target.value as ChapterProgressFilter,
+                        )
+                      }
+                    >
+                      <option value="all">All chapters</option>
+                      <option value="not-started">Not started</option>
+                      <option value="in-progress">In progress</option>
+                      <option value="completed">All journeys complete</option>
+                    </select>
+                  </div>
+                  {(chapterSearch || chapterProgressFilter !== "all") &&
                     currentEpisode &&
-                    !selectedChapterMatchesSearch && (
+                    !selectedChapterMatchesFilters && (
                       <p className="chapter-search-selection" role="note">
                         Selected chapter remains{" "}
                         <strong>{currentEpisode.title}</strong>; search results
-                        do not change your selection.
+                        and progress filters do not change your selection.
                       </p>
                     )}
                   {matchingEpisodes.length ? (
@@ -1639,7 +1688,8 @@ function App() {
                     })
                   ) : (
                     <p className="chapter-search-empty">
-                      No chapters match that search. Try a title or year.
+                      No chapters match these filters. Try another search or
+                      progress setting.
                     </p>
                   )}
                   {currentEpisode?.historicalContext && (

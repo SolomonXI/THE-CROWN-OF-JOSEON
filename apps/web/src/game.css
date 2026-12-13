@@ -467,6 +467,34 @@ textarea:focus-visible {
   font-size: 0.68rem;
   font-variant-numeric: tabular-nums;
 }
+.chapter-progress-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.1rem 0.3rem 0.55rem;
+}
+.chapter-progress-filter label {
+  color: #e0bb82;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+.chapter-progress-filter select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid rgb(246 215 170 / 48%);
+  border-radius: 2px;
+  background: #211d1a;
+  color: #f5eee1;
+  font: inherit;
+}
+.chapter-progress-filter select:focus-visible {
+  outline: 2px solid #e0bb82;
+  outline-offset: 2px;
+}
 .chapter-search-empty {
   margin: 0.5rem 0.75rem;
   color: #e4d8c8;
