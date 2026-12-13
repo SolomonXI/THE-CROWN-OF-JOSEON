@@ -58,6 +58,7 @@ const DRAFT_KEY = "joseon-game-draft";
 const CHAT_KEY = "joseon-game-chat";
 const READING_SCALE_KEY = "joseon-game-reading-scale";
 const TITLE_SELECTION_KEY = "joseon-game-title-selection";
+const EPISODE_CATALOGUE_KEY = "joseon-game-episode-catalogue";
 const CAMPAIGN_BACKUP_FORMAT = "the-crown-of-joseon-campaign";
 const CAMPAIGN_BACKUP_VERSION = 1;
 const CAMPAIGN_BACKUP_LIMIT = 2 * 1024 * 1024;
@@ -148,6 +149,46 @@ function readTitleSelection(): TitleSelection | null {
     };
   } catch {
     return null;
+  }
+}
+
+/** Reads a cached public catalogue for chapter and source browsing without a server. */
+function readEpisodeCatalogue(): Episode[] {
+  const stored = readStoredValue(EPISODE_CATALOGUE_KEY).value;
+  if (!stored || stored.length > 1_000_000) return [];
+  try {
+    const parsed: unknown = JSON.parse(stored);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is Episode =>
+        !!item &&
+        typeof item === "object" &&
+        typeof item.id === "string" &&
+        item.id.length > 0 &&
+        typeof item.title === "string" &&
+        item.title.length > 0 &&
+        Array.isArray(item.routes) &&
+        item.routes.length > 0 &&
+        item.routes.every(
+          (route: unknown) => route === "historical" || route === "drama",
+        ) &&
+        (item.historicalContext === undefined ||
+          (!!item.historicalContext &&
+            typeof item.historicalContext.summary === "string" &&
+            typeof item.historicalContext.dramatization === "string" &&
+            Array.isArray(item.historicalContext.sources) &&
+            item.historicalContext.sources.every(
+              (source: unknown) =>
+                isRecord(source) &&
+                typeof source.title === "string" &&
+                typeof source.publisher === "string" &&
+                typeof source.url === "string" &&
+                source.url.startsWith("https://") &&
+                typeof source.supports === "string",
+            ))),
+    );
+  } catch {
+    return [];
   }
 }
 
@@ -776,6 +817,7 @@ function App() {
   const [saveOutdated, setSaveOutdated] = useState(false);
   const [checkingSave, setCheckingSave] = useState(true);
   const [loadingEpisodes, setLoadingEpisodes] = useState(true);
+  const [catalogueIsCached, setCatalogueIsCached] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [confirmReplaceSave, setConfirmReplaceSave] = useState(false);
   const [replaceSaveError, setReplaceSaveError] = useState("");
@@ -887,6 +929,7 @@ function App() {
   }, []);
 
   const currentRoute = session?.scene.route ?? route;
+  const canReachGameServer = isOnline && !catalogueIsCached;
   const currentEpisode = episodes.find((episode) =>
     session
       ? episode.title === session.scene.episodeTitle
@@ -1186,6 +1229,16 @@ function App() {
     setError("");
     try {
       const availableEpisodes = await request<Episode[]>("/api/episodes");
+      if (!Array.isArray(availableEpisodes) || availableEpisodes.length === 0)
+        throw new Error("No story is ready to play yet.");
+      setCatalogueIsCached(false);
+      if (
+        !writeStoredValue(
+          EPISODE_CATALOGUE_KEY,
+          JSON.stringify(availableEpisodes),
+        )
+      )
+        setStorageWarning(storageUnavailableMessage);
       const preferred = availableEpisodes.find(
         (episode) => episode.id === "first-encounter",
       );
@@ -1210,11 +1263,38 @@ function App() {
       }
       if (!availableEpisodes.length) setError("No story is ready to play yet.");
     } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : "The game could not connect to its story.",
-      );
+      const cachedEpisodes = readEpisodeCatalogue();
+      if (cachedEpisodes.length > 0) {
+        const preferred = cachedEpisodes.find(
+          (episode) => episode.id === "first-encounter",
+        );
+        const savedSelection = readTitleSelection();
+        const restoredEpisode = cachedEpisodes.find(
+          (episode) => episode.id === savedSelection?.episodeId,
+        );
+        const selectedEpisode =
+          restoredEpisode ?? preferred ?? cachedEpisodes[0];
+        setEpisodes(cachedEpisodes);
+        setEpisodeId(selectedEpisode?.id ?? "");
+        if (
+          selectedEpisode &&
+          savedSelection &&
+          restoredEpisode?.routes.includes(savedSelection.route)
+        ) {
+          setRoute(savedSelection.route);
+        } else if (selectedEpisode) {
+          setRoute("historical");
+          writeTitleSelection(selectedEpisode.id, "historical");
+        }
+        setCatalogueIsCached(true);
+        setError("");
+      } else {
+        setError(
+          caught instanceof Error
+            ? caught.message
+            : "The game could not connect to its story.",
+        );
+      }
     } finally {
       setLoadingEpisodes(false);
     }
@@ -1972,7 +2052,7 @@ function App() {
                                     <button
                                       className="chapter-resume"
                                       type="button"
-                                      disabled={busy || !isOnline}
+                                      disabled={busy || !canReachGameServer}
                                       aria-label={
                                         completed
                                           ? `Review ending for ${episode.title} · ${routeNames[savedRoute]}`
@@ -1991,7 +2071,7 @@ function App() {
                                     <button
                                       className="chapter-remove-save"
                                       type="button"
-                                      disabled={busy || !isOnline}
+                                      disabled={busy || !canReachGameServer}
                                       aria-label={`Remove ${routeNames[savedRoute]} saved journey for ${episode.title}`}
                                       onClick={(event) => {
                                         deleteSaveTrigger.current =
@@ -2157,7 +2237,7 @@ function App() {
                   checkingSave ||
                   loadingEpisodes ||
                   !episodeId ||
-                  !isOnline
+                  !canReachGameServer
                 }
                 onClick={() => {
                   if (selectedSaveId) {
@@ -2174,7 +2254,7 @@ function App() {
                       ? "Checking saved journey…"
                       : loadingEpisodes
                         ? "Loading story…"
-                        : !isOnline
+                        : !canReachGameServer
                           ? "Reconnect to begin your journey"
                           : episodeId
                             ? "Begin journey"
@@ -2200,11 +2280,24 @@ function App() {
                   {storageWarning}
                 </p>
               )}
-              {!isOnline && (
+              {(!isOnline || catalogueIsCached) && (
                 <p className="connection-note" role="status" aria-live="polite">
-                  You are offline. Your saved journeys remain on this device;
-                  reconnect to begin or resume a scene.
+                  {catalogueIsCached
+                    ? "You are browsing the last story catalogue saved on this device. Reconnect and retry to begin or resume a scene."
+                    : "You are offline. Your saved journeys remain on this device; reconnect to begin or resume a scene."}
                 </p>
+              )}
+              {catalogueIsCached && (
+                <button
+                  className="pause-link"
+                  type="button"
+                  disabled={!isOnline || loadingEpisodes}
+                  onClick={() => void loadEpisodes()}
+                >
+                  {loadingEpisodes
+                    ? "Checking connection…"
+                    : "Retry connection"}
+                </button>
               )}
               {error && (
                 <p className="game-error" role="alert">
@@ -2215,7 +2308,7 @@ function App() {
                 <button
                   className="resume-button"
                   type="button"
-                  disabled={busy || !isOnline}
+                  disabled={busy || !canReachGameServer}
                   onClick={() => void loadEpisodes()}
                 >
                   Retry story connection
@@ -2318,7 +2411,7 @@ function App() {
               {session.scene.ending ? (
                 <div className="ending-actions">
                   <p className="ending-title">This chapter has ended.</p>
-                  {!isOnline && (
+                  {!canReachGameServer && (
                     <p
                       className="connection-note"
                       role="status"
@@ -2331,7 +2424,7 @@ function App() {
                   <button
                     className="game-choice"
                     type="button"
-                    disabled={!isOnline}
+                    disabled={!canReachGameServer}
                     onClick={replayCurrentRoute}
                   >
                     Replay this route
@@ -2364,7 +2457,7 @@ function App() {
                         <button
                           className="game-choice"
                           data-choice-id={choice.id}
-                          disabled={busy || !isOnline}
+                          disabled={busy || !canReachGameServer}
                           key={choice.id}
                           type="button"
                           onClick={() => chooseAuthoredResponse(choice)}
@@ -2433,7 +2526,9 @@ function App() {
                       </span>
                       <button
                         type="submit"
-                        disabled={busy || !isOnline || !message.trim()}
+                        disabled={
+                          busy || !canReachGameServer || !message.trim()
+                        }
                         aria-label="Send phrase"
                       >
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -2452,7 +2547,7 @@ function App() {
                       {storageWarning}
                     </p>
                   )}
-                  {!isOnline && (
+                  {!canReachGameServer && (
                     <p
                       className="connection-note"
                       role="status"
@@ -2494,7 +2589,7 @@ function App() {
                   {replaceSaveError}
                 </p>
               )}
-              {!isOnline && !saveOutdated && (
+              {!canReachGameServer && !saveOutdated && (
                 <p className="connection-note" role="status" aria-live="polite">
                   You are offline. Reconnect to resume or replace this saved
                   journey; you can still keep it.
@@ -2505,7 +2600,7 @@ function App() {
                   <button
                     className="begin-button"
                     type="button"
-                    disabled={!isOnline}
+                    disabled={!canReachGameServer}
                     onClick={() =>
                       void restore({
                         focusComposer: true,
@@ -2519,7 +2614,7 @@ function App() {
               <button
                 className="pause-link"
                 type="button"
-                disabled={!isOnline}
+                disabled={!canReachGameServer}
                 onClick={() => {
                   closeReplaceSave();
                   void start(route);
@@ -2560,7 +2655,7 @@ function App() {
                   {deleteSaveError}
                 </p>
               )}
-              {!isOnline && (
+              {!canReachGameServer && (
                 <p className="connection-note" role="status" aria-live="polite">
                   Reconnect before removing this server-backed journey. You can
                   keep it here for now.
@@ -2577,7 +2672,7 @@ function App() {
               <button
                 className="pause-link"
                 type="button"
-                disabled={busy || !isOnline}
+                disabled={busy || !canReachGameServer}
                 onClick={deleteSavedJourney}
               >
                 Remove saved journey
@@ -2685,7 +2780,7 @@ function App() {
                     You can return to the chapter list with this save intact, or
                     delete this chapter's save from this device.
                   </p>
-                  {!isOnline && (
+                  {!canReachGameServer && (
                     <p
                       className="connection-note"
                       role="status"
@@ -2712,7 +2807,7 @@ function App() {
                   <button
                     className="pause-link"
                     type="button"
-                    disabled={!isOnline}
+                    disabled={!canReachGameServer}
                     onClick={deleteCurrentSave}
                   >
                     Delete this chapter's save

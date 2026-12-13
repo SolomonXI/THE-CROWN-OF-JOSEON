@@ -6598,6 +6598,98 @@ try {
   console.log(
     "PASS: a player can download a private Markdown chronicle with the conversation, decision record and chapter sources.",
   );
+
+  let catalogueApiAvailable = false;
+  const cachedCatalogueContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  await cachedCatalogueContext.addInitScript(
+    (catalogue) => {
+      localStorage.setItem(
+        "joseon-game-episode-catalogue",
+        JSON.stringify(catalogue),
+      );
+    },
+    [
+      {
+        id: technicalEpisode.id,
+        title: technicalEpisode.title,
+        routes: ["historical", "drama"],
+        historicalContext: {
+          summary:
+            "This cached context is available to browse without the game server.",
+          dramatization: "The scene remains an invented conversation.",
+          sources: [
+            {
+              title: "Cached test source",
+              publisher: "Test publisher",
+              url: "https://example.org/cached-source",
+              supports: "A source citation shown in the cached catalogue.",
+            },
+          ],
+        },
+      },
+    ],
+  );
+  const cachedCataloguePage = await cachedCatalogueContext.newPage();
+  await cachedCataloguePage.route("**/api/episodes", (route) =>
+    catalogueApiAvailable
+      ? route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          json: [
+            {
+              id: technicalEpisode.id,
+              title: technicalEpisode.title,
+              routes: ["historical", "drama"],
+            },
+          ],
+        })
+      : route.abort("failed"),
+  );
+  await cachedCataloguePage.goto(appUrl, { waitUntil: "networkidle" });
+  await cachedCataloguePage
+    .getByRole("button", { name: technicalEpisode.title })
+    .waitFor();
+  assert.equal(
+    await cachedCataloguePage
+      .getByRole("button", { name: /reconnect to begin your journey/i })
+      .isDisabled(),
+    true,
+    "A cached catalogue must never imply that the unavailable game server can create a session.",
+  );
+  await cachedCataloguePage
+    .getByText(/browsing the last story catalogue saved on this device/i)
+    .waitFor();
+  await cachedCataloguePage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  await cachedCataloguePage
+    .getByRole("link", { name: /cached test source/i })
+    .waitFor();
+  await cachedCataloguePage
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  catalogueApiAvailable = true;
+  await cachedCataloguePage
+    .getByRole("button", { name: "Retry connection" })
+    .click();
+  await cachedCataloguePage
+    .getByRole("button", { name: "Begin journey" })
+    .waitFor({ state: "visible" });
+  assert.equal(
+    await cachedCataloguePage
+      .getByRole("button", { name: "Begin journey" })
+      .isDisabled(),
+    false,
+    "A successful catalogue retry must unlock server-backed play.",
+  );
+  await cachedCatalogueContext.close();
+  console.log(
+    "PASS: when the catalogue API is unavailable, a valid local catalogue keeps chapter and source browsing available while session creation stays gated until retry succeeds.",
+  );
 } finally {
   await browser.close();
 }
