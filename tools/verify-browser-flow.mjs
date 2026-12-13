@@ -1525,6 +1525,85 @@ try {
     "PASS: The Names Under Accusation discloses its content note, links five exact Annals articles and completes its attributed historical route on a phone.",
   );
 
+  const namedHearingsContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const namedHearingsPage = await namedHearingsContext.newPage();
+  const namedHearingsErrors = [];
+  namedHearingsPage.on("pageerror", (error) =>
+    namedHearingsErrors.push(error.message),
+  );
+  await namedHearingsPage.goto(appUrl, { waitUntil: "networkidle" });
+  await namedHearingsPage
+    .locator('[data-episode-id="who-is-named-who-is-heard"]')
+    .click();
+  assert.equal(
+    await namedHearingsPage.locator(".chapter-mark strong").innerText(),
+    "Who Is Named, Who Is Heard",
+    "The 1 November proceedings chapter must be in the live catalogue.",
+  );
+  await namedHearingsPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const namedHearingsSources = namedHearingsPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await namedHearingsSources.waitFor();
+  assert.equal(
+    await namedHearingsSources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11611001_002"]')
+      .count(),
+    1,
+    "The proceedings chapter must link its exact primary source.",
+  );
+  await namedHearingsSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await namedHearingsPage
+    .getByRole("button", { name: "Begin journey" })
+    .click();
+  await namedHearingsPage.locator(".dialogue-scene").waitFor();
+  const namedHearingsInput = namedHearingsPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "give the two reports separate headings",
+    "do not infer guilt from a name",
+    "keep the allegation conditional",
+  ]) {
+    const previousLines = await namedHearingsPage.locator(".chat-line").count();
+    await namedHearingsInput.fill(phrase);
+    await namedHearingsInput.press("Enter");
+    await namedHearingsPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.equal(
+    await namedHearingsPage
+      .locator(".dialogue-scene")
+      .evaluate((scene) => scene.classList.contains("is-ending")),
+    true,
+    "The historical route must reach its ending.",
+  );
+  assert.match(
+    await namedHearingsPage.locator(".dialogue-scene").innerText(),
+    /not independent proof of guilt in either case/i,
+    "The ending must not present the reports as independently proved.",
+  );
+  assert.deepEqual(
+    namedHearingsErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await namedHearingsContext.close();
+  console.log(
+    "PASS: Who Is Named, Who Is Heard links its primary source and completes a mobile historical route that keeps two proceedings separate.",
+  );
+
   const sourcesContext = await browser.newContext({
     viewport: { width: 320, height: 568 },
     isMobile: true,
@@ -3286,6 +3365,7 @@ try {
       "the-road-of-appeals",
       "two-questions-before-court",
       "the-names-under-accusation",
+      "who-is-named-who-is-heard",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
