@@ -880,6 +880,34 @@ textarea:focus-visible {
   margin-left: 2.4rem;
   border-top: 1px solid rgb(232 204 161 / 22%);
 }
+.choice-list > summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  color: #e7c58e;
+  font-size: 0.76rem;
+  cursor: pointer;
+  list-style: none;
+}
+.choice-list > summary::-webkit-details-marker {
+  display: none;
+}
+.choice-list > summary::after {
+  color: #c69a62;
+  content: "+";
+  font-size: 1.2rem;
+}
+.choice-list[open] > summary {
+  min-height: 30px;
+}
+.choice-list[open] > summary::after {
+  content: "−";
+}
+.choice-list > summary:focus-visible {
+  outline: 2px solid #f2c57c;
+  outline-offset: 2px;
+}
 .game-choice {
   display: grid;
   grid-template-columns: 38px 1fr 20px;
@@ -1853,7 +1881,10 @@ textarea:focus-visible {
   }
   .game-shell.is-playing .player-input-row {
     width: 100%;
-    margin: 0.35rem 0 0;
+    margin: 0.2rem 0 0;
+  }
+  .game-shell.is-playing .choice-list > summary {
+    min-height: 22px;
   }
   .game-shell.is-title {
     height: auto;
@@ -1998,6 +2029,13 @@ textarea:focus-visible {
   }
   .game-shell.is-playing .player-input-row {
     margin-top: 0.2rem;
+  }
+}
+
+/* Preserve the conversation and composer on very short screens; free-text play remains available. */
+@media (max-height: 400px) and (orientation: landscape) {
+  .game-shell.is-playing .choice-list {
+    display: none;
   }
 }
 

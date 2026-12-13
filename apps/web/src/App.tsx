@@ -48,6 +48,7 @@ type TurnResult = {
   reply: string;
   scene: Scene;
 };
+type TurnCommand = { text: string } | { choiceId: string; displayText: string };
 
 const SAVE_KEY = "joseon-game-session";
 const SAVES_KEY = "joseon-game-chapter-sessions";
@@ -56,6 +57,7 @@ const DRAFT_KEY = "joseon-game-draft";
 const CHAT_KEY = "joseon-game-chat";
 const READING_SCALE_KEY = "joseon-game-reading-scale";
 const TITLE_SELECTION_KEY = "joseon-game-title-selection";
+const COMPACT_CHOICES_MEDIA_QUERY = "(max-height: 700px)";
 const MESSAGE_LIMIT = 240;
 type ChatLine = { speaker: "player" | "character"; name: string; text: string };
 type ReadingScale = "standard" | "large" | "largest";
@@ -544,6 +546,11 @@ function App() {
   );
   const [readingScale, setReadingScale] =
     useState<ReadingScale>(readReadingScale);
+  const [compactChoiceList, setCompactChoiceList] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia(COMPACT_CHOICES_MEDIA_QUERY).matches,
+  );
   const [showLatestTranscript, setShowLatestTranscript] = useState(false);
   const [saveOutdated, setSaveOutdated] = useState(false);
   const [checkingSave, setCheckingSave] = useState(true);
@@ -571,6 +578,15 @@ function App() {
     return () => window.removeEventListener("storage", syncReadingScale);
   }, []);
 
+  useEffect(() => {
+    const compactViewport = window.matchMedia(COMPACT_CHOICES_MEDIA_QUERY);
+    const updateChoicePresentation = () =>
+      setCompactChoiceList(compactViewport.matches);
+    compactViewport.addEventListener("change", updateChoicePresentation);
+    return () =>
+      compactViewport.removeEventListener("change", updateChoicePresentation);
+  }, []);
+
   const chooseReadingScale = (scale: ReadingScale) => {
     setReadingScale(scale);
     if (!writeStoredValue(READING_SCALE_KEY, scale))
@@ -579,7 +595,7 @@ function App() {
   const pendingTurn = useRef<{
     sessionId: string;
     expectedRevision: number;
-    text: string;
+    actionKey: string;
     requestId: string;
   } | null>(null);
   const transcriptWasAtBottom = useRef(true);
@@ -1000,21 +1016,23 @@ function App() {
     }
   };
 
-  const makeTurn = async (turn: { text: string }): Promise<boolean> => {
+  const makeTurn = async (turn: TurnCommand): Promise<boolean> => {
     if (!session || busy) return false;
     setBusy(true);
     setError("");
     const previousTurn = pendingTurn.current;
+    const actionKey =
+      "text" in turn ? `text:${turn.text}` : `choice:${turn.choiceId}`;
     const requestId =
       previousTurn?.sessionId === session.id &&
       previousTurn.expectedRevision === session.scene.revision &&
-      previousTurn.text === turn.text
+      previousTurn.actionKey === actionKey
         ? previousTurn.requestId
         : crypto.randomUUID();
     pendingTurn.current = {
       sessionId: session.id,
       expectedRevision: session.scene.revision,
-      text: turn.text,
+      actionKey,
       requestId,
     };
     try {
@@ -1023,7 +1041,9 @@ function App() {
         {
           method: "POST",
           body: JSON.stringify({
-            ...turn,
+            ...("text" in turn
+              ? { text: turn.text }
+              : { choiceId: turn.choiceId }),
             expectedRevision: session.scene.revision,
             requestId,
           }),
@@ -1041,7 +1061,7 @@ function App() {
       const playerLine: ChatLine = {
         speaker: "player",
         name: "You",
-        text: turn.text,
+        text: "text" in turn ? turn.text : turn.displayText,
       };
       const replyLine: ChatLine = {
         speaker: "character",
@@ -1100,6 +1120,24 @@ function App() {
         setMessage((current) => (current.trim() === text ? "" : current));
       }
     });
+  };
+
+  const chooseAuthoredResponse = (choice: Scene["choices"][number]) => {
+    if (!session) return;
+    const submittedDraft = readSavedDraft(session.id).draft;
+    const submittedSessionId = session.id;
+    transcriptWasAtBottom.current = true;
+    void makeTurn({ choiceId: choice.id, displayText: choice.text }).then(
+      (sent) => {
+        if (!sent || !submittedDraft) return;
+        const currentDraft = readSavedDraft(submittedSessionId).draft;
+        if (currentDraft?.token !== submittedDraft.token) return;
+        removeStoredValue(`${DRAFT_KEY}:${submittedSessionId}`);
+        setMessage((current) =>
+          current === submittedDraft.text ? "" : current,
+        );
+      },
+    );
   };
 
   const backToTitle = () => {
@@ -1801,6 +1839,29 @@ function App() {
                 </div>
               ) : (
                 <>
+                  {session.scene.choices.length > 0 && (
+                    <details className="choice-list" open={!compactChoiceList}>
+                      <summary>Choose a response</summary>
+                      {session.scene.choices.map((choice, index) => (
+                        <button
+                          className="game-choice"
+                          data-choice-id={choice.id}
+                          disabled={busy}
+                          key={choice.id}
+                          type="button"
+                          onClick={() => chooseAuthoredResponse(choice)}
+                        >
+                          <span className="choice-number" aria-hidden="true">
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                          <span>{choice.text}</span>
+                          <span className="choice-arrow" aria-hidden="true">
+                            ›
+                          </span>
+                        </button>
+                      ))}
+                    </details>
+                  )}
                   <div className="player-input-row">
                     <button
                       className="help-button"
@@ -2203,11 +2264,17 @@ function App() {
                   </li>
                 )}
                 <li>
+                  <strong>Choose a response</strong>
+                  <p>
+                    Select a listed action to take that authored path directly,
+                    or write your own words below.
+                  </p>
+                </li>
+                <li>
                   <strong>Write naturally</strong>
                   <p>
-                    Send a short message in your own words. The story checks it
-                    against actions written for this chapter. It does not call a
-                    conversational AI.
+                    Your message is matched against actions written for this
+                    chapter. It does not call a conversational AI.
                   </p>
                 </li>
                 <li>

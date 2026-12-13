@@ -279,6 +279,13 @@ try {
   await readerPage.setViewportSize({ width: 280, height: 480 });
   await readerPage.getByRole("button", { name: "Begin journey" }).click();
   await readerPage.locator(".dialogue-scene").waitFor();
+  assert.equal(
+    await readerPage
+      .locator(".choice-list")
+      .evaluate((choices) => choices.open),
+    false,
+    "The response list must start collapsed when the short phone viewport needs transcript space.",
+  );
   const readerInput = readerPage.getByRole("textbox", {
     name: "Write your message to Attendant",
   });
@@ -366,6 +373,9 @@ try {
   );
   await assertSpeakerAndReplyFit(readerPage, "largest reading phone");
   await readerPage.setViewportSize({ width: 844, height: 390 });
+  await readerPage.waitForFunction(
+    () => document.querySelector(".choice-list")?.open === false,
+  );
   await assertSpeakerAndReplyFit(readerPage, "largest reading landscape");
   await readerPage.getByRole("button", { name: "Pause game" }).click();
   await readerPauseDialog
@@ -944,11 +954,49 @@ try {
   const docketInput = docketPage.getByRole("textbox", {
     name: /Write your message to/,
   });
+  const authoredResponses = docketPage.locator(".choice-list");
+  assert.equal(
+    await authoredResponses.evaluate((choices) => choices.open),
+    true,
+    "The response list must stay open on a phone viewport with enough panel height.",
+  );
+  assert.equal(
+    await authoredResponses.getByRole("button").count(),
+    2,
+    "Every available authored choice must also be available as a direct button.",
+  );
+  const firstAuthoredResponse = authoredResponses.getByRole("button").first();
+  const firstAuthoredResponseText = await firstAuthoredResponse
+    .locator("span")
+    .nth(1)
+    .innerText();
+  const firstChoiceSubmission = docketPage.waitForRequest(
+    (request) =>
+      request.url().includes("/turns") && request.method() === "POST",
+  );
+  const firstResponseLines = await docketPage.locator(".chat-line").count();
+  await firstAuthoredResponse.click();
+  const firstChoicePayload = (await firstChoiceSubmission).postDataJSON();
+  assert.equal(
+    firstChoicePayload.choiceId,
+    "keep_the_matters_distinct",
+    "Selecting an authored response must send its stable choice id to the API.",
+  );
+  assert.equal(
+    firstChoicePayload.text,
+    undefined,
+    "A direct response must not depend on fuzzy matching its display text.",
+  );
+  await docketPage.waitForFunction(
+    (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+    firstResponseLines,
+  );
+  assert.equal(
+    await docketPage.locator(".chat-line.from-player p").last().innerText(),
+    firstAuthoredResponseText,
+    "A direct choice must be recorded in the transcript with its authored label.",
+  );
   for (const [phrase, step] of [
-    [
-      "give each matter its own heading before recording either outcome",
-      "the separate docket headings",
-    ],
     [
       "list the remitted station tax and assigned packhorses as measures already in place",
       "the distinction between prior relief and new orders",
@@ -1404,10 +1452,15 @@ try {
   );
   await landscapeSafeAreaStyle.evaluate((style) => style.remove());
   await page.setViewportSize({ width: 360, height: 640 });
+  const responseChoices = page.locator(".choice-list button");
   assert.equal(
-    await page.locator(".choice-list button").count(),
-    0,
-    "The conversation must not expose suggested-reply buttons.",
+    await responseChoices.count(),
+    2,
+    "The conversation must expose the two authored responses as direct choices.",
+  );
+  assert.ok(
+    (await responseChoices.first().getAttribute("data-choice-id"))?.length,
+    "Each response button must submit an authored choice id.",
   );
   const initialSpriteBox = await page
     .locator(".character-sprite")
@@ -1502,10 +1555,10 @@ try {
     openingTranscriptLength,
     "Opening help must not submit a turn or advance the scene.",
   );
-  assert.equal(
-    await page.locator(".choice-list button").count(),
-    0,
-    "The help panel must explain typed play without showing suggested replies.",
+  assert.match(
+    await helpDialog.innerText(),
+    /select a listed action to take that authored path directly, or write your own words below/i,
+    "The help panel must explain both direct choices and custom phrases.",
   );
   assert.equal(
     await input.inputValue(),
@@ -1604,8 +1657,8 @@ try {
   );
   assert.equal(
     await page.locator(".choice-list button").count(),
-    0,
-    "Clarification must keep the typed-only interaction and show no suggested replies.",
+    2,
+    "Clarification must keep the scene's two authored responses available alongside typed input.",
   );
   await input.fill("I can bring the ledger");
   await input.press("Enter");
@@ -1674,6 +1727,22 @@ try {
       height: viewport.height,
     });
     await assertSpeakerAndReplyFit(page, viewport.name);
+    if (viewport.height <= 700 && viewport.height > 400) {
+      assert.equal(
+        await page.locator(".choice-list").evaluate((list) => list.open),
+        false,
+        `Authored choices must collapse by default when the ${viewport.name} needs transcript room.`,
+      );
+    }
+    if (viewport.height <= 400) {
+      assert.equal(
+        await page
+          .locator(".choice-list")
+          .evaluate((list) => getComputedStyle(list).display),
+        "none",
+        `Quick responses must yield space to the readable exchange on ${viewport.name}; free-text play remains available.`,
+      );
+    }
     if (viewport.width <= 400) {
       const chapterTitle = page.locator(".chapter-mark strong");
       const titleLineCount = await chapterTitle.evaluate((title) => {
@@ -2913,8 +2982,8 @@ try {
     );
     assert.equal(
       await storyPage.locator(".choice-list button").count(),
-      0,
-      "The Yeonsangun story must keep free-text input without suggested replies.",
+      2,
+      "The Yeonsangun story must expose both authored responses alongside free-text input.",
     );
     const storyInput = storyPage.getByRole("textbox", {
       name: /Write your message/,
@@ -4774,7 +4843,7 @@ try {
     );
     await dramaContext.close();
     console.log(
-      "PASS: complete Yeonsangun dramatic route, typed choices, conditional hidden-copy ending, and saved four-choice recap.",
+      "PASS: complete Yeonsangun dramatic route, authored choices, typed alternatives, conditional hidden-copy ending, and saved four-choice recap.",
     );
   } else {
     console.log(
@@ -4782,7 +4851,7 @@ try {
     );
   }
   console.log(
-    "PASS: latest player/reply exchange fits at 280x480, 360x640, 390x844, 375x667, 768x1024, 667x375, 844x390 and 1440x900; the title remains reachable at 280x480; landscape portraits have an uncropped stage beside dialogue; short-landscape title clears at 390/560/600px; typed-only flow; unrecognised-text clarification; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
+    "PASS: latest player/reply exchange fits at 280x480, 360x640, 390x844, 375x667, 768x1024, 667x375, 844x390 and 1440x900; the title remains reachable at 280x480; landscape portraits have an uncropped stage beside dialogue; short-landscape title clears at 390/560/600px; authored-response controls collapse when transcript space is tight; free-text remains available; unrecognised-text clarification; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
   );
   await context.close();
 
