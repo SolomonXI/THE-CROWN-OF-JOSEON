@@ -7,6 +7,7 @@ import {
 import {
   CSSProperties,
   FormEvent,
+  ReactNode,
   RefObject,
   useCallback,
   useEffect,
@@ -57,6 +58,9 @@ const DRAFT_KEY = "joseon-game-draft";
 const CHAT_KEY = "joseon-game-chat";
 const READING_SCALE_KEY = "joseon-game-reading-scale";
 const TITLE_SELECTION_KEY = "joseon-game-title-selection";
+const CAMPAIGN_BACKUP_FORMAT = "the-crown-of-joseon-campaign";
+const CAMPAIGN_BACKUP_VERSION = 1;
+const CAMPAIGN_BACKUP_LIMIT = 2 * 1024 * 1024;
 const COMPACT_CHOICES_MEDIA_QUERY = "(max-height: 700px)";
 const MESSAGE_LIMIT = 240;
 type ChatLine = { speaker: "player" | "character"; name: string; text: string };
@@ -70,6 +74,11 @@ type SavedSessions = Record<string, string>;
 type CompletedJourneys = Record<string, boolean>;
 type SavedJourney = { episodeTitle: string; route: Route; sessionId: string };
 type SavedDraft = { text: string; token: string };
+type CampaignBackup = {
+  format: typeof CAMPAIGN_BACKUP_FORMAT;
+  version: typeof CAMPAIGN_BACKUP_VERSION;
+  entries: [string, string][];
+};
 
 const saveSlotKey = (chapterTitle: string, route: Route) =>
   `${chapterTitle}::${route}`;
@@ -154,9 +163,11 @@ function writeTitleSelection(episodeId: string, route: Route): boolean {
 function ReadingSettings({
   value,
   onChange,
+  children,
 }: {
   value: ReadingScale;
   onChange: (scale: ReadingScale) => void;
+  children?: ReactNode;
 }) {
   return (
     <details className="reader-preferences">
@@ -174,6 +185,7 @@ function ReadingSettings({
         </select>
       </label>
       <p>Applies to dialogue and the historical note on this device.</p>
+      {children}
     </details>
   );
 }
@@ -232,6 +244,187 @@ function readCompletedJourneys(): CompletedJourneys {
 
 function writeCompletedJourneys(journeys: CompletedJourneys): boolean {
   return writeStoredValue(COMPLETED_KEY, JSON.stringify(journeys));
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === "object" && !Array.isArray(value);
+
+/** Accepts only this game's versioned browser keys and their expected shapes. */
+function validateCampaignBackup(value: unknown): CampaignBackup | null {
+  if (
+    !isRecord(value) ||
+    value.format !== CAMPAIGN_BACKUP_FORMAT ||
+    value.version !== CAMPAIGN_BACKUP_VERSION ||
+    !Array.isArray(value.entries)
+  )
+    return null;
+
+  const entries: [string, string][] = [];
+  const seen = new Set<string>();
+  for (const entry of value.entries) {
+    if (
+      !Array.isArray(entry) ||
+      entry.length !== 2 ||
+      typeof entry[0] !== "string" ||
+      typeof entry[1] !== "string" ||
+      seen.has(entry[0])
+    )
+      return null;
+    const [key, stored] = entry;
+    let parsed: unknown;
+    if (key === SAVE_KEY) {
+      if (!stored || stored.length > 128) return null;
+    } else if (key === SAVES_KEY || key === COMPLETED_KEY) {
+      try {
+        parsed = JSON.parse(stored);
+      } catch {
+        return null;
+      }
+      if (!isRecord(parsed)) return null;
+      const valid = Object.entries(parsed).every(([slot, item]) => {
+        const route = slot.slice(slot.lastIndexOf("::") + 2);
+        if (!slot.includes("::") || !slot.slice(0, -route.length - 2))
+          return false;
+        if (route !== "historical" && route !== "drama") return false;
+        return key === SAVES_KEY
+          ? typeof item === "string" && item.length > 0 && item.length <= 128
+          : item === true;
+      });
+      if (!valid) return null;
+    } else if (key === TITLE_SELECTION_KEY) {
+      try {
+        parsed = JSON.parse(stored);
+      } catch {
+        return null;
+      }
+      if (
+        !isRecord(parsed) ||
+        typeof parsed.episodeId !== "string" ||
+        !parsed.episodeId ||
+        (parsed.route !== "historical" && parsed.route !== "drama")
+      )
+        return null;
+    } else if (key === READING_SCALE_KEY) {
+      if (stored !== "standard" && stored !== "large" && stored !== "largest")
+        return null;
+    } else {
+      const keyedData = key.match(
+        /^(joseon-game-chat|joseon-game-draft):([\w-]{1,128})$/,
+      );
+      if (!keyedData) return null;
+      try {
+        parsed = JSON.parse(stored);
+      } catch {
+        return null;
+      }
+      if (keyedData[1] === "joseon-game-chat") {
+        if (
+          !Array.isArray(parsed) ||
+          !parsed.every(
+            (line) =>
+              isRecord(line) &&
+              (line.speaker === "player" || line.speaker === "character") &&
+              typeof line.name === "string" &&
+              typeof line.text === "string",
+          )
+        )
+          return null;
+      } else if (
+        !isRecord(parsed) ||
+        typeof parsed.text !== "string" ||
+        parsed.text.length > MESSAGE_LIMIT ||
+        typeof parsed.token !== "string" ||
+        parsed.token.length === 0
+      ) {
+        return null;
+      }
+    }
+    seen.add(key);
+    entries.push([key, stored]);
+  }
+  return {
+    format: CAMPAIGN_BACKUP_FORMAT,
+    version: CAMPAIGN_BACKUP_VERSION,
+    entries,
+  };
+}
+
+/** Captures only game-owned browser keys, leaving other applications untouched. */
+function readCampaignBackup(): CampaignBackup | null {
+  try {
+    const entries: [string, string][] = [];
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      if (
+        key &&
+        (key === SAVE_KEY ||
+          key === SAVES_KEY ||
+          key === COMPLETED_KEY ||
+          key === TITLE_SELECTION_KEY ||
+          key === READING_SCALE_KEY ||
+          key.startsWith(`${CHAT_KEY}:`) ||
+          key.startsWith(`${DRAFT_KEY}:`))
+      ) {
+        const stored = localStorage.getItem(key);
+        if (stored !== null) entries.push([key, stored]);
+      }
+    }
+    return validateCampaignBackup({
+      format: CAMPAIGN_BACKUP_FORMAT,
+      version: CAMPAIGN_BACKUP_VERSION,
+      entries,
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** Replaces game-owned browser keys transactionally and rolls back quota failures. */
+function applyCampaignBackup(backup: CampaignBackup): boolean {
+  const isGameKey = (key: string) =>
+    key === SAVE_KEY ||
+    key === SAVES_KEY ||
+    key === COMPLETED_KEY ||
+    key === TITLE_SELECTION_KEY ||
+    key === READING_SCALE_KEY ||
+    key.startsWith(`${CHAT_KEY}:`) ||
+    key.startsWith(`${DRAFT_KEY}:`);
+  try {
+    const previous = new Map<string, string>();
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      if (key && isGameKey(key)) {
+        const stored = localStorage.getItem(key);
+        if (stored !== null) previous.set(key, stored);
+      }
+    }
+    try {
+      for (const key of previous.keys()) localStorage.removeItem(key);
+      for (const [key, stored] of backup.entries)
+        localStorage.setItem(key, stored);
+      return true;
+    } catch {
+      for (let index = localStorage.length - 1; index >= 0; index -= 1) {
+        const key = localStorage.key(index);
+        if (key && isGameKey(key)) localStorage.removeItem(key);
+      }
+      for (const [key, stored] of previous) localStorage.setItem(key, stored);
+      return false;
+    }
+  } catch {
+    return false;
+  }
+}
+
+function campaignBackupSavedJourneyCount(backup: CampaignBackup): number {
+  const serialized = backup.entries.find(([key]) => key === SAVES_KEY)?.[1];
+  if (!serialized) return 0;
+  try {
+    const parsed: unknown = JSON.parse(serialized);
+    return isRecord(parsed) ? Object.keys(parsed).length : 0;
+  } catch {
+    return 0;
+  }
 }
 
 function readSavedDraft(sessionId: string): StoredValue & {
@@ -587,6 +780,10 @@ function App() {
     null,
   );
   const [deleteSaveError, setDeleteSaveError] = useState("");
+  const [pendingCampaignBackup, setPendingCampaignBackup] =
+    useState<CampaignBackup | null>(null);
+  const [backupStatus, setBackupStatus] = useState("");
+  const [backupError, setBackupError] = useState("");
   const reducedMotion = useReducedMotion();
   const transcriptContainer = useRef<HTMLDivElement>(null);
   const previousScene = useRef<Scene | null>(null);
@@ -654,6 +851,9 @@ function App() {
   const replaceSaveDialogOpen = useRef(false);
   const deleteSaveDialog = useRef<HTMLDivElement>(null);
   const deleteSaveTrigger = useRef<HTMLButtonElement | null>(null);
+  const campaignBackupDialog = useRef<HTMLDivElement>(null);
+  const campaignBackupTrigger = useRef<HTMLButtonElement>(null);
+  const campaignBackupInput = useRef<HTMLInputElement>(null);
   const phraseInput = useRef<HTMLTextAreaElement>(null);
   const focusComposerAfterRestore = useRef(false);
   const memoryTrigger = useRef<HTMLButtonElement>(null);
@@ -756,6 +956,10 @@ function App() {
     setReplaceSaveError("");
   }, []);
   const closeDeleteSave = useCallback(() => setDeleteSaveTarget(null), []);
+  const closeCampaignBackup = useCallback(() => {
+    setPendingCampaignBackup(null);
+    setBackupError("");
+  }, []);
   useModalKeyboard(showMemory, memoryDialog, memoryTrigger, closeMemory);
   useModalKeyboard(showHelp, helpDialog, helpTrigger, closeHelp, true, true);
   useModalKeyboard(
@@ -787,6 +991,12 @@ function App() {
     deleteSaveDialog,
     deleteSaveTrigger,
     closeDeleteSave,
+  );
+  useModalKeyboard(
+    pendingCampaignBackup !== null,
+    campaignBackupDialog,
+    campaignBackupTrigger,
+    closeCampaignBackup,
   );
 
   const restore = useCallback(
@@ -1290,6 +1500,93 @@ function App() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  const downloadCampaignBackup = () => {
+    const backup = readCampaignBackup();
+    if (!backup) {
+      setBackupError(
+        "Campaign data could not be read from this browser. Check storage access and try again.",
+      );
+      return;
+    }
+    const content = JSON.stringify(backup, null, 2);
+    if (new Blob([content]).size > CAMPAIGN_BACKUP_LIMIT) {
+      setBackupError(
+        "This campaign backup is larger than 2 MB. Download individual journey records from the pause menu instead.",
+      );
+      return;
+    }
+    const url = URL.createObjectURL(
+      new Blob([content], { type: "application/json;charset=utf-8" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `the-crown-of-joseon-campaign-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setBackupError("");
+    setBackupStatus(
+      `${Object.keys(readSavedSessions().sessions).length} saved journeys included. Keep this file private; it contains your conversation records and unsent drafts.`,
+    );
+  };
+
+  const readCampaignBackupFile = async (file: File | undefined) => {
+    setBackupStatus("");
+    setBackupError("");
+    setPendingCampaignBackup(null);
+    if (campaignBackupInput.current) campaignBackupInput.current.value = "";
+    if (!file) return;
+    if (file.size > CAMPAIGN_BACKUP_LIMIT) {
+      setBackupError("Choose a campaign backup smaller than 2 MB.");
+      return;
+    }
+    try {
+      const content = await file.text();
+      const backup = validateCampaignBackup(JSON.parse(content) as unknown);
+      if (!backup) {
+        setBackupError(
+          "This file is not a supported Crown of Joseon campaign backup, or some saved data is invalid.",
+        );
+        return;
+      }
+      setPendingCampaignBackup(backup);
+    } catch {
+      setBackupError(
+        "The selected file could not be read as a campaign backup.",
+      );
+    }
+  };
+
+  const restoreCampaignBackup = () => {
+    if (!pendingCampaignBackup) return;
+    if (!applyCampaignBackup(pendingCampaignBackup)) {
+      setBackupError(
+        "The browser could not finish storing this backup. Check storage access or available space before trying again.",
+      );
+      return;
+    }
+    const selection = readTitleSelection();
+    const selectedEpisode = episodes.find(
+      (episode) => episode.id === selection?.episodeId,
+    );
+    if (selection && selectedEpisode?.routes.includes(selection.route)) {
+      setEpisodeId(selection.episodeId);
+      setRoute(selection.route);
+    } else if (selectedEpisode) {
+      setEpisodeId(selectedEpisode.id);
+    }
+    setSavedSessions(readSavedSessions().sessions);
+    setCompletedJourneys(readCompletedJourneys());
+    setReadingScale(readReadingScale());
+    setStorageWarning("");
+    setPendingCampaignBackup(null);
+    setBackupError("");
+    setBackupStatus(
+      `Restored ${Object.keys(readSavedSessions().sessions).length} saved journeys. Session records remain on the original game server, so use the same game server to resume them.`,
+    );
+  };
+
   const removeSavedJourney = async (
     journey: SavedJourney,
   ): Promise<boolean> => {
@@ -1788,7 +2085,55 @@ function App() {
               <ReadingSettings
                 value={readingScale}
                 onChange={chooseReadingScale}
-              />
+              >
+                <details className="campaign-backup">
+                  <summary>Back up or restore campaign progress</summary>
+                  <p>
+                    Keep a private copy of your saved chapters, decisions, and
+                    drafts. Journey records stay on the game server, so a backup
+                    can resume only when connected to that same server.
+                  </p>
+                  <div className="campaign-backup-actions">
+                    <button type="button" onClick={downloadCampaignBackup}>
+                      Download campaign backup
+                    </button>
+                    <button
+                      type="button"
+                      ref={campaignBackupTrigger}
+                      onClick={() => campaignBackupInput.current?.click()}
+                    >
+                      Choose backup to restore
+                    </button>
+                    <input
+                      ref={campaignBackupInput}
+                      className="campaign-backup-file"
+                      type="file"
+                      accept="application/json,.json"
+                      aria-label="Choose a campaign backup file"
+                      tabIndex={-1}
+                      onChange={(event) =>
+                        void readCampaignBackupFile(
+                          event.currentTarget.files?.[0],
+                        )
+                      }
+                    />
+                  </div>
+                  {backupStatus && (
+                    <p
+                      className="campaign-backup-status"
+                      role="status"
+                      aria-live="polite"
+                    >
+                      {backupStatus}
+                    </p>
+                  )}
+                  {backupError && (
+                    <p className="game-error" role="alert">
+                      {backupError}
+                    </p>
+                  )}
+                </details>
+              </ReadingSettings>
               <button
                 className="begin-button"
                 type="button"
@@ -2173,6 +2518,50 @@ function App() {
                 onClick={deleteSavedJourney}
               >
                 Remove saved journey
+              </button>
+            </div>
+          </div>
+        )}
+
+        {pendingCampaignBackup && !session && (
+          <div
+            ref={campaignBackupDialog}
+            className="pause-shade"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="campaign-backup-title"
+            tabIndex={-1}
+          >
+            <div className="pause-menu">
+              <Seal />
+              <h2 id="campaign-backup-title">
+                Replace this browser's campaign data?
+              </h2>
+              <p>
+                This backup contains{" "}
+                {campaignBackupSavedJourneyCount(pendingCampaignBackup)} saved
+                journeys. Restoring it replaces this browser's chapter saves,
+                decisions, drafts, and reading preferences. The saved game
+                sessions remain on the server that created them.
+              </p>
+              {backupError && (
+                <p className="game-error" role="alert">
+                  {backupError}
+                </p>
+              )}
+              <button
+                className="pause-link"
+                type="button"
+                onClick={closeCampaignBackup}
+              >
+                Cancel and keep current progress
+              </button>
+              <button
+                className="begin-button"
+                type="button"
+                onClick={restoreCampaignBackup}
+              >
+                Replace with this backup
               </button>
             </div>
           </div>

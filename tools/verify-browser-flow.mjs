@@ -158,6 +158,186 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
 
 const browser = await chromium.launch({ headless: true });
 try {
+  const backupContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  const backupPage = await backupContext.newPage();
+  await pinTechnicalEpisode(backupPage);
+  await backupPage.goto(appUrl, { waitUntil: "networkidle" });
+  await backupPage.evaluate(() =>
+    localStorage.setItem("another-app-preference", "preserve me"),
+  );
+  const createdForBackup = await backupPage.request.post(
+    new URL("/api/sessions", appUrl).toString(),
+    { data: { episodeId: technicalEpisode.id, route: "drama" } },
+  );
+  assert.equal(createdForBackup.status(), 201);
+  const { id: backupSessionId, scene: backupScene } =
+    await createdForBackup.json();
+  const backupChat = [
+    {
+      speaker: "character",
+      name: backupScene.speaker,
+      text: backupScene.text,
+    },
+    { speaker: "player", name: "You", text: "I preserved this decision." },
+  ];
+  const backupData = {
+    format: "the-crown-of-joseon-campaign",
+    version: 1,
+    entries: [
+      ["joseon-game-session", backupSessionId],
+      [
+        "joseon-game-chapter-sessions",
+        JSON.stringify({
+          [`${technicalEpisode.title}::drama`]: backupSessionId,
+        }),
+      ],
+      ["joseon-game-completed-journeys", "{}"],
+      [
+        "joseon-game-title-selection",
+        JSON.stringify({ episodeId: technicalEpisode.id, route: "drama" }),
+      ],
+      ["joseon-game-reading-scale", "large"],
+      [`joseon-game-chat:${backupSessionId}`, JSON.stringify(backupChat)],
+      [
+        `joseon-game-draft:${backupSessionId}`,
+        JSON.stringify({
+          text: "A draft kept for later",
+          token: "backup-draft",
+        }),
+      ],
+    ],
+  };
+  await backupPage.locator(".reader-preferences > summary").click();
+  await backupPage.locator(".campaign-backup summary").click();
+  await backupPage
+    .getByRole("button", { name: "Choose backup to restore" })
+    .click();
+  await backupPage.locator('input[type="file"]').setInputFiles({
+    name: "not-a-campaign.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ version: 99, entries: [] })),
+  });
+  await backupPage
+    .getByRole("alert")
+    .getByText(/not a supported Crown of Joseon campaign backup/)
+    .waitFor({ state: "visible" });
+  assert.equal(
+    await backupPage.getByRole("dialog").count(),
+    0,
+    "An unsupported backup must be rejected before it can replace progress.",
+  );
+  await backupPage.locator('input[type="file"]').setInputFiles({
+    name: "campaign-backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(backupData)),
+  });
+  const backupDialog = backupPage.getByRole("dialog", {
+    name: "Replace this browser's campaign data?",
+  });
+  await backupDialog.getByRole("button", { name: /Cancel/ }).click();
+  assert.equal(
+    await backupPage
+      .locator(".route-choice")
+      .nth(1)
+      .getAttribute("aria-pressed"),
+    "false",
+    "Cancelling a backup restore must leave the current route selection unchanged.",
+  );
+  await backupPage
+    .getByRole("button", { name: "Choose backup to restore" })
+    .click();
+  await backupPage.locator('input[type="file"]').setInputFiles({
+    name: "campaign-backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(backupData)),
+  });
+  await backupPage
+    .getByRole("dialog", { name: "Replace this browser's campaign data?" })
+    .getByRole("button", { name: "Replace with this backup" })
+    .click();
+  assert.equal(
+    await backupPage.evaluate(() =>
+      localStorage.getItem("another-app-preference"),
+    ),
+    "preserve me",
+    "Restoring a campaign backup must leave unrelated browser data untouched.",
+  );
+  await backupPage
+    .getByText(/Restored 1 saved journeys/)
+    .waitFor({ state: "visible" });
+  assert.equal(
+    await backupPage
+      .locator('[data-episode-id="technical"]')
+      .getAttribute("aria-pressed"),
+    "true",
+    "Restoring a campaign backup must restore the selected chapter.",
+  );
+  assert.equal(
+    await backupPage
+      .locator(".route-choice")
+      .nth(1)
+      .getAttribute("aria-pressed"),
+    "true",
+    "Restoring a campaign backup must restore the selected route.",
+  );
+  assert.equal(
+    await backupPage.locator(".game-shell").getAttribute("data-reading-scale"),
+    "large",
+    "Restoring a campaign backup must restore reading preferences.",
+  );
+  await backupPage
+    .getByRole("button", {
+      name: `Resume Dramatic retelling journey for ${technicalEpisode.title}`,
+    })
+    .click();
+  assert.equal(
+    await backupPage.locator(".chat-line.from-player p").textContent(),
+    "I preserved this decision.",
+    "Restoring a campaign backup must bring back the saved conversation record.",
+  );
+  assert.equal(
+    await backupPage.locator("#player-phrase").inputValue(),
+    "A draft kept for later",
+    "Restoring a campaign backup must bring back an unsent draft.",
+  );
+  await backupPage.getByRole("button", { name: "Pause game" }).click();
+  await backupPage.getByRole("button", { name: "Leave this journey" }).click();
+  await backupPage
+    .getByRole("button", { name: "Return to chapter selection" })
+    .click();
+  await backupPage.locator(".reader-preferences > summary").click();
+  await backupPage.locator(".campaign-backup summary").click();
+  const backupDownload = backupPage.waitForEvent("download");
+  await backupPage
+    .getByRole("button", { name: "Download campaign backup" })
+    .click();
+  const campaignDownload = await backupDownload;
+  assert.match(
+    campaignDownload.suggestedFilename(),
+    /campaign-\d{4}-\d{2}-\d{2}\.json$/,
+  );
+  const downloadedBackup = JSON.parse(
+    readFileSync(await campaignDownload.path(), "utf8"),
+  );
+  assert.equal(downloadedBackup.format, "the-crown-of-joseon-campaign");
+  assert.ok(
+    downloadedBackup.entries.some(
+      ([key]) => key === `joseon-game-draft:${backupSessionId}`,
+    ),
+    "The campaign backup must include the draft associated with its saved journey.",
+  );
+  assert.ok(
+    !downloadedBackup.entries.some(([key]) => key === "another-app-preference"),
+    "The campaign backup must not export unrelated browser data.",
+  );
+  await backupPage.request.delete(
+    new URL(`/api/sessions/${backupSessionId}`, appUrl).toString(),
+  );
+  await backupContext.close();
+
   const readerContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
     reducedMotion: "reduce",
@@ -169,7 +349,7 @@ try {
   await readerPage.goto(appUrl, { waitUntil: "networkidle" });
   await mirroredReaderPage.goto(appUrl, { waitUntil: "networkidle" });
   const readerPreferences = readerPage.locator(".reader-preferences").first();
-  await readerPreferences.locator("summary").click();
+  await readerPreferences.locator(":scope > summary").click();
   await readerPage
     .getByRole("combobox", { name: "Reading text size" })
     .selectOption("large");

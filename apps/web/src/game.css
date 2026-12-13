@@ -763,6 +763,56 @@ textarea:focus-visible {
   font-size: 0.72rem;
   line-height: 1.45;
 }
+.campaign-backup {
+  margin-top: 0.35rem;
+  color: #e8dccb;
+  text-align: left;
+}
+.campaign-backup summary {
+  width: fit-content;
+  min-height: 44px;
+  padding: 0.65rem 0;
+  color: #d0ac76;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.campaign-backup > p {
+  max-width: 38rem;
+  margin: 0.15rem 0 0.65rem;
+  color: #bcb2a5;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+.campaign-backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.campaign-backup-actions button {
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgb(240 200 134 / 42%);
+  background: #15161b;
+  color: #f4eee5;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.campaign-backup-actions button:hover {
+  border-color: #d4a45e;
+  color: #f1d49d;
+}
+.campaign-backup-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.campaign-backup .campaign-backup-status {
+  color: #c9d2b9;
+}
 
 /* Keep the complete chapter and route picker visible at common desktop heights. */
 @media (min-width: 821px) and (max-height: 950px) {
