@@ -2200,6 +2200,80 @@ try {
     "PASS: A Memorial Answers the Winter attributes the Royal Lecture Hall's claims, links its primary Annals article and completes the mobile route without inventing a royal reply.",
   );
 
+  const earthquakeContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const earthquakePage = await earthquakeContext.newPage();
+  const earthquakeErrors = [];
+  earthquakePage.on("pageerror", (error) =>
+    earthquakeErrors.push(error.message),
+  );
+  await earthquakePage.goto(appUrl, { waitUntil: "networkidle" });
+  await earthquakePage
+    .locator('[data-episode-id="the-earthquake-in-one-line"]')
+    .click();
+  assert.equal(
+    await earthquakePage.locator(".chapter-mark strong").innerText(),
+    "The Earthquake in One Line",
+    "The 16 December earthquake entry must be selectable.",
+  );
+  assert.match(
+    await earthquakePage.locator(".chapter-content-note").innerText(),
+    /does not describe its effects/i,
+    "The chapter must disclose the limits of its short source before play.",
+  );
+  await earthquakePage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const earthquakeSources = earthquakePage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await earthquakeSources.waitFor();
+  assert.equal(
+    await earthquakeSources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11612016_004"]')
+      .count(),
+    1,
+    "The source panel must link the exact Haeju notice.",
+  );
+  await earthquakeSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await earthquakePage.getByRole("button", { name: "Begin journey" }).click();
+  await earthquakePage.locator(".dialogue-scene").waitFor();
+  const earthquakeInput = earthquakePage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "keep the place in the heading",
+    "silence does not prove there was no damage",
+  ]) {
+    const previousLines = await earthquakePage.locator(".chat-line").count();
+    await earthquakeInput.fill(phrase);
+    await earthquakeInput.press("Enter");
+    await earthquakePage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await earthquakePage.locator(".dialogue-scene").innerText(),
+    /silence cannot tell us that there were no effects/i,
+    "The ending must not turn missing detail into a claim of no impact.",
+  );
+  assert.deepEqual(
+    earthquakeErrors,
+    [],
+    "The earthquake chapter's mobile flow must not raise browser errors.",
+  );
+  await earthquakeContext.close();
+  console.log(
+    "PASS: The Earthquake in One Line links the Haeju notice, preserves its missing detail and completes the mobile route without claiming no consequences.",
+  );
+
   const sourcesContext = await browser.newContext({
     viewport: { width: 320, height: 568 },
     isMobile: true,
@@ -3970,6 +4044,7 @@ try {
       "a-winter-without-ice",
       "the-silver-must-be-measured",
       "a-memorial-answers-the-winter",
+      "the-earthquake-in-one-line",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );

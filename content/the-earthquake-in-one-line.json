@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "id": "the-earthquake-in-one-line",
+  "sequence": 45,
+  "title": "The Earthquake in One Line",
+  "startNodeId": "a-notice-names-haeju",
+  "speakers": { "narrator": "Narrator", "court_recorder": "Court recorder" },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": { "backgroundImage": "/assets/palace-audience-room.webp" },
+  "historicalContext": {
+    "summary": "A 16 December 1521 article in the Annals records that an earthquake occurred in Haeju, Hwanghae Province. The notice is brief. It supplies no duration, scale, injuries or damage, so the silence cannot establish that there were no consequences.",
+    "dramatization": "You are an imagined copyist indexing the short notice. The desk, the act of choosing a heading and the private exchange are fictional. Your choices cannot add information that the historical entry does not give.",
+    "contentNote": "The source records an earthquake but does not describe its effects. This chapter avoids inventing damage or treating missing detail as proof that there was none.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, twelfth lunar month, day 16, item 4 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11612016_004",
+        "supports": "The article states that an earthquake occurred in Haeju, Hwanghae Province. It does not give a duration, scale, injuries or damage, and it does not assign a cause. The article's brevity does not prove that there were no consequences."
+      }
+    ]
+  },
+  "stats": {
+    "precision": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Precision",
+      "description": "How faithfully your heading preserves the date and place the short entry names."
+    },
+    "restraint": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Restraint",
+      "description": "How carefully your account leaves unrecorded effects and causes unstated."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A one-line Annals notice records an earthquake in Haeju, Hwanghae Province, without describing its effects.",
+    "what is real": "The Annals state that an earthquake occurred in Haeju. The entry does not detail its duration or effects; silence about damage is not proof that there was none. The copyist and private exchange are fictional."
+  },
+  "nodes": [
+    {
+      "id": "a-notice-names-haeju",
+      "speaker": "narrator",
+      "text": "Hanseong, 16 December 1521. The day's register has room for a single notice: an earthquake occurred in Haeju, in Hwanghae Province. No duration, scale or damage appears in this article. You are an imagined copyist preparing an index. What should the heading preserve?",
+      "choices": [
+        {
+          "id": "preserve_the_recorded_place",
+          "text": "Keep Haeju and Hwanghae Province in the heading",
+          "aliases": [
+            "preserve the recorded place",
+            "name haeju and hwanghae province",
+            "keep the place in the heading",
+            "record haeju in hwanghae province"
+          ],
+          "memory": "Your heading keeps the recorded place attached to the notice. Precision rose by 1.",
+          "targetNodeId": "a-short-notice-is-not-a-full-report",
+          "effects": [{ "stat": "precision", "add": 1 }]
+        },
+        {
+          "id": "keep_the_notice_bounded",
+          "text": "Mark the entry as a short notice, not a fuller account",
+          "aliases": [
+            "keep the notice bounded",
+            "say this is a short notice",
+            "do not add details not in the article",
+            "leave the missing details open"
+          ],
+          "memory": "Your heading signals the limits of the surviving notice instead of filling them with imagined detail. Restraint rose by 1.",
+          "targetNodeId": "a-short-notice-is-not-a-full-report",
+          "effects": [{ "stat": "restraint", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a-short-notice-is-not-a-full-report",
+      "speaker": "court_recorder",
+      "text": "The original entry is only a sentence: an earthquake in Haeju. It tells us neither how long it lasted nor what anyone experienced. How will you close your index line?",
+      "choices": [
+        {
+          "id": "leave_the_effects_unrecorded",
+          "text": "Leave duration and effects unrecorded",
+          "aliases": [
+            "leave the effects unrecorded",
+            "do not invent damage or injuries",
+            "say the article gives no account of the effects",
+            "record only what this notice says"
+          ],
+          "memory": "Your index stops at the earthquake the article records. It does not turn missing details into claims. Restraint rose by 1.",
+          "targetNodeId": "ending-a-brief-notice",
+          "effects": [{ "stat": "restraint", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "do_not_infer_no_consequences",
+          "text": "Note that silence about damage is not proof of no consequences",
+          "aliases": [
+            "do not infer no consequences",
+            "silence does not prove there was no damage",
+            "do not claim nothing happened",
+            "leave the impact uncertain"
+          ],
+          "memory": "Your closing note treats the missing account as a limit of this source, not evidence that there were no consequences. Restraint rose by 1.",
+          "targetNodeId": "ending-a-brief-notice",
+          "effects": [{ "stat": "restraint", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending-a-brief-notice",
+      "speaker": "narrator",
+      "ending": "a-brief-notice",
+      "routes": ["historical", "drama"],
+      "text": "Your index preserves the Annals' notice: an earthquake occurred in Haeju, Hwanghae Province, on 16 December 1521. This article gives no duration or account of damage or injury. Its silence cannot tell us that there were no effects; the record ends before they are described."
+    }
+  ]
+}
