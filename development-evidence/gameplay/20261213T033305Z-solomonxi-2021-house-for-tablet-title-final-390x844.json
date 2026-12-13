@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T03:33:07.081Z",
+  "author": "SolomonXI",
+  "scene": "2021-house-for-tablet-title-final",
+  "why": "Check the sourced 15 November order and pre-play framing on a narrow phone",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-house-for-the-tablet",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:53932/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "9fe823c29225e6e6a4318e5d79092d003f86ed84",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 6,
+  "screenshot": "development-evidence/gameplay/20261213T033305Z-solomonxi-2021-house-for-tablet-title-final-390x844.png"
+}
