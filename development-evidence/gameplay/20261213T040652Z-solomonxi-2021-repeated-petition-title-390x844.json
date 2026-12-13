@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T04:06:54.097Z",
+  "author": "SolomonXI",
+  "scene": "2021-repeated-petition-title",
+  "why": "Review the new chapter selection and content note on a mobile viewport",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-petition-entered-again",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:54032/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "ce011a17694f4d60ed03e04cde4e48473ce9ddd2",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261213T040652Z-solomonxi-2021-repeated-petition-title-390x844.png"
+}

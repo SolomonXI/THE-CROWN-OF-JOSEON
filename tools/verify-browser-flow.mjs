@@ -1897,6 +1897,82 @@ try {
     "PASS: A Poem Before the Envoy's Departure links its primary Annals entry and completes a mobile route while attributing the diplomatic language.",
   );
 
+  const repeatedPetitionContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const repeatedPetitionPage = await repeatedPetitionContext.newPage();
+  const repeatedPetitionErrors = [];
+  repeatedPetitionPage.on("pageerror", (error) =>
+    repeatedPetitionErrors.push(error.message),
+  );
+  await repeatedPetitionPage.goto(appUrl, { waitUntil: "networkidle" });
+  await repeatedPetitionPage
+    .locator('[data-episode-id="a-petition-entered-again"]')
+    .click();
+  assert.equal(
+    await repeatedPetitionPage.locator(".chapter-mark strong").innerText(),
+    "A Petition Entered Again",
+    "The 12-13 December chapter must be selectable from the live catalogue.",
+  );
+  await repeatedPetitionPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const repeatedPetitionSources = repeatedPetitionPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await repeatedPetitionSources.waitFor();
+  for (const url of [
+    "https://sillok.history.go.kr/id/kka_11612012_003",
+    "https://sillok.history.go.kr/id/kka_11612013_002",
+  ]) {
+    assert.equal(
+      await repeatedPetitionSources.locator(`a[href="${url}"]`).count(),
+      1,
+      `The source panel must expose ${url}.`,
+    );
+  }
+  await repeatedPetitionSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await repeatedPetitionPage
+    .getByRole("button", { name: "Begin journey" })
+    .click();
+  await repeatedPetitionPage.locator(".dialogue-scene").waitFor();
+  const repeatedPetitionInput = repeatedPetitionPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "do not invent charges",
+    "do not treat refusal as proof of guilt",
+  ]) {
+    const previousLines = await repeatedPetitionPage
+      .locator(".chat-line")
+      .count();
+    await repeatedPetitionInput.fill(phrase);
+    await repeatedPetitionInput.press("Enter");
+    await repeatedPetitionPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await repeatedPetitionPage.locator(".dialogue-scene").innerText(),
+    /cannot turn either decision into a finding about guilt or innocence/i,
+    "The ending must distinguish refusal from a verdict.",
+  );
+  assert.deepEqual(
+    repeatedPetitionErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await repeatedPetitionContext.close();
+  console.log(
+    "PASS: A Petition Entered Again links both consecutive Annals articles and completes a mobile route without inventing charges or conclusions.",
+  );
+
   const sourcesContext = await browser.newContext({
     viewport: { width: 320, height: 568 },
     isMobile: true,
@@ -3663,6 +3739,7 @@ try {
       "a-house-for-the-tablet",
       "an-examination-before-year-end",
       "a-poem-before-the-envoys-departure",
+      "a-petition-entered-again",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
