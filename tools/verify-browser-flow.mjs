@@ -2274,6 +2274,74 @@ try {
     "PASS: The Earthquake in One Line links the Haeju notice, preserves its missing detail and completes the mobile route without claiming no consequences.",
   );
 
+  const envoyContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const envoyPage = await envoyContext.newPage();
+  const envoyErrors = [];
+  envoyPage.on("pageerror", (error) => envoyErrors.push(error.message));
+  await envoyPage.goto(appUrl, { waitUntil: "networkidle" });
+  await envoyPage.locator('[data-episode-id="before-the-next-envoy"]').click();
+  assert.equal(
+    await envoyPage.locator(".chapter-mark strong").innerText(),
+    "Before the Next Envoy",
+    "The December 1522 dispatch chapter must be selectable.",
+  );
+  assert.match(
+    await envoyPage.locator(".chapter-content-note").innerText(),
+    /does not name them or describe their individual experiences/i,
+    "The chapter must disclose the source's limits before play.",
+  );
+  await envoyPage.getByRole("button", { name: "History and sources" }).click();
+  const envoySources = envoyPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await envoySources.waitFor();
+  assert.equal(
+    await envoySources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11712011_001"]')
+      .count(),
+    1,
+    "The source panel must link the exact December 1522 article.",
+  );
+  await envoySources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await envoyPage.getByRole("button", { name: "Begin journey" }).click();
+  await envoyPage.locator(".dialogue-scene").waitFor();
+  const envoyInput = envoyPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "say waiting until next year is too late",
+    "do not claim they travelled",
+  ]) {
+    const previousLines = await envoyPage.locator(".chat-line").count();
+    await envoyInput.fill(phrase);
+    await envoyInput.press("Enter");
+    await envoyPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await envoyPage.locator(".dialogue-scene").innerText(),
+    /ends with the decision, not the journey/i,
+    "The ending must distinguish approval from an unrecorded journey.",
+  );
+  assert.deepEqual(
+    envoyErrors,
+    [],
+    "The dispatch chapter's mobile flow must not raise browser errors.",
+  );
+  await envoyContext.close();
+  console.log(
+    "PASS: Before the Next Envoy links its primary article and completes the mobile route without inventing individual experiences or a completed journey.",
+  );
+
   const sourcesContext = await browser.newContext({
     viewport: { width: 320, height: 568 },
     isMobile: true,
@@ -4045,6 +4113,7 @@ try {
       "the-silver-must-be-measured",
       "a-memorial-answers-the-winter",
       "the-earthquake-in-one-line",
+      "before-the-next-envoy",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );

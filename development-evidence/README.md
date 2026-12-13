@@ -1,5 +1,7 @@
 # Development evidence
 
+- `records/2026-12-13-before-the-next-envoy.md` documents chapter 46's December 1522 escort proposal, its distinction between approval and an unrecorded journey, full local checks, browser coverage and retained mobile captures.
+
 - `records/2026-12-12-the-kings-account.md` documents chapter 17's source distinctions, unit/browser checks and inspected phone evidence for three dated 1519 entries, including the December dispute over punishment.
 - `records/2026-12-12-the-list-remains.md` documents chapter 18's source distinctions and end-to-end checks for the January 1520 special-examination dispute and memorial.
 - `records/2026-12-12-the-annalists-margin.md` documents chapter 19's source distinctions and end-to-end checks for the September 1520 court debate and appended historian's retrospective.

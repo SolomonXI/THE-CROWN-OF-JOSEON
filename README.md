@@ -1,6 +1,6 @@
 # The Crown of Joseon
 
-A responsive React and Express conversational game. Its forty-five public chapters and two routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players can search chapter titles, historical summaries, dates and cited-source details, see which citation matched a source search, type free-form messages, inspect sources and story notes, and review saved decisions in a local journal. Chapter-authored standing labels and explanations appear in the HUD and Help panel, so the game makes its choice tracking explicit. Documented context and invented dialogue are distinguished in the game, with pre-play content notes for sensitive topics including coercive questioning, executions and punishment of relatives.
+A responsive React and Express conversational game. Its forty-six public chapters and two routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players can search chapter titles, historical summaries, dates and cited-source details, see which citation matched a source search, type free-form messages, inspect sources and story notes, and review saved decisions in a local journal. Chapter-authored standing labels and explanations appear in the HUD and Help panel, so the game makes its choice tracking explicit. Documented context and invented dialogue are distinguished in the game, with pre-play content notes for sensitive topics including coercive questioning, executions and punishment of relatives.
 
 Players can also download a Markdown copy of their current journey from the pause menu. It includes the conversation, recorded choices, route, historical context and cited sources; it is generated in the browser and is not uploaded.
 
@@ -25,6 +25,8 @@ The later chapters continue into Jungjong's reign, following dated discussions o
 **A Memorial Answers the Winter** follows on 16 December with the Royal Lecture Hall's long petition about self-cultivation, study, appointments, royal-household spending and popular burdens. It keeps the memorial's historical cosmology and criticisms attributed to its authors, and does not invent an answer from the king absent from the cited entry.
 
 **The Earthquake in One Line** follows a short 16 December 1521 notice of an earthquake in Haeju, Hwanghae Province. It preserves the place and date while leaving duration, scale and effects unstated; the entry’s silence is not treated as proof that there was no damage.
+
+**Before the Next Envoy** follows the Office of Interpreters' 11 December 1522 proposal to send people who had escaped captivity to Joseon with an escort official rather than wait for the next year's envoy. It records Jungjong's approval without claiming the people later travelled, and does not invent their names or individual experiences.
 
 ## Run the game locally
 
