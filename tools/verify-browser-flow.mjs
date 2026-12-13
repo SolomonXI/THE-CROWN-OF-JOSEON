@@ -2949,6 +2949,25 @@ try {
     name: "Your last decision in this chapter is still saved.",
   });
   await connectionDialog.waitFor();
+  await connectionContext.setOffline(true);
+  await connectionPage
+    .getByText(/Reconnect to resume or replace this saved journey/i)
+    .waitFor();
+  assert.equal(
+    await connectionDialog
+      .getByRole("button", { name: "Resume this chapter" })
+      .isDisabled(),
+    true,
+    "A saved server session must not offer resume while offline.",
+  );
+  assert.equal(
+    await connectionDialog
+      .getByRole("button", { name: "Replace this chapter's save" })
+      .isDisabled(),
+    true,
+    "Starting a replacement session must wait for connectivity.",
+  );
+  await connectionContext.setOffline(false);
   connectionRecovered = true;
   await connectionPage
     .getByRole("button", { name: "Resume this chapter" })
@@ -3002,6 +3021,21 @@ try {
     ),
     "saved-over-connection",
     "A failed turn must keep the current local save available for retry.",
+  );
+  await connectionPage.getByRole("button", { name: "Pause game" }).click();
+  await connectionPage
+    .getByRole("button", { name: "Leave this journey" })
+    .click();
+  await connectionContext.setOffline(true);
+  await connectionPage
+    .getByText(/Reconnect before deleting this server-backed save/i)
+    .waitFor();
+  assert.equal(
+    await connectionPage
+      .getByRole("button", { name: "Delete this chapter's save" })
+      .isDisabled(),
+    true,
+    "Deleting the server-backed active save must wait for a connection.",
   );
   await connectionContext.close();
 

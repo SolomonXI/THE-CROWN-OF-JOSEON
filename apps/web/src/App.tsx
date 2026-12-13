@@ -2318,9 +2318,20 @@ function App() {
               {session.scene.ending ? (
                 <div className="ending-actions">
                   <p className="ending-title">This chapter has ended.</p>
+                  {!isOnline && (
+                    <p
+                      className="connection-note"
+                      role="status"
+                      aria-live="polite"
+                    >
+                      You are offline. Your ending and decisions remain saved;
+                      reconnect before replaying this route.
+                    </p>
+                  )}
                   <button
                     className="game-choice"
                     type="button"
+                    disabled={!isOnline}
                     onClick={replayCurrentRoute}
                   >
                     Replay this route
@@ -2483,11 +2494,18 @@ function App() {
                   {replaceSaveError}
                 </p>
               )}
+              {!isOnline && !saveOutdated && (
+                <p className="connection-note" role="status" aria-live="polite">
+                  You are offline. Reconnect to resume or replace this saved
+                  journey; you can still keep it.
+                </p>
+              )}
               {!saveOutdated &&
                 (selectedSavedSession || legacySavedSession) && (
                   <button
                     className="begin-button"
                     type="button"
+                    disabled={!isOnline}
                     onClick={() =>
                       void restore({
                         focusComposer: true,
@@ -2501,6 +2519,7 @@ function App() {
               <button
                 className="pause-link"
                 type="button"
+                disabled={!isOnline}
                 onClick={() => {
                   closeReplaceSave();
                   void start(route);
@@ -2541,6 +2560,12 @@ function App() {
                   {deleteSaveError}
                 </p>
               )}
+              {!isOnline && (
+                <p className="connection-note" role="status" aria-live="polite">
+                  Reconnect before removing this server-backed journey. You can
+                  keep it here for now.
+                </p>
+              )}
               <button
                 className="pause-link"
                 type="button"
@@ -2552,7 +2577,7 @@ function App() {
               <button
                 className="pause-link"
                 type="button"
-                disabled={busy}
+                disabled={busy || !isOnline}
                 onClick={deleteSavedJourney}
               >
                 Remove saved journey
@@ -2660,6 +2685,16 @@ function App() {
                     You can return to the chapter list with this save intact, or
                     delete this chapter's save from this device.
                   </p>
+                  {!isOnline && (
+                    <p
+                      className="connection-note"
+                      role="status"
+                      aria-live="polite"
+                    >
+                      Reconnect before deleting this server-backed save. You can
+                      still leave it intact and return to the chapter list.
+                    </p>
+                  )}
                   <button
                     className="pause-link"
                     type="button"
@@ -2677,6 +2712,7 @@ function App() {
                   <button
                     className="pause-link"
                     type="button"
+                    disabled={!isOnline}
                     onClick={deleteCurrentSave}
                   >
                     Delete this chapter's save
