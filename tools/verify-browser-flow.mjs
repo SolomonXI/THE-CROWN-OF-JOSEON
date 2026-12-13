@@ -900,6 +900,112 @@ try {
     "PASS: the September 1521 relay-station chapter is selectable, exposes its primary source and completes its historical route without inventing an approval.",
   );
 
+  const docketContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const docketPage = await docketContext.newPage();
+  const docketErrors = [];
+  docketPage.on("pageerror", (error) => docketErrors.push(error.message));
+  await docketPage.goto(appUrl, { waitUntil: "networkidle" });
+  const docketEpisode = docketPage.locator(
+    '[data-episode-id="two-questions-before-court"]',
+  );
+  await docketEpisode.click();
+  assert.equal(
+    await docketPage.locator(".chapter-mark strong").innerText(),
+    "Two Questions Before Court",
+    "The follow-up docket must be selectable from the live catalogue.",
+  );
+  await docketPage.getByRole("button", { name: "History and sources" }).click();
+  const docketSources = docketPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await docketSources.waitFor();
+  assert.equal(
+    await docketSources
+      .locator('a[href="https://sillok.history.go.kr/id/wka_11609027_002"]')
+      .count(),
+    1,
+    "The docket must expose the exact 27 September primary source.",
+  );
+  assert.match(
+    await docketSources.innerText(),
+    /two separate deliberations/i,
+    "The source note must distinguish the road discussion from the rank dispute.",
+  );
+  await docketSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await docketPage.getByRole("button", { name: "Begin journey" }).click();
+  await docketPage.locator(".dialogue-scene").waitFor();
+  const docketInput = docketPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const [phrase, step] of [
+    [
+      "give each matter its own heading before recording either outcome",
+      "the separate docket headings",
+    ],
+    [
+      "list the remitted station tax and assigned packhorses as measures already in place",
+      "the distinction between prior relief and new orders",
+    ],
+    [
+      "record the proposed limits and the refusal to transfer horses from other provinces",
+      "the ministers' horse-allocation advice",
+    ],
+    [
+      "record the ministers concern and the king reason for following yi gyemaeng",
+      "the separate rank deliberation",
+    ],
+    [
+      "close with the reported road measures and the separate rank decision",
+      "the two recorded outcomes",
+    ],
+  ]) {
+    const previousLines = await docketPage.locator(".chat-line").count();
+    await docketInput.fill(phrase);
+    await docketInput.press("Enter");
+    await docketPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+    assert.ok(
+      await docketPage.locator(".chat-line.from-character").last().innerText(),
+      `The September docket must answer after recording ${step}.`,
+    );
+  }
+  assert.equal(
+    await docketPage
+      .locator(".dialogue-scene")
+      .evaluate((scene) => scene.classList.contains("is-ending")),
+    true,
+    "The historical docket route must reach its authored ending.",
+  );
+  const docketEnding = await docketPage.locator(".dialogue-scene").innerText();
+  assert.match(
+    docketEnding,
+    /no transfer of horses from other provinces/i,
+    "The ending must retain the ministers' limit on interprovincial horse transfers.",
+  );
+  assert.match(
+    docketEnding,
+    /on the separate question of An Dang/i,
+    "The ending must keep the rank decision separate from the road measures.",
+  );
+  assert.deepEqual(
+    docketErrors,
+    [],
+    "The September docket flow must not raise browser errors.",
+  );
+  await docketContext.close();
+  console.log(
+    "PASS: the September 1521 follow-up docket links its primary source and completes a mobile historical route while preserving the separate road and rank decisions.",
+  );
+
   const sourcesContext = await browser.newContext({
     viewport: { width: 320, height: 568 },
     isMobile: true,
@@ -2562,6 +2668,7 @@ try {
       "the-register-of-the-rain",
       "silver-for-the-treasury",
       "the-road-of-appeals",
+      "two-questions-before-court",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
