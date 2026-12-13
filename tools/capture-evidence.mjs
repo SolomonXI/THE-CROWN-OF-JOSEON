@@ -172,6 +172,32 @@ const scenarios = {
     ],
     ending: /The index closes on a debate, not a resolution/i,
   },
+  "silver-reserve-historical": {
+    route: "historical",
+    steps: [
+      [
+        "Keep alleged trade separate from proven conduct",
+        /Go proposes that people described in the record as publicly enslaved/,
+      ],
+      [
+        "Keep the publicly enslaved labour visible as part of the proposal",
+        /Chief councillor Nam Gon suggests asking the relevant ministry/,
+      ],
+      [
+        "Record only an order to deliberate",
+        /A separate article that day concerns rumours/,
+      ],
+      [
+        "Keep the mining proposal apart from the investigation of alleged trade",
+        /The government warns that a broad interrogation could implicate innocent townspeople/,
+      ],
+      [
+        "Record a conditional next step and leave the inquiry's outcome open",
+        /The sources cited here do not establish that mining began/,
+      ],
+    ],
+    ending: /The sources cited here do not establish that mining began/,
+  },
 };
 const baseUrl = new URL(options.url ?? "http://127.0.0.1:5173/");
 const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);

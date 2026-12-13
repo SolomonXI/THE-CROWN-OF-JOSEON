@@ -2471,6 +2471,7 @@ try {
       "before-the-envoys-feast",
       "the-memorial-kept-in-view",
       "the-register-of-the-rain",
+      "silver-for-the-treasury",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
@@ -2605,6 +2606,78 @@ try {
   await rainContext.close();
   console.log(
     "PASS: July 1521 flood reports link to five primary sources, retain separate counts and end at the remission discussion.",
+  );
+  const silverContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const silverPage = await silverContext.newPage();
+  const silverErrors = [];
+  silverPage.on("pageerror", (error) => silverErrors.push(error.message));
+  await silverPage.goto(appUrl, { waitUntil: "networkidle" });
+  await silverPage
+    .getByRole("button", { name: "Silver for the Treasury" })
+    .click();
+  await silverPage.getByRole("button", { name: "History and sources" }).click();
+  const silverSources = silverPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await silverSources.waitFor();
+  assert.deepEqual(
+    await silverSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    [
+      "https://sillok.history.go.kr/id/kka_11608027_001",
+      "https://sillok.history.go.kr/id/kka_11608027_002",
+      "https://sillok.history.go.kr/id/kka_11608027_003",
+      "https://sillok.history.go.kr/id/kka_11608027_005",
+    ],
+    "The August chapter must link the proposal, deliberation instruction and separate inquiry.",
+  );
+  await silverSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await silverPage.getByRole("button", { name: "Begin journey" }).click();
+  const silverInput = silverPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  for (const [message, expectedText] of [
+    [
+      "Keep alleged trade separate from proven conduct",
+      /Go proposes that people described in the record as publicly enslaved/,
+    ],
+    [
+      "Keep the publicly enslaved labour visible as part of the proposal",
+      /Chief councillor Nam Gon suggests asking the relevant ministry/,
+    ],
+    [
+      "Record only an order to deliberate",
+      /A separate article that day concerns rumours/,
+    ],
+    [
+      "Keep the mining proposal apart from the investigation of alleged trade",
+      /The government warns that a broad interrogation could implicate innocent townspeople/,
+    ],
+    [
+      "Record a conditional next step and leave the inquiry's outcome open",
+      /The sources cited here do not establish that mining began/,
+    ],
+  ]) {
+    await silverInput.fill(message);
+    await silverInput.press("Enter");
+    await silverPage.getByText(expectedText).waitFor();
+  }
+  assert.deepEqual(
+    silverErrors,
+    [],
+    "The August silver chapter must not produce browser runtime errors.",
+  );
+  await silverContext.close();
+  console.log(
+    "PASS: August 1521 silver proposal links to four Annals articles and ends at the conditional inquiry instruction.",
   );
   if (availableEpisodes.some((episode) => episode.id === "first-encounter")) {
     const thresholdBackground = "/assets/yeonsangun-threshold.webp";
