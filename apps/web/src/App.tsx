@@ -2200,6 +2200,43 @@ function App() {
                     Resume this chapter
                   </button>
                 )}
+              <button
+                className="begin-button"
+                type="button"
+                ref={beginTrigger}
+                disabled={
+                  busy ||
+                  checkingSave ||
+                  loadingEpisodes ||
+                  !episodeId ||
+                  !canReachGameServer
+                }
+                onClick={() => {
+                  if (selectedSaveId) {
+                    setReplaceSaveError("");
+                    replaceSaveDialogOpen.current = true;
+                    setConfirmReplaceSave(true);
+                  } else void start(route);
+                }}
+              >
+                <span>
+                  {busy
+                    ? "Preparing the scene…"
+                    : checkingSave
+                      ? "Checking saved journey…"
+                      : loadingEpisodes
+                        ? "Loading story…"
+                        : !canReachGameServer
+                          ? "Reconnect to begin your journey"
+                          : episodeId
+                            ? "Begin journey"
+                            : "Story unavailable"}
+                </span>
+                <span aria-hidden="true">↗</span>
+              </button>
+              <p className="route-note">
+                {routeNames[route]} · Choices are remembered as you play.
+              </p>
               <ReadingSettings
                 value={readingScale}
                 onChange={chooseReadingScale}
@@ -2252,43 +2289,6 @@ function App() {
                   )}
                 </details>
               </ReadingSettings>
-              <button
-                className="begin-button"
-                type="button"
-                ref={beginTrigger}
-                disabled={
-                  busy ||
-                  checkingSave ||
-                  loadingEpisodes ||
-                  !episodeId ||
-                  !canReachGameServer
-                }
-                onClick={() => {
-                  if (selectedSaveId) {
-                    setReplaceSaveError("");
-                    replaceSaveDialogOpen.current = true;
-                    setConfirmReplaceSave(true);
-                  } else void start(route);
-                }}
-              >
-                <span>
-                  {busy
-                    ? "Preparing the scene…"
-                    : checkingSave
-                      ? "Checking saved journey…"
-                      : loadingEpisodes
-                        ? "Loading story…"
-                        : !canReachGameServer
-                          ? "Reconnect to begin your journey"
-                          : episodeId
-                            ? "Begin journey"
-                            : "Story unavailable"}
-                </span>
-                <span aria-hidden="true">↗</span>
-              </button>
-              <p className="route-note">
-                {routeNames[route]} · Choices are remembered as you play.
-              </p>
               {historicalContext && (
                 <button
                   className="pause-link history-button"

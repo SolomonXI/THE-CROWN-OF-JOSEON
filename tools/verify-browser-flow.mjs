@@ -2342,6 +2342,87 @@ try {
     "PASS: Before the Next Envoy links its primary article and completes the mobile route without inventing individual experiences or a completed journey.",
   );
 
+  const courtyardContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const courtyardPage = await courtyardContext.newPage();
+  const courtyardErrors = [];
+  courtyardPage.on("pageerror", (error) => courtyardErrors.push(error.message));
+  await courtyardPage.goto(appUrl, { waitUntil: "networkidle" });
+  await courtyardPage
+    .locator('[data-episode-id="a-meal-in-the-courtyard"]')
+    .click();
+  assert.equal(
+    await courtyardPage.locator(".chapter-mark strong").innerText(),
+    "A Meal in the Courtyard",
+    "The 1523 New Year notice must be selectable.",
+  );
+  assert.match(
+    await courtyardPage.locator(".chapter-content-note").innerText(),
+    /does not name them or state their number, ages, the menu or why the meal was held/i,
+    "The short source's limits must be visible before play.",
+  );
+  assert.ok(
+    await courtyardPage
+      .getByRole("button", { name: "Begin journey" })
+      .evaluate((button) => {
+        const bounds = button.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      }),
+    "The primary action must remain visible after selecting a long-noted chapter on a phone.",
+  );
+  await courtyardPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const courtyardSources = courtyardPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await courtyardSources.waitFor();
+  assert.equal(
+    await courtyardSources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11801001_001"]')
+      .count(),
+    1,
+    "The source panel must link the exact 1 January 1523 article.",
+  );
+  await courtyardSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await courtyardPage.getByRole("button", { name: "Begin journey" }).click();
+  await courtyardPage.locator(".dialogue-scene").waitFor();
+  const courtyardInput = courtyardPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "keep the act and place together",
+    "leave the details open",
+  ]) {
+    const previousLines = await courtyardPage.locator(".chat-line").count();
+    await courtyardInput.fill(phrase);
+    await courtyardInput.press("Enter");
+    await courtyardPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await courtyardPage.locator(".dialogue-scene").innerText(),
+    /supplies no names, numbers, ages, menu or reason for the meal/i,
+    "The historical ending must not add particulars absent from the notice.",
+  );
+  assert.deepEqual(
+    courtyardErrors,
+    [],
+    "The 1523 chapter's mobile flow must not raise browser errors.",
+  );
+  await courtyardContext.close();
+  console.log(
+    "PASS: A Meal in the Courtyard links its primary article, discloses the source's limits and completes the mobile historical route without inventing particulars.",
+  );
+
   const sourcesContext = await browser.newContext({
     viewport: { width: 320, height: 568 },
     isMobile: true,
@@ -4114,6 +4195,7 @@ try {
       "a-memorial-answers-the-winter",
       "the-earthquake-in-one-line",
       "before-the-next-envoy",
+      "a-meal-in-the-courtyard",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );

@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "id": "a-meal-in-the-courtyard",
+  "sequence": 47,
+  "title": "A Meal in the Courtyard",
+  "startNodeId": "one-line-for-the-new-year",
+  "speakers": { "narrator": "Narrator", "court_recorder": "Court recorder" },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": { "backgroundImage": "/assets/palace-audience-room.webp" },
+  "historicalContext": {
+    "summary": "On the first day of the first lunar month in 1523, the Annals record simply that food was served to elderly people in the palace courtyard. The one-line entry does not specify their number, names, ages, the menu or the occasion's wider arrangements.",
+    "dramatization": "You are an imagined copyist choosing an index heading for a brief court notice. The copyist, desk, dialogue and choices are fictional. The choices change only that imagined index; they do not add detail to the historical entry.",
+    "contentNote": "The source is a brief notice: food was served to elderly people in the palace courtyard. It does not name them or state their number, ages, the menu or why the meal was held.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 18, first lunar month, day 1, item 1 (1523)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11801001_001",
+        "supports": "The translation records that food was served to elderly people in the palace courtyard. The entry gives no further particulars about the attendees, meal or occasion."
+      }
+    ]
+  },
+  "stats": {
+    "precision": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Precision",
+      "description": "How closely your heading follows the short entry's stated details."
+    },
+    "restraint": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Restraint",
+      "description": "How carefully your index leaves the unrecorded particulars open."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An imagined copyist indexes a short 1523 notice that food was served to elderly people in the palace courtyard.",
+    "what is real": "The Annals record the meal and its location in one line. They do not give names, ages, numbers, menu or a reason for the occasion. The copyist and all choices are fictional."
+  },
+  "nodes": [
+    {
+      "id": "one-line-for-the-new-year",
+      "speaker": "narrator",
+      "text": "The first day of the first lunar month, 1523. The Annals give one short notice: food was served to elderly people in the palace courtyard. You are an imagined copyist preparing its index heading. What will you place first?",
+      "choices": [
+        {
+          "id": "keep_the_act_and_place",
+          "text": "Keep the recorded act and place together",
+          "aliases": [
+            "keep the act and place together",
+            "say food was served in the palace courtyard",
+            "lead with the meal and where it was served",
+            "record the food and courtyard",
+            "use only what the notice states"
+          ],
+          "memory": "Your heading preserves the two concrete details the notice gives: food was served, in the palace courtyard. Precision rose by 1.",
+          "targetNodeId": "limits-of-a-short-notice",
+          "effects": [{ "stat": "precision", "add": 1 }]
+        },
+        {
+          "id": "mark_the_notice_as_brief",
+          "text": "Mark the notice as brief before adding context",
+          "aliases": [
+            "mark the notice as brief",
+            "note how little detail survives",
+            "say the source gives only one line",
+            "begin with the limits of the entry",
+            "keep the short record in view"
+          ],
+          "memory": "Your heading signals that the record is brief rather than filling its silences with an imagined scene. Restraint rose by 1.",
+          "targetNodeId": "limits-of-a-short-notice",
+          "effects": [{ "stat": "restraint", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "limits-of-a-short-notice",
+      "speaker": "court_recorder",
+      "text": "The entry does not tell us how many people attended, their names or ages, what was served, or why the meal was held. How should your index close?",
+      "choices": [
+        {
+          "id": "leave_unrecorded_details_open",
+          "text": "Leave the unrecorded details open",
+          "aliases": [
+            "leave the details open",
+            "do not invent names ages or a menu",
+            "say the source does not give the number or occasion",
+            "keep the silence in the record",
+            "stop where the notice stops"
+          ],
+          "memory": "Your index leaves the attendees and occasion undescribed because the source supplies no such particulars. Restraint rose by 1.",
+          "targetNodeId": "ending-the-recorded-meal",
+          "effects": [{ "stat": "restraint", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "ask_a_fictional_margin_question",
+          "text": "Leave an imagined margin asking what another record might show",
+          "aliases": [
+            "leave an imagined question",
+            "ask what another record might show",
+            "wonder who attended without supplying an answer",
+            "add a fictional margin question",
+            "leave a question for another source"
+          ],
+          "memory": "Dramatic route only: the copyist's margin asks what another record might add. No such question appears in the Annals.",
+          "targetNodeId": "ending-a-question-in-the-margin",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending-the-recorded-meal",
+      "speaker": "narrator",
+      "ending": "the-recorded-meal",
+      "routes": ["historical", "drama"],
+      "text": "Your index records the one-line notice: food was served to elderly people in the palace courtyard on the first day of the first lunar month in 1523. It supplies no names, numbers, ages, menu or reason for the meal. The imagined copyist adds no particulars beyond the record."
+    },
+    {
+      "id": "ending-a-question-in-the-margin",
+      "speaker": "narrator",
+      "ending": "a-question-in-the-margin",
+      "routes": ["drama"],
+      "text": "Dramatic ending: your imagined copyist leaves a question about what another record might say of the people and occasion. The margin is fiction. The Annals' short notice records only that food was served to elderly people in the palace courtyard."
+    }
+  ]
+}
