@@ -2122,6 +2122,84 @@ try {
     "PASS: The Silver Must Be Measured attributes Jungjong's weather interpretation, links its primary Annals entry and completes the mobile route without inventing a final spending rule.",
   );
 
+  const winterMemorialContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const winterMemorialPage = await winterMemorialContext.newPage();
+  const winterMemorialErrors = [];
+  winterMemorialPage.on("pageerror", (error) =>
+    winterMemorialErrors.push(error.message),
+  );
+  await winterMemorialPage.goto(appUrl, { waitUntil: "networkidle" });
+  await winterMemorialPage
+    .locator('[data-episode-id="a-memorial-answers-the-winter"]')
+    .click();
+  assert.equal(
+    await winterMemorialPage.locator(".chapter-mark strong").innerText(),
+    "A Memorial Answers the Winter",
+    "The 16 December chapter must be selectable from the live catalogue.",
+  );
+  assert.match(
+    await winterMemorialPage.locator(".chapter-content-note").innerText(),
+    /petitioners' claims and historical cosmology/i,
+    "The chapter must disclose the memorial's status as argument before play.",
+  );
+  await winterMemorialPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const winterMemorialSources = winterMemorialPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await winterMemorialSources.waitFor();
+  assert.equal(
+    await winterMemorialSources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11612016_003"]')
+      .count(),
+    1,
+    "The source panel must expose the primary memorial entry.",
+  );
+  await winterMemorialSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await winterMemorialPage
+    .getByRole("button", { name: "Begin journey" })
+    .click();
+  await winterMemorialPage.locator(".dialogue-scene").waitFor();
+  const winterMemorialInput = winterMemorialPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "distinguish the observation and the petitioners explanation",
+    "do not invent the king's response",
+  ]) {
+    const previousLines = await winterMemorialPage
+      .locator(".chat-line")
+      .count();
+    await winterMemorialInput.fill(phrase);
+    await winterMemorialInput.press("Enter");
+    await winterMemorialPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await winterMemorialPage.locator(".dialogue-scene").innerText(),
+    /neither independent findings on each charge nor a royal answer/i,
+    "The ending must preserve the petition's voice and missing reply.",
+  );
+  assert.deepEqual(
+    winterMemorialErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await winterMemorialContext.close();
+  console.log(
+    "PASS: A Memorial Answers the Winter attributes the Royal Lecture Hall's claims, links its primary Annals article and completes the mobile route without inventing a royal reply.",
+  );
+
   const sourcesContext = await browser.newContext({
     viewport: { width: 320, height: 568 },
     isMobile: true,
@@ -3891,6 +3969,7 @@ try {
       "a-petition-entered-again",
       "a-winter-without-ice",
       "the-silver-must-be-measured",
+      "a-memorial-answers-the-winter",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
