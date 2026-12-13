@@ -2044,6 +2044,84 @@ try {
     "PASS: A Winter Without Ice presents the cosmology content note, links both same-day Annals articles and completes a mobile route without claiming the inquiries' outcome.",
   );
 
+  const measuredSilverContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const measuredSilverPage = await measuredSilverContext.newPage();
+  const measuredSilverErrors = [];
+  measuredSilverPage.on("pageerror", (error) =>
+    measuredSilverErrors.push(error.message),
+  );
+  await measuredSilverPage.goto(appUrl, { waitUntil: "networkidle" });
+  await measuredSilverPage
+    .locator('[data-episode-id="the-silver-must-be-measured"]')
+    .click();
+  assert.equal(
+    await measuredSilverPage.locator(".chapter-mark strong").innerText(),
+    "The Silver Must Be Measured",
+    "The 15 December chapter must be selectable from the live catalogue.",
+  );
+  assert.match(
+    await measuredSilverPage.locator(".chapter-content-note").innerText(),
+    /not evidence that court conduct caused the weather/i,
+    "The pre-play note must attribute the political weather interpretation.",
+  );
+  await measuredSilverPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const measuredSilverSources = measuredSilverPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await measuredSilverSources.waitFor();
+  assert.equal(
+    await measuredSilverSources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11612015_003"]')
+      .count(),
+    1,
+    "The source panel must expose the primary 15 December Annals entry.",
+  );
+  await measuredSilverSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await measuredSilverPage
+    .getByRole("button", { name: "Begin journey" })
+    .click();
+  await measuredSilverPage.locator(".dialogue-scene").waitFor();
+  const measuredSilverInput = measuredSilverPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "separate the observation from the king's explanation",
+    "do not claim a rule was adopted",
+  ]) {
+    const previousLines = await measuredSilverPage
+      .locator(".chat-line")
+      .count();
+    await measuredSilverInput.fill(phrase);
+    await measuredSilverInput.press("Enter");
+    await measuredSilverPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await measuredSilverPage.locator(".dialogue-scene").innerText(),
+    /records neither the final rule nor what the court later spent/i,
+    "The ending must stop at the order and proposed discussion.",
+  );
+  assert.deepEqual(
+    measuredSilverErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await measuredSilverContext.close();
+  console.log(
+    "PASS: The Silver Must Be Measured attributes Jungjong's weather interpretation, links its primary Annals entry and completes the mobile route without inventing a final spending rule.",
+  );
+
   const sourcesContext = await browser.newContext({
     viewport: { width: 320, height: 568 },
     isMobile: true,
@@ -3812,6 +3890,7 @@ try {
       "a-poem-before-the-envoys-departure",
       "a-petition-entered-again",
       "a-winter-without-ice",
+      "the-silver-must-be-measured",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
