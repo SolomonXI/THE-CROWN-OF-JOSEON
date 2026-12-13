@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "id": "a-winter-without-ice",
+  "sequence": 42,
+  "title": "A Winter Without Ice",
+  "startNodeId": "weather-enters-the-record",
+  "speakers": { "narrator": "Narrator", "court_recorder": "Court recorder" },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": { "backgroundImage": "/assets/palace-audience-room.webp" },
+  "historicalContext": {
+    "summary": "On 14 December 1521, three chief councillors asked to resign, saying that unseasonable warmth, yellow haze and an unfrozen river were signs of their failure. Jungjong refused to blame the ministers alone and called for shared self-examination. They urged scrutiny of court offices and criminal judgments; he agreed that notices about legal abuses and grievances should be sent. A separate same-day entry orders provincial governors to examine popular grievances and report matters they cannot decide. The records present a sixteenth-century interpretation of unusual weather, not modern evidence that administration caused it.",
+    "dramatization": "You are an imagined copyist placing two entries from one day's register side by side: a debate in court and a letter sent to provincial governors. Your desk and private thoughts are fictional. Your choices organise the record, not the weather or the orders.",
+    "contentNote": "The entry presents unusual weather through the court's sixteenth-century cosmology, as a heavenly rebuke. This historical belief is not modern scientific evidence that political or legal failures cause weather.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, twelfth lunar month, day 14, item 1 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11612014_001",
+        "supports": "Records the chief councillors' resignation requests and their interpretation of unseasonable weather, Jungjong's refusal to blame them alone, their proposals to address administrative and legal abuses, and his agreement to issue notices. It documents the court's interpretation and response, not a modern causal explanation for weather."
+      },
+      {
+        "title": "Annals of King Jungjong, year 16, twelfth lunar month, day 14, item 4 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11612014_004",
+        "supports": "Records Jungjong's letter to provincial governors asking them to review criminal judgments, investigate popular grievances and report promptly on matters they could not decide."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your register identifies who interpreted the signs and who ordered an inquiry."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your notes separate an unusual event, a historical interpretation and an administrative response."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An imagined copyist links a court debate about unusual winter weather with a separate order asking governors to examine legal abuses and local grievances.",
+    "what is real": "The Annals record the weather, the councillors' interpretation, Jungjong's reply and a same-day letter to governors. The source presents a historical cosmology, not a modern causal account. The copyist and private notes are fictional."
+  },
+  "nodes": [
+    {
+      "id": "weather-enters-the-record",
+      "speaker": "narrator",
+      "text": "Hanseong, 14 December 1521. Three chief councillors say the winter has been warm out of season, yellow haze has filled the air and the river has not frozen. They call these signs of a heavenly rebuke and ask to leave office. Jungjong refuses to blame them alone. How will you title their interpretation?",
+      "choices": [
+        {
+          "id": "attribute_the_signs_to_the_councillors",
+          "text": "Attribute the interpretation of the signs to the councillors",
+          "aliases": [
+            "attribute the signs to the councillors",
+            "say the ministers interpreted the weather",
+            "name who called it a heavenly rebuke",
+            "keep the councillors' explanation attributed"
+          ],
+          "memory": "Your heading distinguishes the councillors' interpretation from the observations they describe. Attribution rose by 1.",
+          "targetNodeId": "from-interpretation-to-inquiry",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "separate_weather_from_court_response",
+          "text": "Keep the weather, its interpretation and the court's response distinct",
+          "aliases": [
+            "separate weather from the court response",
+            "do not present weather as proof of policy failure",
+            "distinguish the observation and the explanation",
+            "record the weather without making it a modern cause"
+          ],
+          "memory": "Your note preserves the court's historical cosmology without making a modern causal claim. Distinction rose by 1.",
+          "targetNodeId": "from-interpretation-to-inquiry",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "from-interpretation-to-inquiry",
+      "speaker": "court_recorder",
+      "text": "The councillors argue that neglected offices, criminal judgments that leave resentment and local abuses need scrutiny. Jungjong declines to dismiss the three ministers, saying that the court should correct its conduct together. He permits notices about prisons and abuses; a separate entry records his letter asking provincial governors to examine grievances and report unresolved matters. How will your register join the entries?",
+      "choices": [
+        {
+          "id": "keep_the_two_responses_separate",
+          "text": "Separate the court's notice from the governors' inquiry",
+          "aliases": [
+            "keep the two responses separate",
+            "distinguish the notices and governors' inquiry",
+            "separate the court debate and provincial letter",
+            "record two entries not one order"
+          ],
+          "memory": "Your register keeps the court's debate and the separate provincial letter in their own entries. Distinction rose by 1.",
+          "targetNodeId": "ending_inquiry-not-causation",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "attribute_counsel_and_orders",
+          "text": "Name the councillors' proposals and Jungjong's instructions",
+          "aliases": [
+            "attribute counsel and orders",
+            "name who proposed the inquiry and who ordered it",
+            "keep the ministers' claims separate from the king's direction",
+            "record the speakers behind the response"
+          ],
+          "memory": "Your note identifies the councillors' counsel and Jungjong's instructions as separate voices. Attribution rose by 1.",
+          "targetNodeId": "ending_inquiry-not-causation",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_inquiry-not-causation",
+      "speaker": "narrator",
+      "ending": "inquiry-not-causation",
+      "routes": ["historical", "drama"],
+      "text": "Your register preserves the council's interpretation and the work the king ordered, without turning the unusual weather into modern proof of a political cause. One entry records debate and notices; another directs governors to examine grievances and report. These sources do not say what those inquiries later found."
+    }
+  ]
+}

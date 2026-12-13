@@ -1973,6 +1973,77 @@ try {
     "PASS: A Petition Entered Again links both consecutive Annals articles and completes a mobile route without inventing charges or conclusions.",
   );
 
+  const winterContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const winterPage = await winterContext.newPage();
+  const winterErrors = [];
+  winterPage.on("pageerror", (error) => winterErrors.push(error.message));
+  await winterPage.goto(appUrl, { waitUntil: "networkidle" });
+  await winterPage.locator('[data-episode-id="a-winter-without-ice"]').click();
+  assert.equal(
+    await winterPage.locator(".chapter-mark strong").innerText(),
+    "A Winter Without Ice",
+    "The 14 December chapter must be selectable from the live catalogue.",
+  );
+  assert.match(
+    await winterPage.locator(".chapter-content-note").innerText(),
+    /not modern scientific evidence/i,
+    "The chapter must distinguish the historical cosmology from modern science before play.",
+  );
+  await winterPage.getByRole("button", { name: "History and sources" }).click();
+  const winterSources = winterPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await winterSources.waitFor();
+  for (const url of [
+    "https://sillok.history.go.kr/id/kka_11612014_001",
+    "https://sillok.history.go.kr/id/kka_11612014_004",
+  ]) {
+    assert.equal(
+      await winterSources.locator(`a[href="${url}"]`).count(),
+      1,
+      `The source panel must expose ${url}.`,
+    );
+  }
+  await winterSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await winterPage.getByRole("button", { name: "Begin journey" }).click();
+  await winterPage.locator(".dialogue-scene").waitFor();
+  const winterInput = winterPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "do not present weather as proof of policy failure",
+    "separate the court debate and provincial letter",
+  ]) {
+    const previousLines = await winterPage.locator(".chat-line").count();
+    await winterInput.fill(phrase);
+    await winterInput.press("Enter");
+    await winterPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await winterPage.locator(".dialogue-scene").innerText(),
+    /do not say what those inquiries later found/i,
+    "The ending must stop at the recorded instructions.",
+  );
+  assert.deepEqual(
+    winterErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await winterContext.close();
+  console.log(
+    "PASS: A Winter Without Ice presents the cosmology content note, links both same-day Annals articles and completes a mobile route without claiming the inquiries' outcome.",
+  );
+
   const sourcesContext = await browser.newContext({
     viewport: { width: 320, height: 568 },
     isMobile: true,
@@ -3740,6 +3811,7 @@ try {
       "an-examination-before-year-end",
       "a-poem-before-the-envoys-departure",
       "a-petition-entered-again",
+      "a-winter-without-ice",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
