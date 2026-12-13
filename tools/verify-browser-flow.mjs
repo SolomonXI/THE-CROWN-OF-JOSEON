@@ -1604,6 +1604,89 @@ try {
     "PASS: Who Is Named, Who Is Heard links its primary source and completes a mobile historical route that keeps two proceedings separate.",
   );
 
+  const dayAndNightContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const dayAndNightPage = await dayAndNightContext.newPage();
+  const dayAndNightErrors = [];
+  dayAndNightPage.on("pageerror", (error) =>
+    dayAndNightErrors.push(error.message),
+  );
+  await dayAndNightPage.goto(appUrl, { waitUntil: "networkidle" });
+  await dayAndNightPage
+    .locator('[data-episode-id="the-day-and-the-night"]')
+    .click();
+  assert.equal(
+    await dayAndNightPage.locator(".chapter-mark strong").innerText(),
+    "The Day and the Night",
+    "The 11 November chapter must be selectable from the live catalogue.",
+  );
+  assert.match(
+    await dayAndNightPage.locator(".chapter-content-note").innerText(),
+    /historical gendered expectations/i,
+    "The chapter must frame the gendered historical advice before play.",
+  );
+  await dayAndNightPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const dayAndNightSources = dayAndNightPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await dayAndNightSources.waitFor();
+  for (const id of ["kka_11611011_001", "kka_11611011_003"]) {
+    assert.equal(
+      await dayAndNightSources
+        .locator(`a[href="https://sillok.history.go.kr/id/${id}"]`)
+        .count(),
+      1,
+      `The chapter must expose the exact Annals article ${id}.`,
+    );
+  }
+  await dayAndNightSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await dayAndNightPage.getByRole("button", { name: "Begin journey" }).click();
+  await dayAndNightPage.locator(".dialogue-scene").waitFor();
+  const dayAndNightInput = dayAndNightPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "do not speak for the princess",
+    "do not link the earthquake and instruction",
+  ]) {
+    const previousLines = await dayAndNightPage.locator(".chat-line").count();
+    await dayAndNightInput.fill(phrase);
+    await dayAndNightInput.press("Enter");
+    await dayAndNightPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.equal(
+    await dayAndNightPage
+      .locator(".dialogue-scene")
+      .evaluate((scene) => scene.classList.contains("is-ending")),
+    true,
+    "The historical route must reach its authored ending.",
+  );
+  assert.match(
+    await dayAndNightPage.locator(".dialogue-scene").innerText(),
+    /do not say the advice reached the princess or connect the earthquake/i,
+    "The ending must keep the two records and their limits distinct.",
+  );
+  assert.deepEqual(
+    dayAndNightErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await dayAndNightContext.close();
+  console.log(
+    "PASS: The Day and the Night discloses its contextual note, links both exact Annals entries and completes a mobile route without connecting the records.",
+  );
+
   const sourcesContext = await browser.newContext({
     viewport: { width: 320, height: 568 },
     isMobile: true,
@@ -3366,6 +3449,7 @@ try {
       "two-questions-before-court",
       "the-names-under-accusation",
       "who-is-named-who-is-heard",
+      "the-day-and-the-night",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
