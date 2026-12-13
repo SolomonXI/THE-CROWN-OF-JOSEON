@@ -513,6 +513,58 @@ try {
     10,
     "Every available episode must appear as an explicit chapter choice.",
   );
+  const chapterSearch = chapterPage.getByRole("searchbox", {
+    name: "Find a chapter",
+  });
+  await chapterSearch.fill("1514");
+  assert.equal(
+    await chapterChoices.count(),
+    1,
+    "Chapter search must include years from the historical summary.",
+  );
+  assert.match(
+    await chapterChoices.first().innerText(),
+    /10\s*The Weight of the Brush/,
+    "A year search must show its matching chapter with the original campaign number.",
+  );
+  assert.equal(
+    await chapterPage.locator(".chapter-search [role='status']").innerText(),
+    "1 of 10 chapters match",
+    "The live search status must announce the number of matching chapters.",
+  );
+  assert.match(
+    await chapterPage.locator(".chapter-search-selection").innerText(),
+    /Selected chapter remains A fictional court encounter/,
+    "Filtering must make clear that search results do not silently change the chosen chapter.",
+  );
+  const chapterViewport = chapterPage.viewportSize();
+  await chapterPage.setViewportSize({ width: 280, height: 480 });
+  assert.ok(
+    await chapterSearch.evaluate(
+      (input) =>
+        input.getBoundingClientRect().right <= window.innerWidth + 1 &&
+        document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+    "The chapter search control must fit a 280-pixel-wide phone.",
+  );
+  if (chapterViewport) await chapterPage.setViewportSize(chapterViewport);
+  await chapterSearch.fill("no matching chapter");
+  assert.equal(
+    await chapterChoices.count(),
+    0,
+    "A search with no matches must hide chapter choices without hiding the empty state.",
+  );
+  await chapterPage
+    .getByText("No chapters match that search. Try a title or year.")
+    .waitFor();
+  await chapterPage
+    .getByRole("button", { name: "Clear chapter search" })
+    .click();
+  assert.equal(
+    await chapterChoices.count(),
+    10,
+    "Clearing chapter search must restore the complete campaign list.",
+  );
   const campaignProgress = chapterPage.getByRole("progressbar", {
     name: "Campaign journeys completed",
   });
@@ -1381,6 +1433,14 @@ try {
     { width: 280, height: 480 },
   ]) {
     await page.setViewportSize(viewport);
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+      const shell = document.querySelector(".game-shell");
+      if (shell) shell.scrollTop = 0;
+    });
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(resolve)),
+    );
     const shortPortraitEmblem = await page
       .locator(".title-emblem")
       .boundingBox();
