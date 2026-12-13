@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T03:23:26.155Z",
+  "author": "SolomonXI",
+  "scene": "november-1521-day-night-title",
+  "why": "Inspect the selected chapter heading and pre-play context on a phone",
+  "flow": "title",
+  "route": null,
+  "chapterId": "the-day-and-the-night",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:53922/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "654af31fdb2194cae1889b71facde66f50ed5688",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261213T032324Z-solomonxi-november-1521-day-night-title-390x844.png"
+}

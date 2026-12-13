@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T03:23:48.513Z",
+  "author": "SolomonXI",
+  "scene": "november-1521-day-night-sources-tall",
+  "why": "Check both source references in the scrollable chapter note at a tall phone viewport",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "the-day-and-the-night",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:53922/",
+  "viewport": {
+    "width": 390,
+    "height": 1200,
+    "mobileEmulation": true
+  },
+  "codeRevision": "654af31fdb2194cae1889b71facde66f50ed5688",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 6,
+  "screenshot": "development-evidence/gameplay/20261213T032347Z-solomonxi-november-1521-day-night-sources-tall-390x1200.png"
+}
