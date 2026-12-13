@@ -1184,6 +1184,14 @@ textarea:focus-visible {
   color: #f1c986;
   font-size: 0.78rem;
 }
+.connection-note {
+  margin: 0.6rem 0 0 2.4rem;
+  padding-left: 0.7rem;
+  border-left: 2px solid #d4a45e;
+  color: #e6d5bd;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
 .ending-title {
   margin: 0.1rem 0 0;
   color: #f1c986;
@@ -1583,6 +1591,7 @@ textarea:focus-visible {
   }
   .game-error,
   .game-warning,
+  .connection-note,
   .decision-echo,
   .side-reply {
     margin-left: 0;

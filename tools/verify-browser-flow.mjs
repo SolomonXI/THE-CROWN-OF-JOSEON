@@ -2915,6 +2915,19 @@ try {
     },
   );
   await connectionPage.goto(appUrl, { waitUntil: "networkidle" });
+  await connectionContext.setOffline(true);
+  await connectionPage
+    .getByText(/You are offline.*reconnect to begin or resume a scene/i)
+    .waitFor();
+  assert.equal(
+    await connectionPage
+      .getByRole("button", { name: "Reconnect to begin your journey" })
+      .isDisabled(),
+    true,
+    "Starting a server-backed scene must wait until the browser is connected.",
+  );
+  await connectionContext.setOffline(false);
+  await connectionPage.getByRole("button", { name: "Begin journey" }).waitFor();
   await connectionPage.getByRole("alert").waitFor();
   assert.match(
     await connectionPage.getByRole("alert").innerText(),
@@ -2950,6 +2963,27 @@ try {
     name: /Write your message/,
   });
   await connectionInput.fill("I will bring the ledger");
+  await connectionContext.setOffline(true);
+  await connectionPage
+    .getByText(/Your unsent message stays in the draft/i)
+    .waitFor();
+  assert.equal(
+    await connectionPage
+      .getByRole("button", { name: "Send phrase" })
+      .isDisabled(),
+    true,
+    "A server-bound turn must not be sent while the browser is offline.",
+  );
+  assert.equal(
+    await connectionPage.evaluate((id) => {
+      const saved = localStorage.getItem(`joseon-game-draft:${id}`);
+      return saved ? JSON.parse(saved).text : null;
+    }, "saved-over-connection"),
+    "I will bring the ledger",
+    "The offline indicator must leave the typed turn recoverable as a draft.",
+  );
+  await connectionContext.setOffline(false);
+  await connectionPage.getByRole("button", { name: "Send phrase" }).waitFor();
   await connectionInput.press("Enter");
   await connectionPage.getByRole("alert").waitFor();
   assert.match(

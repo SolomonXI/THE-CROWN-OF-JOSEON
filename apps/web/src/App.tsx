@@ -749,6 +749,9 @@ function App() {
   const [error, setError] = useState("");
   const [storageWarning, setStorageWarning] = useState("");
   const [paused, setPaused] = useState(false);
+  const [isOnline, setIsOnline] = useState(
+    () => typeof navigator === "undefined" || navigator.onLine,
+  );
   const [pageVisible, setPageVisible] = useState(
     () =>
       typeof document === "undefined" || document.visibilityState === "visible",
@@ -870,6 +873,17 @@ function App() {
     syncPageVisibility();
     return () =>
       document.removeEventListener("visibilitychange", syncPageVisibility);
+  }, []);
+
+  useEffect(() => {
+    const markOnline = () => setIsOnline(true);
+    const markOffline = () => setIsOnline(false);
+    window.addEventListener("online", markOnline);
+    window.addEventListener("offline", markOffline);
+    return () => {
+      window.removeEventListener("online", markOnline);
+      window.removeEventListener("offline", markOffline);
+    };
   }, []);
 
   const currentRoute = session?.scene.route ?? route;
@@ -1958,7 +1972,7 @@ function App() {
                                     <button
                                       className="chapter-resume"
                                       type="button"
-                                      disabled={busy}
+                                      disabled={busy || !isOnline}
                                       aria-label={
                                         completed
                                           ? `Review ending for ${episode.title} · ${routeNames[savedRoute]}`
@@ -1977,7 +1991,7 @@ function App() {
                                     <button
                                       className="chapter-remove-save"
                                       type="button"
-                                      disabled={busy}
+                                      disabled={busy || !isOnline}
                                       aria-label={`Remove ${routeNames[savedRoute]} saved journey for ${episode.title}`}
                                       onClick={(event) => {
                                         deleteSaveTrigger.current =
@@ -2138,7 +2152,13 @@ function App() {
                 className="begin-button"
                 type="button"
                 ref={beginTrigger}
-                disabled={busy || checkingSave || loadingEpisodes || !episodeId}
+                disabled={
+                  busy ||
+                  checkingSave ||
+                  loadingEpisodes ||
+                  !episodeId ||
+                  !isOnline
+                }
                 onClick={() => {
                   if (selectedSaveId) {
                     setReplaceSaveError("");
@@ -2154,9 +2174,11 @@ function App() {
                       ? "Checking saved journey…"
                       : loadingEpisodes
                         ? "Loading story…"
-                        : episodeId
-                          ? "Begin journey"
-                          : "Story unavailable"}
+                        : !isOnline
+                          ? "Reconnect to begin your journey"
+                          : episodeId
+                            ? "Begin journey"
+                            : "Story unavailable"}
                 </span>
                 <span aria-hidden="true">↗</span>
               </button>
@@ -2178,6 +2200,12 @@ function App() {
                   {storageWarning}
                 </p>
               )}
+              {!isOnline && (
+                <p className="connection-note" role="status" aria-live="polite">
+                  You are offline. Your saved journeys remain on this device;
+                  reconnect to begin or resume a scene.
+                </p>
+              )}
               {error && (
                 <p className="game-error" role="alert">
                   {error}
@@ -2187,7 +2215,7 @@ function App() {
                 <button
                   className="resume-button"
                   type="button"
-                  disabled={busy}
+                  disabled={busy || !isOnline}
                   onClick={() => void loadEpisodes()}
                 >
                   Retry story connection
@@ -2325,7 +2353,7 @@ function App() {
                         <button
                           className="game-choice"
                           data-choice-id={choice.id}
-                          disabled={busy}
+                          disabled={busy || !isOnline}
                           key={choice.id}
                           type="button"
                           onClick={() => chooseAuthoredResponse(choice)}
@@ -2394,7 +2422,7 @@ function App() {
                       </span>
                       <button
                         type="submit"
-                        disabled={busy || !message.trim()}
+                        disabled={busy || !isOnline || !message.trim()}
                         aria-label="Send phrase"
                       >
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -2411,6 +2439,16 @@ function App() {
                   {storageWarning && (
                     <p className="game-warning" role="status">
                       {storageWarning}
+                    </p>
+                  )}
+                  {!isOnline && (
+                    <p
+                      className="connection-note"
+                      role="status"
+                      aria-live="polite"
+                    >
+                      You are offline. Your unsent message stays in the draft;
+                      reconnect to send it or choose a response.
                     </p>
                   )}
                 </>
