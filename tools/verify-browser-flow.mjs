@@ -1830,6 +1830,73 @@ try {
     "PASS: An Examination Before Year-End links its primary Annals entry and completes a mobile route while keeping the exam rule and personnel request distinct.",
   );
 
+  const envoyPoemContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const envoyPoemPage = await envoyPoemContext.newPage();
+  const envoyPoemErrors = [];
+  envoyPoemPage.on("pageerror", (error) => envoyPoemErrors.push(error.message));
+  await envoyPoemPage.goto(appUrl, { waitUntil: "networkidle" });
+  await envoyPoemPage
+    .locator('[data-episode-id="a-poem-before-the-envoys-departure"]')
+    .click();
+  assert.equal(
+    await envoyPoemPage.locator(".chapter-mark strong").innerText(),
+    "A Poem Before the Envoy's Departure",
+    "The 11 December envoy chapter must be selectable from the live catalogue.",
+  );
+  await envoyPoemPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const envoyPoemSources = envoyPoemPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await envoyPoemSources.waitFor();
+  assert.equal(
+    await envoyPoemSources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11612011_001"]')
+      .count(),
+    1,
+    "The chapter must expose the exact Annals article.",
+  );
+  await envoyPoemSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await envoyPoemPage.getByRole("button", { name: "Begin journey" }).click();
+  await envoyPoemPage.locator(".dialogue-scene").waitFor();
+  const envoyPoemInput = envoyPoemPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "separate the request and feast",
+    "do not treat compliments as proof of feeling",
+  ]) {
+    const previousLines = await envoyPoemPage.locator(".chat-line").count();
+    await envoyPoemInput.fill(phrase);
+    await envoyPoemInput.press("Enter");
+    await envoyPoemPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await envoyPoemPage.locator(".dialogue-scene").innerText(),
+    /not an independent measure of what either court privately felt/i,
+    "The ending must preserve attribution for diplomatic praise.",
+  );
+  assert.deepEqual(
+    envoyPoemErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await envoyPoemContext.close();
+  console.log(
+    "PASS: A Poem Before the Envoy's Departure links its primary Annals entry and completes a mobile route while attributing the diplomatic language.",
+  );
+
   const sourcesContext = await browser.newContext({
     viewport: { width: 320, height: 568 },
     isMobile: true,
@@ -3595,6 +3662,7 @@ try {
       "the-day-and-the-night",
       "a-house-for-the-tablet",
       "an-examination-before-year-end",
+      "a-poem-before-the-envoys-departure",
     ],
     "Player-facing chapters must follow their authored story sequence.",
   );
