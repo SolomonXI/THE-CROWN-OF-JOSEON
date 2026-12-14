@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T16:22:55.720Z",
+  "author": "SolomonXI",
+  "scene": "journey-record-download",
+  "why": "Checks the private journey-record action beside pause-menu controls on a short phone",
+  "flow": "journey-record",
+  "route": "historical",
+  "chapterId": "first-encounter",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5198/",
+  "viewport": {
+    "width": 360,
+    "height": 640,
+    "mobileEmulation": true
+  },
+  "codeRevision": "28cc1217086383986e61a2897e9f21994e6bbfef",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T162254Z-solomonxi-journey-record-download-360x640.png"
+}

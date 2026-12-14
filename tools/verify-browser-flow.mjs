@@ -3671,6 +3671,84 @@ try {
   console.log(
     "PASS: separate chapters retain independent saves, resume correctly and delete without affecting other progress.",
   );
+
+  const chronicleContext = await browser.newContext({
+    viewport: { width: 360, height: 640 },
+    isMobile: true,
+    hasTouch: true,
+    acceptDownloads: true,
+  });
+  const chroniclePage = await chronicleContext.newPage();
+  await chroniclePage.goto(appUrl, { waitUntil: "networkidle" });
+  await chroniclePage
+    .getByRole("button", { name: "The recorder and the king" })
+    .click();
+  await chroniclePage.getByRole("button", { name: "Begin journey" }).click();
+  const chronicleInput = chroniclePage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await chronicleInput.fill(
+    "I will write the truth [draft](https://example.invalid)",
+  );
+  await chronicleInput.press("Enter");
+  await chroniclePage
+    .getByText(/A new brush\. I can hear it from here/)
+    .waitFor();
+  await chroniclePage
+    .getByRole("button", { name: /Open decision record/ })
+    .click();
+  const chronicleDecisions = chroniclePage.getByRole("dialog", {
+    name: "What they remember",
+  });
+  await chronicleDecisions
+    .getByText(/You told the eunuch you were there to record/)
+    .waitFor();
+  await chronicleDecisions
+    .getByRole("button", { name: /Return to the conversation/ })
+    .click();
+  await chroniclePage.getByRole("button", { name: "Pause game" }).click();
+  const downloadRecordButton = chroniclePage.getByRole("button", {
+    name: "Download journey record",
+  });
+  const downloadRecordBounds = await downloadRecordButton.boundingBox();
+  assert.ok(
+    downloadRecordBounds && downloadRecordBounds.height >= 44,
+    "The journey-record action must remain easy to tap on a phone.",
+  );
+  const [chronicleDownload] = await Promise.all([
+    chroniclePage.waitForEvent("download"),
+    downloadRecordButton.click(),
+  ]);
+  assert.equal(
+    chronicleDownload.suggestedFilename(),
+    "the-crown-of-joseon-the-recorder-and-the-king-historical.md",
+    "The exported chronicle must use a readable, route-specific filename.",
+  );
+  const chronicleStream = await chronicleDownload.createReadStream();
+  assert.ok(chronicleStream, "The browser must create the requested file.");
+  const chronicleChunks = [];
+  for await (const chunk of chronicleStream) chronicleChunks.push(chunk);
+  const chronicleMarkdown = Buffer.concat(chronicleChunks).toString("utf8");
+  assert.match(chronicleMarkdown, /# The Crown of Joseon/);
+  assert.match(chronicleMarkdown, /## The recorder and the king/);
+  assert.match(chronicleMarkdown, /Route: History-inspired fiction/);
+  assert.ok(
+    chronicleMarkdown.includes(
+      "I will write the truth \\[draft\\]\\(https://example.invalid\\)",
+    ),
+    "Player text must be escaped so it cannot inject Markdown links into an exported record.",
+  );
+  assert.match(chronicleMarkdown, /Your honesty rose by 1/);
+  assert.match(
+    chronicleMarkdown,
+    /https:\/\/sillok\.history\.go\.kr\/id\/kja_11003013_008/,
+    "The player-owned file must retain its exact historical citation.",
+  );
+  assert.match(chronicleMarkdown, /No dialogue is a historical quotation/);
+  await chronicleContext.close();
+  console.log(
+    "PASS: a player can download a private Markdown chronicle with the conversation, decision record and chapter sources.",
+  );
 } finally {
   await browser.close();
 }
