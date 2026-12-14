@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "id": "the-road-of-appeals",
+  "sequence": 33,
+  "title": "The Road of Appeals",
+  "startNodeId": "an-yun-deok-returns",
+  "speakers": {
+    "narrator": "Narrator",
+    "court_recorder": "Court recorder"
+  },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On 21 September 1521, escort envoy An Yun-deok reported severe strain on relay stations in Pyeongan, with similar hardship in Hwanghae and Gyeonggi. He said station clerks feared dispersal unless the tax on their private fields was remitted, and cited earlier precedents for relief and transport support. Jungjong ordered the proposal to be discussed with the State Council; the entry does not record a decision to grant the requested relief.",
+    "dramatization": "You are an imagined copyist arranging one court report. An Yun-deok's report, the precedents he cites and Jungjong's instruction to consult are historical. The copyist, desk and private marginal questions are fictional. Your choices shape the register, not the court's decision or what happened on the roads afterward.",
+    "contentNote": "The report describes hardship and a risk of station clerks dispersing. It does not identify individual clerks or record their testimony directly, so the story keeps their words within An Yun-deok's account rather than inventing named characters or scenes.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, ninth lunar month, day 21, item 3 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11609021_003",
+        "supports": "An Yun-deok reports severe strain on Pyeongan's relay route, similar hardship in Hwanghae and Gyeonggi, and a risk that station clerks would disperse without tax relief. He cites past tax relief for station land and horse requisitions from nearby districts during a southern campaign. Jungjong directs consultation with the State Council. The entry records no approval or implementation."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your register names An Yun-deok as the source of the report."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your register separates requests and precedents from a decision."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes An Yun-deok's report about strain on relay stations and the relief proposal he brought to court in September 1521.",
+    "what is real": "The Annals record An Yun-deok's report of station hardship, the precedents he cited and Jungjong's instruction to consult the State Council. They do not record that the requested tax relief or horse support was approved or carried out. The copyist and marginal questions are fictional."
+  },
+  "nodes": [
+    {
+      "id": "an-yun-deok-returns",
+      "speaker": "narrator",
+      "text": "Hanseong, 21 September 1521. An Yun-deok returns from escorting an envoy and reports on the relay stations. He describes the Pyeongan route as severely depleted and says stations in Hwanghae and Gyeonggi were also in distress. His report, rather than a first-hand account by a clerk, is the record before the court. What will your heading show?",
+      "choices": [
+        {
+          "id": "attribute_the_report",
+          "text": "Name An Yun-deok as the official reporting the stations' condition",
+          "aliases": [
+            "name an yun deok as the official reporting the stations condition",
+            "attribute the account of station hardship to an yun deok",
+            "keep the report with its speaker",
+            "record an yun deok as the reporter",
+            "i will attribute the report to an yun deok"
+          ],
+          "memory": "Your heading identifies An Yun-deok as the source of the report. Attribution rose by 1.",
+          "targetNodeId": "a-report-of-hardship",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "keep_the_account_attributed",
+          "text": "Mark the condition as his report, not a voice recorded directly from the clerks",
+          "aliases": [
+            "mark the condition as his report not a voice recorded directly from the clerks",
+            "do not invent testimony from station clerks",
+            "say that the report comes through an yun deok",
+            "keep the second hand account clear",
+            "i will keep the account attributed"
+          ],
+          "memory": "Your line keeps the clerks' reported hardship within An Yun-deok's account rather than inventing their testimony. Distinction rose by 1.",
+          "targetNodeId": "a-report-of-hardship",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a-report-of-hardship",
+      "speaker": "court_recorder",
+      "text": "An Yun-deok says station clerks at each stop cried out that, without remission of the tax on their private fields, they feared they would be forced to disperse. He adds that similar hardship appeared at stations in Hwanghae and Gyeonggi, and that a Ming mission was approaching. Which claim belongs in the heading?",
+      "choices": [
+        {
+          "id": "record_the_requested_relief",
+          "text": "Record a request to remit the station clerks' field tax",
+          "aliases": [
+            "record a request to remit the station clerks field tax",
+            "say an yun deok asks for the station land tax to be remitted",
+            "keep the tax exemption as a request",
+            "index the proposed relief without calling it approved",
+            "i will record the requested tax relief"
+          ],
+          "memory": "Your heading records the requested tax relief without making it an enacted exemption. Distinction rose by 1.",
+          "targetNodeId": "precedents_are_not_orders",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "name_the_approaching_mission",
+          "text": "Name the approaching Ming mission as the pressure described in the report",
+          "aliases": [
+            "name the approaching ming mission as the pressure described in the report",
+            "keep the approaching envoy mission in view",
+            "attribute the urgency to the approaching ming mission",
+            "record why an yun deok says the roads need attention",
+            "i will name the approaching mission"
+          ],
+          "memory": "Your heading links the report's urgency to the approaching mission without claiming the court approved relief. Attribution rose by 1.",
+          "targetNodeId": "precedents_are_not_orders",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "precedents_are_not_orders",
+      "speaker": "narrator",
+      "text": "An Yun-deok cites two earlier measures: a precedent for exempting taxes on station lands and, during a southern campaign, requisitioning horses from nearby districts for transport. These are precedents he offers in support of his request, not measures the entry says were renewed that day. How will you classify them?",
+      "choices": [
+        {
+          "id": "keep_precedent_distinct",
+          "text": "Label both as precedents cited by An Yun-deok in support of relief",
+          "aliases": [
+            "label both as precedents cited by an yun deok in support of relief",
+            "keep past precedents separate from a new order",
+            "say an yun deok cites earlier tax and horse measures",
+            "do not say the old measures were renewed",
+            "i will keep the precedents distinct"
+          ],
+          "memory": "Your register distinguishes the earlier examples from a decision about the current request. Distinction rose by 1.",
+          "targetNodeId": "the-council-is-to-consult",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_precedents",
+          "text": "Keep both examples attached to the case An Yun-deok presents",
+          "aliases": [
+            "keep both examples attached to the case an yun deok presents",
+            "attribute the historical precedents to an yun deok",
+            "say an yun deok brought forward the earlier measures",
+            "keep the proposer attached to his supporting examples",
+            "i will attribute the precedents to an yun deok"
+          ],
+          "memory": "Your note names An Yun-deok as the official who brought forward those precedents. Attribution rose by 1.",
+          "targetNodeId": "the-council-is-to-consult",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-council-is-to-consult",
+      "speaker": "court_recorder",
+      "text": "The king does not grant the requested relief in this entry. He orders that the matter be discussed with the State Council. The record stops at that instruction. How will your closing line preserve its limit?",
+      "choices": [
+        {
+          "id": "stop_at_consultation",
+          "text": "Close with an instruction to consult, leaving the outcome unrecorded",
+          "aliases": [
+            "close with an instruction to consult leaving the outcome unrecorded",
+            "say the king ordered consultation with the state council",
+            "do not turn consultation into approval",
+            "leave the requested relief undecided in this entry",
+            "i will stop at consultation"
+          ],
+          "memory": "Your closing line records the instruction to consult and does not claim that the exemption was granted. Distinction rose by 1.",
+          "targetNodeId": "ending-at-consultation",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "attribute_the_instruction",
+          "text": "Name Jungjong as the person who sends the matter for consultation",
+          "aliases": [
+            "name jungjong as the person who sends the matter for consultation",
+            "attribute the consultation instruction to jungjong",
+            "keep the king attached to the recorded order",
+            "say jungjong sent the proposal to the state council",
+            "i will attribute the instruction to jungjong"
+          ],
+          "memory": "Your line identifies Jungjong as the source of the consultation instruction without supplying a later outcome. Attribution rose by 1.",
+          "targetNodeId": "ending-at-consultation",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "leave_a_fictional_question",
+          "text": "In a fictional margin, ask what followed the consultation",
+          "aliases": [
+            "in a fictional margin ask what followed the consultation",
+            "ask whether the tax relief was granted but mark the question as fiction",
+            "leave an imagined question about the later outcome",
+            "wonder what happened after the instruction but label it fiction",
+            "i will mark my question as imagined"
+          ],
+          "memory": "The imagined copyist asks what followed. The historical route ends here because the cited article gives no later outcome.",
+          "targetNodeId": "ending_a-margin-question",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending-at-consultation",
+      "speaker": "narrator",
+      "ending": "at-consultation",
+      "routes": ["historical", "drama"],
+      "text": "The register preserves An Yun-deok's report of hardship on the relay roads, the precedents he offered and Jungjong's instruction to consult the State Council. It does not claim that the requested tax relief or transport measures were approved, or record what later happened at the stations."
+    },
+    {
+      "id": "ending_a-margin-question",
+      "speaker": "narrator",
+      "ending": "a-margin-question",
+      "routes": ["drama"],
+      "text": "Dramatic route only: the imagined copyist leaves a question about what followed the consultation. The cited entry supplies no answer. The recorded court action is an instruction to consult the State Council, not approval of the requested relief."
+    }
+  ]
+}

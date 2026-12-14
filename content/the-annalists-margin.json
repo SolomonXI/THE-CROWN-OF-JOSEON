@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "id": "the-annalists-margin",
+  "sequence": 19,
+  "title": "The Annalist's Margin",
+  "startNodeId": "a-rule-against-factions",
+  "speakers": {
+    "narrator": "Narrator",
+    "senior_recorder": "Senior historiographer"
+  },
+  "portraits": {
+    "senior_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On 30 September 1520, Jungjong and officials discuss factional labels, fair judgement and the need for remonstrance. The entry's appended historian's note then looks back at the 1519 purge: it says the reformers had faults but not evil designs, and assigns Nam Gon a central role in the plan to kill them, which it says was checked by interventions from Kim Jeon and Jeong Gwang-pil. The court discussion and the historian's retrospective judgement are distinct voices in one entry.",
+    "dramatization": "You are an imagined copyist adding a margin to the day's entry. You did not attend court or witness the events described in the historian's note. Your headings can distinguish the discussion from the retrospective judgement, but cannot make either voice neutral or change the record.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 15, ninth lunar month, day 30, item 1 (1520)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11509030_001",
+        "supports": "The entry records a court discussion of factional labels, fair judgement and speaking frankly to the throne. Its appended historian's note says the reformers lacked experience, not evil intent, describes Nam Gon as principal planner of the threatened killings, and credits Kim Jeon and Jeong Gwang-pil with intervening against a worse outcome. The chapter attributes this retrospective assessment to the historian."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your imagined margin names the voice behind a claim."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your imagined index separates a court discussion from retrospective judgement."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes a 1520 debate about faction and remonstrance, then marks the Annals historian's retrospective assessment of the previous year's purge.",
+    "what is real": "The 30 September entry contains both the court discussion and an appended historian's note about 1519. The note is the historian's retrospective assessment; the imagined copyist, dialogue and private margin are fiction. Your choices change only the index, not the historical record."
+  },
+  "nodes": [
+    {
+      "id": "a-rule-against-factions",
+      "speaker": "narrator",
+      "text": "Hanseong, 30 September 1520. Jungjong warns that factional labels can blur truth and falsehood until right and wrong become difficult to distinguish. Officials answer that the court must judge fairly and that remonstrance should not fall silent. You are an imagined copyist. Which voices belong in the heading?",
+      "choices": [
+        {
+          "id": "attribute_the_kings_rule",
+          "text": "Attribute the warning about factional labels to Jungjong",
+          "aliases": [
+            "attribute the warning about factional labels to Jungjong",
+            "record the king's warning that faction can confuse right and wrong",
+            "name Jungjong as the speaker on faction",
+            "keep the king's stated rule in his voice",
+            "i will attribute the warning to the king"
+          ],
+          "memory": "Your heading keeps Jungjong's warning attached to the king who voiced it. Attribution rose by 1.",
+          "targetNodeId": "the-note-looks-back",
+          "effects": [
+            {
+              "stat": "attribution",
+              "add": 1
+            }
+          ]
+        },
+        {
+          "id": "preserve_the_call_for_candour",
+          "text": "Record the officials' call for fair judgement and frank remonstrance",
+          "aliases": [
+            "record the officials' call for fair judgement and frank remonstrance",
+            "keep the ministers' appeal to hear frank counsel",
+            "note the officials' warning that remonstrance must be heard",
+            "preserve the call for a fair hearing",
+            "i will record the officials' appeal"
+          ],
+          "memory": "Your heading preserves the officials' appeal as part of the debate, not as the king's own words. Distinction rose by 1.",
+          "targetNodeId": "the-note-looks-back",
+          "effects": [
+            {
+              "stat": "distinction",
+              "add": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-note-looks-back",
+      "speaker": "senior_recorder",
+      "text": "The entry then changes voice. Its historian's note says the young reformers had faults and little experience of political change, but no evil design. It also judges Nam Gon the principal planner of the threatened killings and says Kim Jeon and Jeong Gwang-pil's interventions prevented a more terrible outcome. This is the compiler's retrospective assessment, not a neutral transcript of the meeting. How should your index signal that shift?",
+      "choices": [
+        {
+          "id": "mark_the_historian_voice",
+          "text": "Label the account of the purge as the historian's assessment",
+          "aliases": [
+            "label the account of the purge as the historian's assessment",
+            "mark the retrospective note as the historian's judgement",
+            "separate the court debate from the appended historian's note",
+            "attribute the account of Nam Gon and the threatened killings to the historian's note",
+            "i will mark the historian's voice"
+          ],
+          "memory": "Your index marks the change from court discussion to an appended historical judgement. Distinction rose by 1.",
+          "targetNodeId": "ending_the_note_keeps_its_voice",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "keep_the_interventions_visible",
+          "text": "Keep the historian's account of the intervention beside the threatened killings",
+          "aliases": [
+            "keep the historian's account of the intervention beside the threatened killings",
+            "record that the note credits Kim Jeon and Jeong Gwang-pil with intervening",
+            "keep the prevention of a worse outcome visible",
+            "index the threatened killings and the reported intervention together",
+            "i will preserve the intervention in the index"
+          ],
+          "memory": "Your index preserves who the historian says intervened, without turning the note into a direct eyewitness account. Attribution rose by 1.",
+          "targetNodeId": "ending_the_note_keeps_its_voice",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "question_the_margin",
+          "text": "Add a fictional margin asking how a later judgement should be read",
+          "aliases": [
+            "add a fictional margin asking how a later judgement should be read",
+            "ask how to read the historian's later judgement",
+            "write a private question about the shift in voice",
+            "question what a retrospective note can establish",
+            "i will add a question in the margin"
+          ],
+          "memory": "Dramatic route only: your imagined copyist adds a question that the Annals do not record.",
+          "targetNodeId": "ending_a_fictional_margin",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_the_note_keeps_its_voice",
+      "speaker": "narrator",
+      "ending": "the-note-keeps-its-voice",
+      "routes": ["historical", "drama"],
+      "text": "The entry preserves a court discussion about faction and counsel, followed by a historian's retrospective account of the purge. Your index can make that change of voice visible. It cannot turn the note into a witness's transcript or settle every question about the events it judges."
+    },
+    {
+      "id": "ending_a_fictional_margin",
+      "speaker": "narrator",
+      "ending": "a-fictional-margin",
+      "routes": ["drama"],
+      "text": "Dramatic route only: your imagined copyist leaves a private question beside the historian's account. The Annals do not record this margin, and the question does not alter or resolve the entry's assessment."
+    }
+  ]
+}

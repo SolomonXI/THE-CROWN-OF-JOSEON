@@ -1,0 +1,29 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T17:18:21.367Z",
+  "author": "SolomonXI",
+  "scene": "one-of-two-routes-completed",
+  "why": "Verify one completed route is not described as a complete two-route chapter.",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": null,
+  "scenario": "chapter-completion",
+  "scenarioMessages": [
+    "I will write the truth",
+    "The time and who came",
+    "Hand him the draft",
+    "Record what was said and done"
+  ],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5188/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "18b96833b00b07db89060e888fb8fba427531253",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T171819Z-solomonxi-one-of-two-routes-completed-390x844.png"
+}

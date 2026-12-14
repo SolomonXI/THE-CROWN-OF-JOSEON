@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T04:24:22.805Z",
+  "author": "SolomonXI",
+  "scene": "december15-silver-sources",
+  "why": "Mobile source panel showing the primary Annals citation and scope note",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "the-silver-must-be-measured",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:54032/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "d74af1f3db3a27295b057bdbca496661c4104f8d",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 3,
+  "screenshot": "development-evidence/gameplay/20261213T042421Z-solomonxi-december15-silver-sources-390x844.png"
+}

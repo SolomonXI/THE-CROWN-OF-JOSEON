@@ -1,0 +1,12 @@
+{
+  "author": "SolomonXI",
+  "capturedAt": "2026-12-13T01:21:43Z",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "reducedMotion": true,
+  "scenario": "Two chapters have saved or partial route progress. One chapter has both endings recorded. The in-progress filter is selected and keeps the existing selection visible as an explanation.",
+  "baseCommit": "c57e223026791482fb1f3e14b10207ef206784a0",
+  "note": "Manual Playwright capture from the local feature-branch preview. Browser test suite passed the same filtering states."
+}

@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T18:57:10.202Z",
+  "author": "SolomonXI",
+  "scene": "a-measure-of-mourning-opening-phone",
+  "why": "Checks the sourced illness-report opening and playable scene at mobile size",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "a-measure-of-mourning",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Mark it as a report from Gyodong",
+  "localPreview": "http://127.0.0.1:5190/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "11cd7c59f384955616db197f205389c4a2bace6d",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 6,
+  "screenshot": "development-evidence/gameplay/20261212T185708Z-solomonxi-a-measure-of-mourning-opening-phone-390x844.png"
+}

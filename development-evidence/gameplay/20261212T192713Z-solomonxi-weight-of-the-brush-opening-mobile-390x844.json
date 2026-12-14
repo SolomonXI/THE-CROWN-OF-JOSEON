@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T19:27:14.647Z",
+  "author": "solomonxi",
+  "scene": "weight-of-the-brush-opening-mobile",
+  "why": "Check the 1514 sourced chapter, speaker and typed exchange at phone width.",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "the-weight-of-the-brush",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Record talent and character as the stated standard",
+  "localPreview": "http://127.0.0.1:5191/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "923c0932fd0112277a56a2167d2552026fb6e64a",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261212T192713Z-solomonxi-weight-of-the-brush-opening-mobile-390x844.png"
+}

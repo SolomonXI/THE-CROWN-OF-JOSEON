@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "id": "salt-for-the-relief-stores",
+  "sequence": 24,
+  "title": "Salt for the Relief Stores",
+  "startNodeId": "a-brief-order-for-relief",
+  "speakers": {
+    "narrator": "Narrator",
+    "court_recorder": "Court recorder"
+  },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On the third day of the second lunar month in 1521, Gyeonggi Governor Seong Un asks that salt and soy sauce be supplied to relieve the people. Jungjong accepts the request. The brief Annals entry records the petition and assent, but gives no quantity, recipients, delivery or later result.",
+    "dramatization": "You are an imagined copyist given one short line to enter. Seong Un's request and Jungjong's assent are historical; the copyist, desk and private margin are fictional. Your headings can preserve what the order says without turning it into evidence that supplies arrived or relief succeeded.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, second lunar month, day 3, item 3 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11602003_003",
+        "supports": "Gyeonggi Governor Seong Un requests that salt and soy sauce be supplied to relieve the people, and the king accepts. The entry does not specify quantities, recipients, delivery or effects."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your heading names Seong Un as the petitioner and the king as the one who assents."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your heading distinguishes an accepted request from a documented delivery."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes Seong Un's brief request for salt and soy sauce to relieve the people in February 1521, and Jungjong's assent.",
+    "what is real": "The cited Annals entry records the governor's request and the king's acceptance. It gives no quantity, recipients, delivery or later result. The copyist, desk and private margin are fictional."
+  },
+  "nodes": [
+    {
+      "id": "a-brief-order-for-relief",
+      "speaker": "narrator",
+      "text": "Hanseong, 3 February 1521. A short entry names Gyeonggi Governor Seong Un: he asks that salt and soy sauce be supplied to relieve the people, and Jungjong accepts. The line is spare. Your first heading must keep its few facts in view. What will you enter?",
+      "choices": [
+        {
+          "id": "attribute_request_and_assent",
+          "text": "Name Seong Un's request and the king's assent",
+          "aliases": [
+            "name Seong Un's request and the king's assent",
+            "attribute the request for salt and soy sauce to Seong Un",
+            "record that the governor petitioned and the king agreed",
+            "keep the petitioner and the royal response in their own voices",
+            "i will name the request and assent"
+          ],
+          "memory": "Your heading names Seong Un as petitioner and records the king's assent. Attribution rose by 1.",
+          "targetNodeId": "the-line-names-no-delivery",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "keep_the_relief_purpose",
+          "text": "Keep the requested supplies beside their stated purpose",
+          "aliases": [
+            "keep the requested supplies beside their stated purpose",
+            "record salt and soy sauce for relief",
+            "show that the request names salt and soy sauce",
+            "keep the relief purpose attached to the supplies",
+            "i will keep the supplies and purpose together"
+          ],
+          "memory": "Your heading preserves the two requested supplies and the relief purpose stated in the entry. Distinction rose by 1.",
+          "targetNodeId": "the-line-names-no-delivery",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-line-names-no-delivery",
+      "speaker": "court_recorder",
+      "text": "The line records a request and its acceptance. It does not say how much was allocated, which households received it, whether a shipment left or what followed. In the margin of your imagined register, how will you mark that boundary?",
+      "choices": [
+        {
+          "id": "mark_the_missing_delivery_record",
+          "text": "Record assent without claiming that supplies arrived",
+          "aliases": [
+            "record assent without claiming that supplies arrived",
+            "separate the king's agreement from proof of delivery",
+            "do not turn an accepted request into a completed distribution",
+            "leave delivery and results unclaimed",
+            "i will not claim the supplies arrived"
+          ],
+          "memory": "Your index distinguishes the accepted request from an unrecorded delivery or result. Distinction rose by 1.",
+          "targetNodeId": "what-a-short-line-can-bear",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "preserve_the_scope_of_the_request",
+          "text": "Keep the record to the supplies, purpose and assent it names",
+          "aliases": [
+            "keep the record to the supplies, purpose and assent it names",
+            "do not add quantities or recipients absent from the line",
+            "keep the request within the source's wording",
+            "record what the short entry does and does not specify",
+            "i will stay within the entry"
+          ],
+          "memory": "Your index leaves quantities, recipients and later effects outside the record. Attribution rose by 1.",
+          "targetNodeId": "what-a-short-line-can-bear",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "what-a-short-line-can-bear",
+      "speaker": "narrator",
+      "text": "Your heading is almost ready. It can preserve a request for relief and the king's assent without deciding what happened beyond this entry. What will your finished index say?",
+      "choices": [
+        {
+          "id": "finish_with_the_recorded_assent",
+          "text": "Close with the recorded request and assent, leaving delivery open",
+          "aliases": [
+            "close with the recorded request and assent leaving delivery open",
+            "preserve the request and acceptance without claiming a result",
+            "say what the entry records and leave delivery open",
+            "leave the later distribution unconfirmed",
+            "i will leave the later distribution unconfirmed"
+          ],
+          "memory": "Your final line preserves the request and assent without supplying a later outcome. Distinction rose by 1.",
+          "targetNodeId": "ending_the-order-is-not-the-delivery",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "leave_a_fictional_question",
+          "text": "Add a fictional margin asking what another record might show",
+          "aliases": [
+            "add a fictional margin asking what another record might show",
+            "leave a private question about the missing delivery details",
+            "ask which households received the supplies",
+            "wonder what a later register could add",
+            "i will ask what another register could show"
+          ],
+          "memory": "Dramatic route only: your imagined copyist asks what another record might add. The Annals entry does not answer.",
+          "targetNodeId": "ending_a-margin-awaits-another-register",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_the-order-is-not-the-delivery",
+      "speaker": "narrator",
+      "ending": "the-order-is-not-the-delivery",
+      "routes": ["historical", "drama"],
+      "text": "Your index records Seong Un's request for salt and soy sauce to relieve the people and Jungjong's assent. This brief entry supplies no quantities, recipients, delivery account or later result. Your heading ends where the record ends."
+    },
+    {
+      "id": "ending_a-margin-awaits-another-register",
+      "speaker": "narrator",
+      "ending": "a-margin-awaits-another-register",
+      "routes": ["drama"],
+      "text": "Dramatic route only: your imagined copyist leaves a question in the margin about who received the supplies. The private note is fiction. The Annals entry records a request and assent, not the distribution's scale or result."
+    }
+  ]
+}

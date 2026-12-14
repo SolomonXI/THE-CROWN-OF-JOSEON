@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "id": "a-case-marked-uncertain",
+  "sequence": 22,
+  "title": "A Case Marked Uncertain",
+  "startNodeId": "a-frontier-needs-commanders",
+  "speakers": {
+    "narrator": "Narrator",
+    "court_recorder": "Court recorder"
+  },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "contentNote": "The Annals passage refers to accusations concerning a named official. The chapter keeps the dispute procedural and does not repeat the source's personal allegations.",
+    "summary": "At a royal lecture on 15 December 1520, Go Hyeongsan says prolonged peace has weakened attention to military affairs and argues that younger men should be trained for command. He praises Lee Jang-gil's planning while acknowledging that the censors continue to criticise him. Go says that although he knows some of the circumstances, he cannot claim full knowledge of the public case. Jungjong calls the matter unclear and rejects the censors' request. The entry records the disputed petition and royal ruling, not a settled account of Lee's conduct or the later result of the proposed training.",
+    "dramatization": "You are an imagined copyist arranging one court discussion about military command and a disputed official. The speakers' statements and the king's ruling are historical. The copyist, index cards and private margin are fiction. Your headings can keep advocacy, criticism and the ruling distinct; they cannot resolve the evidence the entry leaves unclear.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 15, twelfth lunar month, day 15, item 2 (1520)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11512015_002",
+        "supports": "In a royal lecture, Go Hyeongsan says military affairs had grown slack, proposes training younger men for command and praises Lee Jang-gil's planning ability. He acknowledges the censors' ongoing criticism and limits his own knowledge of the case. Jungjong says ministers consider the matter unclear and does not accept the censors' request. The chapter omits personal allegations in the entry and does not turn the ruling into a finding about every disputed claim."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your heading identifies who advocates training, who objects and who rules."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your heading keeps the recorded ruling separate from an unresolved case."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes a December 1520 discussion about military training and criticism of official Lee Jang-gil. The chapter distinguishes Go Hyeongsan's recommendation, the censors' objection and Jungjong's ruling.",
+    "what is real": "The court discussion, Go Hyeongsan's proposal and qualified defence, the censors' criticism and Jungjong's decision are in the cited Annals entry. Personal allegations have been omitted. The copyist and private question are fictional; the record does not resolve every disputed claim or show what happened to the proposed training."
+  },
+  "nodes": [
+    {
+      "id": "a-frontier-needs-commanders",
+      "speaker": "narrator",
+      "text": "Hanseong, 15 December 1520. At a lecture, Go Hyeongsan warns that long peace has slackened military affairs and that capable commanders are scarce. He argues that younger men should train for responsibility and that advancement should follow their ability, not rank alone. Which point belongs in the heading?",
+      "choices": [
+        {
+          "id": "attribute_training_proposal",
+          "text": "Attribute the call to train younger commanders to Go Hyeongsan",
+          "aliases": [
+            "attribute the call to train younger commanders to Go Hyeongsan",
+            "name Go Hyeongsan as the official proposing military training",
+            "record that Go says younger men should prepare for command",
+            "keep the training proposal in Go's voice",
+            "i will attribute the proposal to Go Hyeongsan"
+          ],
+          "memory": "Your heading names Go Hyeongsan as the advocate of training younger commanders. Attribution rose by 1.",
+          "targetNodeId": "one-officials-record-is-not-a-verdict",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "mark_military_readiness",
+          "text": "Keep the question of future readiness beside the proposal",
+          "aliases": [
+            "keep the question of future readiness beside the proposal",
+            "show that the recommendation responds to a shortage of commanders",
+            "record the concern about military preparedness",
+            "place training in the context of long peace",
+            "i will mark the readiness concern"
+          ],
+          "memory": "Your heading keeps the proposal tied to Go's stated concern about military readiness. Distinction rose by 1.",
+          "targetNodeId": "one-officials-record-is-not-a-verdict",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "one-officials-record-is-not-a-verdict",
+      "speaker": "court_recorder",
+      "text": "Go then praises Lee Jang-gil's planning while noting that the censors continue to criticise him. Go says he knows some of the circumstances, but not enough to claim full knowledge. Jungjong calls the matter unclear and rejects the censors' request. How will your index hold the different voices?",
+      "choices": [
+        {
+          "id": "keep_go_and_censors_distinct",
+          "text": "Keep Go's qualified defence beside the censors' objection",
+          "aliases": [
+            "keep Go's qualified defence beside the censors' objection",
+            "record both Go's praise and the censors' criticism",
+            "attribute the defence and objection to their speakers",
+            "show that Go does not claim complete knowledge of the case",
+            "i will keep both positions and their limits visible"
+          ],
+          "memory": "Your heading separates Go's partial knowledge and defence from the censors' criticism. Attribution rose by 1.",
+          "targetNodeId": "the-ruling-keeps-a-limit",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "record_ruling_not_finding",
+          "text": "Mark the king's refusal as a ruling, not a finding on every claim",
+          "aliases": [
+            "mark the king's refusal as a ruling, not a finding on every claim",
+            "record that Jungjong rejects the petition while calling the matter unclear",
+            "do not present the king's decision as proof about Lee's conduct",
+            "separate the petition's outcome from the disputed evidence",
+            "i will distinguish the ruling from a verdict"
+          ],
+          "memory": "Your heading records the petition's outcome without claiming that the court settled every allegation. Distinction rose by 1.",
+          "targetNodeId": "the-ruling-keeps-a-limit",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-ruling-keeps-a-limit",
+      "speaker": "narrator",
+      "text": "The entry preserves a recommendation, a continuing objection and the king's decision not to accept the petition. It does not supply the fuller case or report the outcome of the training Go proposed. What should a careful index leave unresolved?",
+      "choices": [
+        {
+          "id": "leave_the_case_open",
+          "text": "Record the rejected petition and leave the disputed conduct open",
+          "aliases": [
+            "record the rejected petition and leave the disputed conduct open",
+            "keep the ruling without resolving the case",
+            "note what this entry says and what it cannot establish",
+            "leave Lee's disputed conduct unresolved in the heading",
+            "i will preserve the ruling and the limits"
+          ],
+          "memory": "Your index preserves the ruling and does not claim that it resolved each disputed account. Distinction rose by 1.",
+          "targetNodeId": "ending_the-petition-was-rejected",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "ask_what_a_later_register_can_add",
+          "text": "Add a fictional margin asking what another register might clarify",
+          "aliases": [
+            "add a fictional margin asking what another register might clarify",
+            "leave a private question about the missing parts of the case",
+            "ask what a later record might tell the reader",
+            "mark the gaps without filling them in",
+            "i will ask what another record could clarify"
+          ],
+          "memory": "Dramatic route only: your imagined copyist wonders what another register might add. The Annals entry does not contain this margin.",
+          "targetNodeId": "ending_a-margin-seeks-more-records",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_the-petition-was-rejected",
+      "speaker": "narrator",
+      "ending": "the-petition-was-rejected",
+      "routes": ["historical", "drama"],
+      "text": "Your index records Go Hyeongsan's case for training younger commanders, his qualified praise of Lee Jang-gil and the censors' objection. Jungjong rejects their request while calling the matter unclear. The record preserves that ruling; it does not settle every claim or document the later training."
+    },
+    {
+      "id": "ending_a-margin-seeks-more-records",
+      "speaker": "narrator",
+      "ending": "a-margin-seeks-more-records",
+      "routes": ["drama"],
+      "text": "Dramatic route only: your imagined copyist asks what other records might clarify the disputed case. That question is fiction. The Annals entry records the petition's rejection and the king's view that the matter was unclear, but does not settle every claim."
+    }
+  ]
+}

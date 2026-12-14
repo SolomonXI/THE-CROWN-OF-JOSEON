@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "id": "two-questions-before-court",
+  "sequence": 34,
+  "title": "Two Questions Before Court",
+  "startNodeId": "two-matters-enter-the-register",
+  "speakers": {
+    "narrator": "Narrator",
+    "court_recorder": "Court recorder"
+  },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "The Annals record two separate deliberations on 27 September 1521. In one, Jungjong considers the worn relay roads of Gyeonggi, Pyeongan and Hwanghae. Ministers say station-field tax was already remitted and packhorses assigned, oppose transferring more horses between provinces, and advise limits on horse provision for envoys and temporary officials; Jungjong says the other measures may proceed as reported. In the other, Jungjong follows Yi Gyemaeng's proposal about An Dang's rank after considering continued censure and unequal punishments.",
+    "dramatization": "You are an imagined copyist arranging a docket from one court audience. The two matters, the ministers' counsel and Jungjong's recorded responses are historical. The copyist, desk, private notes and all dialogue in this game are fictional. Your choices change the order and emphasis of the register, not the court's decisions.",
+    "contentNote": "The account keeps two separate deliberations distinct. It does not invent testimony from station workers, a named copyist, or dialogue quoted from the audience.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, ninth lunar month, day 27, item 2 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/wka_11609027_002",
+        "supports": "Jungjong discusses An Dang's rank, then the relay-road burden from repeated missions in Gyeonggi, Pyeongan and Hwanghae. Ministers say station-field tax was already remitted and packhorses provided; they oppose transfers from other provinces and advise limits on horse use. Jungjong follows Yi Gyemaeng on the rank issue and accepts the other measures as reported."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your register identifies whose counsel and decisions it records."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your register keeps the two matters and their outcomes separate."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist records two distinct questions discussed at Jungjong's court on 27 September 1521: relay-road burdens and the ranks of An Dang and other officials.",
+    "what is real": "The Annals record both discussions, the ministers' counsel and Jungjong's responses. The copyist, desk, notes and dialogue are fictional; the player's choices do not alter either historical decision."
+  },
+  "nodes": [
+    {
+      "id": "two-matters-enter-the-register",
+      "speaker": "narrator",
+      "text": "Hanseong, 27 September 1521. A court audience turns between two questions: the burden of repeated missions on the relay roads, and whether to strip the ranks of An Dang and other officials. Six days earlier, An Yun-deok had brought a report about station hardship. You are an imagined copyist preparing the docket. How will you set down these matters?",
+      "choices": [
+        {
+          "id": "keep_the_matters_distinct",
+          "text": "Give each matter its own heading before recording either outcome",
+          "aliases": [
+            "give each matter its own heading before recording either outcome",
+            "keep the relay road question separate from the rank question",
+            "make two headings for the two matters",
+            "do not merge the road and rank deliberations",
+            "i will keep the matters distinct"
+          ],
+          "memory": "Your docket gives the road question and the rank dispute separate headings. Distinction rose by 1.",
+          "targetNodeId": "the-road-report-is-tested",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_audience",
+          "text": "Name Jungjong's audience as the setting for both discussions",
+          "aliases": [
+            "name jungjong audience as the setting for both discussions",
+            "attribute the two discussions to the royal audience",
+            "record that jungjong discussed both matters",
+            "keep the king attached to the recorded audience",
+            "i will attribute the audience"
+          ],
+          "memory": "Your opening identifies the audience in which both matters were discussed. Attribution rose by 1.",
+          "targetNodeId": "the-road-report-is-tested",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-road-report-is-tested",
+      "speaker": "court_recorder",
+      "text": "The ministers say the relay-station field tax had already been remitted and packhorses had already been assigned to help. They reject transferring horses from other provinces, saying that too would burden those places. Which distinction will your entry preserve?",
+      "choices": [
+        {
+          "id": "record_existing_relievers",
+          "text": "List the remitted station tax and assigned packhorses as measures already in place",
+          "aliases": [
+            "list the remitted station tax and assigned packhorses as measures already in place",
+            "record the tax remission and packhorse assistance as existing relief",
+            "say the ministers report earlier tax and horse measures already taken",
+            "do not describe the earlier measures as newly ordered",
+            "i will record the existing relief"
+          ],
+          "memory": "Your line records the tax remission and packhorse support as already in place, not as new orders from this audience. Distinction rose by 1.",
+          "targetNodeId": "what-the-court-will-not-transfer",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_ministers_report",
+          "text": "Attribute the account of existing help and the rejected transfer to the ministers",
+          "aliases": [
+            "attribute the account of existing help and the rejected transfer to the ministers",
+            "name the ministers as the source of the relay road advice",
+            "say the ministers opposed moving horses between provinces",
+            "keep the report with the ministers who gave it",
+            "i will attribute the ministers report"
+          ],
+          "memory": "Your note attributes the advice about existing help and horse transfers to the ministers. Attribution rose by 1.",
+          "targetNodeId": "what-the-court-will-not-transfer",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "what-the-court-will-not-transfer",
+      "speaker": "narrator",
+      "text": "The ministers propose reducing the horses supplied to envoys and withholding relay horses from temporary officials and magistrates travelling on assignment. They also say that moving horses from other provinces would create another burden. Jungjong says the other matters may be handled as the ministers reported. How will your docket describe that boundary?",
+      "choices": [
+        {
+          "id": "record_the_reported_boundary",
+          "text": "Record the proposed limits and the refusal to transfer horses from other provinces",
+          "aliases": [
+            "record the proposed limits and the refusal to transfer horses from other provinces",
+            "say the king let the other road measures proceed as reported",
+            "keep the horse reduction as advice accepted in the report",
+            "do not claim that horses were moved from other provinces",
+            "i will record the reported boundary"
+          ],
+          "memory": "Your entry preserves the stated limits and does not invent an interprovincial transfer. Distinction rose by 1.",
+          "targetNodeId": "the-rank-question-returns",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "name_jungjongs_response",
+          "text": "Attribute the instruction to handle the other matters as reported to Jungjong",
+          "aliases": [
+            "attribute the instruction to handle the other matters as reported to jungjong",
+            "say jungjong told them to handle the other matters as reported",
+            "name the king as the source of the closing instruction",
+            "record jungjong accepting the ministers report on the other matters",
+            "i will name jungjong response"
+          ],
+          "memory": "Your docket attributes the recorded response to Jungjong without expanding its scope. Attribution rose by 1.",
+          "targetNodeId": "the-rank-question-returns",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-rank-question-returns",
+      "speaker": "court_recorder",
+      "text": "A separate question remains. The ministers warn that revisiting An Dang and others' old cases could disturb the court and create a precedent, though they do not say the officials were without fault. Jungjong notes that the censors' remonstrance has continued for months and that punishments differ: some are in the fields while others have been exiled. He says the disparity should be corrected and follows Yi Gyemaeng's proposal. Which reasoning will your heading retain?",
+      "choices": [
+        {
+          "id": "preserve_both_arguments",
+          "text": "Record the ministers' concern and the king's reason for following Yi Gyemaeng",
+          "aliases": [
+            "record the ministers concern and the king reason for following yi gyemaeng",
+            "preserve both the ministers warning and the king response",
+            "note the concern about precedent and the unequal punishments",
+            "keep the censors persistence and the ministers concern in view",
+            "i will preserve both arguments"
+          ],
+          "memory": "Your heading keeps the ministers' concern distinct from the king's stated reason for a different course. Distinction rose by 1.",
+          "targetNodeId": "one-audience-two-decisions",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_yi_gyemaengs_proposal",
+          "text": "Name Yi Gyemaeng's proposal as the one Jungjong says he will follow",
+          "aliases": [
+            "name yi gyemaeng proposal as the one jungjong says he will follow",
+            "attribute the proposed course to yi gyemaeng",
+            "record that jungjong followed yi gyemaeng on the rank matter",
+            "keep the source of the king decision clear",
+            "i will attribute yi gyemaeng proposal"
+          ],
+          "memory": "Your entry identifies Yi Gyemaeng's proposal as the course Jungjong says he will follow. Attribution rose by 1.",
+          "targetNodeId": "one-audience-two-decisions",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "one-audience-two-decisions",
+      "speaker": "narrator",
+      "text": "Two decisions now sit in the same day's record. On the relay-road measures, Jungjong says the other matters may be handled as reported. On the rank question, he follows Yi Gyemaeng after noting the continued remonstrance and uneven punishments. Will your closing line keep both outcomes separate?",
+      "choices": [
+        {
+          "id": "close_with_both_outcomes",
+          "text": "Close with the reported road measures and the separate rank decision",
+          "aliases": [
+            "close with the reported road measures and the separate rank decision",
+            "keep the two court outcomes separate in the closing line",
+            "say the other road matters followed the report and the rank issue followed yi gyemaeng",
+            "record both decisions without merging their reasons",
+            "i will close with both outcomes"
+          ],
+          "memory": "Your final line distinguishes the reported road measures from the separate decision on ranks. Distinction rose by 1.",
+          "targetNodeId": "ending-two-decisions",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "leave_a_fictional_question",
+          "text": "In a fictional margin, ask how the two questions were carried into later records",
+          "aliases": [
+            "in a fictional margin ask how the two questions were carried into later records",
+            "ask what happened after this audience but mark it as fiction",
+            "leave an imagined question about the later record",
+            "wonder how the separate decisions were recorded later but label it fictional",
+            "i will mark my question as imagined"
+          ],
+          "memory": "The imagined copyist leaves a question beyond the record. The historical route ends with the decisions this article records.",
+          "targetNodeId": "ending_a-margin-question",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending-two-decisions",
+      "speaker": "narrator",
+      "ending": "two-decisions",
+      "routes": ["historical", "drama"],
+      "text": "The register keeps the matters apart. Jungjong accepts the ministers' report for the other relay-road measures, including no transfer of horses from other provinces. On the separate question of An Dang and the other officials, he follows Yi Gyemaeng's proposal after considering continued remonstrance and unequal punishments. The article records those responses, not the later effects of either decision."
+    },
+    {
+      "id": "ending_a-margin-question",
+      "speaker": "narrator",
+      "ending": "a-margin-question",
+      "routes": ["drama"],
+      "text": "Dramatic route only: the imagined copyist wonders how the two decisions appeared in later records. The cited entry gives no such account. It records acceptance of the ministers' relay-road report and, separately, Jungjong's decision to follow Yi Gyemaeng's proposal on the ranks."
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "id": "the-silver-must-be-measured",
+  "sequence": 43,
+  "title": "The Silver Must Be Measured",
+  "startNodeId": "a-warning-beside-the-ledger",
+  "speakers": { "narrator": "Narrator", "court_recorder": "Court recorder" },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": { "backgroundImage": "/assets/palace-audience-room.webp" },
+  "historicalContext": {
+    "summary": "On 15 December 1521, Jungjong was told that two shaded streams had not frozen. He called this a sign of weak court discipline, while saying those at court should work together and the ruler most of all. In the same entry, he warned that gold and silver were scarce in Korea and should not be used lavishly for Ming envoys: news of the spending might travel to China and bring future harm. He told the relevant ministry to consider the matter and avoid excess; a secretary said the ministers would settle a rule and report it. The entry does not give that rule or later spending.",
+    "dramatization": "You are an imagined copyist placing a royal warning beside the court's expense ledger. Your desk and private thoughts are fictional. Your choices shape the register, not the weather, the envoy's reception or the rule that ministers may later set.",
+    "contentNote": "The Annals record Jungjong's political interpretation of an unfrozen stream and his concern about scarce metals and foreign notice. This is the king's reasoning in the source, not evidence that court conduct caused the weather or that a specific later consequence occurred.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, twelfth lunar month, day 15, item 3 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11612015_003",
+        "supports": "Records Jungjong's comments that two shaded streams remained unfrozen, his interpretation about court discipline and shared responsibility, and his instruction that the ministry consider the scarce use of gold and silver for Ming envoys and not use too much. A secretary says the ministers will discuss a rule and report it. The entry does not state a final rule or later expenditure."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your register identifies whose interpretation and instruction it records."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your notes separate an observation, a political interpretation and an order."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An imagined copyist records Jungjong's remarks about an unfrozen stream, shared court responsibility and limiting scarce gold and silver used for Ming envoys.",
+    "what is real": "The Annals record the king's interpretation and his instruction to consider the use of scarce metals and avoid excess. The entry does not document a final rule or later spending. The copyist and private notes are fictional."
+  },
+  "nodes": [
+    {
+      "id": "a-warning-beside-the-ledger",
+      "speaker": "narrator",
+      "text": "Hanseong, 15 December 1521. Jungjong says two shaded streams remain unfrozen and calls this a sign that court discipline has failed. He adds that the court must work together, and that he should work hardest. Then he turns to a different concern: gold and silver are scarce, yet much is used when Ming envoys arrive. How will your first heading keep his reasoning attributed?",
+      "choices": [
+        {
+          "id": "attribute_the_weather_judgment_to_jungjong",
+          "text": "Name Jungjong as the speaker interpreting the unfrozen streams",
+          "aliases": [
+            "attribute the weather judgment to jungjong",
+            "name the king as the speaker",
+            "say jungjong called it weak court discipline",
+            "keep the king's interpretation attributed"
+          ],
+          "memory": "Your heading names Jungjong as the source of the court-discipline interpretation. Attribution rose by 1.",
+          "targetNodeId": "an-instruction-not-yet-a-rule",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "separate_the_stream_and_the_interpretation",
+          "text": "Separate the unfrozen streams from the king's explanation",
+          "aliases": [
+            "separate the stream and interpretation",
+            "do not say court conduct caused the weather",
+            "distinguish the observation from the king's explanation",
+            "record an unfrozen stream not proof of failure"
+          ],
+          "memory": "Your note preserves the observation without turning the king's political interpretation into a modern causal claim. Distinction rose by 1.",
+          "targetNodeId": "an-instruction-not-yet-a-rule",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "an-instruction-not-yet-a-rule",
+      "speaker": "court_recorder",
+      "text": "Jungjong says Korea's gold and silver are scarce, and worries that lavish use for Ming envoys may be reported in China and bring future harm. He tells the relevant ministry to weigh the matter and not use too much. Secretary Yun Hui-in replies that the ministers should meet, agree a rule and report it. The entry stops there. What will your closing line record?",
+      "choices": [
+        {
+          "id": "record_the_instruction_and_pending_rule",
+          "text": "Record the instruction, then leave the rule pending",
+          "aliases": [
+            "record the instruction and pending rule",
+            "do not claim a rule was adopted",
+            "say the ministers would discuss and report a rule",
+            "leave the final rule unstated"
+          ],
+          "memory": "Your closing line records what Jungjong ordered and what the secretary said the ministers would do, without claiming an outcome. Distinction rose by 1.",
+          "targetNodeId": "ending-measured-not-settled",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "attribute_the_proposed_rule_to_the_ministers",
+          "text": "Keep the ministers' proposed rule separate from the king's order",
+          "aliases": [
+            "attribute the proposed rule to the ministers",
+            "separate the ministers' proposed rule from the king's order",
+            "name the secretary's reply",
+            "record the instruction and the ministers' next step"
+          ],
+          "memory": "Your register keeps Jungjong's instruction and the secretary's account of a future ministerial discussion in distinct voices. Attribution rose by 1.",
+          "targetNodeId": "ending-measured-not-settled",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending-measured-not-settled",
+      "speaker": "narrator",
+      "ending": "measured-not-settled",
+      "routes": ["historical", "drama"],
+      "text": "Your register holds the king's warning: scarce gold and silver should be measured, and the court should consider what its display may invite. The secretary's reply points to a rule yet to be discussed and reported. This entry records neither the final rule nor what the court later spent."
+    }
+  ]
+}

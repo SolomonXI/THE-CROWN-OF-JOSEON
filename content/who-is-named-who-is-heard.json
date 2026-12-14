@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "id": "who-is-named-who-is-heard",
+  "sequence": 36,
+  "title": "Who Is Named, Who Is Heard",
+  "startNodeId": "two-reports-share-a-date",
+  "speakers": {
+    "narrator": "Narrator",
+    "court_recorder": "Court recorder"
+  },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On 1 November 1521, the Annals record censors arguing that literati should also be punished in connection with names in An Cheo-gyeom's document, after commoners had already been punished. Jungjong says the literati too may be punished. The same entry separately records another report about magistrate Jo Hyeonbeom; Jungjong says the alleged conduct would be wrong if true, but that dismissal on hearsay alone would go too far.",
+    "dramatization": "You are an imagined copyist keeping two discussions from one date in distinct sections. Your desk, private thoughts and all dialogue are fictional. The reports and the king's responses are attributed to the Annals. Your choices change the headings, not the events or anyone's fate.",
+    "contentNote": "This chapter discusses a political accusation, the scope of punishment and allegations against an official. It contains no graphic description; the source does not independently establish the allegations presented in either debate.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, eleventh lunar month, day 1, item 2 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11611001_002",
+        "supports": "Records the censors' argument about punishment of literati in the An Cheo-gyeom matter and, separately, a report about Jo Hyeonbeom. Jungjong says the alleged conduct would be wrong if true, but dismissal based on hearsay would be excessive."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your entry names the people making each report and response."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your headings keep two proceedings apart and preserve uncertainty."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An imagined copyist files two separate 1 November 1521 discussions: who should be punished in the An Cheo-gyeom case, and whether a different official should be dismissed on allegations reported to the court.",
+    "what is real": "The Annals record the censors' statements and Jungjong's responses. They do not independently establish the claims in either matter. The copyist and private notes are fictional; no choice changes the recorded debate."
+  },
+  "nodes": [
+    {
+      "id": "two-reports-share-a-date",
+      "speaker": "narrator",
+      "text": "Hanseong, 1 November 1521. One dated entry holds more than one proceeding. The censors return to names in An Cheo-gyeom's document; they also raise a separate report about magistrate Jo Hyeonbeom. You are an imagined copyist preparing a fair index. What will your first heading protect?",
+      "choices": [
+        {
+          "id": "separate_the_proceedings",
+          "text": "Give the treason-list debate and the magistrate report separate headings",
+          "aliases": [
+            "give the two reports separate headings",
+            "do not merge the cases",
+            "keep the treason list separate from the magistrate",
+            "write two headings for the two proceedings"
+          ],
+          "memory": "Your index separates the two proceedings that share the date. Distinction rose by 1.",
+          "targetNodeId": "the-list-and-its-scope",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_censors",
+          "text": "Name the censors as the source of the renewed reports",
+          "aliases": [
+            "name the censors as the source",
+            "attribute the reports to the censors",
+            "record who raised the matters",
+            "keep the speakers attached to the reports"
+          ],
+          "memory": "Your opening identifies the officials who brought the matters before the court. Attribution rose by 1.",
+          "targetNodeId": "the-list-and-its-scope",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-list-and-its-scope",
+      "speaker": "court_recorder",
+      "text": "On the An Cheo-gyeom matter, the censors refer to commoners named in his document who had already been punished. They argue that literati should also be punished. Jungjong says the literati too may be punished. The entry records their positions; it does not supply an independent account of who truly participated. How will you label the exchange?",
+      "choices": [
+        {
+          "id": "attribute_each_position",
+          "text": "Attribute the request to the censors and the reply to Jungjong",
+          "aliases": [
+            "attribute the request to the censors and reply to jungjong",
+            "name both speakers in the punishment debate",
+            "keep the censors request distinct from the king response",
+            "record who asked and who answered"
+          ],
+          "memory": "Your note distinguishes the censors' request from Jungjong's reply. Attribution rose by 1.",
+          "targetNodeId": "a_separate_report",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "do_not_infer_participation",
+          "text": "Record the debate over punishment without inferring guilt from a name",
+          "aliases": [
+            "do not infer guilt from a name",
+            "record debate without deciding who participated",
+            "do not treat a listed name as proof",
+            "leave participation unverified"
+          ],
+          "memory": "Your line keeps the punishment debate distinct from proof of participation. Distinction rose by 1.",
+          "targetNodeId": "a_separate_report",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a_separate_report",
+      "speaker": "narrator",
+      "text": "The entry then turns to a different matter. Censors report allegations about Jo Hyeonbeom, magistrate of Yeonan. Jungjong says the alleged conduct would be wrong if true, but dismissing him on hearsay alone would go too far. Which boundary belongs in this separate heading?",
+      "choices": [
+        {
+          "id": "preserve_the_conditional_response",
+          "text": "Keep the allegation conditional and attribute Jungjong's caution",
+          "aliases": [
+            "keep the allegation conditional",
+            "say if true and attribute the caution to jungjong",
+            "record that hearsay alone was not enough for dismissal",
+            "preserve the king conditional response"
+          ],
+          "memory": "Your heading retains both the conditional wording and the king's stated limit. Distinction rose by 1.",
+          "targetNodeId": "ending_two_proceedings",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "cite_the_single_entry",
+          "text": "Attach the report and reply to the same dated Annals entry",
+          "aliases": [
+            "attach the report and reply to the dated entry",
+            "cite the november first annals entry",
+            "name the source for the report and response",
+            "keep the source visible"
+          ],
+          "memory": "Your note keeps the court report and reply tied to the dated source. Attribution rose by 1.",
+          "targetNodeId": "ending_two_proceedings",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_two_proceedings",
+      "speaker": "narrator",
+      "ending": "two-proceedings-kept-apart",
+      "routes": ["historical", "drama"],
+      "text": "The page keeps two discussions apart: the censors' request and Jungjong's reply on punishment in the An Cheo-gyeom matter, then a separate allegation against Jo Hyeonbeom and the king's caution about hearsay. The Annals preserve the recorded positions, not independent proof of guilt in either case."
+    }
+  ]
+}

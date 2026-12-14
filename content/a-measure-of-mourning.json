@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "id": "a-measure-of-mourning",
+  "sequence": 8,
+  "title": "A Measure of Mourning",
+  "startNodeId": "report-from-gyodong",
+  "speakers": {
+    "narrator": "Narrator",
+    "senior_recorder": "Senior historiographer"
+  },
+  "portraits": {
+    "senior_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "The Jungjong Sillok records that a report from Gyodong on the seventh day of the eleventh lunar month said Yeonsangun was gravely ill. On the eighth, the court recorded that he had died two days earlier and debated which rites and provisions were appropriate for a deposed ruler.",
+    "dramatization": "You are an invented copyist asked to make an index entry from the court record. You were not at Gyodong, and no dialogue or private thoughts are attributed to historical people. Your choices change only the headings in your imagined index; the report, death date and court decisions remain as recorded.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 1, 11th lunar month, day 7, item 4 (1506)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_10111007_004",
+        "supports": "The entry records the Gyodong guard's report that Yeonsangun was gravely ill with an epidemic disease and the decision to send a physician with medicine."
+      },
+      {
+        "title": "Annals of King Jungjong, year 1, 11th lunar month, day 8, item 2 (1506)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_10111008_002",
+        "supports": "The entry reports that Yeonsangun died on the sixth day, records the court's discussion of funeral rites and provisions, and says the burial was to follow the rites for a prince. The debate and the entry's official judgements are presented as the court record, not as a complete account of private grief."
+      }
+    ]
+  },
+  "stats": {
+    "precision": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Precision",
+      "description": "How carefully your imagined index distinguishes a report from an event witnessed first-hand."
+    },
+    "candour": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Candour",
+      "description": "How clearly your imagined index marks the limits of an official account."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An invented copyist indexes the Jungjong Sillok entries reporting Yeonsangun's final illness and death in 1506, and the court's debate over funeral rites.",
+    "what is real": "The illness report, the reported date of death and the court's recorded decisions are in the cited Annals entries. The copyist, desk, headings, dialogue and choices are invented. The entries document court actions and judgements, not the private experience of everyone involved."
+  },
+  "nodes": [
+    {
+      "id": "report-from-gyodong",
+      "speaker": "narrator",
+      "text": "Hanseong, the seventh day of the eleventh lunar month, 1506. A report from Gyodong says Yeonsangun is gravely ill. The Annals record that the court asked for medicine and sent a physician. You are an invented copyist, working from the entry rather than witnessing the island. What belongs in your heading?",
+      "choices": [
+        {
+          "id": "mark_report_as_report",
+          "text": "Mark this as a report received from Gyodong",
+          "aliases": [
+            "mark it as a report from gyodong",
+            "record that the guards reported his illness",
+            "write that the court received a report",
+            "note the reported illness",
+            "i will mark the report"
+          ],
+          "memory": "Your imagined heading identifies who reported the illness and where the report came from. Precision rose by 1.",
+          "targetNodeId": "death-and-rites",
+          "effects": [{ "stat": "precision", "add": 1 }]
+        },
+        {
+          "id": "index_the_response",
+          "text": "Index the court's response: medicine and a physician",
+          "aliases": [
+            "index the medicine and physician",
+            "record that a doctor was sent",
+            "note the court's response",
+            "write down the order for medicine",
+            "i will record the physician"
+          ],
+          "memory": "Your imagined heading makes the documented response easy to find. Precision rose by 1.",
+          "targetNodeId": "death-and-rites",
+          "effects": [{ "stat": "precision", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "death-and-rites",
+      "speaker": "senior_recorder",
+      "text": "The next day's entry reports that Yeonsangun died on the sixth day. It records the court's deliberation over his funeral: the ministers rejected some observances, while the king ordered arrangements under the rites for a prince. The record gives the decision and its reasoning. How should your index hold them together?",
+      "choices": [
+        {
+          "id": "keep_decision_and_debate",
+          "text": "Index the decision beside the debate that preceded it",
+          "aliases": [
+            "keep the debate and decision together",
+            "record the court's discussion beside its decision",
+            "index both the rites debate and the outcome",
+            "show how the funeral decision was reached",
+            "i will keep both in the index"
+          ],
+          "memory": "Your imagined index preserves both the recorded deliberation and the decision. Candour rose by 1.",
+          "targetNodeId": "ending_complete",
+          "effects": [{ "stat": "candour", "add": 1 }]
+        },
+        {
+          "id": "mark_the_limits",
+          "text": "Add an imagined margin distinguishing the court's account from private grief",
+          "aliases": [
+            "mark the limits of the court account",
+            "note that the annals do not show private grief",
+            "add a margin about what the record cannot tell us",
+            "separate the official judgement from private feelings",
+            "i will mark the limits"
+          ],
+          "memory": "Dramatic route only: your invented margin notes that a court entry cannot speak for every private experience. No historical copyist's note is claimed.",
+          "targetNodeId": "ending_margin",
+          "condition": { "stat": "precision", "op": "gte", "value": 3 },
+          "routes": ["drama"],
+          "effects": [{ "stat": "candour", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ending_complete",
+      "speaker": "narrator",
+      "ending": "index_completed",
+      "text": "Your imagined index keeps the illness report, the reported day of death and the court's funeral decision in sequence. The cited entries record those matters and the court's own reasoning; they do not reveal every private experience on Gyodong or in the palace. Your headings are inventions, and they change none of the recorded events.",
+      "routes": ["historical", "drama"]
+    },
+    {
+      "id": "ending_margin",
+      "speaker": "narrator",
+      "ending": "limits_marked",
+      "text": "Dramatic ending: in your imagined margin, you distinguish an official decision from the many experiences the Annals do not record. No such note is documented. The dated report, death and funeral arrangements remain as the cited entries describe them.",
+      "routes": ["drama"]
+    }
+  ]
+}

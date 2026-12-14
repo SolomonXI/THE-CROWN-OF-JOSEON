@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T03:05:33.795Z",
+  "author": "SolomonXI",
+  "scene": "october-1521-accusation-sources",
+  "why": "Check the pre-play content note and five sourced record links on a phone viewport",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "the-names-under-accusation",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:53912/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "d7e70ca8441ed5a160c6a7c489b04ab1dc06d67c",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261213T030532Z-solomonxi-october-1521-accusation-sources-390x844.png"
+}

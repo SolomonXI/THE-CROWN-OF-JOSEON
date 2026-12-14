@@ -1,0 +1,30 @@
+{
+  "result": "failure",
+  "capturedAt": "2026-12-12T22:14:11.097Z",
+  "author": "SolomonXI",
+  "scene": "march-jeju-fields-ending",
+  "why": "Shows the sourced March 1521 Jeju proposal and its evidence boundary on a phone",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "fields-before-famine",
+  "scenario": "jeju-famine-fields-historical",
+  "scenarioMessages": [
+    "Name Lee Un as the petitioner and Jungjong as the one who agrees",
+    "Record approval of the plan without claiming cultivation began",
+    "Name the approved plan and leave its execution open"
+  ],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "41e47811602aa060a6e12f2a2dbbb64fef42776e",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 2,
+  "failedAt": "selecting chapter fields-before-famine",
+  "error": "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.chapter-choice[data-episode-id=\"fields-before-famine\"]') to be visible\u001b[22m\n",
+  "screenshot": "development-evidence/gameplay/20261212T221355Z-solomonxi-march-jeju-fields-ending-390x844.png"
+}

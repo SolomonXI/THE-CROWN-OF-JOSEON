@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "id": "summoning-the-unseen-scholars",
+  "sequence": 15,
+  "title": "Summoning the Unseen Scholars",
+  "startNodeId": "a-register-of-those-who-gathered",
+  "speakers": {
+    "narrator": "Narrator",
+    "senior_recorder": "Senior historiographer"
+  },
+  "portraits": {
+    "senior_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On 20 August 1517, the Annals record Cho Gwangjo proposing an examination for scholars who had gathered at Sungkyunkwan. Choi Suk-saeng cautions that people drawn only by rumour may not be useful; Shin Yong-gae recommends summoning reclusive scholars by royal order, and the king agrees. A separate historian's note says the discussion ran close to noon and records An Yun-deok's private criticism of the lengthy talk and the king's apparent displeasure.",
+    "dramatization": "You are an imagined copyist indexing the day's discussion, not a participant or witness. The Annals record the proposals and the historian's note, not your index or questions. Your choices change only your fictional arrangement; they do not establish that an examination took place or that any scholar was summoned.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 12, eighth lunar month, day 20, item 1 (1517)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics. English paraphrase prepared for this game.",
+        "url": "https://sillok.history.go.kr/id/kka_11208020_001",
+        "supports": "The entry records Cho Gwangjo proposing an examination for scholars gathered at Sungkyunkwan. Choi Suk-saeng cautions about those drawn by rumour; Shin Yong-gae proposes summoning reclusive scholars, and the king agrees. An appended historian's note records that the discussion ran close to noon and quotes An Yun-deok's private criticism. The entry does not record that the examination or summons occurred."
+      }
+    ]
+  },
+  "stats": {
+    "distinction": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How clearly your imagined index separates the proposal from its reported outcome."
+    },
+    "attribution": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How carefully your imagined index identifies who made each argument."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes proposals to examine or summon scholars and an appended note that records criticism of the long discussion.",
+    "what is real": "The 1517 entry records proposals by Cho Gwangjo, Choi Suk-saeng and Shin Yong-gae, the king's agreement to summon reclusive scholars, and a separate historian's note quoting An Yun-deok's private criticism. It does not say the examination or summons took place. The copyist and dialogue are invented; no choice changes the historical record."
+  },
+  "nodes": [
+    {
+      "id": "a-register-of-those-who-gathered",
+      "speaker": "narrator",
+      "text": "Hanseong, 20 August 1517. In the closing part of a court discussion, Cho Gwangjo says scholars have gathered at Sungkyunkwan expecting an examination and proposes testing their ability. You are an imagined copyist indexing the entry, not a witness. How should your heading distinguish this proposal from an event that the entry does not say happened?",
+      "choices": [
+        {
+          "id": "label_the_proposal",
+          "text": "Label the examination as a proposal, not a completed event",
+          "aliases": [
+            "label the examination as a proposal not a completed event",
+            "mark that Cho proposed an examination",
+            "do not say that the examination took place",
+            "index the proposal without inventing its result",
+            "i will mark the examination as proposed"
+          ],
+          "memory": "Your imagined heading marks the examination as a proposal. The entry does not record that it took place. Distinction rose by 1.",
+          "targetNodeId": "three-positions-and-a-royal-agreement",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_opening",
+          "text": "Keep Cho Gwangjo named beside the suggestion",
+          "aliases": [
+            "keep Cho Gwangjo named beside the suggestion",
+            "attribute the examination proposal to Cho Gwangjo",
+            "record who suggested testing the scholars",
+            "name the official who proposed the examination",
+            "i will attribute the suggestion"
+          ],
+          "memory": "Your imagined index attributes the examination proposal to Cho Gwangjo. Attribution rose by 1.",
+          "targetNodeId": "three-positions-and-a-royal-agreement",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "three-positions-and-a-royal-agreement",
+      "speaker": "senior_recorder",
+      "text": "Choi Suk-saeng cautions that those who came merely on hearing a rumour may not be useful. Shin Yong-gae proposes a royal order to bring forward scholars who have kept away; the king agrees. What will your index preserve about that exchange?",
+      "choices": [
+        {
+          "id": "keep_the_qualification",
+          "text": "Keep the caution, the proposed order and the king's agreement attributed",
+          "aliases": [
+            "keep the caution the proposed order and the king's agreement attributed",
+            "attribute Choi's caution and Shin's proposal separately",
+            "record that Shin proposed an order and the king agreed",
+            "keep each position with its speaker",
+            "i will keep the proposals attributed"
+          ],
+          "memory": "Your imagined index keeps Choi's caution, Shin's proposed order and the king's agreement distinct. It does not claim the summons was carried out.",
+          "targetNodeId": "ending_proposal_and_note_separated",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "mark_the_historian_boundary",
+          "text": "Separate the recorded discussion from the historian's appended note",
+          "aliases": [
+            "separate the recorded discussion from the historian's appended note",
+            "mark where the historian comments after the event entry",
+            "keep An Yun-deok's private criticism in a separate note",
+            "distinguish the speakers from the appended historian",
+            "i will mark the historian's boundary"
+          ],
+          "memory": "Your imagined index marks a boundary between the court exchange and the separately appended historian's note.",
+          "targetNodeId": "ending_proposal_and_note_separated",
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_proposal_and_note_separated",
+      "speaker": "narrator",
+      "ending": "proposal_and_historian_note_separated",
+      "routes": ["historical", "drama"],
+      "text": "The entry records the proposals, the king's agreement to summon reclusive scholars, and a separate historian's note quoting An Yun-deok's private criticism of the long discussion. Your index does not turn either proposal into a completed examination or summons."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T19:54:38.649Z",
+  "author": "SolomonXI",
+  "scene": "study-among-daily-affairs-opening-mobile",
+  "why": "Check the paired Annals sources and opening lecture scene on a phone",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "study-among-daily-affairs",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Follow the speakers",
+  "localPreview": "http://127.0.0.1:5193/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "05a15d6437e032796583c04f8f885eee81eaf71c",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261212T195437Z-solomonxi-study-among-daily-affairs-opening-mobile-390x844.png"
+}

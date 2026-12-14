@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "id": "study-among-daily-affairs",
+  "sequence": 14,
+  "title": "Study Among the Daily Affairs",
+  "startNodeId": "learning-and-the-rulers-work",
+  "speakers": {
+    "narrator": "Narrator",
+    "senior_recorder": "Senior historiographer"
+  },
+  "portraits": {
+    "senior_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "Two entries dated 12 December 1516 record an evening lecture on the Great Learning for Rulers. Cho Gwangjo argues that learning must be embodied and guide government. Officials debate how study relates to daily work; the king affirms learning while warning that decrees must not be neglected. A clarification explains that being alone meant quiet for study, not expelling palace attendants.",
+    "dramatization": "You are an imagined copyist arranging an index from two entries dated the same day, not a participant in the lecture. The Annals do not identify you or record your questions. Your choices change only your fictional index; they do not change the recorded exchange or the king's response.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 11, twelfth lunar month, day 12, item 3 (1516)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics. English paraphrase prepared for this game.",
+        "url": "https://sillok.history.go.kr/id/kka_11112012_003",
+        "supports": "The entry records an evening lecture on the Great Learning for Rulers. Cho Gwangjo argues that learning must be embodied and that a ruler should grasp governing principles rather than be occupied by routine paperwork. Han Chung says public affairs can themselves be occasions for learning, while Yun Hui-in urges consistent study. It records the officials' stated arguments, not the fictional copyist or dialogue in this game."
+      },
+      {
+        "title": "Annals of King Jungjong, year 11, twelfth lunar month, day 12, item 4 (1516)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics. English paraphrase prepared for this game.",
+        "url": "https://sillok.history.go.kr/id/kka_11112012_004",
+        "supports": "The entry records the king asking what officials meant by a ruler being alone. The Royal Secretariat explains it as quiet time to study, not the removal of palace attendants. Yun Se-ho says the ruler must not neglect public business; the king replies that learning helps govern but decrees also require attention."
+      }
+    ]
+  },
+  "stats": {
+    "sequence": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Sequence",
+      "description": "How clearly your imagined index follows the lecture and the day's related entry."
+    },
+    "scope": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Scope",
+      "description": "How carefully your imagined index preserves both learning and public duties."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes two 1516 entries on a lecture about rulerly learning and its relation to public affairs.",
+    "what is real": "The dated entries record Cho Gwangjo's discussion of rulerly learning, other officials' counsel, the clarification about quiet study, and the king's statement that decrees also need attention. The copyist and dialogue are invented; no choice changes the historical record."
+  },
+  "nodes": [
+    {
+      "id": "learning-and-the-rulers-work",
+      "speaker": "narrator",
+      "text": "Hanseong, 1516. Two entries for this date concern an evening lecture on the Great Learning for Rulers. Cho Gwangjo argues that learning must be embodied and should guide governing. The officials debate how study fits daily work: Han Chung says affairs themselves can be occasions for learning, while Yun Hui-in urges diligence. Cho argues that the ruler should grasp governing principles rather than be consumed by paperwork. You are an imagined copyist indexing the entries, not a witness to the lecture. How should your heading organise this exchange?",
+      "choices": [
+        {
+          "id": "follow_the_speakers",
+          "text": "Keep each official's contribution attributed as the argument develops",
+          "aliases": [
+            "keep each official's contribution attributed as the argument develops",
+            "index the sequence of speakers and their counsel",
+            "preserve who argued that learning should guide rule",
+            "record the lecture with each contribution attributed",
+            "i will follow the speakers"
+          ],
+          "memory": "Your imagined index follows the lecture's speakers and keeps each contribution attributed. Sequence rose by 1.",
+          "targetNodeId": "a-second-entry-on-the-same-day",
+          "effects": [{ "stat": "sequence", "add": 1 }]
+        },
+        {
+          "id": "link_study_and_public_affairs",
+          "text": "Cross-reference the arguments about study and the work of government",
+          "aliases": [
+            "cross reference the arguments about study and the work of government",
+            "keep learning and public affairs connected",
+            "index the practical duties alongside the lecture",
+            "note how the officials connect study to governing",
+            "i will link learning and affairs"
+          ],
+          "memory": "Your imagined index links learning with the officials' discussion of governing and public work. Scope rose by 1.",
+          "targetNodeId": "a-second-entry-on-the-same-day",
+          "effects": [{ "stat": "scope", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a-second-entry-on-the-same-day",
+      "speaker": "senior_recorder",
+      "text": "Another entry dated the same day records the king asking what 'being alone' meant. The Secretariat explains it as quiet for study, not expelling the palace attendants. A secretary warns that decrees cannot be neglected; the king agrees that learning guides rule, but decrees need attention too. What should your index preserve?",
+      "choices": [
+        {
+          "id": "preserve_the_clarification",
+          "text": "Keep the Secretariat's clarification and the king's final qualification distinct",
+          "aliases": [
+            "keep the Secretariat's clarification and the king's final qualification distinct",
+            "mark that solitude meant quiet study and not expelling attendants",
+            "record both the king's approval of learning and attention to decrees",
+            "keep learning and public orders in the conclusion",
+            "i will preserve the clarification"
+          ],
+          "memory": "Your imagined index records the clarification and the king's final statement: learning matters, and decrees also need attention.",
+          "targetNodeId": "ending_two_entries_linked",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "question_study_and_solitude",
+          "text": "Add a fictional margin asking how quiet study fits an active court",
+          "aliases": [
+            "ask how quiet study fits an active court",
+            "wonder how solitude and public duties can coexist",
+            "write an imagined question about study and court affairs",
+            "question how a ruler balances study and decrees",
+            "i will mark the balance as a question"
+          ],
+          "memory": "Dramatic route only: your fictional margin asks how quiet study fits a court with continuing public work. The entries do not record this question.",
+          "targetNodeId": "ending_margin_question",
+          "condition": { "stat": "scope", "op": "gte", "value": 3 },
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_two_entries_linked",
+      "speaker": "narrator",
+      "ending": "learning_and_affairs_kept_together",
+      "routes": ["historical", "drama"],
+      "text": "Your imagined index links the lecture with the related entry on being alone, preserving the Secretariat's clarification and the king's final qualification. The entries present study as important to governing while leaving public decrees in view."
+    },
+    {
+      "id": "ending_margin_question",
+      "speaker": "narrator",
+      "ending": "study_question_marked",
+      "routes": ["drama"],
+      "text": "Dramatic ending: your imagined margin asks how quiet study fits an active court. The entries record a clarification and a statement about learning and decrees, not this question or a claim that one displaced the other."
+    }
+  ]
+}

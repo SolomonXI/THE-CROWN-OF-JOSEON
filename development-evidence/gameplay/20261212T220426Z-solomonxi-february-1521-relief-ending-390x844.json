@@ -1,0 +1,28 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T22:04:27.901Z",
+  "author": "SolomonXI",
+  "scene": "february-1521-relief-ending",
+  "why": "Check that the mobile historical ending preserves the accepted request without implying delivery",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "salt-for-the-relief-stores",
+  "scenario": "salt-relief-historical",
+  "scenarioMessages": [
+    "Name Seong Un's request and the king's assent",
+    "Record assent without claiming that supplies arrived",
+    "Close with the recorded request and assent, leaving delivery open"
+  ],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5195/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "dd2c697036b19d33644fef9ac4c3b6003d02f47e",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261212T220426Z-solomonxi-february-1521-relief-ending-390x844.png"
+}

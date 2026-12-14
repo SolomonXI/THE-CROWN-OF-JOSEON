@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T20:22:04.533Z",
+  "author": "SolomonXI",
+  "scene": "the-kings-account-sources-phone",
+  "why": "Inspect attribution of the two official entries and scroll affordance for their direct citations on a phone.",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "the-kings-account",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5182/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "fdf9176aef184e28e1f39bad21dd7fc05f87ebf5",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T202202Z-solomonxi-the-kings-account-sources-phone-390x844.png"
+}

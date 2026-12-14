@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T23:03:53.585Z",
+  "author": "SolomonXI",
+  "scene": "April report before the rite · title",
+  "why": "Check the sourced April 1521 title, selection, and pre-play note at phone width.",
+  "flow": "title",
+  "route": null,
+  "chapterId": "the-report-before-the-rite",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5197/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "3c17c3cd1d31ffb2f3c1d8fb1f33ab40b80ae15c",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T230352Z-solomonxi-april-report-before-the-rite-title-390x844.png"
+}

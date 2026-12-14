@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T20:48:37.268Z",
+  "author": "SolomonXI",
+  "scene": "the-list-remains-first-exchange-phone-390x844",
+  "why": "Checks the attributed 10 January exchange and responsive dialogue after a valid choice",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "the-list-remains",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Keep the competing claims attached to the officials who voiced them",
+  "localPreview": "http://127.0.0.1:5182/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "9ad89ed1b6a3c3033bee7c5ec7bedab0316b22fd",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 7,
+  "screenshot": "development-evidence/gameplay/20261212T204835Z-solomonxi-the-list-remains-first-exchange-phone-390x844-390x844.png"
+}

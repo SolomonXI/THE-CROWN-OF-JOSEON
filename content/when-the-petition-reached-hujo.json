@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "id": "when-the-petition-reached-hujo",
+  "sequence": 26,
+  "title": "When the Petition Reached the Ministry",
+  "startNodeId": "three-rulings-in-one-entry",
+  "speakers": { "narrator": "Narrator", "court_recorder": "Court recorder" },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": { "backgroundImage": "/assets/palace-audience-room.webp" },
+  "historicalContext": {
+    "summary": "On the tenth day of the third lunar month in 1521, the Annals record Jeju Governor Lee Un's broad petition and the Ministry of Revenue's replies. Some unpaid goods were remitted and coastal enslaved people's tribute was halved for two years; remission of public grain debts was deferred pending a register, while a request to restore grain purchases from dead horses' hides was refused. The entry records these decisions, not their later administration or effects.",
+    "dramatization": "You are an imagined copyist sorting a petition beside the ministry's answer. Lee Un's requests and the ministry's recorded replies are historical; the desk, copyist and private margin are fictional. Do not turn a request into an order, a ruling into proof of execution or an administrative measure into evidence of its effect.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, third lunar month, day 10, item 4 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11603010_004",
+        "supports": "The Ministry of Revenue requests household and grain records before reconsidering debt remission, refuses to restore horse-hide grain purchases because proceeds were assigned to military stores, remits unpaid green tangerines and ox hair, and halves coastal enslaved people's personal tribute for two years. Later implementation or outcomes are not recorded."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your index separates Lee Un's petition from the ministry's reply."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your record distinguishes deferred, refused and approved measures."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An imagined copyist indexes the Ministry of Revenue's mixed response to Jeju Governor Lee Un's petition in March 1521.",
+    "what is real": "The cited Annals entry records a request for more records before deciding on public grain debts, refusal to restore a horse-hide grain purchase, remission of unpaid green tangerines and ox hair, and a two-year half reduction in coastal enslaved people's personal tribute. It does not show later implementation or effects. The copyist and private margin are fictional."
+  },
+  "nodes": [
+    {
+      "id": "three-rulings-in-one-entry",
+      "speaker": "narrator",
+      "text": "Jeju, the tenth day of the third lunar month, 1521. Lee Un's report reaches the Ministry of Revenue with requests about debts, tribute and the island's stores. Its answer does not grant everything together: some matters await records, one is refused, and some unpaid goods are remitted. Your first heading must keep petition and reply apart. What will you enter?",
+      "choices": [
+        {
+          "id": "separate_the_petition_from_reply",
+          "text": "Name Lee Un's petition, then identify the ministry as respondent",
+          "aliases": [
+            "name Lee Un's petition then identify the ministry as respondent",
+            "keep the governor's requests separate from the ministry's replies",
+            "attribute the petition to Lee Un and the answer to Revenue",
+            "do not present every request as an order",
+            "i will separate petition and reply"
+          ],
+          "memory": "Your heading gives Lee Un's petition and the ministry's answer separate voices. Attribution rose by 1.",
+          "targetNodeId": "debts-wait-for-a-register",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "mark_the_mixed_decision",
+          "text": "Mark that the ministry's answer contains different decisions",
+          "aliases": [
+            "mark that the ministry's answer contains different decisions",
+            "keep deferred refused and approved measures distinct",
+            "show that the petition was not granted as one whole",
+            "sort the reply by what it decided",
+            "i will sort the different rulings"
+          ],
+          "memory": "Your heading warns readers that the answer was mixed, not a blanket acceptance. Distinction rose by 1.",
+          "targetNodeId": "debts-wait-for-a-register",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "debts-wait-for-a-register",
+      "speaker": "court_recorder",
+      "text": "Lee Un asks remission of public grain debts linked to households that had fled or died. The ministry does not record immediate cancellation: it requests a register of households and grain received, then says the matter can be discussed again. What does your index call this?",
+      "choices": [
+        {
+          "id": "record_review_pending_evidence",
+          "text": "Record that reconsideration awaits household and grain records",
+          "aliases": [
+            "record that reconsideration awaits household and grain records",
+            "say the debt remission was deferred pending a register",
+            "note that the ministry asked for a list before deciding",
+            "do not call the debts cancelled",
+            "i will mark the debt decision as pending"
+          ],
+          "memory": "Your index preserves a request for evidence before further discussion, not a remission already granted. Distinction rose by 1.",
+          "targetNodeId": "the-hide-grain-request-refused",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_household_report",
+          "text": "Attribute the report of flight and debt to Lee Un",
+          "aliases": [
+            "attribute the report of flight and debt to Lee Un",
+            "keep the governor as the source of the petition's account",
+            "do not state the report as an independent census",
+            "name whose report reached the ministry",
+            "i will keep the report in Lee Uns voice"
+          ],
+          "memory": "Your record attributes the petition's account to Lee Un rather than treating it as an independent count. Attribution rose by 1.",
+          "targetNodeId": "the-hide-grain-request-refused",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-hide-grain-request-refused",
+      "speaker": "narrator",
+      "text": "The governor also asks to restore the practice of buying grain with the hides of dead horses for winter care. The ministry replies that hide proceeds had already been assigned to military stores and says not to carry out the request. How will your heading preserve the answer?",
+      "choices": [
+        {
+          "id": "record_the_refusal_and_reason",
+          "text": "Record refusal and the stated military-store reason",
+          "aliases": [
+            "record refusal and the stated military store reason",
+            "say the request was refused because the proceeds supported military stores",
+            "keep the ministry's reason beside its decision",
+            "do not imply the old practice was restored",
+            "i will record the refusal"
+          ],
+          "memory": "Your index records a refusal and the reason the ministry gives. Distinction rose by 1.",
+          "targetNodeId": "some-dues-were-remitted",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "attribute_the_reply_to_the_ministry",
+          "text": "Keep the ministry, not the king's assent, as the source of this reply",
+          "aliases": [
+            "keep the ministry not the kings assent as the source of this reply",
+            "attribute the refusal to the Ministry of Revenue",
+            "do not say the king personally rejected the request",
+            "name the office that returned this answer",
+            "i will name the ministry as respondent"
+          ],
+          "memory": "Your index names the Ministry of Revenue as respondent and avoids assigning this decision to a different speaker. Attribution rose by 1.",
+          "targetNodeId": "some-dues-were-remitted",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "some-dues-were-remitted",
+      "speaker": "court_recorder",
+      "text": "The answer is not only refusal. The ministry agrees to remit certain unpaid green tangerines and ox hair, and to halve coastal enslaved people's personal tribute for two years. These measures concern different goods and people. What distinction will your index retain?",
+      "choices": [
+        {
+          "id": "keep_goods_and_tribute_specific",
+          "text": "Name the unpaid goods and the two-year half reduction separately",
+          "aliases": [
+            "name the unpaid goods and the two year half reduction separately",
+            "keep green tangerines ox hair and personal tribute distinct",
+            "record only the specified remissions and time limit",
+            "do not imply every request was granted",
+            "i will keep the approved measures specific"
+          ],
+          "memory": "Your index keeps the named goods and the time-limited tribute reduction within the recorded decision. Distinction rose by 1.",
+          "targetNodeId": "the-answer-is-not-the-aftermath",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "keep_the_people_in_the_record",
+          "text": "Name whose personal tribute the ministry says to halve",
+          "aliases": [
+            "name whose personal tribute the ministry says to halve",
+            "say the two year reduction concerns coastal enslaved people",
+            "do not hide the people affected behind a general tax label",
+            "retain the group specified in the record",
+            "i will identify the people named in the measure"
+          ],
+          "memory": "Your heading makes visible the people named in the measure, without extending it beyond the two years recorded. Attribution rose by 1.",
+          "targetNodeId": "the-answer-is-not-the-aftermath",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-answer-is-not-the-aftermath",
+      "speaker": "narrator",
+      "text": "Your index can preserve what the ministry decided: one matter awaited records, one request was refused, and named unpaid goods and tribute were remitted in specified ways. The entry does not tell whether every measure was later carried out or what effect it had. How will you close the record?",
+      "choices": [
+        {
+          "id": "close_at_the_recorded_decisions",
+          "text": "Close with the mixed decisions and leave later effects unclaimed",
+          "aliases": [
+            "close with the mixed decisions and leave later effects unclaimed",
+            "say the entry records decisions but not their later effects",
+            "keep deferral refusal and remission distinct",
+            "do not turn a ruling into proof of implementation",
+            "i will stop at the recorded decisions"
+          ],
+          "memory": "Your heading records the different decisions and stops before the unrecorded aftermath. Distinction rose by 1.",
+          "targetNodeId": "ending_a-mixed-answer",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "leave_a_margin_for_follow_up",
+          "text": "Leave a fictional margin asking what later registers might show",
+          "aliases": [
+            "leave a fictional margin asking what later registers might show",
+            "ask whether the deferred debts were reconsidered",
+            "wonder what a later account could confirm",
+            "mark a question without answering it",
+            "i will leave a question for another register"
+          ],
+          "memory": "Dramatic route only: your imagined copyist leaves a question for a later record. The private margin is fiction; this entry does not supply the answer.",
+          "targetNodeId": "ending_a-margin-awaits-another-account",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_a-mixed-answer",
+      "speaker": "narrator",
+      "ending": "a-mixed-answer",
+      "routes": ["historical", "drama"],
+      "text": "Your index records a petition and a mixed reply: public-grain debt remission awaited a household and grain register; the horse-hide grain request was refused; specified unpaid goods were remitted; and coastal enslaved people's personal tribute was halved for two years. The entry records the decisions, not their later administration or effects."
+    },
+    {
+      "id": "ending_a-margin-awaits-another-account",
+      "speaker": "narrator",
+      "ending": "a-margin-awaits-another-account",
+      "routes": ["drama"],
+      "text": "Dramatic route only: your imagined copyist asks what later registers might say about the deferred debts and approved measures. The margin is fiction. The Annals entry does not record whether the decisions were later carried out or what followed."
+    }
+  ]
+}

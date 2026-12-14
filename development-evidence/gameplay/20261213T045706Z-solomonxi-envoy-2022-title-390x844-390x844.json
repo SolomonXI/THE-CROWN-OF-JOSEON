@@ -1,0 +1,26 @@
+{
+  "result": "failure",
+  "capturedAt": "2026-12-13T04:57:22.389Z",
+  "author": "SolomonXI",
+  "scene": "envoy-2022-title-390x844",
+  "why": "Review the new 1522 dispatch chapter's title, limits note and routes on a phone",
+  "flow": "title",
+  "route": null,
+  "chapterId": "before-the-next-envoy",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "2a25c1c7530b94b383cb03efbd88d61be739e0ed",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 2,
+  "failedAt": "selecting chapter before-the-next-envoy",
+  "error": "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.chapter-choice[data-episode-id=\"before-the-next-envoy\"]') to be visible\u001b[22m\n",
+  "screenshot": "development-evidence/gameplay/20261213T045706Z-solomonxi-envoy-2022-title-390x844-390x844.png"
+}

@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "id": "fields-before-famine",
+  "sequence": 25,
+  "title": "Fields Before Famine",
+  "startNodeId": "a-plan-for-lean-years",
+  "speakers": { "narrator": "Narrator", "court_recorder": "Court recorder" },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": { "backgroundImage": "/assets/palace-audience-room.webp" },
+  "historicalContext": {
+    "summary": "On the eighth day of the third lunar month in 1521, Jeju Governor Lee Un reports that the island's rocky, thin soil and exposure to wind and drought leave little plan for famine relief. He asks permission to cultivate idle land in Jeongui and Daejeong as military farms for future relief, and Jungjong agrees. The entry records approval, not that cultivation began or prevented famine.",
+    "dramatization": "You are an imagined copyist indexing a proposal made for lean years. Lee Un's report, proposal and the king's assent are historical; the copyist and private margin are fictional. Keep a planned provision distinct from a harvest or relief effort the entry does not record.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, third lunar month, day 8, item 4 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11603008_004",
+        "supports": "Jeju Governor Lee Un reports the island's exposure to wind and drought and asks to cultivate idle land in Jeongui and Daejeong as military farms to prepare for famine relief. The king agrees. The entry does not say cultivation began, a harvest was gathered or famine relief succeeded."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your heading keeps Lee Un's proposal and the king's approval in their proper voices."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your heading separates approval of a plan from evidence of cultivation or relief."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes Jeju Governor Lee Un's proposal to cultivate idle land as military farms for future famine relief, and Jungjong's approval in March 1521.",
+    "what is real": "The cited Annals entry records Lee Un's report and proposal and the king's agreement. It does not say that cultivation began, a harvest was gathered or famine relief succeeded. The copyist and margin are fictional."
+  },
+  "nodes": [
+    {
+      "id": "a-plan-for-lean-years",
+      "speaker": "narrator",
+      "text": "Jeju, the eighth day of the third lunar month, 1521. Governor Lee Un reports that rocky ground, thin soil and exposure to wind and drought leave the island with little plan for a famine year. He asks to cultivate idle land in Jeongui and Daejeong as military farms, preparing for relief. Jungjong agrees. Your first heading must distinguish the proposal from what may later have happened. What will you record?",
+      "choices": [
+        {
+          "id": "attribute_lee_uns_proposal",
+          "text": "Name Lee Un as the petitioner and Jungjong as the one who agrees",
+          "aliases": [
+            "name Lee Un as the petitioner and Jungjong as the one who agrees",
+            "attribute the Jeju plan to Lee Un",
+            "record that the governor proposed and the king approved",
+            "keep Lee Un's proposal and the king's assent distinct",
+            "i will name the governor and the king"
+          ],
+          "memory": "Your heading identifies Lee Un as the petitioner and the king as the one who assents. Attribution rose by 1.",
+          "targetNodeId": "land-set-aside-for-a-purpose",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "keep_land_and_purpose_together",
+          "text": "Keep the named land beside its stated purpose of famine relief",
+          "aliases": [
+            "keep the named land beside its stated purpose of famine relief",
+            "record Jeongui and Daejeong as the proposed sites",
+            "preserve the relief purpose of the military farms",
+            "show what the idle land was proposed for",
+            "i will keep the land and purpose together"
+          ],
+          "memory": "Your heading preserves the two places named in the proposal and its stated purpose. Distinction rose by 1.",
+          "targetNodeId": "land-set-aside-for-a-purpose",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "land-set-aside-for-a-purpose",
+      "speaker": "court_recorder",
+      "text": "Lee Un's account names the island's exposure to wind and drought and asks that idle land be cultivated as military farms. The king agrees. The entry records a plan, not a report of fields worked or grain stored. How will your index mark the boundary?",
+      "choices": [
+        {
+          "id": "record_the_approved_plan",
+          "text": "Record approval of the plan without claiming cultivation began",
+          "aliases": [
+            "record approval of the plan without claiming cultivation began",
+            "separate royal assent from evidence of planting",
+            "do not turn permission into proof the land was cultivated",
+            "keep approval distinct from a later harvest",
+            "i will record the plan, not its execution"
+          ],
+          "memory": "Your index records approval without presenting it as evidence that the fields were worked. Distinction rose by 1.",
+          "targetNodeId": "a-plan-is-not-a-harvest",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "preserve_the_island_report",
+          "text": "Keep Lee Un's account of wind, drought and poor soil attributed to him",
+          "aliases": [
+            "keep Lee Un's account of wind drought and poor soil attributed to him",
+            "attribute the island's risks to the governor's report",
+            "retain the conditions Lee Un describes",
+            "do not turn the governor's report into an omniscient narrator",
+            "i will attribute the conditions to Lee Un"
+          ],
+          "memory": "Your heading keeps the account of the island's conditions in Lee Un's reported voice. Attribution rose by 1.",
+          "targetNodeId": "a-plan-is-not-a-harvest",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "a-plan-is-not-a-harvest",
+      "speaker": "narrator",
+      "text": "Your heading can preserve the proposal and the king's assent, while leaving later cultivation and relief unconfirmed. What will the finished index say?",
+      "choices": [
+        {
+          "id": "leave_execution_unclaimed",
+          "text": "Name the approved plan and leave its execution open",
+          "aliases": [
+            "name the approved plan and leave its execution open",
+            "say that the entry records approval but not cultivation",
+            "leave any harvest and relief unconfirmed",
+            "keep the decision without claiming what followed",
+            "i will leave the outcome open"
+          ],
+          "memory": "Your index ends with the recorded assent and leaves later events to further evidence. Distinction rose by 1.",
+          "targetNodeId": "ending_permission-before-proof",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "ask_about_the_fields",
+          "text": "Add a fictional margin asking whether the fields were ever planted",
+          "aliases": [
+            "add a fictional margin asking whether the fields were ever planted",
+            "ask if cultivation began",
+            "leave a private question about a later harvest",
+            "wonder if the plan became fields of grain",
+            "i will ask what happened to the fields"
+          ],
+          "memory": "Dramatic route only: your imagined copyist asks whether the plan was carried out. The entry does not answer.",
+          "targetNodeId": "ending_a_margin_waits_for_a_harvest",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_permission-before-proof",
+      "speaker": "narrator",
+      "ending": "permission-before-proof",
+      "routes": ["historical", "drama"],
+      "text": "Your index records Lee Un's proposal to cultivate idle land in Jeongui and Daejeong as military farms for famine relief, and Jungjong's agreement. The entry does not establish that cultivation began, a harvest followed or relief succeeded. Approval is where this record ends."
+    },
+    {
+      "id": "ending_a_margin_waits_for_a_harvest",
+      "speaker": "narrator",
+      "ending": "a-margin-waits-for-a-harvest",
+      "routes": ["drama"],
+      "text": "Dramatic route only: your imagined copyist leaves a question about whether the fields were planted. The private margin is fiction. The Annals entry records agreement to the proposal, not cultivation, a harvest or famine relief."
+    }
+  ]
+}

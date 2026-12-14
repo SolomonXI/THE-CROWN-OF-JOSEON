@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "id": "an-examination-before-year-end",
+  "sequence": 39,
+  "title": "An Examination Before Year-End",
+  "startNodeId": "the-calendar-presses-on-the-exam",
+  "speakers": { "narrator": "Narrator", "court_recorder": "Court recorder" },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": { "backgroundImage": "/assets/palace-audience-room.webp" },
+  "historicalContext": {
+    "summary": "On 12 December 1521, Jungjong reconsidered a rule for examining candidates on the Confucian classics. He cited the approaching year-end, the risk of delaying the next examination and the burden on scholars who travelled from distant regions. His secretary and senior councillors advised that the oral Classics examination was unnecessary. They also asked to keep local magistrate Hwang Pil in the capital, where they said teachers and examiners were scarce, and to advance his transfer because his term was nearly complete. Jungjong agreed to the proposals. The entry does not describe the later examination or Hwang Pil's subsequent career.",
+    "dramatization": "You are an imagined copyist separating an examination rule from a related personnel request in one court entry. Your desk and private thoughts are fictional. Your choices organise the record, not the examination or appointment.",
+    "contentNote": "This chapter concerns court discussion of an examination and official appointments. It does not invent a candidate's experience or claim a later result absent from the cited entry.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, twelfth lunar month, day 12, item 1 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/wka_11612012_001",
+        "supports": "Records Jungjong's reasons for reconsidering the Classics oral examination, the secretary and councillors' advice that it was unnecessary, their separate request about Hwang Pil's appointment, and the king's agreement to both proposals. It does not describe a later examination or Hwang Pil's subsequent career."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your register identifies each speaker and proposal."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your notes separate reasons, counsel and the final agreement."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An imagined copyist separates Jungjong's reconsideration of a Classics examination from a related request about an official serving as a teacher or examiner.",
+    "what is real": "The Annals record the king's reasons, his officials' advice and his agreement to the two proposals. They do not describe the later examination or Hwang Pil's subsequent career. The copyist and private notes are fictional; no choice changes the recorded decision."
+  },
+  "nodes": [
+    {
+      "id": "the-calendar-presses-on-the-exam",
+      "speaker": "narrator",
+      "text": "Hanseong, 12 December 1521. Jungjong says he had set a rule for an oral examination on the Confucian classics because he regarded them as foundational. Now the year is nearly over; he warns that the next examination could be delayed and that scholars from distant regions would have to remain in the capital. Writing for the approaching Ming embassy also matters, he says. How will you label the reasons?",
+      "choices": [
+        {
+          "id": "attribute_the_timing_concerns",
+          "text": "Keep the calendar and travel concerns attributed to Jungjong",
+          "aliases": [
+            "attribute the timing concerns to jungjong",
+            "record the king's reasons",
+            "note the year end and travel burden",
+            "say the king raised exam timing"
+          ],
+          "memory": "Your heading preserves the reasons Jungjong gave, without claiming what candidates later experienced. Attribution rose by 1.",
+          "targetNodeId": "advice-and-another-appointment",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "keep_the_prior_principle_visible",
+          "text": "Note both his original principle and the practical pressures he now names",
+          "aliases": [
+            "keep the original principle visible",
+            "record the classics as his stated foundation",
+            "keep the reason and exception together",
+            "separate the stated principle from the new timetable"
+          ],
+          "memory": "Your note holds Jungjong's stated educational principle beside the time and travel concerns in the same entry. Distinction rose by 1.",
+          "targetNodeId": "advice-and-another-appointment",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "advice-and-another-appointment",
+      "speaker": "court_recorder",
+      "text": "The secretary replies that the oral examination is unnecessary. Nam Gon and Yi Yu-cheong agree. They add a separate request: Hwang Pil, a local magistrate already in the capital as a writing official for the Ming embassy, should remain because few teachers or examiners are available, and his transfer should be advanced as his term is nearly complete. Jungjong accepts what they propose. How will you close the register?",
+      "choices": [
+        {
+          "id": "separate_rule_and_personnel_request",
+          "text": "Record the examination proposal and the personnel request as separate matters",
+          "aliases": [
+            "separate the examination and appointment",
+            "keep the rule change apart from hwang pil's post",
+            "record two proposals in one entry",
+            "separate the exam advice and staffing request"
+          ],
+          "memory": "Your register distinguishes the examination rule from the request about Hwang Pil's appointment. Distinction rose by 1.",
+          "targetNodeId": "ending_two-proposals-one-agreement",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "attribute_counsel_and_agreement",
+          "text": "Name the officials who advised, then Jungjong who agreed",
+          "aliases": [
+            "attribute the advice and the agreement",
+            "name the councillors then the king",
+            "keep counsel separate from the royal reply",
+            "record who proposed and who agreed"
+          ],
+          "memory": "Your final line shows the officials' advice and the king's agreement as distinct voices. Attribution rose by 1.",
+          "targetNodeId": "ending_two-proposals-one-agreement",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_two-proposals-one-agreement",
+      "speaker": "narrator",
+      "ending": "two-proposals-one-agreement",
+      "routes": ["historical", "drama"],
+      "text": "The record closes with Jungjong agreeing to both proposals: the Classics oral examination is deemed unnecessary, and Hwang Pil's assignment is to be adjusted. The entry preserves the reasons and the officials' counsel, but does not say how a later examination proceeded or what followed for Hwang Pil."
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "id": "the-charge-in-the-record",
+  "sequence": 20,
+  "title": "The Charge in the Record",
+  "startNodeId": "a-charge-before-the-throne",
+  "speakers": {
+    "narrator": "Narrator",
+    "senior_recorder": "Senior historiographer"
+  },
+  "portraits": {
+    "senior_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "contentNote": "The source contains severe allegations and personal attacks about named historical figures. This chapter paraphrases the political debate and does not repeat its personal ridicule.",
+    "summary": "Two October 1520 entries return to whether Cho Gwangjo's circle should be judged as deceivers. On 1 October, Seohu argues that their conduct must be recorded and judged; Jungjong replies that right and wrong cannot be settled at once. An appended historian's note rejects Seohu's claim that they were wicked, while also including personal attacks that this chapter omits. On 29 October, Jungjong again warns that later readers may mistake the punishment of the group for the punishment of true learning; Kim Jeon cautions that uncertainty itself could make the judgement look like slander.",
+    "dramatization": "You are an imagined copyist indexing two October court records. You did not attend either discussion or write the appended historical commentary. Your choices distinguish accusation, response and later debate; they do not establish which side was right or change what the records say.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 15, tenth lunar month, day 1, item 1 (1520)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11510001_001",
+        "supports": "Seohu argues that Cho Gwangjo and others' conduct should be judged and recorded. Jungjong says their right and wrong cannot be settled at once. The appended historian's note says calling them wicked goes too far, while also making personal attacks about Seohu; the game identifies that material but does not reproduce it. The positions are attributed to the court speaker and historian."
+      },
+      {
+        "title": "Annals of King Jungjong, year 15, tenth lunar month, day 29, item 1 (1520)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11510029_001",
+        "supports": "Jungjong warns that later readers might mistake punishment of Cho Gwangjo's circle for punishment of true learning. Kim Jeon invokes the later reputation of Zhu Xi to caution that the disputed case could also be judged as an attack on worthy men. The exchange preserves their concern about how future readers may interpret the case; it does not resolve it."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your imagined index names the speaker or historian behind each claim."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your index separates accusation, response and later uncertainty."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes October 1520 arguments about how Cho Gwangjo's circle should be judged and how later readers might interpret the punishment.",
+    "what is real": "The two October court exchanges and the appended historian's note are in the cited Annals entries. The political claims remain attached to their speakers, and one source includes personal attacks the chapter omits. The copyist and private margin are fiction; no choice settles the historical dispute."
+  },
+  "nodes": [
+    {
+      "id": "a-charge-before-the-throne",
+      "speaker": "narrator",
+      "text": "Hanseong, 1 October 1520. Lecturer Seohu says the court has not clearly settled the right and wrong of the previous year's punishment. He presents allegations against members of Cho Gwangjo's circle and argues that the record should preserve them. Jungjong answers that the dispute cannot be settled in haste. You are an imagined copyist. How will your heading keep accusation and reply apart?",
+      "choices": [
+        {
+          "id": "attribute_seohus_case",
+          "text": "Attribute the accusations to Seohu, not to the record itself",
+          "aliases": [
+            "attribute the accusations to Seohu, not to the record itself",
+            "name Seohu as the speaker making the allegations",
+            "keep Seohu's charges attached to his argument",
+            "record that the allegations are Seohu's claims",
+            "i will attribute the case to Seohu"
+          ],
+          "memory": "Your heading names Seohu as the source of the accusations. Attribution rose by 1.",
+          "targetNodeId": "the-appended-note-rebukes-a-label",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "preserve_jungjongs_reply",
+          "text": "Keep Jungjong's warning against a hasty verdict beside Seohu's case",
+          "aliases": [
+            "keep Jungjong's warning against a hasty verdict beside Seohu's case",
+            "record that Jungjong says the dispute cannot be settled at once",
+            "preserve the king's reply without erasing Seohu's accusation",
+            "keep the answer beside the allegations",
+            "i will index the king's caution beside the charge"
+          ],
+          "memory": "Your heading keeps the king's response beside, rather than inside, Seohu's argument. Distinction rose by 1.",
+          "targetNodeId": "the-appended-note-rebukes-a-label",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-appended-note-rebukes-a-label",
+      "speaker": "senior_recorder",
+      "text": "The same entry appends a historian's note. It says that describing Cho Gwangjo and Kim Sik as wicked is unjustified, though it accepts that they may have misjudged their times. The note also attacks Seohu personally, material this chapter does not reproduce. These are the compiler's judgements, not a continuation of the court's spoken exchange. How should your index mark this passage?",
+      "choices": [
+        {
+          "id": "mark_the_appended_judgement",
+          "text": "Label the rebuttal as the historian's note and omit its personal ridicule",
+          "aliases": [
+            "label the rebuttal as the historian's note and omit its personal ridicule",
+            "mark the historian's disagreement with calling them wicked",
+            "separate the historian's judgement from Seohu's accusation",
+            "record that the note disputes the label but contains personal attacks",
+            "i will mark the historian's reply and leave the insults out"
+          ],
+          "memory": "Your index distinguishes the historian's rebuttal and does not repeat the personal ridicule. Distinction rose by 1.",
+          "targetNodeId": "a-later-session-fears-the-record",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_historian",
+          "text": "Name the historian as the source of the retrospective disagreement",
+          "aliases": [
+            "name the historian as the source of the retrospective disagreement",
+            "attribute the rebuttal to the Annals historian",
+            "keep the compiler's judgement in the compiler's voice",
+            "record who disputes Seohu's description",
+            "i will name the historian behind the rebuttal"
+          ],
+          "memory": "Your heading attributes the disagreement to the appended historian, rather than to the court speakers. Attribution rose by 1.",
+          "targetNodeId": "a-later-session-fears-the-record",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a-later-session-fears-the-record",
+      "speaker": "senior_recorder",
+      "text": "On 29 October, Jungjong warns that future readers might think the court punished true learning when it punished Cho Gwangjo's circle. Chief Councillor Kim Jeon answers that an unclear judgement could instead be remembered as a charge against worthy men, as happened in earlier debates over Zhu Xi. Neither entry settles the dispute. What should the final heading leave visible?",
+      "choices": [
+        {
+          "id": "leave_the_future_judgement_open",
+          "text": "Record both fears about how later readers may understand the punishment",
+          "aliases": [
+            "record both fears about how later readers may understand the punishment",
+            "keep the king's and Kim Jeon's concerns side by side",
+            "leave open whether the future record will condemn the court or the reformers",
+            "note that the October debate does not resolve the judgement",
+            "i will keep both warnings visible"
+          ],
+          "memory": "Your index preserves both speakers' concern about the future record without declaring either forecast settled. Attribution rose by 1.",
+          "targetNodeId": "ending_the_charge_remains_contested",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "mark_the_records_limit",
+          "text": "Note that these entries preserve the dispute, not its final resolution",
+          "aliases": [
+            "note that these entries preserve the dispute, not its final resolution",
+            "mark what the two entries leave unsettled",
+            "do not make either speech the final verdict",
+            "keep the limits of this October record visible",
+            "i will mark the unresolved dispute"
+          ],
+          "memory": "Your heading records the dispute without claiming that these entries settle it. Distinction rose by 1.",
+          "targetNodeId": "ending_the_charge_remains_contested",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "question_the_future_reader",
+          "text": "Add a fictional margin asking what later readers can know",
+          "aliases": [
+            "add a fictional margin asking what later readers can know",
+            "ask how later readers should judge these accounts",
+            "write a private question about the two warnings",
+            "question what the surviving record can prove",
+            "i will add a question for a future reader"
+          ],
+          "memory": "Dramatic route only: your imagined copyist leaves a question for a future reader. The Annals do not record this margin.",
+          "targetNodeId": "ending_a_future_readers_question",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_the_charge_remains_contested",
+      "speaker": "narrator",
+      "ending": "the-charge-remains-contested",
+      "routes": ["historical", "drama"],
+      "text": "The October entries preserve accusations, responses and fears about how the case would be remembered. The appended historian also disputes one speaker's label while making personal attacks of its own. Your index can show these different voices and the limits of the record; it cannot turn this dispute into a final verdict."
+    },
+    {
+      "id": "ending_a_future_readers_question",
+      "speaker": "narrator",
+      "ending": "a-future-readers-question",
+      "routes": ["drama"],
+      "text": "Dramatic route only: your imagined copyist asks what a future reader can know from these competing entries. The Annals do not record this question, and the margin does not resolve the dispute."
+    }
+  ]
+}

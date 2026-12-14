@@ -1,0 +1,26 @@
+{
+  "result": "failure",
+  "capturedAt": "2026-12-12T19:28:54.308Z",
+  "author": "SolomonXI",
+  "scene": "order-to-attend-opening-mobile",
+  "why": "Check the 1508 instruction and its distinction from an event in the phone-sized opening exchange.",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "at-the-historians-table",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Keep the conditional order distinct from any report of a banquet",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "923c0932fd0112277a56a2167d2552026fb6e64a",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 4,
+  "failedAt": "selecting chapter at-the-historians-table",
+  "error": "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.chapter-choice[data-episode-id=\"at-the-historians-table\"]') to be visible\u001b[22m\n",
+  "screenshot": "development-evidence/gameplay/20261212T192838Z-solomonxi-order-to-attend-opening-mobile-390x844.png"
+}

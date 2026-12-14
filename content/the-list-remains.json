@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "id": "the-list-remains",
+  "sequence": 18,
+  "title": "The List Remains",
+  "startNodeId": "a-list-under-question",
+  "speakers": {
+    "narrator": "Narrator",
+    "senior_recorder": "Senior historiographer"
+  },
+  "portraits": {
+    "senior_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "In January 1520, officials asked Jungjong to cancel the list from the previous year's special examination, alleging unfairness. He refused, citing the consequences of cancelling an examination list, while acknowledging that punishment of more than thirty people might have been excessive. A later memorial by Nam Se-jun and others made a much broader indictment of Cho Gwangjo's circle and its reforms. These entries preserve attributed arguments, not a single neutral verdict.",
+    "dramatization": "You are an imagined copyist indexing two January court records. You did not sit in the audience, witness an examination or write either memorial. Your choices shape only a fictional index and margin; they do not change the list, the punishments or the claims in the Annals.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 15, first lunar month, day 10, item 1 (1520)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11501010_001",
+        "supports": "Officials ask the king to cancel the previous year's special-examination list, with allegations that the exam was unfair. Jungjong refuses, citing the danger of setting a precedent, and discusses claims about the exam and his earlier decisions. He also says that punishing more than thirty people for association with the group may have been excessive; official Yi Bin describes many people awaiting trial in prison. The chapter attributes these positions to their speakers."
+      },
+      {
+        "title": "Annals of King Jungjong, year 15, first lunar month, day 19, item 2 (1520)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11501019_002",
+        "supports": "The entry preserves the outline of a memorial by Nam Se-jun and others. It accuses Cho Gwangjo's circle of abuses in appointments, examinations, local hyangyak enforcement and criminal law, and also says the king's rapid appointments contributed to the crisis. This is the memorial's polemic, not an impartial finding or an account of how every accusation was resolved."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How carefully your imagined index keeps claims attached to the people who made them."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How clearly your imagined index separates a recorded decision from allegations about it."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes two January 1520 records: a debate about cancelling a special-examination list and a memorial accusing Cho Gwangjo's circle of abuses.",
+    "what is real": "The court debate and the memorial's accusations are recorded in the cited Annals entries. The claims remain attributed to their speakers; the copyist, dialogue and marginal question are invented, and no choice changes the historical record."
+  },
+  "nodes": [
+    {
+      "id": "a-list-under-question",
+      "speaker": "narrator",
+      "text": "Hanseong, 10 January 1520. Officials ask Jungjong to cancel the list from the previous year's special examination, alleging that the process was unfair. The king refuses, saying cancellation would set a dangerous precedent. In the same audience he questions whether punishment has swept too widely, while other officials argue over what the examination evidence shows. You are an imagined copyist, not a witness. How should your heading keep decision and allegation apart?",
+      "choices": [
+        {
+          "id": "record_the_refusal",
+          "text": "Index Jungjong's refusal as a decision, not proof that every allegation was false",
+          "aliases": [
+            "index Jungjong's refusal as a decision, not proof that every allegation was false",
+            "record that the king refused to cancel the list",
+            "separate the refusal from the officials' fairness allegations",
+            "do not say the refusal proves the examination was fair",
+            "i will record the refusal and keep the allegation open"
+          ],
+          "memory": "Your imagined heading records the king's refusal without treating it as a complete answer to the allegations. Distinction rose by 1.",
+          "targetNodeId": "a-memorial-makes-its-case",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_dispute",
+          "text": "Keep the competing claims attached to the officials who voiced them",
+          "aliases": [
+            "keep the competing claims attached to the officials who voiced them",
+            "attribute the fairness claims to the officials",
+            "name the king and officials as speakers rather than a single verdict",
+            "record who argued about the exam evidence",
+            "i will attribute the claims to their speakers"
+          ],
+          "memory": "Your imagined heading identifies this as a dispute among speakers, not a settled verdict by the record. Attribution rose by 1.",
+          "targetNodeId": "a-memorial-makes-its-case",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a-memorial-makes-its-case",
+      "speaker": "senior_recorder",
+      "text": "On 19 January, the Annals preserve the outline of a memorial by Nam Se-jun and others. It accuses Cho Gwangjo's circle of distorting appointments, examinations, local rules and criminal law; the memorial also says the king's rapid appointments helped create the crisis. The text is a forceful indictment, not a neutral adjudication. What should your index make clear about this document?",
+      "choices": [
+        {
+          "id": "name_the_memorial_voice",
+          "text": "Name Nam Se-jun and the memorial as the source of these accusations",
+          "aliases": [
+            "name Nam Se-jun and the memorial as the source of these accusations",
+            "attribute the broad indictment to Nam Se-jun's memorial",
+            "say the memorial accuses the reformers of abuses",
+            "keep the allegations tied to the memorial rather than the narrator",
+            "i will name the memorial as the source"
+          ],
+          "memory": "Your imagined index marks these claims as the memorial's accusations rather than an impartial finding. Attribution rose by 1.",
+          "targetNodeId": "ending_claims-remain-attributed",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "mark_the_unresolved_record",
+          "text": "Note that this entry preserves the memorial's outline, not the resolution of every charge",
+          "aliases": [
+            "note that this entry preserves the memorial's outline, not the resolution of every charge",
+            "mark that the memorial is not a neutral verdict",
+            "do not treat every accusation as independently established",
+            "leave the fate of each charge unresolved here",
+            "i will note the limits of the memorial"
+          ],
+          "memory": "Your imagined index records the memorial's argument and leaves its claims distinct from a finding of fact. Distinction rose by 1.",
+          "targetNodeId": "ending_claims-remain-attributed",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "question_the_lists_afterlife",
+          "text": "Add a fictional margin asking what the surviving list can establish",
+          "aliases": [
+            "add a fictional margin asking what the surviving list can establish",
+            "ask what the examination list can prove",
+            "question what survives when an allegation enters the record",
+            "write a private question about the list and the memorial",
+            "i will question what the list can establish"
+          ],
+          "memory": "Dramatic route only: your imagined copyist asks what a list can prove. The Annals do not record this question.",
+          "targetNodeId": "ending_a-margin-on-the-list",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_claims-remain-attributed",
+      "speaker": "narrator",
+      "ending": "the-arguments-remain-attributed",
+      "routes": ["historical", "drama"],
+      "text": "The January entries preserve a refusal, arguments about fairness and the outline of a memorial's accusations. They do not turn those competing claims into a neutral verdict. Your imagined index can show who spoke and what this record leaves open, but it cannot settle what the entries do not establish."
+    },
+    {
+      "id": "ending_a-margin-on-the-list",
+      "speaker": "narrator",
+      "ending": "fictional-question-about-the-list",
+      "routes": ["drama"],
+      "text": "Dramatic route only: your imagined copyist wonders what a list can establish when later speakers dispute how it was made. The Annals do not record this question, and this chapter's two entries do not settle every allegation about the examination."
+    }
+  ]
+}

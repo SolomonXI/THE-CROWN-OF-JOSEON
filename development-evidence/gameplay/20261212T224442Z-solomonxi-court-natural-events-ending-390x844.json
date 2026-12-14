@@ -1,0 +1,29 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T22:44:44.605Z",
+  "author": "SolomonXI",
+  "scene": "court-natural-events-ending",
+  "why": "Check the court's reported interpretation without presenting it as a causal explanation on a phone",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "when-the-court-read-the-sky",
+  "scenario": "court-natural-events-historical",
+  "scenarioMessages": [
+    "Record both events on the same day without claiming one caused the other",
+    "Attribute the political reading and resignation offer to the councillors",
+    "Record that Jungjong refuses the offers and calls for mutual correction",
+    "Close with the court's attributed interpretation, not a causal claim"
+  ],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5197/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "7d018d0eb91115a00886f32400b285cc096296c2",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261212T224442Z-solomonxi-court-natural-events-ending-390x844.png"
+}
