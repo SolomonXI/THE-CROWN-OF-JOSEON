@@ -51,12 +51,16 @@ type TurnResult = {
 
 const SAVE_KEY = "joseon-game-session";
 const SAVES_KEY = "joseon-game-chapter-sessions";
+const COMPLETED_KEY = "joseon-game-completed-journeys";
+const DRAFT_KEY = "joseon-game-draft";
 const CHAT_KEY = "joseon-game-chat";
 const MESSAGE_LIMIT = 240;
 type ChatLine = { speaker: "player" | "character"; name: string; text: string };
 type StoredValue = { value: string | null; available: boolean };
 type SavedSessions = Record<string, string>;
+type CompletedJourneys = Record<string, boolean>;
 type SavedJourney = { episodeTitle: string; route: Route; sessionId: string };
+type SavedDraft = { text: string; token: string };
 
 const saveSlotKey = (chapterTitle: string, route: Route) =>
   `${chapterTitle}::${route}`;
@@ -112,6 +116,81 @@ function readSavedSessions(): StoredValue & { sessions: SavedSessions } {
 /** Persists one resumable session per chapter while leaving other chapters intact. */
 function writeSavedSessions(sessions: SavedSessions): boolean {
   return writeStoredValue(SAVES_KEY, JSON.stringify(sessions));
+}
+
+/** Reads local completion markers without trusting malformed browser data. */
+function readCompletedJourneys(): CompletedJourneys {
+  const stored = readStoredValue(COMPLETED_KEY);
+  if (!stored.value) return {};
+  try {
+    const parsed: unknown = JSON.parse(stored.value);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+      return {};
+    return Object.fromEntries(
+      Object.entries(parsed).filter(
+        ([slot, completed]) => slot.length > 0 && completed === true,
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
+
+function writeCompletedJourneys(journeys: CompletedJourneys): boolean {
+  return writeStoredValue(COMPLETED_KEY, JSON.stringify(journeys));
+}
+
+function readSavedDraft(sessionId: string): StoredValue & {
+  draft: SavedDraft | null;
+} {
+  const stored = readStoredValue(`${DRAFT_KEY}:${sessionId}`);
+  if (!stored.value) return { ...stored, draft: null };
+  try {
+    const parsed: unknown = JSON.parse(stored.value);
+    if (
+      !parsed ||
+      typeof parsed !== "object" ||
+      typeof (parsed as SavedDraft).text !== "string" ||
+      typeof (parsed as SavedDraft).token !== "string"
+    ) {
+      return { ...stored, draft: null };
+    }
+    return { ...stored, draft: parsed as SavedDraft };
+  } catch {
+    return { ...stored, draft: null };
+  }
+}
+
+function writeSavedDraft(sessionId: string, draft: SavedDraft): boolean {
+  return writeStoredValue(`${DRAFT_KEY}:${sessionId}`, JSON.stringify(draft));
+}
+
+/** Recovers a usable transcript when browser storage contains stale or edited data. */
+function readSavedChat(sessionId: string, openingLine: ChatLine[]): ChatLine[] {
+  const stored = readStoredValue(`${CHAT_KEY}:${sessionId}`);
+  if (!stored.value) return openingLine;
+  try {
+    const parsed: unknown = JSON.parse(stored.value);
+    if (
+      Array.isArray(parsed) &&
+      parsed.length > 0 &&
+      parsed.every(
+        (line): line is ChatLine =>
+          !!line &&
+          typeof line === "object" &&
+          !Array.isArray(line) &&
+          ((line as ChatLine).speaker === "player" ||
+            (line as ChatLine).speaker === "character") &&
+          typeof (line as ChatLine).name === "string" &&
+          typeof (line as ChatLine).text === "string",
+      )
+    ) {
+      return parsed;
+    }
+  } catch {
+    // Keep the opening scene available if local transcript data is malformed.
+  }
+  return openingLine;
 }
 
 const storageUnavailableMessage =
@@ -374,6 +453,9 @@ function App() {
   const [savedSessions, setSavedSessions] = useState<SavedSessions>(
     () => readSavedSessions().sessions,
   );
+  const [completedJourneys, setCompletedJourneys] = useState<CompletedJourneys>(
+    () => readCompletedJourneys(),
+  );
   const [saveOutdated, setSaveOutdated] = useState(false);
   const [checkingSave, setCheckingSave] = useState(true);
   const [loadingEpisodes, setLoadingEpisodes] = useState(true);
@@ -433,6 +515,19 @@ function App() {
     : -1;
   const nextChapter =
     currentChapterIndex >= 0 ? episodes[currentChapterIndex + 1] : undefined;
+  const totalJourneys = episodes.reduce(
+    (total, episode) => total + episode.routes.length,
+    0,
+  );
+  const completedJourneyCount = episodes.reduce(
+    (total, episode) =>
+      total +
+      episode.routes.filter(
+        (episodeRoute) =>
+          completedJourneys[saveSlotKey(episode.title, episodeRoute)] === true,
+      ).length,
+    0,
+  );
 
   useLayoutEffect(() => {
     const currentScene = session?.scene ?? null;
@@ -522,32 +617,32 @@ function App() {
         setSavedSessions(chapterSaves);
         if (!writeSavedSessions(chapterSaves))
           setStorageWarning(storageUnavailableMessage);
+        const slot = saveSlotKey(saved.scene.episodeTitle, saved.scene.route);
+        const completions = { ...readCompletedJourneys() };
+        if (saved.scene.ending) completions[slot] = true;
+        else delete completions[slot];
+        setCompletedJourneys(completions);
+        if (!writeCompletedJourneys(completions))
+          setStorageWarning(storageUnavailableMessage);
         writeStoredValue(SAVE_KEY, id);
         focusComposerAfterRestore.current = options.focusComposer === true;
         setSession(saved);
         setRoute(saved.scene.route);
+        const storedDraft = readSavedDraft(id);
+        if (!storedDraft.available)
+          setStorageWarning(storageUnavailableMessage);
+        setMessage(storedDraft.draft?.text ?? "");
         const storedChat = readStoredValue(`${CHAT_KEY}:${id}`);
         if (!storedChat.available) setStorageWarning(storageUnavailableMessage);
-        if (storedChat.value) {
-          try {
-            setChat(JSON.parse(storedChat.value) as ChatLine[]);
-          } catch {
-            const firstLine = {
-              speaker: "character" as const,
-              name: saved.scene.speaker,
-              text: saved.scene.text,
-            };
-            setChat([firstLine]);
-          }
-        } else {
-          setChat([
+        setChat(
+          readSavedChat(id, [
             {
               speaker: "character",
               name: saved.scene.speaker,
               text: saved.scene.text,
             },
-          ]);
-        }
+          ]),
+        );
         setSaveOutdated(false);
         setError("");
         setCheckingSave(false);
@@ -561,6 +656,9 @@ function App() {
           caught instanceof GameRequestError &&
           caught.code === "session_not_found"
         ) {
+          const removedSlots = Object.entries(storedSlots.sessions)
+            .filter(([, savedId]) => savedId === id)
+            .map(([slot]) => slot);
           const remainingSlots = Object.fromEntries(
             Object.entries(storedSlots.sessions).filter(
               ([, savedId]) => savedId !== id,
@@ -569,8 +667,17 @@ function App() {
           setSavedSessions(remainingSlots);
           if (!writeSavedSessions(remainingSlots))
             setStorageWarning(storageUnavailableMessage);
-          if (readStoredValue(SAVE_KEY).value === id)
-            removeStoredValue(SAVE_KEY);
+          const remainingCompletions = { ...readCompletedJourneys() };
+          for (const slot of removedSlots) delete remainingCompletions[slot];
+          setCompletedJourneys(remainingCompletions);
+          const completionsSaved = writeCompletedJourneys(remainingCompletions);
+          if (!completionsSaved) setStorageWarning(storageUnavailableMessage);
+          const activeId = readStoredValue(SAVE_KEY);
+          const activePointerRemoved =
+            activeId.value !== id || removeStoredValue(SAVE_KEY);
+          const draftRemoved = removeStoredValue(`${DRAFT_KEY}:${id}`);
+          if (!activePointerRemoved || !draftRemoved)
+            setStorageWarning(storageUnavailableMessage);
           setSaveOutdated(false);
           restoreMessage =
             "This saved journey is no longer available. You can begin a new one.";
@@ -678,6 +785,8 @@ function App() {
       });
       if (previousId && previousId !== created.id)
         removeStoredValue(`${CHAT_KEY}:${previousId}`);
+      if (previousId && previousId !== created.id)
+        removeStoredValue(`${DRAFT_KEY}:${previousId}`);
       const savedSession = writeStoredValue(SAVE_KEY, created.id);
       const chapterSaves = {
         ...readSavedSessions().sessions,
@@ -686,7 +795,13 @@ function App() {
       };
       setSavedSessions(chapterSaves);
       const savedIndex = writeSavedSessions(chapterSaves);
+      const slot = saveSlotKey(created.scene.episodeTitle, created.scene.route);
+      const completions = { ...readCompletedJourneys() };
+      delete completions[slot];
+      setCompletedJourneys(completions);
+      const savedCompletions = writeCompletedJourneys(completions);
       setSession(created);
+      setMessage("");
       setRoute(newRoute);
       const firstLine: ChatLine = {
         speaker: "character",
@@ -698,7 +813,7 @@ function App() {
         `${CHAT_KEY}:${created.id}`,
         JSON.stringify([firstLine]),
       );
-      if (!savedSession || !savedIndex || !savedChat)
+      if (!savedSession || !savedIndex || !savedChat || !savedCompletions)
         setStorageWarning(storageUnavailableMessage);
       else setStorageWarning("");
       setPaused(false);
@@ -743,6 +858,13 @@ function App() {
       );
       pendingTurn.current = null;
       setSession({ id: session.id, scene: result.scene });
+      if (result.scene.ending) {
+        const slot = saveSlotKey(result.scene.episodeTitle, result.scene.route);
+        const completions = { ...readCompletedJourneys(), [slot]: true };
+        setCompletedJourneys(completions);
+        if (!writeCompletedJourneys(completions))
+          setStorageWarning(storageUnavailableMessage);
+      }
       const playerLine: ChatLine = {
         speaker: "player",
         name: "You",
@@ -792,9 +914,16 @@ function App() {
     const text = message.trim();
     if (!text) return;
     if (text.length > MESSAGE_LIMIT) return;
+    const submittedDraft = session ? readSavedDraft(session.id).draft : null;
+    const submittedSessionId = session?.id;
     transcriptWasAtBottom.current = true;
     void makeTurn({ text }).then((sent) => {
       if (sent) {
+        if (submittedSessionId && submittedDraft) {
+          const currentDraft = readSavedDraft(submittedSessionId).draft;
+          if (currentDraft?.token === submittedDraft.token)
+            removeStoredValue(`${DRAFT_KEY}:${submittedSessionId}`);
+        }
         setMessage((current) => (current.trim() === text ? "" : current));
       }
     });
@@ -832,15 +961,27 @@ function App() {
   };
 
   const forgetSavedJourney = (journey: SavedJourney) => {
+    const slot = saveSlotKey(journey.episodeTitle, journey.route);
     const remainingSlots = { ...readSavedSessions().sessions };
-    delete remainingSlots[saveSlotKey(journey.episodeTitle, journey.route)];
+    delete remainingSlots[slot];
     setSavedSessions(remainingSlots);
     const indexSaved = writeSavedSessions(remainingSlots);
+    const remainingCompletions = { ...readCompletedJourneys() };
+    delete remainingCompletions[slot];
+    setCompletedJourneys(remainingCompletions);
+    const completionsSaved = writeCompletedJourneys(remainingCompletions);
     const chatRemoved = removeStoredValue(`${CHAT_KEY}:${journey.sessionId}`);
+    const draftRemoved = removeStoredValue(`${DRAFT_KEY}:${journey.sessionId}`);
     const activeId = readStoredValue(SAVE_KEY);
     const activePointerRemoved =
       activeId.value !== journey.sessionId || removeStoredValue(SAVE_KEY);
-    if (!indexSaved || !chatRemoved || !activePointerRemoved)
+    if (
+      !indexSaved ||
+      !completionsSaved ||
+      !chatRemoved ||
+      !draftRemoved ||
+      !activePointerRemoved
+    )
       setStorageWarning(storageUnavailableMessage);
     else setStorageWarning("");
   };
@@ -1074,15 +1215,44 @@ function App() {
                   aria-label="Choose a chapter"
                 >
                   <p className="chapter-picker-label">Choose a chapter</p>
+                  <div className="campaign-progress">
+                    <div className="campaign-progress-copy">
+                      <span>Campaign progress</span>
+                      <span>
+                        {completedJourneyCount} of {totalJourneys} journeys
+                        completed
+                      </span>
+                    </div>
+                    <progress
+                      aria-label="Campaign journeys completed"
+                      max={totalJourneys}
+                      value={completedJourneyCount}
+                    />
+                  </div>
                   {episodes.map((episode, index) => {
                     const selected = episode.id === episodeId;
                     const savedRoutes = episode.routes.flatMap((savedRoute) => {
                       const sessionId =
                         savedSessions[saveSlotKey(episode.title, savedRoute)];
                       return sessionId
-                        ? [{ route: savedRoute, sessionId }]
+                        ? [
+                            {
+                              route: savedRoute,
+                              sessionId,
+                              completed:
+                                completedJourneys[
+                                  saveSlotKey(episode.title, savedRoute)
+                                ] === true,
+                            },
+                          ]
                         : [];
                     });
+                    const completedCount = episode.routes.filter(
+                      (episodeRoute) =>
+                        completedJourneys[
+                          saveSlotKey(episode.title, episodeRoute)
+                        ] === true,
+                    ).length;
                     return (
                       <div className="chapter-option" key={episode.id}>
                         <button
@@ -1101,9 +1271,13 @@ function App() {
                           <strong>{episode.title}</strong>
                           {savedRoutes.length > 0 && (
                             <span className="chapter-saved">
-                              {savedRoutes.length === 1
-                                ? "Journey saved"
-                                : `${savedRoutes.length} journeys saved`}
+                              {completedCount === episode.routes.length
+                                ? "Chapter complete"
+                                : completedCount > 0
+                                  ? `${completedCount} of ${episode.routes.length} journeys complete`
+                                  : savedRoutes.length === 1
+                                    ? "Journey saved"
+                                    : `${savedRoutes.length} journeys saved`}
                             </span>
                           )}
                           {selected && (
@@ -1118,7 +1292,7 @@ function App() {
                         {savedRoutes.length > 0 && (
                           <div className="chapter-resume-options">
                             {savedRoutes.map(
-                              ({ route: savedRoute, sessionId }) => (
+                              ({ route: savedRoute, sessionId, completed }) => (
                                 <span
                                   className="chapter-save-actions"
                                   key={savedRoute}
@@ -1127,7 +1301,11 @@ function App() {
                                     className="chapter-resume"
                                     type="button"
                                     disabled={busy}
-                                    aria-label={`Resume ${routeNames[savedRoute]} journey for ${episode.title}`}
+                                    aria-label={
+                                      completed
+                                        ? `Review ending for ${episode.title} · ${routeNames[savedRoute]}`
+                                        : `Resume ${routeNames[savedRoute]} journey for ${episode.title}`
+                                    }
                                     onClick={() =>
                                       void restore({
                                         focusComposer: true,
@@ -1135,7 +1313,8 @@ function App() {
                                       })
                                     }
                                   >
-                                    Resume · {routeNames[savedRoute]}
+                                    {completed ? "Review ending" : "Resume"} ·{" "}
+                                    {routeNames[savedRoute]}
                                   </button>
                                   <button
                                     className="chapter-remove-save"
@@ -1421,7 +1600,20 @@ function App() {
                         ref={setPhraseInput}
                         id="player-phrase"
                         value={message}
-                        onChange={(event) => setMessage(event.target.value)}
+                        onChange={(event) => {
+                          const text = event.target.value;
+                          setMessage(text);
+                          if (!session) return;
+                          const key = `${DRAFT_KEY}:${session.id}`;
+                          const saved = text
+                            ? writeSavedDraft(session.id, {
+                                text,
+                                token: crypto.randomUUID(),
+                              })
+                            : removeStoredValue(key);
+                          if (!saved)
+                            setStorageWarning(storageUnavailableMessage);
+                        }}
                         onKeyDown={(event) => {
                           if (
                             event.key === "Enter" &&

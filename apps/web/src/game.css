@@ -342,6 +342,42 @@ textarea:focus-visible {
   text-transform: uppercase;
   text-shadow: 0 2px 8px rgb(0 0 0 / 75%);
 }
+.campaign-progress {
+  display: grid;
+  gap: 0.32rem;
+  padding: 0.15rem 0.3rem 0.55rem;
+  color: #e4d8c8;
+  font-size: 0.68rem;
+}
+.campaign-progress-copy {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+.campaign-progress-copy span:last-child {
+  color: #c9d7b8;
+  font-variant-numeric: tabular-nums;
+}
+.campaign-progress progress {
+  display: block;
+  width: 100%;
+  height: 0.3rem;
+  overflow: hidden;
+  border: 0;
+  background: rgb(246 215 170 / 18%);
+  color: #c9d7b8;
+  accent-color: #c9d7b8;
+}
+.campaign-progress progress::-webkit-progress-bar {
+  background: rgb(246 215 170 / 18%);
+}
+.campaign-progress progress::-webkit-progress-value {
+  background: #c9d7b8;
+}
+.campaign-progress progress::-moz-progress-bar {
+  background: #c9d7b8;
+}
 .chapter-choice {
   display: grid;
   grid-template-columns: 2rem minmax(0, 1fr) auto;

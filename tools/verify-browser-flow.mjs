@@ -287,6 +287,14 @@ try {
     7,
     "Every available episode must appear as an explicit chapter choice.",
   );
+  const campaignProgress = chapterPage.getByRole("progressbar", {
+    name: "Campaign journeys completed",
+  });
+  assert.equal(
+    await campaignProgress.getAttribute("max"),
+    "14",
+    "Campaign progress must cover both authored routes in every public chapter.",
+  );
   assert.equal(
     await chapterChoices.nth(0).getAttribute("aria-pressed"),
     "true",
@@ -1763,9 +1771,10 @@ try {
   const resumePage = await resumeContext.newPage();
   await pinTechnicalEpisode(resumePage);
   let resumeRetrySucceeds = false;
-  await resumePage.addInitScript(() =>
-    localStorage.setItem("joseon-game-session", "saved-for-resume"),
-  );
+  await resumePage.addInitScript(() => {
+    localStorage.setItem("joseon-game-session", "saved-for-resume");
+    localStorage.setItem("joseon-game-chat:saved-for-resume", "{}");
+  });
   await resumePage.route("**/api/sessions/saved-for-resume", async (route) => {
     if (route.request().method() !== "GET") return route.continue();
     if (!resumeRetrySucceeds) {
@@ -1846,6 +1855,7 @@ try {
   await resumePage.getByRole("button", { name: "Resume this chapter" }).click();
   await resumedDialog.waitFor({ state: "hidden" });
   await resumePage.locator(".dialogue-scene").waitFor();
+  await resumePage.getByText("Will you bring the ledger?").waitFor();
   assert.equal(
     await resumePage.locator(".stat-value").count(),
     2,
@@ -1870,6 +1880,79 @@ try {
     "Tab must move focus after resuming without leaving a trap on the removed dialog.",
   );
 
+  let recoveredDraftSubmitted = false;
+  await resumePage.route(
+    "**/api/sessions/saved-for-resume/turns",
+    async (route) => {
+      assert.equal(
+        route.request().postDataJSON().text,
+        "I will carry it over",
+        "The recovered draft must be submitted without alteration.",
+      );
+      recoveredDraftSubmitted = true;
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          kind: "commitment",
+          reply: "I will bring it.",
+          scene: {
+            episodeTitle: "A fictional court encounter",
+            route: "historical",
+            revision: 1,
+            nodeId: "arrival",
+            speakerId: "attendant",
+            speaker: "Attendant",
+            text: "I will bring it.",
+            stats: { favour: 5, house_regard: 7 },
+            memories: [],
+            choices: [],
+          },
+        }),
+      });
+    },
+  );
+  const recoveredInput = resumePage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await recoveredInput.fill("I will carry it over");
+  const storedDraft = await resumePage.evaluate(() =>
+    JSON.parse(localStorage.getItem("joseon-game-draft:saved-for-resume")),
+  );
+  assert.equal(
+    storedDraft.text,
+    "I will carry it over",
+    "An unsent reply must be saved alongside the active chapter.",
+  );
+  await resumePage.reload({ waitUntil: "networkidle" });
+  await resumePage.locator(".dialogue-scene").waitFor();
+  await assert.equal(
+    await resumePage
+      .getByRole("textbox", { name: /Write your message/ })
+      .inputValue(),
+    "I will carry it over",
+    "Reloading an interrupted session must recover the unsent composer draft.",
+  );
+  await resumePage
+    .getByRole("textbox", { name: /Write your message/ })
+    .press("Enter");
+  await resumePage.getByText("I will bring it.").waitFor();
+  assert.equal(
+    recoveredDraftSubmitted,
+    true,
+    "The recovered draft should remain ready to send after reload.",
+  );
+  assert.equal(
+    await resumePage.evaluate(() =>
+      localStorage.getItem("joseon-game-draft:saved-for-resume"),
+    ),
+    null,
+    "A successfully sent draft must be cleared from local recovery storage.",
+  );
+  console.log(
+    "PASS: an unsent reply survives reload with its saved session and clears after successful submission.",
+  );
+
   const missingSaveContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -1878,9 +1961,19 @@ try {
   });
   const missingSavePage = await missingSaveContext.newPage();
   await pinTechnicalEpisode(missingSavePage);
-  await missingSavePage.addInitScript(() =>
-    localStorage.setItem("joseon-game-session", "expired-session"),
-  );
+  await missingSavePage.addInitScript(() => {
+    localStorage.setItem("joseon-game-session", "expired-session");
+    localStorage.setItem(
+      "joseon-game-chapter-sessions",
+      JSON.stringify({
+        "A fictional court encounter::historical": "expired-session",
+      }),
+    );
+    localStorage.setItem(
+      "joseon-game-completed-journeys",
+      JSON.stringify({ "A fictional court encounter::historical": true }),
+    );
+  });
   await missingSavePage.route(
     "**/api/sessions/expired-session",
     async (route) =>
@@ -1906,6 +1999,13 @@ try {
     ),
     null,
     "A confirmed missing server session must clear its stale local identifier.",
+  );
+  assert.equal(
+    await missingSavePage.evaluate(() =>
+      localStorage.getItem("joseon-game-completed-journeys"),
+    ),
+    "{}",
+    "Removing an expired session must also remove its stale completion marker.",
   );
   assert.equal(
     await missingSavePage
@@ -2541,14 +2641,52 @@ try {
       0,
       "Selecting the next chapter must not mistake the finished chapter's save for a save in the next chapter.",
     );
+    const completedFirstChapter = storyPage.locator(
+      '.chapter-choice[data-episode-id="first-encounter"]',
+    );
+    assert.match(
+      await completedFirstChapter.innerText(),
+      /1 of 2 journeys complete/,
+      "Finishing only the first of two authored routes must not label the whole chapter complete.",
+    );
     await storyPage
-      .locator('.chapter-choice[data-episode-id="first-encounter"]')
-      .click();
+      .getByRole("button", { name: "A Line in the Annals" })
+      .waitFor();
+    await completedFirstChapter.click();
     await storyPage
-      .getByRole("button", { name: "Resume this chapter" })
+      .getByRole("button", {
+        name: "Review ending for The recorder and the king · History-inspired fiction",
+      })
       .waitFor();
     await storyPage
-      .getByRole("button", { name: "Resume this chapter" })
+      .getByRole("button", {
+        name: "Review ending for The recorder and the king · History-inspired fiction",
+      })
+      .click();
+    await storyPage
+      .getByRole("button", { name: "Replay this route" })
+      .waitFor();
+    assert.equal(
+      await storyPage.locator(".active-speaker").innerText(),
+      "Narrator",
+      "Reviewing a completed route must restore its ending rather than restart it.",
+    );
+    await storyPage
+      .getByRole("button", { name: "Return to chapter selection" })
+      .click();
+    assert.match(
+      await storyPage
+        .getByText("1 of 14 journeys completed", { exact: true })
+        .innerText(),
+      /1 of 14 journeys completed/,
+      "Returning from an ending must update campaign-wide route completion.",
+    );
+    await completedFirstChapter.waitFor();
+    await completedFirstChapter.click();
+    await storyPage
+      .getByRole("button", {
+        name: "Review ending for The recorder and the king · History-inspired fiction",
+      })
       .click();
     await storyPage
       .getByRole("button", { name: "Replay this route" })
@@ -2574,6 +2712,13 @@ try {
     await storyPage
       .getByText(/Wait\. Before the door opens, look at what hangs on my chest/)
       .waitFor();
+    assert.equal(
+      await storyPage.evaluate(() =>
+        localStorage.getItem("joseon-game-completed-journeys"),
+      ),
+      "{}",
+      "Confirming a replay must clear that route's completed status.",
+    );
     assert.equal(
       await storyPage.locator(".active-speaker").innerText(),
       "Palace eunuch",
@@ -2839,10 +2984,20 @@ try {
     await tenMattersPage
       .getByRole("button", { name: "Return to chapter selection" })
       .click();
-    await tenMattersPage
-      .getByRole("button", { name: /Dramatic retelling/ })
-      .click();
+    const dramaticRoute = tenMattersPage.getByRole("button", {
+      name: /Dramatic retelling/,
+    });
+    await dramaticRoute.click();
+    await tenMattersPage.waitForFunction(() =>
+      document
+        .querySelector('.route-choice[aria-pressed="true"]')
+        ?.textContent?.includes("Dramatic retelling"),
+    );
     await tenMattersPage.getByRole("button", { name: "Begin journey" }).click();
+    await tenMattersPage
+      .locator(".speaker-line small")
+      .getByText("Dramatic retelling")
+      .waitFor();
     await tenMattersInput.fill("Lead with remonstrance");
     await tenMattersInput.press("Enter");
     await tenMattersPage.getByText(/The memorial argues its case/).waitFor();
@@ -2932,9 +3087,18 @@ try {
     await dayWasKeptDramaPage
       .getByRole("button", { name: /Dramatic retelling/ })
       .click();
+    await dayWasKeptDramaPage.waitForFunction(() =>
+      document
+        .querySelector('.route-choice[aria-pressed="true"]')
+        ?.textContent?.includes("Dramatic retelling"),
+    );
     await dayWasKeptDramaPage
       .getByRole("button", { name: "Begin journey" })
       .click();
+    await dayWasKeptDramaPage
+      .locator(".speaker-line small")
+      .getByText("Dramatic retelling")
+      .waitFor();
     const dayWasKeptDramaInput = dayWasKeptDramaPage.getByRole("textbox", {
       name: /Write your message/,
     });
