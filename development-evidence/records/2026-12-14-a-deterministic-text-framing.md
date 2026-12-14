@@ -30,3 +30,7 @@ The browser run emitted Motion's informational reduced-motion warning because th
 Player messages are free-form up to the existing 240-character cap, but decisions are still resolved against authored aliases using deterministic rules. The game cannot safely promise to understand every possible sentence or intended meaning. Unsupported, ambiguous, negated or uncertain messages receive clarification instead of advancing state. The regression test walks every reachable state of every public chapter on both historical and dramatic routes; it does not replace historical-source review, Korean-language review, or qualitative playtesting.
 
 PR #31 remains an unmerged feature candidate. Recheck its current head and hosted checks after pushing this change. No readiness or review is attributed to another developer.
+
+## Visual play evidence
+
+`gameplay/20261214T195637Z-solomonxi-1523-halo-typed-opening-390x844.png` and its JSON manifest show the final public chapter at 390×844 after the player types “Please, record the halo around the sun.” The transcript displays the committed player line and the recorder's next reply while keeping the free-text composer visible. I inspected the capture; the phone layout fits without horizontal overflow. The manifest records code revision `18d79386348a9bf21a209f77e4f873033e28df5e` and confirms application files match it.

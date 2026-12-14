@@ -1,6 +1,7 @@
 # Development evidence
 
 - `records/2026-12-14-a-deterministic-text-framing.md` records the intent-matching regression fix, exhaustive authored-alias coverage across public chapters and both routes, full local checks and remaining limits of deterministic text interpretation.
+- `gameplay/20261214T195637Z-solomonxi-1523-halo-typed-opening-390x844.png` and its manifest show a successful typed free-text choice and response in the final public chapter at a phone viewport; the capture was visually inspected and its application revision is identified in the manifest.
 
 - `records/2026-12-13-before-the-next-envoy.md` documents chapter 46's December 1522 escort proposal, its distinction between approval and an unrecorded journey, full local checks, browser coverage and retained mobile captures.
 
