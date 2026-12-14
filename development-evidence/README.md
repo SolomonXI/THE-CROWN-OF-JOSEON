@@ -2,6 +2,10 @@
 
 - `records/2026-12-14-a-pr21-main-sync-verification.md` records syncing the PR #21 exact-head validation evidence with current `main` and checking its documentation-only diff.
 
+- `records/2026-12-14-a-pr3-current-map-sync.md` records the planning-document refresh and sync with the final campaign main tree.
+
+- [2026-12-08 PR #3 merge-rule correction](records/2026-12-08-a-pr3-merge-rule-correction.md): preserves the earlier requirements-map correction as historical evidence.
+
 - `records/2026-12-14-a-deterministic-text-framing.md` records the intent-matching regression fix, exhaustive authored-alias coverage across public chapters and both routes, full local checks and remaining limits of deterministic text interpretation.
 - `gameplay/20261214T195637Z-solomonxi-1523-halo-typed-opening-390x844.png` and its manifest show a successful typed free-text choice and response in the final public chapter at a phone viewport; the capture was visually inspected and its application revision is identified in the manifest.
 
@@ -230,7 +234,6 @@ After capture, review the image and manifest, then commit and push both together
 - `records/2026-12-08-a-pr2-isolated-browser-recheck.md` records the initial cross-worktree `APP_URL` collision and the passing isolated browser run on exact PR #2 head `626d10b`.
 - `records/2026-12-08-a-pr7-pr2-base-conflict-resolution.md` records the conflicting PR #2 base merge into PR #7, the shared scene-handoff and retry-id resolution, all local checks including the browser flow, the first misconfigured port failure, and the remaining source-language and exact-head review gates.
 - `records/2026-12-08-a-pr7-follow-up-resync.md` records the conflict-free resync of PR #7's PR #2 integration with the later PR #17–#19 follow-up line, exact merge parents and local validation, plus the outstanding review gates.
-- `records/2026-12-09-a-pr7-local-validation-bfc3452.md` records the independent local typecheck, format, both-route content validation, 43 tests and production build on exact PR #7 head `bfc3452`, including the Node 26.7.0 versus 26.14.0 environment limitation.
 - `records/2026-12-12-a-player-history-and-sources.md` records the player-facing historical note and citations, source-link validation, the focus/scroll regression and fix, the local suite results, and inspected final phone and desktop captures.
 - `gameplay/20261212T111331Z-solomonxi-historical-sources-phone-final-320x568.png` and `gameplay/20261212T111333Z-solomonxi-historical-sources-desktop-final-1440x900.png` show the historical note at phone and desktop sizes. Their manifests identify application revision `72bdc8a` and note that the application files matched it.
 - `records/2026-12-12-saved-journey-management.md` records route-specific removal from the chapter list, the atomic API/session and receipt deletion, retry-safe DELETE semantics, keyboard/mobile checks, and the final captures. `gameplay/20261212T155900Z-solomonxi-saved-journey-management-390x844.png` shows the chapter-list Remove action; `gameplay/20261212T160013Z-solomonxi-saved-journey-removal-confirmation-390x844.png` shows its confirmation. Both have labelled manifests.

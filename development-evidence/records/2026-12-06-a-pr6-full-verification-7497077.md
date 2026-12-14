@@ -1,7 +1,7 @@
 # A verification: PR #6 at `7497077`
 
-**Checked:** 6 December 2026, 21:39 UTC  
-**Code tested:** `74970774b21c62a340c30f6d906281be6ce5fdb7`  
+**Checked:** 6 December 2026, 21:39 UTC
+**Code tested:** `74970774b21c62a340c30f6d906281be6ce5fdb7`
 **Scope:** A's typed-chat game branch before adding this evidence record.
 
 ## Result

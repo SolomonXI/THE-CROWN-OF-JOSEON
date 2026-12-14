@@ -1,6 +1,6 @@
 # I fixed a browser retry test that depended on development mode
 
-**Reviewed candidate:** local merge of PR #7 `81dc1eb55e309a14541657d57beb9380935bff27` with PR #6 `a10251a1927327a677ae22e0e8899a67a52568e3`  
+**Reviewed candidate:** local merge of PR #7 `81dc1eb55e309a14541657d57beb9380935bff27` with PR #6 `a10251a1927327a677ae22e0e8899a67a52568e3`
 **Synthetic review commit:** `2b6864dd31124c06b58a32a830f045e85895d5fa`
 
 ## What I checked
