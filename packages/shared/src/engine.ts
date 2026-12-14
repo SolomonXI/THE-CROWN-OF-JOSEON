@@ -48,6 +48,14 @@ const isLocalAssetPath = (path: unknown): path is string =>
   path.length <= 240 &&
   /^\/assets\/[A-Za-z0-9._/-]+\.(?:png|webp|jpe?g)$/i.test(path) &&
   !path.includes("..");
+const isSecureHttpsUrl = (href: string) => {
+  try {
+    const url = new URL(href);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+};
 /**
  * Prepares player text for deterministic matching against authored aliases.
  * It normalises Unicode, expands common English contractions and removes
@@ -196,10 +204,13 @@ export function validateEpisode(input: unknown): Episode {
     "schemaVersion",
     "id",
     "title",
+    "sequence",
+    "internal",
     "startNodeId",
     "speakers",
     "portraits",
     "presentation",
+    "historicalContext",
     "stats",
     "flags",
     "help",
@@ -208,6 +219,9 @@ export function validateEpisode(input: unknown): Episode {
   if (e.schemaVersion !== 1) bad("Unsupported schema");
   id(e.id);
   text(e.title);
+  if (own(e, "sequence")) integer(e.sequence);
+  if (own(e, "internal") && typeof e.internal !== "boolean")
+    bad("Invalid internal flag");
   id(e.startNodeId);
   Object.entries(object(e.speakers)).forEach(([k, v]) => {
     id(k);
@@ -230,14 +244,38 @@ export function validateEpisode(input: unknown): Episode {
       bad("Invalid scene background path");
     }
   }
+  if (own(e, "historicalContext")) {
+    const context = object(e.historicalContext);
+    keys(context, ["summary", "dramatization", "contentNote", "sources"]);
+    text(context.summary, 2000);
+    text(context.dramatization, 2000);
+    if (own(context, "contentNote")) text(context.contentNote, 500);
+    const sources = array(context.sources, 12);
+    if (!sources.length) bad("Historical context needs at least one source");
+    sources.forEach((entry) => {
+      const source = object(entry);
+      keys(source, ["title", "publisher", "url", "supports"]);
+      text(source.title, 180);
+      text(source.publisher, 180);
+      text(source.supports, 500);
+      const href = text(source.url, 500);
+      if (!isSecureHttpsUrl(href)) {
+        bad("Invalid historical source URL");
+      }
+    });
+  }
   if (Object.keys(object(e.stats)).length > 12) bad("Stat count limit");
   for (const [name, value] of Object.entries(e.stats)) {
     id(name);
     const s = object(value);
-    keys(s, ["min", "max", "initial"]);
+    keys(s, ["min", "max", "initial", "label", "description"]);
     integer(s.min);
     integer(s.max);
     integer(s.initial);
+    if (own(s, "label")) text(s.label, 48);
+    if (own(s, "description")) text(s.description, 240);
+    if (own(s, "label") !== own(s, "description"))
+      bad("Stat label and description must be provided together");
     if (s.min > s.max || s.initial < s.min || s.initial > s.max)
       bad("Stat range");
   }
@@ -421,6 +459,30 @@ export function view(e: Episode, s: StoryState): SceneView {
     text: n.text,
     ...(n.ending ? { ending: n.ending } : {}),
     stats: { ...s.stats },
+    ...(Object.values(e.stats).some((stat) => stat.label && stat.description)
+      ? {
+          statDefinitions: Object.fromEntries(
+            Object.entries(e.stats)
+              .filter(
+                (
+                  entry,
+                ): entry is [
+                  string,
+                  (typeof entry)[1] & { label: string; description: string },
+                ] => Boolean(entry[1].label && entry[1].description),
+              )
+              .map(([name, stat]) => [
+                name,
+                {
+                  label: stat.label,
+                  description: stat.description,
+                  min: stat.min,
+                  max: stat.max,
+                },
+              ]),
+          ),
+        }
+      : {}),
     memories: [...s.memories],
     choices: eligible(e, s).map((c) => ({ id: c.id, text: c.text })),
   };

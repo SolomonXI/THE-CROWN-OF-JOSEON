@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T14:17:51.610Z",
+  "author": "SolomonXI",
+  "scene": "route-guide-desktop-final",
+  "why": "Verify both route explanations and the Begin action fit with authored chapter content",
+  "flow": "title",
+  "route": null,
+  "chapterId": null,
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5192/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "4e615fdcb10c7f6afaf3a72cc2de6ae9dc1aa806",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 10,
+  "screenshot": "development-evidence/gameplay/20261212T141749Z-solomonxi-route-guide-desktop-final-1440x900.png"
+}

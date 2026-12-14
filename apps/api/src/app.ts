@@ -27,15 +27,26 @@ const string = (v: unknown, max: number) => {
  */
 export function createApp(store: SessionStore, episodes: Episode[]) {
   const app = express();
+  const chapterCatalogue = episodes
+    .filter((episode) => !episode.internal)
+    .sort(
+      (left, right) =>
+        (left.sequence ?? Number.MAX_SAFE_INTEGER) -
+          (right.sequence ?? Number.MAX_SAFE_INTEGER) ||
+        (left.title < right.title ? -1 : left.title > right.title ? 1 : 0),
+    );
   app.disable("x-powered-by");
   app.use(express.json({ limit: "16kb" }));
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
   app.get("/api/episodes", (_req, res) =>
     res.json(
-      episodes.map((e) => ({
+      chapterCatalogue.map((e) => ({
         id: e.id,
         title: e.title,
         routes: ["historical", "drama"],
+        ...(e.historicalContext
+          ? { historicalContext: e.historicalContext }
+          : {}),
       })),
     ),
   );
@@ -50,6 +61,12 @@ export function createApp(store: SessionStore, episodes: Episode[]) {
   app.get("/api/sessions/:id", (req, res) =>
     res.json(store.get(req.params.id, episodes)),
   );
+  app.delete("/api/sessions/:id", (req, res) => {
+    store.delete(req.params.id);
+    // DELETE is deliberately idempotent so a retry can clear a local save even
+    // if the previous response was lost after the database commit.
+    res.json({ deleted: true });
+  });
   app.post("/api/sessions/:id/turns", (req, res) => {
     const v = body(req.body, [
       "text",

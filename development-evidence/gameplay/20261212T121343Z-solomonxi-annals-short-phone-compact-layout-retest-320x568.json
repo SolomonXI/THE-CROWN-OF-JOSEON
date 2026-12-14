@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T12:13:44.886Z",
+  "author": "SolomonXI",
+  "scene": "annals-short-phone-compact-layout-retest",
+  "why": "Verifies the chapter action stays fully visible after the optional summary is hidden on short portrait screens",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-line-in-the-annals",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5174/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "a1b8c4620650d4393224ad28fd64c1dfed75f25f",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261212T121343Z-solomonxi-annals-short-phone-compact-layout-retest-320x568.png"
+}

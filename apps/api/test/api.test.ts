@@ -12,6 +12,64 @@ const setup = () => {
   const store = new SessionStore(":memory:");
   return { store, app: createApp(store, [e]) };
 };
+it("returns authored historical context and citations with the episode list", async () => {
+  const episode = validateEpisode(fixture());
+  episode.historicalContext = {
+    summary: "The warning plaque is recorded in the Annals.",
+    dramatization: "The meeting and dialogue in this episode are invented.",
+    contentNote: "This episode discusses a difficult historical event.",
+    sources: [
+      {
+        title: "Annals of King Yeonsangun",
+        publisher: "National Institute of Korean History",
+        url: "https://sillok.history.go.kr/id/kja_11003013_008",
+        supports: "The recorded warning plaque for palace eunuchs.",
+      },
+    ],
+  };
+  const store = new SessionStore(":memory:");
+  try {
+    const response = await request(createApp(store, [episode])).get(
+      "/api/episodes",
+    );
+    expect(response.status).toBe(200);
+    expect(response.body[0].historicalContext).toEqual(
+      episode.historicalContext,
+    );
+  } finally {
+    store.close();
+  }
+});
+it("keeps internal test episodes out of the player-facing chapter catalogue", async () => {
+  const internal = validateEpisode({
+    ...fixture(),
+    internal: true,
+    sequence: 0,
+  });
+  const laterEpisode = validateEpisode({
+    ...fixture(),
+    id: "later",
+    sequence: 2,
+  });
+  const earlierEpisode = validateEpisode({
+    ...fixture(),
+    id: "earlier",
+    sequence: 1,
+  });
+  const store = new SessionStore(":memory:");
+  try {
+    const response = await request(
+      createApp(store, [internal, laterEpisode, earlierEpisode]),
+    ).get("/api/episodes");
+    expect(response.status).toBe(200);
+    expect(response.body.map((episode: { id: string }) => episode.id)).toEqual([
+      "earlier",
+      "later",
+    ]);
+  } finally {
+    store.close();
+  }
+});
 it("creates a session and applies a replay-safe choice; refuses conflicts and route overrides", async () => {
   const { store, app } = setup();
   try {
@@ -139,6 +197,36 @@ it("persists state and exact replay through restart and detects changed content"
   } finally {
     store.close();
     rmSync(folder, { recursive: true });
+  }
+});
+it("deletes a session and its replay receipts atomically with an idempotent API action", async () => {
+  const { store, app } = setup();
+  try {
+    const created = await request(app)
+      .post("/api/sessions")
+      .send({ episodeId: "technical", route: "historical" });
+    const id = created.body.id;
+    const command = {
+      choiceId: "take",
+      expectedRevision: 0,
+      requestId: "delete-receipt",
+    };
+    expect(
+      (await request(app).post(`/api/sessions/${id}/turns`).send(command))
+        .status,
+    ).toBe(200);
+
+    expect((await request(app).delete(`/api/sessions/${id}`)).body).toEqual({
+      deleted: true,
+    });
+    expect((await request(app).delete(`/api/sessions/${id}`)).status).toBe(200);
+    expect((await request(app).get(`/api/sessions/${id}`)).status).toBe(404);
+    expect(
+      (await request(app).post(`/api/sessions/${id}/turns`).send(command))
+        .status,
+    ).toBe(404);
+  } finally {
+    store.close();
   }
 });
 it("idempotency is scoped per session and malformed sessions cannot be created", async () => {

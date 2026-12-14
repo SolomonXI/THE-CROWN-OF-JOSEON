@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T13:52:23.927Z",
+  "author": "SolomonXI",
+  "scene": "chapter-save-selector-compact-phone-final",
+  "why": "The saved chapter marker, resume action and begin action stay available on a compact phone.",
+  "flow": "saved",
+  "route": "historical",
+  "chapterId": "first-encounter",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5177/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "fb8052ac34fc24199870b267f4330d2a9df6c559",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261212T135222Z-solomonxi-chapter-save-selector-compact-phone-final-320x568.png"
+}

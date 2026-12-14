@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T11:28:31.078Z",
+  "author": "SolomonXI",
+  "scene": "sources-phone-combined-final",
+  "why": "Reviews source modal opening and scroll behaviour on a compact phone",
+  "flow": "sources",
+  "route": null,
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "3256a0b66dc396b2645e00921b329d8402f779ce",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 18,
+  "screenshot": "development-evidence/gameplay/20261212T112829Z-solomonxi-sources-phone-combined-final-320x568.png"
+}

@@ -33,16 +33,44 @@ export interface Node {
   routes?: Route[];
   presentation?: { backgroundImage?: string };
 }
+/** A concise player-facing citation for a documented episode claim. */
+export interface HistoricalSource {
+  title: string;
+  publisher: string;
+  url: string;
+  supports: string;
+}
+/** Separates documented context from invented scenes and dialogue. */
+export interface HistoricalContext {
+  summary: string;
+  dramatization: string;
+  /** A visible notice shown before play for sensitive historical subject matter. */
+  contentNote?: string;
+  sources: HistoricalSource[];
+}
+/** Player-facing meaning for a chapter-specific standing value. */
+export interface StatDefinition {
+  min: number;
+  max: number;
+  initial: number;
+  label?: string;
+  description?: string;
+}
 /** A complete deterministic episode, independent of runtime AI services. */
 export interface Episode {
   schemaVersion: 1;
   id: string;
   title: string;
+  /** Stable chapter order for the player-facing selector. */
+  sequence?: number;
+  /** Keeps deterministic test content out of the player-facing chapter catalogue. */
+  internal?: boolean;
   startNodeId: string;
   speakers: Record<string, string>;
   portraits?: Record<string, string>;
   presentation?: { backgroundImage?: string };
-  stats: Record<string, { min: number; max: number; initial: number }>;
+  historicalContext?: HistoricalContext;
+  stats: Record<string, StatDefinition>;
   flags: string[];
   help: Record<string, string>;
   nodes: Node[];
@@ -69,6 +97,10 @@ export interface SceneView {
   text: string;
   ending?: string;
   stats: Record<string, number>;
+  statDefinitions?: Record<
+    string,
+    { label: string; description: string; min: number; max: number }
+  >;
   memories: string[];
   choices: { id: string; text: string }[];
 }

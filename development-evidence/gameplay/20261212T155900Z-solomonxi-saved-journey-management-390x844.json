@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T15:59:01.554Z",
+  "author": "SolomonXI",
+  "scene": "saved-journey-management",
+  "why": "Show route-specific saved progress and the new remove action in the chapter catalogue",
+  "flow": "saved",
+  "route": "historical",
+  "chapterId": "first-encounter",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5198/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "a5e9a5206a002dadfcc74c75d00cec560b9d8bde",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T155900Z-solomonxi-saved-journey-management-390x844.png"
+}

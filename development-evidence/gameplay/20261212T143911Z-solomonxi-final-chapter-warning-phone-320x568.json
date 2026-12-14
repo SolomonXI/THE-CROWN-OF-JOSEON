@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T14:39:12.931Z",
+  "author": "SolomonXI",
+  "scene": "final-chapter-warning-phone",
+  "why": "Check all five chapter rows, the 1504 content warning, both route choices and Begin on a 320×568 phone",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-question-in-the-hall",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5194/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "b8282f692ec53d46b8c29fa5905babb9956e6b9c",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 5,
+  "screenshot": "development-evidence/gameplay/20261212T143911Z-solomonxi-final-chapter-warning-phone-320x568.png"
+}

@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "id": "a-line-in-the-annals",
+  "sequence": 2,
+  "title": "A Line in the Annals",
+  "startNodeId": "order_arrives",
+  "speakers": {
+    "narrator": "Narrator",
+    "senior_recorder": "Senior historiographer"
+  },
+  "portraits": {
+    "senior_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "stats": {
+    "candour": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Candour",
+      "description": "How plainly your imagined index records the order and objection."
+    },
+    "standing": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Standing",
+      "description": "The trust your careful work earns among the historiographers."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "On the 11th day of the seventh lunar month in 1498, the Annals record a dispute over a king's order to bring a historian's draft records into the palace. You play an invented junior copyist. The scenes and dialogue are dramatised, not quotations.",
+    "what is real": "The cited Annals record Yeonsangun's order concerning Kim Il-son's draft records, the senior historiographers' objection, their proposal to select relevant passages, six sealed items being sent in, and a later request concerning royal-family entries. Your copyist and every choice are invented and change no recorded event."
+  },
+  "historicalContext": {
+    "summary": "The Annals of King Yeonsangun record that on the 11th day of the seventh lunar month in 1498, Yeonsangun ordered Kim Il-son's draft records brought into the palace. Senior historiographers objected that a ruler reading draft histories could discourage candid writing. They proposed selecting relevant passages; six items were sealed and sent in, followed by a further request concerning royal-family entries.",
+    "dramatization": "The junior copyist, the two scenes, all dialogue and every choice are invented. The senior historiographer is a composite voice, not a historical person's quotation. The invented choices do not alter the documented sequence or its outcome.",
+    "sources": [
+      {
+        "title": "Annals of King Yeonsangun, year 4, 7th lunar month, day 11, item 1 (1498)",
+        "publisher": "National Institute of Korean History; translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kja_10407011_001",
+        "supports": "Records the order for Kim Il-son's draft histories, the historiographers' objection and proposal to select relevant passages, six items being sent in, and the subsequent request for entries concerning the royal family."
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "order_arrives",
+      "speaker": "narrator",
+      "text": "Hanseong, 1498. In a fictionalised court audience during the fourth year of King Yeonsangun, a royal order reaches the Office of Historiography: bring Kim Il-son's draft records into the palace. You are an invented junior copyist, not a person named in the Annals. What do you do with the register open before you?",
+      "choices": [
+        {
+          "id": "note_order",
+          "text": "Record the order and when it arrived",
+          "aliases": [
+            "record the order",
+            "write down the order and time",
+            "note when the command arrived",
+            "i will record the order",
+            "i write the command in the register"
+          ],
+          "memory": "You entered the order and its arrival in the register. Candour rose by 1.",
+          "targetNodeId": "objection",
+          "effects": [{ "stat": "candour", "add": 1 }]
+        },
+        {
+          "id": "prepare_bundle",
+          "text": "Prepare the requested bundle first",
+          "aliases": [
+            "prepare the bundle",
+            "start copying the pages",
+            "gather the draft records",
+            "i prepare the records",
+            "i begin copying"
+          ],
+          "memory": "You began gathering the requested pages before adding a note. Standing rose by 1.",
+          "targetNodeId": "objection",
+          "effects": [{ "stat": "standing", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "objection",
+      "speaker": "senior_recorder",
+      "text": "The senior historians object. The Annals record their concern that a ruler reading draft histories could leave future compilers afraid to write candidly. Their position is recorded there; these are invented words spoken by an invented composite character. What do you enter beside the order?",
+      "choices": [
+        {
+          "id": "enter_objection",
+          "text": "Record the objection beside the order",
+          "aliases": [
+            "record the objection",
+            "write down their concern",
+            "enter both sides in the register",
+            "i record the warning",
+            "note the objection beside the order"
+          ],
+          "memory": "You recorded the historians' objection beside the command. Candour rose by 1.",
+          "targetNodeId": "selection",
+          "effects": [{ "stat": "candour", "add": 1 }]
+        },
+        {
+          "id": "ask_selection",
+          "text": "Ask which passages should be selected",
+          "aliases": [
+            "ask which passages to select",
+            "which extracts should i copy",
+            "ask what pages are required",
+            "i ask for the selection",
+            "clarify the scope of the order"
+          ],
+          "memory": "You asked how the requested passages would be selected. Standing rose by 1.",
+          "targetNodeId": "selection",
+          "effects": [{ "stat": "standing", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "selection",
+      "speaker": "narrator",
+      "text": "The Annals say the senior officials proposed selecting relevant passages. Six items were sealed and sent in; the king then asked for entries concerning royal-family matters. The source records those actions, not your work. As the invented copyist, how do you finish your index?",
+      "choices": [
+        {
+          "id": "index_order_and_objection",
+          "text": "Index the command and objection together",
+          "aliases": [
+            "index the order and objection together",
+            "record both the command and concern",
+            "keep both sides in the index",
+            "i write the whole sequence",
+            "include the objection in my index"
+          ],
+          "memory": "Your invented index kept the order and the objection together. The historical sequence remains as recorded.",
+          "targetNodeId": "ending_both"
+        },
+        {
+          "id": "index_delivery_only",
+          "text": "Index only what was delivered",
+          "aliases": [
+            "index only what was delivered",
+            "record only the sealed items",
+            "write the number of items sent",
+            "i record the delivery only",
+            "keep the index brief"
+          ],
+          "memory": "Your invented index noted only the delivery. The historical sequence remains as recorded.",
+          "targetNodeId": "ending_brief"
+        },
+        {
+          "id": "keep_private_copy",
+          "text": "Imagine keeping a private second copy",
+          "aliases": [
+            "keep a private copy",
+            "make a second copy",
+            "hide a copy of the index",
+            "i keep another record",
+            "write a secret copy"
+          ],
+          "memory": "In the dramatic route, you imagined keeping a private copy. This ending is invented and has no basis in the cited record.",
+          "targetNodeId": "ending_private",
+          "condition": { "stat": "candour", "op": "gte", "value": 3 },
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_both",
+      "speaker": "narrator",
+      "ending": "paired_index",
+      "text": "Your invented index keeps the command and the objection on the same page. It changes no known event: the Annals' account remains the record, while your copyist's choices belong only to this story.",
+      "routes": ["historical", "drama"]
+    },
+    {
+      "id": "ending_brief",
+      "speaker": "narrator",
+      "ending": "brief_index",
+      "text": "Your invented index records the delivery and leaves the debate outside its narrow margin. It changes no known event: the Annals' account remains the record, while your copyist's choices belong only to this story.",
+      "routes": ["historical", "drama"]
+    },
+    {
+      "id": "ending_private",
+      "speaker": "narrator",
+      "ending": "private_copy",
+      "text": "Dramatic ending: you imagine folding a second copy into your sleeve. No such copy appears in the cited entry. Your character's invented act changes no known event.",
+      "routes": ["drama"]
+    }
+  ]
+}

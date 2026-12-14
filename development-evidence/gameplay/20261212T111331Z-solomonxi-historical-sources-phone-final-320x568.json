@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T11:13:32.919Z",
+  "author": "SolomonXI",
+  "scene": "historical-sources-phone-final",
+  "why": "Final source note opening at the heading on a 320 by 568 phone",
+  "flow": "sources",
+  "route": null,
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "72bdc8a746f2c69775b72a49b9366716ad849547",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 8,
+  "screenshot": "development-evidence/gameplay/20261212T111331Z-solomonxi-historical-sources-phone-final-320x568.png"
+}

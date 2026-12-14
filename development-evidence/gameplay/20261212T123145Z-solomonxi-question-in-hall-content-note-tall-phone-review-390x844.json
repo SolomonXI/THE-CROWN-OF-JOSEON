@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T12:31:46.775Z",
+  "author": "SolomonXI",
+  "scene": "question-in-hall-content-note-tall-phone-review",
+  "why": "Review the chapter premise, content note, route choices and primary action on a 390 by 844 phone viewport.",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-question-in-the-hall",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5176/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "7857ab5f0766dd4cf6cfee186d85ac19870227bc",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261212T123145Z-solomonxi-question-in-hall-content-note-tall-phone-review-390x844.png"
+}

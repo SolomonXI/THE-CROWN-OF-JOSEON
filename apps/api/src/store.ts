@@ -84,6 +84,18 @@ export class SessionStore {
     const { episode, state } = this.load(id, episodes);
     return { id, scene: view(episode, state) };
   }
+  /** Deletes a saved conversation and its idempotency receipts atomically. */
+  delete(id: string) {
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      this.db.prepare("DELETE FROM receipts WHERE session_id=?").run(id);
+      this.db.prepare("DELETE FROM sessions WHERE id=?").run(id);
+      this.db.exec("COMMIT");
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+  }
   /** Applies or replays one turn while protecting against stale or duplicate actions. */
   applyTurn(id: string, episodes: Episode[], command: TurnCommand): TurnResult {
     this.db.exec("BEGIN IMMEDIATE");

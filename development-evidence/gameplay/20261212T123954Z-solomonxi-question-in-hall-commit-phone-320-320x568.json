@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T12:39:56.245Z",
+  "author": "SolomonXI",
+  "scene": "question-in-hall-commit-phone-320",
+  "why": "Pre-play notice, both route names and full Begin action on a short phone",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-question-in-the-hall",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5176/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "09dba746881b5d153b0e0e12cb0a0df1300a3e82",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T123954Z-solomonxi-question-in-hall-commit-phone-320-320x568.png"
+}

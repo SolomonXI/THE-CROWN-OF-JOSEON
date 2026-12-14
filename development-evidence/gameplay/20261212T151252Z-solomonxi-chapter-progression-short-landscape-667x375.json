@@ -1,0 +1,29 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T15:12:54.448Z",
+  "author": "SolomonXI",
+  "scene": "chapter-progression-short-landscape",
+  "why": "Short-landscape ending shows replay, next chapter and chapter selection without cropping.",
+  "flow": "play",
+  "route": "drama",
+  "chapterId": "first-encounter",
+  "scenario": "dramatic-ending",
+  "scenarioMessages": [
+    "I will write the truth",
+    "The time and who came",
+    "Hand him the draft",
+    "Hide a copy"
+  ],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5198/",
+  "viewport": {
+    "width": 667,
+    "height": 375,
+    "mobileEmulation": false
+  },
+  "codeRevision": "f0402e5e2c462e5c294ecb1ada31d8a801a16537",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T151252Z-solomonxi-chapter-progression-short-landscape-667x375.png"
+}
