@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T19:48:05.593Z",
+  "author": "SolomonXI",
+  "scene": "a-place-in-the-college-opening-mobile",
+  "why": "Check the sourced appointment scene and typed route at phone size",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "a-place-in-the-college",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Keep all three appointments with their offices",
+  "localPreview": "http://127.0.0.1:5192/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "8c63f7d0edd24626c03bcb89bac9f4e979a017c9",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261212T194804Z-solomonxi-a-place-in-the-college-opening-mobile-390x844.png"
+}

@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "id": "the-straight-brush",
+  "sequence": 9,
+  "title": "The Straight Brush",
+  "startNodeId": "a-record-to-compile",
+  "speakers": {
+    "narrator": "Narrator",
+    "senior_recorder": "Senior historiographer"
+  },
+  "portraits": {
+    "senior_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "In 1507, the Jungjong Sillok records a government request to appoint compilers for Yeonsangun's daily record, with concern that fear or past favour could undermine impartial writing. A later entry orders the history office opened to compile that record.",
+    "dramatization": "You are a fictional apprentice copyist making an index from these two dated entries. You were not among the appointed officials, and the Annals do not record your desk, dialogue or marginal note. Your choices change only your imagined index; they do not change who was appointed or the court's recorded order.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 2, fourth lunar month, day 11, item 5 (1507)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_10204011_005",
+        "supports": "The government asks for people without compromising ties to the deposed ruler to compile his daily record, explaining that suspicion and fear could prevent fair writing; Jungjong follows the request and names compilers."
+      },
+      {
+        "title": "Annals of King Jungjong, year 2, sixth lunar month, day 2, item 6 (1507)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_10206002_006",
+        "supports": "The entry records the order to open the history office and compile the deposed ruler's daily record. It does not describe the fictional apprentice or an individual working session."
+      }
+    ]
+  },
+  "stats": {
+    "precision": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Precision",
+      "description": "How clearly your imagined index keeps appointments and later orders tied to their dates."
+    },
+    "candour": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Candour",
+      "description": "How openly your imagined index records the risk that fear and favour can shape a history."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes two 1507 Annals entries about appointing compilers and opening an office to write Yeonsangun's daily record.",
+    "what is real": "The appointment request, its stated concern about impartial writing, the named appointments and the later order to open the history office are recorded in the cited entries. The apprentice, desk, dialogue and marginal question are invented; no choice changes the historical record."
+  },
+  "nodes": [
+    {
+      "id": "a-record-to-compile",
+      "speaker": "narrator",
+      "text": "Hanseong, 1507. The court is preparing a daily record of the deposed ruler's reign. The Annals say officials warned that compilers who had received favour might fear later judgement, while other readers might also distrust their work. You are an invented apprentice preparing an index from the entry, not a participant in the appointment. What should your heading make easiest to find?",
+      "choices": [
+        {
+          "id": "note_the_compilers",
+          "text": "Record the appointment and the names selected to compile the diary",
+          "aliases": [
+            "record the appointed compilers",
+            "write down who was selected to compile the diary",
+            "index the names appointed on the eleventh day of the fourth month",
+            "keep the appointment with its date",
+            "i will record the compilers"
+          ],
+          "memory": "Your imagined index keeps the dated appointment and named compilers together. Precision rose by 1.",
+          "targetNodeId": "the-office-opens",
+          "effects": [{ "stat": "precision", "add": 1 }]
+        },
+        {
+          "id": "mark_the_pressure",
+          "text": "Record the stated concern that fear could distort the record",
+          "aliases": [
+            "note the fear that could prevent fair writing",
+            "record the concern about favour and impartiality",
+            "mark that suspicion and fear could shape the history",
+            "index the warning about distorted writing",
+            "i will mark the risk to impartial writing"
+          ],
+          "memory": "Your imagined index foregrounds the entry's stated risk to impartial writing. Candour rose by 1.",
+          "targetNodeId": "the-office-opens",
+          "effects": [{ "stat": "candour", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-office-opens",
+      "speaker": "senior_recorder",
+      "text": "A later entry says the history office was ordered open to compile the daily record. It gives the order, not a transcript of the work that followed. How should your index hold the appointment and the later opening?",
+      "choices": [
+        {
+          "id": "keep_the_dates_distinct",
+          "text": "Index the April appointment and June opening as separate dated acts",
+          "aliases": [
+            "keep the april appointment and june opening separate",
+            "record both dates without merging the two entries",
+            "file the appointment and the opening under their own dates",
+            "show the sequence from choosing compilers to opening the office",
+            "i will keep the dates distinct"
+          ],
+          "memory": "Your imagined index preserves what each dated entry says without making the appointment and the later order one event.",
+          "targetNodeId": "ending_sequence"
+        },
+        {
+          "id": "mark_the_question",
+          "text": "Add an imagined margin asking how a history can be impartial under scrutiny",
+          "aliases": [
+            "ask how the history can be impartial",
+            "add a fictional question about fear shaping the record",
+            "mark the limits of the appointed compilers' account",
+            "write an imagined margin about suspicion and fair history",
+            "i will add a question about impartiality"
+          ],
+          "memory": "Dramatic route only: your fictional margin asks how scrutiny might affect a history. No such note is documented.",
+          "targetNodeId": "ending_margin",
+          "condition": { "stat": "candour", "op": "gte", "value": 3 },
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_sequence",
+      "speaker": "narrator",
+      "ending": "dates_preserved",
+      "routes": ["historical", "drama"],
+      "text": "Your imagined index keeps the appointment request of the fourth lunar month beside, but distinct from, the order to open the history office in the sixth. The cited entries record concern about impartial writing and the later order; they do not tell us what this fictional apprentice wrote or what happened at a particular desk."
+    },
+    {
+      "id": "ending_margin",
+      "speaker": "narrator",
+      "ending": "question_marked",
+      "routes": ["drama"],
+      "text": "Dramatic ending: your imagined margin asks how a history can remain impartial when its compilers are scrutinised. No such note is documented. The appointments and the order to open the history office remain as the cited entries record them."
+    }
+  ]
+}

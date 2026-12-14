@@ -7,6 +7,7 @@ import {
 import {
   CSSProperties,
   FormEvent,
+  ReactNode,
   RefObject,
   useCallback,
   useEffect,
@@ -48,6 +49,7 @@ type TurnResult = {
   reply: string;
   scene: Scene;
 };
+type TurnCommand = { text: string } | { choiceId: string; displayText: string };
 
 const SAVE_KEY = "joseon-game-session";
 const SAVES_KEY = "joseon-game-chapter-sessions";
@@ -56,18 +58,50 @@ const DRAFT_KEY = "joseon-game-draft";
 const CHAT_KEY = "joseon-game-chat";
 const READING_SCALE_KEY = "joseon-game-reading-scale";
 const TITLE_SELECTION_KEY = "joseon-game-title-selection";
+const EPISODE_CATALOGUE_KEY = "joseon-game-episode-catalogue";
+const CAMPAIGN_BACKUP_FORMAT = "the-crown-of-joseon-campaign";
+const CAMPAIGN_BACKUP_VERSION = 1;
+const CAMPAIGN_BACKUP_LIMIT = 2 * 1024 * 1024;
+const COMPACT_CHOICES_MEDIA_QUERY = "(max-height: 700px)";
 const MESSAGE_LIMIT = 240;
 type ChatLine = { speaker: "player" | "character"; name: string; text: string };
 type ReadingScale = "standard" | "large" | "largest";
 type TitleSelection = { episodeId: string; route: Route };
+type ChapterProgressFilter =
+  "all" | "not-started" | "in-progress" | "completed";
+type ChapterProgress = Exclude<ChapterProgressFilter, "all">;
 type StoredValue = { value: string | null; available: boolean };
 type SavedSessions = Record<string, string>;
 type CompletedJourneys = Record<string, boolean>;
 type SavedJourney = { episodeTitle: string; route: Route; sessionId: string };
 type SavedDraft = { text: string; token: string };
+type CampaignBackup = {
+  format: typeof CAMPAIGN_BACKUP_FORMAT;
+  version: typeof CAMPAIGN_BACKUP_VERSION;
+  entries: [string, string][];
+};
 
 const saveSlotKey = (chapterTitle: string, route: Route) =>
   `${chapterTitle}::${route}`;
+
+/** Groups chapters by saved routes and endings without treating one ending as full completion. */
+function chapterProgress(
+  episode: Episode,
+  sessions: SavedSessions,
+  completions: CompletedJourneys,
+): ChapterProgress {
+  const routeProgress = episode.routes.map((route) => {
+    const slot = saveSlotKey(episode.title, route);
+    return {
+      saved: Boolean(sessions[slot]),
+      completed: completions[slot] === true,
+    };
+  });
+  if (routeProgress.every(({ completed }) => completed)) return "completed";
+  if (routeProgress.some(({ saved, completed }) => saved || completed))
+    return "in-progress";
+  return "not-started";
+}
 
 /** Reads browser storage without letting privacy settings interrupt the game. */
 function readStoredValue(key: string): StoredValue {
@@ -118,6 +152,46 @@ function readTitleSelection(): TitleSelection | null {
   }
 }
 
+/** Reads a cached public catalogue for chapter and source browsing without a server. */
+function readEpisodeCatalogue(): Episode[] {
+  const stored = readStoredValue(EPISODE_CATALOGUE_KEY).value;
+  if (!stored || stored.length > 1_000_000) return [];
+  try {
+    const parsed: unknown = JSON.parse(stored);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is Episode =>
+        !!item &&
+        typeof item === "object" &&
+        typeof item.id === "string" &&
+        item.id.length > 0 &&
+        typeof item.title === "string" &&
+        item.title.length > 0 &&
+        Array.isArray(item.routes) &&
+        item.routes.length > 0 &&
+        item.routes.every(
+          (route: unknown) => route === "historical" || route === "drama",
+        ) &&
+        (item.historicalContext === undefined ||
+          (!!item.historicalContext &&
+            typeof item.historicalContext.summary === "string" &&
+            typeof item.historicalContext.dramatization === "string" &&
+            Array.isArray(item.historicalContext.sources) &&
+            item.historicalContext.sources.every(
+              (source: unknown) =>
+                isRecord(source) &&
+                typeof source.title === "string" &&
+                typeof source.publisher === "string" &&
+                typeof source.url === "string" &&
+                source.url.startsWith("https://") &&
+                typeof source.supports === "string",
+            ))),
+    );
+  } catch {
+    return [];
+  }
+}
+
 /** Saves the player's latest chapter and route choice on this device. */
 function writeTitleSelection(episodeId: string, route: Route): boolean {
   return writeStoredValue(
@@ -130,9 +204,11 @@ function writeTitleSelection(episodeId: string, route: Route): boolean {
 function ReadingSettings({
   value,
   onChange,
+  children,
 }: {
   value: ReadingScale;
   onChange: (scale: ReadingScale) => void;
+  children?: ReactNode;
 }) {
   return (
     <details className="reader-preferences">
@@ -150,6 +226,7 @@ function ReadingSettings({
         </select>
       </label>
       <p>Applies to dialogue and the historical note on this device.</p>
+      {children}
     </details>
   );
 }
@@ -208,6 +285,187 @@ function readCompletedJourneys(): CompletedJourneys {
 
 function writeCompletedJourneys(journeys: CompletedJourneys): boolean {
   return writeStoredValue(COMPLETED_KEY, JSON.stringify(journeys));
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === "object" && !Array.isArray(value);
+
+/** Accepts only this game's versioned browser keys and their expected shapes. */
+function validateCampaignBackup(value: unknown): CampaignBackup | null {
+  if (
+    !isRecord(value) ||
+    value.format !== CAMPAIGN_BACKUP_FORMAT ||
+    value.version !== CAMPAIGN_BACKUP_VERSION ||
+    !Array.isArray(value.entries)
+  )
+    return null;
+
+  const entries: [string, string][] = [];
+  const seen = new Set<string>();
+  for (const entry of value.entries) {
+    if (
+      !Array.isArray(entry) ||
+      entry.length !== 2 ||
+      typeof entry[0] !== "string" ||
+      typeof entry[1] !== "string" ||
+      seen.has(entry[0])
+    )
+      return null;
+    const [key, stored] = entry;
+    let parsed: unknown;
+    if (key === SAVE_KEY) {
+      if (!stored || stored.length > 128) return null;
+    } else if (key === SAVES_KEY || key === COMPLETED_KEY) {
+      try {
+        parsed = JSON.parse(stored);
+      } catch {
+        return null;
+      }
+      if (!isRecord(parsed)) return null;
+      const valid = Object.entries(parsed).every(([slot, item]) => {
+        const route = slot.slice(slot.lastIndexOf("::") + 2);
+        if (!slot.includes("::") || !slot.slice(0, -route.length - 2))
+          return false;
+        if (route !== "historical" && route !== "drama") return false;
+        return key === SAVES_KEY
+          ? typeof item === "string" && item.length > 0 && item.length <= 128
+          : item === true;
+      });
+      if (!valid) return null;
+    } else if (key === TITLE_SELECTION_KEY) {
+      try {
+        parsed = JSON.parse(stored);
+      } catch {
+        return null;
+      }
+      if (
+        !isRecord(parsed) ||
+        typeof parsed.episodeId !== "string" ||
+        !parsed.episodeId ||
+        (parsed.route !== "historical" && parsed.route !== "drama")
+      )
+        return null;
+    } else if (key === READING_SCALE_KEY) {
+      if (stored !== "standard" && stored !== "large" && stored !== "largest")
+        return null;
+    } else {
+      const keyedData = key.match(
+        /^(joseon-game-chat|joseon-game-draft):([\w-]{1,128})$/,
+      );
+      if (!keyedData) return null;
+      try {
+        parsed = JSON.parse(stored);
+      } catch {
+        return null;
+      }
+      if (keyedData[1] === "joseon-game-chat") {
+        if (
+          !Array.isArray(parsed) ||
+          !parsed.every(
+            (line) =>
+              isRecord(line) &&
+              (line.speaker === "player" || line.speaker === "character") &&
+              typeof line.name === "string" &&
+              typeof line.text === "string",
+          )
+        )
+          return null;
+      } else if (
+        !isRecord(parsed) ||
+        typeof parsed.text !== "string" ||
+        parsed.text.length > MESSAGE_LIMIT ||
+        typeof parsed.token !== "string" ||
+        parsed.token.length === 0
+      ) {
+        return null;
+      }
+    }
+    seen.add(key);
+    entries.push([key, stored]);
+  }
+  return {
+    format: CAMPAIGN_BACKUP_FORMAT,
+    version: CAMPAIGN_BACKUP_VERSION,
+    entries,
+  };
+}
+
+/** Captures only game-owned browser keys, leaving other applications untouched. */
+function readCampaignBackup(): CampaignBackup | null {
+  try {
+    const entries: [string, string][] = [];
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      if (
+        key &&
+        (key === SAVE_KEY ||
+          key === SAVES_KEY ||
+          key === COMPLETED_KEY ||
+          key === TITLE_SELECTION_KEY ||
+          key === READING_SCALE_KEY ||
+          key.startsWith(`${CHAT_KEY}:`) ||
+          key.startsWith(`${DRAFT_KEY}:`))
+      ) {
+        const stored = localStorage.getItem(key);
+        if (stored !== null) entries.push([key, stored]);
+      }
+    }
+    return validateCampaignBackup({
+      format: CAMPAIGN_BACKUP_FORMAT,
+      version: CAMPAIGN_BACKUP_VERSION,
+      entries,
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** Replaces game-owned browser keys transactionally and rolls back quota failures. */
+function applyCampaignBackup(backup: CampaignBackup): boolean {
+  const isGameKey = (key: string) =>
+    key === SAVE_KEY ||
+    key === SAVES_KEY ||
+    key === COMPLETED_KEY ||
+    key === TITLE_SELECTION_KEY ||
+    key === READING_SCALE_KEY ||
+    key.startsWith(`${CHAT_KEY}:`) ||
+    key.startsWith(`${DRAFT_KEY}:`);
+  try {
+    const previous = new Map<string, string>();
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      if (key && isGameKey(key)) {
+        const stored = localStorage.getItem(key);
+        if (stored !== null) previous.set(key, stored);
+      }
+    }
+    try {
+      for (const key of previous.keys()) localStorage.removeItem(key);
+      for (const [key, stored] of backup.entries)
+        localStorage.setItem(key, stored);
+      return true;
+    } catch {
+      for (let index = localStorage.length - 1; index >= 0; index -= 1) {
+        const key = localStorage.key(index);
+        if (key && isGameKey(key)) localStorage.removeItem(key);
+      }
+      for (const [key, stored] of previous) localStorage.setItem(key, stored);
+      return false;
+    }
+  } catch {
+    return false;
+  }
+}
+
+function campaignBackupSavedJourneyCount(backup: CampaignBackup): number {
+  const serialized = backup.entries.find(([key]) => key === SAVES_KEY)?.[1];
+  if (!serialized) return 0;
+  try {
+    const parsed: unknown = JSON.parse(serialized);
+    return isRecord(parsed) ? Object.keys(parsed).length : 0;
+  } catch {
+    return 0;
+  }
 }
 
 function readSavedDraft(sessionId: string): StoredValue & {
@@ -502,6 +760,18 @@ function alignLatestChatLineToTop(transcript: HTMLDivElement) {
     transcript.getBoundingClientRect().top;
 }
 
+function isLatestChatLineVisible(transcript: HTMLDivElement) {
+  const chatLines = transcript.querySelectorAll<HTMLElement>(".chat-line");
+  const latestLine = chatLines.item(chatLines.length - 1);
+  if (!latestLine) return false;
+  const transcriptBounds = transcript.getBoundingClientRect();
+  const latestBounds = latestLine.getBoundingClientRect();
+  return (
+    latestBounds.top >= transcriptBounds.top - 1 &&
+    latestBounds.bottom <= transcriptBounds.bottom + 1
+  );
+}
+
 /** Renders the responsive story game and coordinates its saved conversation state. */
 function App() {
   const [route, setRoute] = useState<Route>("historical");
@@ -520,6 +790,9 @@ function App() {
   const [error, setError] = useState("");
   const [storageWarning, setStorageWarning] = useState("");
   const [paused, setPaused] = useState(false);
+  const [isOnline, setIsOnline] = useState(
+    () => typeof navigator === "undefined" || navigator.onLine,
+  );
   const [pageVisible, setPageVisible] = useState(
     () =>
       typeof document === "undefined" || document.visibilityState === "visible",
@@ -527,15 +800,24 @@ function App() {
   const [savedSessions, setSavedSessions] = useState<SavedSessions>(
     () => readSavedSessions().sessions,
   );
+  const [chapterSearch, setChapterSearch] = useState("");
+  const [chapterProgressFilter, setChapterProgressFilter] =
+    useState<ChapterProgressFilter>("all");
   const [completedJourneys, setCompletedJourneys] = useState<CompletedJourneys>(
     () => readCompletedJourneys(),
   );
   const [readingScale, setReadingScale] =
     useState<ReadingScale>(readReadingScale);
+  const [compactChoiceList, setCompactChoiceList] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia(COMPACT_CHOICES_MEDIA_QUERY).matches,
+  );
   const [showLatestTranscript, setShowLatestTranscript] = useState(false);
   const [saveOutdated, setSaveOutdated] = useState(false);
   const [checkingSave, setCheckingSave] = useState(true);
   const [loadingEpisodes, setLoadingEpisodes] = useState(true);
+  const [catalogueIsCached, setCatalogueIsCached] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [confirmReplaceSave, setConfirmReplaceSave] = useState(false);
   const [replaceSaveError, setReplaceSaveError] = useState("");
@@ -543,20 +825,54 @@ function App() {
     null,
   );
   const [deleteSaveError, setDeleteSaveError] = useState("");
+  const [pendingCampaignBackup, setPendingCampaignBackup] =
+    useState<CampaignBackup | null>(null);
+  const [backupStatus, setBackupStatus] = useState("");
+  const [backupError, setBackupError] = useState("");
   const reducedMotion = useReducedMotion();
   const transcriptContainer = useRef<HTMLDivElement>(null);
   const previousScene = useRef<Scene | null>(null);
 
   useEffect(() => {
-    const syncReadingScale = (event: StorageEvent) => {
-      if (event.key !== READING_SCALE_KEY) return;
-      const value = event.newValue;
-      setReadingScale(
-        value === "large" || value === "largest" ? value : "standard",
-      );
+    const syncSavedCampaign = (event: StorageEvent) => {
+      if (event.key === null || event.key === SAVES_KEY)
+        setSavedSessions(readSavedSessions().sessions);
+      if (event.key === null || event.key === COMPLETED_KEY)
+        setCompletedJourneys(readCompletedJourneys());
+      if (event.key === null || event.key === READING_SCALE_KEY) {
+        const value =
+          event.key === null
+            ? readStoredValue(READING_SCALE_KEY).value
+            : event.newValue;
+        setReadingScale(
+          value === "large" || value === "largest" ? value : "standard",
+        );
+      }
+      if (
+        (event.key === null || event.key === TITLE_SELECTION_KEY) &&
+        !session
+      ) {
+        const selection = readTitleSelection();
+        const selectedEpisode = episodes.find(
+          (episode) => episode.id === selection?.episodeId,
+        );
+        if (selection && selectedEpisode?.routes.includes(selection.route)) {
+          setEpisodeId(selection.episodeId);
+          setRoute(selection.route);
+        }
+      }
     };
-    window.addEventListener("storage", syncReadingScale);
-    return () => window.removeEventListener("storage", syncReadingScale);
+    window.addEventListener("storage", syncSavedCampaign);
+    return () => window.removeEventListener("storage", syncSavedCampaign);
+  }, [episodes, session]);
+
+  useEffect(() => {
+    const compactViewport = window.matchMedia(COMPACT_CHOICES_MEDIA_QUERY);
+    const updateChoicePresentation = () =>
+      setCompactChoiceList(compactViewport.matches);
+    compactViewport.addEventListener("change", updateChoicePresentation);
+    return () =>
+      compactViewport.removeEventListener("change", updateChoicePresentation);
   }, []);
 
   const chooseReadingScale = (scale: ReadingScale) => {
@@ -567,7 +883,7 @@ function App() {
   const pendingTurn = useRef<{
     sessionId: string;
     expectedRevision: number;
-    text: string;
+    actionKey: string;
     requestId: string;
   } | null>(null);
   const transcriptWasAtBottom = useRef(true);
@@ -580,6 +896,9 @@ function App() {
   const replaceSaveDialogOpen = useRef(false);
   const deleteSaveDialog = useRef<HTMLDivElement>(null);
   const deleteSaveTrigger = useRef<HTMLButtonElement | null>(null);
+  const campaignBackupDialog = useRef<HTMLDivElement>(null);
+  const campaignBackupTrigger = useRef<HTMLButtonElement>(null);
+  const campaignBackupInput = useRef<HTMLInputElement>(null);
   const phraseInput = useRef<HTMLTextAreaElement>(null);
   const focusComposerAfterRestore = useRef(false);
   const memoryTrigger = useRef<HTMLButtonElement>(null);
@@ -598,7 +917,19 @@ function App() {
       document.removeEventListener("visibilitychange", syncPageVisibility);
   }, []);
 
+  useEffect(() => {
+    const markOnline = () => setIsOnline(true);
+    const markOffline = () => setIsOnline(false);
+    window.addEventListener("online", markOnline);
+    window.addEventListener("offline", markOffline);
+    return () => {
+      window.removeEventListener("online", markOnline);
+      window.removeEventListener("offline", markOffline);
+    };
+  }, []);
+
   const currentRoute = session?.scene.route ?? route;
+  const canReachGameServer = isOnline && !catalogueIsCached;
   const currentEpisode = episodes.find((episode) =>
     session
       ? episode.title === session.scene.episodeTitle
@@ -622,6 +953,32 @@ function App() {
   const totalJourneys = episodes.reduce(
     (total, episode) => total + episode.routes.length,
     0,
+  );
+  const matchingEpisodes = episodes.flatMap((episode, index) => {
+    const query = chapterSearch.trim().toLocaleLowerCase("en-GB");
+    const sources = episode.historicalContext?.sources ?? [];
+    const searchableText = [
+      episode.title,
+      episode.historicalContext?.summary ?? "",
+      episode.historicalContext?.dramatization ?? "",
+      episode.historicalContext?.contentNote ?? "",
+      ...sources.flatMap((source) => [
+        source.title,
+        source.publisher,
+        source.supports,
+      ]),
+    ]
+      .join(" ")
+      .toLocaleLowerCase("en-GB");
+    const matchesSearch = !query || searchableText.includes(query);
+    const matchesProgress =
+      chapterProgressFilter === "all" ||
+      chapterProgress(episode, savedSessions, completedJourneys) ===
+        chapterProgressFilter;
+    return matchesSearch && matchesProgress ? [{ episode, index }] : [];
+  });
+  const selectedChapterMatchesFilters = matchingEpisodes.some(
+    ({ episode }) => episode.id === episodeId,
   );
   const completedJourneyCount = episodes.reduce(
     (total, episode) =>
@@ -664,6 +1021,10 @@ function App() {
     setReplaceSaveError("");
   }, []);
   const closeDeleteSave = useCallback(() => setDeleteSaveTarget(null), []);
+  const closeCampaignBackup = useCallback(() => {
+    setPendingCampaignBackup(null);
+    setBackupError("");
+  }, []);
   useModalKeyboard(showMemory, memoryDialog, memoryTrigger, closeMemory);
   useModalKeyboard(showHelp, helpDialog, helpTrigger, closeHelp, true, true);
   useModalKeyboard(
@@ -695,6 +1056,12 @@ function App() {
     deleteSaveDialog,
     deleteSaveTrigger,
     closeDeleteSave,
+  );
+  useModalKeyboard(
+    pendingCampaignBackup !== null,
+    campaignBackupDialog,
+    campaignBackupTrigger,
+    closeCampaignBackup,
   );
 
   const restore = useCallback(
@@ -870,6 +1237,16 @@ function App() {
     setError("");
     try {
       const availableEpisodes = await request<Episode[]>("/api/episodes");
+      if (!Array.isArray(availableEpisodes) || availableEpisodes.length === 0)
+        throw new Error("No story is ready to play yet.");
+      setCatalogueIsCached(false);
+      if (
+        !writeStoredValue(
+          EPISODE_CATALOGUE_KEY,
+          JSON.stringify(availableEpisodes),
+        )
+      )
+        setStorageWarning(storageUnavailableMessage);
       const preferred = availableEpisodes.find(
         (episode) => episode.id === "first-encounter",
       );
@@ -894,11 +1271,38 @@ function App() {
       }
       if (!availableEpisodes.length) setError("No story is ready to play yet.");
     } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : "The game could not connect to its story.",
-      );
+      const cachedEpisodes = readEpisodeCatalogue();
+      if (cachedEpisodes.length > 0) {
+        const preferred = cachedEpisodes.find(
+          (episode) => episode.id === "first-encounter",
+        );
+        const savedSelection = readTitleSelection();
+        const restoredEpisode = cachedEpisodes.find(
+          (episode) => episode.id === savedSelection?.episodeId,
+        );
+        const selectedEpisode =
+          restoredEpisode ?? preferred ?? cachedEpisodes[0];
+        setEpisodes(cachedEpisodes);
+        setEpisodeId(selectedEpisode?.id ?? "");
+        if (
+          selectedEpisode &&
+          savedSelection &&
+          restoredEpisode?.routes.includes(savedSelection.route)
+        ) {
+          setRoute(savedSelection.route);
+        } else if (selectedEpisode) {
+          setRoute("historical");
+          writeTitleSelection(selectedEpisode.id, "historical");
+        }
+        setCatalogueIsCached(true);
+        setError("");
+      } else {
+        setError(
+          caught instanceof Error
+            ? caught.message
+            : "The game could not connect to its story.",
+        );
+      }
     } finally {
       setLoadingEpisodes(false);
     }
@@ -988,21 +1392,23 @@ function App() {
     }
   };
 
-  const makeTurn = async (turn: { text: string }): Promise<boolean> => {
+  const makeTurn = async (turn: TurnCommand): Promise<boolean> => {
     if (!session || busy) return false;
     setBusy(true);
     setError("");
     const previousTurn = pendingTurn.current;
+    const actionKey =
+      "text" in turn ? `text:${turn.text}` : `choice:${turn.choiceId}`;
     const requestId =
       previousTurn?.sessionId === session.id &&
       previousTurn.expectedRevision === session.scene.revision &&
-      previousTurn.text === turn.text
+      previousTurn.actionKey === actionKey
         ? previousTurn.requestId
         : crypto.randomUUID();
     pendingTurn.current = {
       sessionId: session.id,
       expectedRevision: session.scene.revision,
-      text: turn.text,
+      actionKey,
       requestId,
     };
     try {
@@ -1011,7 +1417,9 @@ function App() {
         {
           method: "POST",
           body: JSON.stringify({
-            ...turn,
+            ...("text" in turn
+              ? { text: turn.text }
+              : { choiceId: turn.choiceId }),
             expectedRevision: session.scene.revision,
             requestId,
           }),
@@ -1029,7 +1437,7 @@ function App() {
       const playerLine: ChatLine = {
         speaker: "player",
         name: "You",
-        text: turn.text,
+        text: "text" in turn ? turn.text : turn.displayText,
       };
       const replyLine: ChatLine = {
         speaker: "character",
@@ -1088,6 +1496,24 @@ function App() {
         setMessage((current) => (current.trim() === text ? "" : current));
       }
     });
+  };
+
+  const chooseAuthoredResponse = (choice: Scene["choices"][number]) => {
+    if (!session) return;
+    const submittedDraft = readSavedDraft(session.id).draft;
+    const submittedSessionId = session.id;
+    transcriptWasAtBottom.current = true;
+    void makeTurn({ choiceId: choice.id, displayText: choice.text }).then(
+      (sent) => {
+        if (!sent || !submittedDraft) return;
+        const currentDraft = readSavedDraft(submittedSessionId).draft;
+        if (currentDraft?.token !== submittedDraft.token) return;
+        removeStoredValue(`${DRAFT_KEY}:${submittedSessionId}`);
+        setMessage((current) =>
+          current === submittedDraft.text ? "" : current,
+        );
+      },
+    );
   };
 
   const backToTitle = () => {
@@ -1174,6 +1600,93 @@ function App() {
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const downloadCampaignBackup = () => {
+    const backup = readCampaignBackup();
+    if (!backup) {
+      setBackupError(
+        "Campaign data could not be read from this browser. Check storage access and try again.",
+      );
+      return;
+    }
+    const content = JSON.stringify(backup, null, 2);
+    if (new Blob([content]).size > CAMPAIGN_BACKUP_LIMIT) {
+      setBackupError(
+        "This campaign backup is larger than 2 MB. Download individual journey records from the pause menu instead.",
+      );
+      return;
+    }
+    const url = URL.createObjectURL(
+      new Blob([content], { type: "application/json;charset=utf-8" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `the-crown-of-joseon-campaign-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setBackupError("");
+    setBackupStatus(
+      `${Object.keys(readSavedSessions().sessions).length} saved journeys included. Keep this file private; it contains your conversation records and unsent drafts.`,
+    );
+  };
+
+  const readCampaignBackupFile = async (file: File | undefined) => {
+    setBackupStatus("");
+    setBackupError("");
+    setPendingCampaignBackup(null);
+    if (campaignBackupInput.current) campaignBackupInput.current.value = "";
+    if (!file) return;
+    if (file.size > CAMPAIGN_BACKUP_LIMIT) {
+      setBackupError("Choose a campaign backup smaller than 2 MB.");
+      return;
+    }
+    try {
+      const content = await file.text();
+      const backup = validateCampaignBackup(JSON.parse(content) as unknown);
+      if (!backup) {
+        setBackupError(
+          "This file is not a supported Crown of Joseon campaign backup, or some saved data is invalid.",
+        );
+        return;
+      }
+      setPendingCampaignBackup(backup);
+    } catch {
+      setBackupError(
+        "The selected file could not be read as a campaign backup.",
+      );
+    }
+  };
+
+  const restoreCampaignBackup = () => {
+    if (!pendingCampaignBackup) return;
+    if (!applyCampaignBackup(pendingCampaignBackup)) {
+      setBackupError(
+        "The browser could not finish storing this backup. Check storage access or available space before trying again.",
+      );
+      return;
+    }
+    const selection = readTitleSelection();
+    const selectedEpisode = episodes.find(
+      (episode) => episode.id === selection?.episodeId,
+    );
+    if (selection && selectedEpisode?.routes.includes(selection.route)) {
+      setEpisodeId(selection.episodeId);
+      setRoute(selection.route);
+    } else if (selectedEpisode) {
+      setEpisodeId(selectedEpisode.id);
+    }
+    setSavedSessions(readSavedSessions().sessions);
+    setCompletedJourneys(readCompletedJourneys());
+    setReadingScale(readReadingScale());
+    setStorageWarning("");
+    setPendingCampaignBackup(null);
+    setBackupError("");
+    setBackupStatus(
+      `Restored ${Object.keys(readSavedSessions().sessions).length} saved journeys. Session records remain on the original game server, so use the same game server to resume them.`,
+    );
   };
 
   const removeSavedJourney = async (
@@ -1378,6 +1891,22 @@ function App() {
               <p className="title-line">
                 A story shaped by the choices you make.
               </p>
+              <details className="title-play-guide">
+                <summary>How your words shape the story</summary>
+                <div>
+                  <p>
+                    Write what you want to say or do in your own words, in 240
+                    characters or fewer. The story matches your meaning to
+                    actions authored for this chapter; it does not use a
+                    conversational AI.
+                  </p>
+                  <p>
+                    If your intent is unclear, the character will ask you to
+                    clarify. That reply does not advance the story or change
+                    your standing.
+                  </p>
+                </div>
+              </details>
               {episodes.length > 0 && (
                 <div
                   className="chapter-picker"
@@ -1399,120 +1928,206 @@ function App() {
                       value={completedJourneyCount}
                     />
                   </div>
-                  {episodes.map((episode, index) => {
-                    const selected = episode.id === episodeId;
-                    const savedRoutes = episode.routes.flatMap((savedRoute) => {
-                      const sessionId =
-                        savedSessions[saveSlotKey(episode.title, savedRoute)];
-                      return sessionId
-                        ? [
-                            {
-                              route: savedRoute,
-                              sessionId,
-                              completed:
-                                completedJourneys[
-                                  saveSlotKey(episode.title, savedRoute)
-                                ] === true,
-                            },
-                          ]
-                        : [];
-                    });
-                    const completedCount = episode.routes.filter(
-                      (episodeRoute) =>
-                        completedJourneys[
-                          saveSlotKey(episode.title, episodeRoute)
-                        ] === true,
-                    ).length;
-                    return (
-                      <div className="chapter-option" key={episode.id}>
-                        <button
-                          className={`chapter-choice ${selected ? "selected" : ""}`}
-                          data-episode-id={episode.id}
-                          type="button"
-                          onClick={() => chooseEpisode(episode.id)}
-                          aria-pressed={selected}
-                        >
-                          <span className="chapter-index" aria-hidden="true">
-                            {String(index + 1).padStart(2, "0")}
-                          </span>
-                          <strong>{episode.title}</strong>
-                          {savedRoutes.length > 0 && (
-                            <span className="chapter-saved">
-                              {completedCount === episode.routes.length
-                                ? "Chapter complete"
-                                : completedCount > 0
-                                  ? `${completedCount} of ${episode.routes.length} journeys complete`
-                                  : savedRoutes.length === 1
-                                    ? "Journey saved"
-                                    : `${savedRoutes.length} journeys saved`}
+                  <div className="chapter-search">
+                    <label htmlFor="chapter-search">Find a chapter</label>
+                    <input
+                      id="chapter-search"
+                      type="search"
+                      value={chapterSearch}
+                      onChange={(event) => setChapterSearch(event.target.value)}
+                      placeholder="Search title, historical note, or source"
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+                    {chapterSearch && (
+                      <button
+                        type="button"
+                        aria-label="Clear chapter search"
+                        onClick={() => setChapterSearch("")}
+                      >
+                        Clear
+                      </button>
+                    )}
+                    <span role="status" aria-live="polite">
+                      {matchingEpisodes.length === episodes.length &&
+                      chapterProgressFilter === "all"
+                        ? `${episodes.length} chapters available`
+                        : `${matchingEpisodes.length} of ${episodes.length} chapters shown`}
+                    </span>
+                  </div>
+                  <div className="chapter-progress-filter">
+                    <label htmlFor="chapter-progress-filter">
+                      Chapter progress
+                    </label>
+                    <select
+                      id="chapter-progress-filter"
+                      value={chapterProgressFilter}
+                      onChange={(event) =>
+                        setChapterProgressFilter(
+                          event.target.value as ChapterProgressFilter,
+                        )
+                      }
+                    >
+                      <option value="all">All chapters</option>
+                      <option value="not-started">Not started</option>
+                      <option value="in-progress">In progress</option>
+                      <option value="completed">All journeys complete</option>
+                    </select>
+                  </div>
+                  {(chapterSearch || chapterProgressFilter !== "all") &&
+                    currentEpisode &&
+                    !selectedChapterMatchesFilters && (
+                      <p className="chapter-search-selection" role="note">
+                        Selected chapter remains{" "}
+                        <strong>{currentEpisode.title}</strong>; search results
+                        and progress filters do not change your selection.
+                      </p>
+                    )}
+                  {matchingEpisodes.length ? (
+                    matchingEpisodes.map(({ episode, index }) => {
+                      const searchQuery = chapterSearch
+                        .trim()
+                        .toLocaleLowerCase("en-GB");
+                      const matchedSource =
+                        searchQuery &&
+                        episode.historicalContext?.sources?.find((source) =>
+                          [source.title, source.publisher, source.supports]
+                            .join(" ")
+                            .toLocaleLowerCase("en-GB")
+                            .includes(searchQuery),
+                        );
+                      const selected = episode.id === episodeId;
+                      const savedRoutes = episode.routes.flatMap(
+                        (savedRoute) => {
+                          const sessionId =
+                            savedSessions[
+                              saveSlotKey(episode.title, savedRoute)
+                            ];
+                          return sessionId
+                            ? [
+                                {
+                                  route: savedRoute,
+                                  sessionId,
+                                  completed:
+                                    completedJourneys[
+                                      saveSlotKey(episode.title, savedRoute)
+                                    ] === true,
+                                },
+                              ]
+                            : [];
+                        },
+                      );
+                      const completedCount = episode.routes.filter(
+                        (episodeRoute) =>
+                          completedJourneys[
+                            saveSlotKey(episode.title, episodeRoute)
+                          ] === true,
+                      ).length;
+                      return (
+                        <div className="chapter-option" key={episode.id}>
+                          <button
+                            className={`chapter-choice ${selected ? "selected" : ""}`}
+                            data-episode-id={episode.id}
+                            type="button"
+                            onClick={() => chooseEpisode(episode.id)}
+                            aria-pressed={selected}
+                          >
+                            <span className="chapter-index" aria-hidden="true">
+                              {String(index + 1).padStart(2, "0")}
                             </span>
-                          )}
-                          {selected && (
-                            <span
-                              className="chapter-selected"
-                              aria-hidden="true"
-                            >
-                              Selected
-                            </span>
-                          )}
-                        </button>
-                        {savedRoutes.length > 0 && (
-                          <div className="chapter-resume-options">
-                            {savedRoutes.map(
-                              ({ route: savedRoute, sessionId, completed }) => (
-                                <span
-                                  className="chapter-save-actions"
-                                  key={savedRoute}
-                                >
-                                  <button
-                                    className="chapter-resume"
-                                    type="button"
-                                    disabled={busy}
-                                    aria-label={
-                                      completed
-                                        ? `Review ending for ${episode.title} · ${routeNames[savedRoute]}`
-                                        : `Resume ${routeNames[savedRoute]} journey for ${episode.title}`
-                                    }
-                                    onClick={() =>
-                                      void restore({
-                                        focusComposer: true,
-                                        sessionId,
-                                      })
-                                    }
-                                  >
-                                    {completed ? "Review ending" : "Resume"} ·{" "}
-                                    {routeNames[savedRoute]}
-                                  </button>
-                                  <button
-                                    className="chapter-remove-save"
-                                    type="button"
-                                    disabled={busy}
-                                    aria-label={`Remove ${routeNames[savedRoute]} saved journey for ${episode.title}`}
-                                    onClick={(event) => {
-                                      deleteSaveTrigger.current =
-                                        event.currentTarget
-                                          .closest(".chapter-option")
-                                          ?.querySelector<HTMLButtonElement>(
-                                            ".chapter-choice",
-                                          ) ?? null;
-                                      setDeleteSaveError("");
-                                      setDeleteSaveTarget({
-                                        episodeTitle: episode.title,
-                                        route: savedRoute,
-                                        sessionId,
-                                      });
-                                    }}
-                                  >
-                                    Remove
-                                  </button>
-                                </span>
-                              ),
+                            <strong>{episode.title}</strong>
+                            {matchedSource && (
+                              <span className="chapter-search-source">
+                                Source match: {matchedSource.title}
+                              </span>
                             )}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                            {savedRoutes.length > 0 && (
+                              <span className="chapter-saved">
+                                {completedCount === episode.routes.length
+                                  ? "Chapter complete"
+                                  : completedCount > 0
+                                    ? `${completedCount} of ${episode.routes.length} journeys complete`
+                                    : savedRoutes.length === 1
+                                      ? "Journey saved"
+                                      : `${savedRoutes.length} journeys saved`}
+                              </span>
+                            )}
+                            {selected && (
+                              <span
+                                className="chapter-selected"
+                                aria-hidden="true"
+                              >
+                                Selected
+                              </span>
+                            )}
+                          </button>
+                          {savedRoutes.length > 0 && (
+                            <div className="chapter-resume-options">
+                              {savedRoutes.map(
+                                ({
+                                  route: savedRoute,
+                                  sessionId,
+                                  completed,
+                                }) => (
+                                  <span
+                                    className="chapter-save-actions"
+                                    key={savedRoute}
+                                  >
+                                    <button
+                                      className="chapter-resume"
+                                      type="button"
+                                      disabled={busy || !canReachGameServer}
+                                      aria-label={
+                                        completed
+                                          ? `Review ending for ${episode.title} · ${routeNames[savedRoute]}`
+                                          : `Resume ${routeNames[savedRoute]} journey for ${episode.title}`
+                                      }
+                                      onClick={() =>
+                                        void restore({
+                                          focusComposer: true,
+                                          sessionId,
+                                        })
+                                      }
+                                    >
+                                      {completed ? "Review ending" : "Resume"} ·{" "}
+                                      {routeNames[savedRoute]}
+                                    </button>
+                                    <button
+                                      className="chapter-remove-save"
+                                      type="button"
+                                      disabled={busy || !canReachGameServer}
+                                      aria-label={`Remove ${routeNames[savedRoute]} saved journey for ${episode.title}`}
+                                      onClick={(event) => {
+                                        deleteSaveTrigger.current =
+                                          event.currentTarget
+                                            .closest(".chapter-option")
+                                            ?.querySelector<HTMLButtonElement>(
+                                              ".chapter-choice",
+                                            ) ?? null;
+                                        setDeleteSaveError("");
+                                        setDeleteSaveTarget({
+                                          episodeTitle: episode.title,
+                                          route: savedRoute,
+                                          sessionId,
+                                        });
+                                      }}
+                                    >
+                                      Remove
+                                    </button>
+                                  </span>
+                                ),
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <p className="chapter-search-empty">
+                      No chapters match these filters. Try another search or
+                      progress setting.
+                    </p>
+                  )}
                   {currentEpisode?.historicalContext && (
                     <p className="chapter-summary" aria-live="polite">
                       {
@@ -1585,15 +2200,17 @@ function App() {
                     Resume this chapter
                   </button>
                 )}
-              <ReadingSettings
-                value={readingScale}
-                onChange={chooseReadingScale}
-              />
               <button
                 className="begin-button"
                 type="button"
                 ref={beginTrigger}
-                disabled={busy || checkingSave || loadingEpisodes || !episodeId}
+                disabled={
+                  busy ||
+                  checkingSave ||
+                  loadingEpisodes ||
+                  !episodeId ||
+                  !canReachGameServer
+                }
                 onClick={() => {
                   if (selectedSaveId) {
                     setReplaceSaveError("");
@@ -1609,15 +2226,69 @@ function App() {
                       ? "Checking saved journey…"
                       : loadingEpisodes
                         ? "Loading story…"
-                        : episodeId
-                          ? "Begin journey"
-                          : "Story unavailable"}
+                        : !canReachGameServer
+                          ? "Reconnect to begin your journey"
+                          : episodeId
+                            ? "Begin journey"
+                            : "Story unavailable"}
                 </span>
                 <span aria-hidden="true">↗</span>
               </button>
               <p className="route-note">
                 {routeNames[route]} · Choices are remembered as you play.
               </p>
+              <ReadingSettings
+                value={readingScale}
+                onChange={chooseReadingScale}
+              >
+                <details className="campaign-backup">
+                  <summary>Back up or restore campaign progress</summary>
+                  <p>
+                    Keep a private copy of your saved chapters, decisions, and
+                    drafts. Journey records stay on the game server, so a backup
+                    can resume only when connected to that same server.
+                  </p>
+                  <div className="campaign-backup-actions">
+                    <button type="button" onClick={downloadCampaignBackup}>
+                      Download campaign backup
+                    </button>
+                    <button
+                      type="button"
+                      ref={campaignBackupTrigger}
+                      onClick={() => campaignBackupInput.current?.click()}
+                    >
+                      Choose backup to restore
+                    </button>
+                    <input
+                      ref={campaignBackupInput}
+                      className="campaign-backup-file"
+                      type="file"
+                      accept="application/json,.json"
+                      aria-label="Choose a campaign backup file"
+                      tabIndex={-1}
+                      onChange={(event) =>
+                        void readCampaignBackupFile(
+                          event.currentTarget.files?.[0],
+                        )
+                      }
+                    />
+                  </div>
+                  {backupStatus && (
+                    <p
+                      className="campaign-backup-status"
+                      role="status"
+                      aria-live="polite"
+                    >
+                      {backupStatus}
+                    </p>
+                  )}
+                  {backupError && (
+                    <p className="game-error" role="alert">
+                      {backupError}
+                    </p>
+                  )}
+                </details>
+              </ReadingSettings>
               {historicalContext && (
                 <button
                   className="pause-link history-button"
@@ -1633,6 +2304,25 @@ function App() {
                   {storageWarning}
                 </p>
               )}
+              {(!isOnline || catalogueIsCached) && (
+                <p className="connection-note" role="status" aria-live="polite">
+                  {catalogueIsCached
+                    ? "You are browsing the last story catalogue saved on this device. Reconnect and retry to begin or resume a scene."
+                    : "You are offline. Your saved journeys remain on this device; reconnect to begin or resume a scene."}
+                </p>
+              )}
+              {catalogueIsCached && (
+                <button
+                  className="pause-link"
+                  type="button"
+                  disabled={!isOnline || loadingEpisodes}
+                  onClick={() => void loadEpisodes()}
+                >
+                  {loadingEpisodes
+                    ? "Checking connection…"
+                    : "Retry connection"}
+                </button>
+              )}
               {error && (
                 <p className="game-error" role="alert">
                   {error}
@@ -1642,7 +2332,7 @@ function App() {
                 <button
                   className="resume-button"
                   type="button"
-                  disabled={busy}
+                  disabled={busy || !canReachGameServer}
                   onClick={() => void loadEpisodes()}
                 >
                   Retry story connection
@@ -1688,11 +2378,17 @@ function App() {
                   onScroll={(event) => {
                     const transcript = event.currentTarget;
                     if (transcriptResizing.current) return;
-                    const atLatest =
-                      transcript.scrollHeight -
-                        transcript.clientHeight -
-                        transcript.scrollTop <=
-                      24;
+                    const endingLatestIsPinned =
+                      session.scene.ending &&
+                      window.matchMedia(
+                        "(max-width: 480px) and (orientation: portrait)",
+                      ).matches;
+                    const atLatest = endingLatestIsPinned
+                      ? isLatestChatLineVisible(transcript)
+                      : transcript.scrollHeight -
+                          transcript.clientHeight -
+                          transcript.scrollTop <=
+                        24;
                     transcriptWasAtBottom.current = atLatest;
                     setShowLatestTranscript(!atLatest);
                   }}
@@ -1739,9 +2435,20 @@ function App() {
               {session.scene.ending ? (
                 <div className="ending-actions">
                   <p className="ending-title">This chapter has ended.</p>
+                  {!canReachGameServer && (
+                    <p
+                      className="connection-note"
+                      role="status"
+                      aria-live="polite"
+                    >
+                      You are offline. Your ending and decisions remain saved;
+                      reconnect before replaying this route.
+                    </p>
+                  )}
                   <button
                     className="game-choice"
                     type="button"
+                    disabled={!canReachGameServer}
                     onClick={replayCurrentRoute}
                   >
                     Replay this route
@@ -1767,6 +2474,29 @@ function App() {
                 </div>
               ) : (
                 <>
+                  {session.scene.choices.length > 0 && (
+                    <details className="choice-list" open={!compactChoiceList}>
+                      <summary>Choose a response</summary>
+                      {session.scene.choices.map((choice, index) => (
+                        <button
+                          className="game-choice"
+                          data-choice-id={choice.id}
+                          disabled={busy || !canReachGameServer}
+                          key={choice.id}
+                          type="button"
+                          onClick={() => chooseAuthoredResponse(choice)}
+                        >
+                          <span className="choice-number" aria-hidden="true">
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                          <span>{choice.text}</span>
+                          <span className="choice-arrow" aria-hidden="true">
+                            ›
+                          </span>
+                        </button>
+                      ))}
+                    </details>
+                  )}
                   <div className="player-input-row">
                     <button
                       className="help-button"
@@ -1820,7 +2550,9 @@ function App() {
                       </span>
                       <button
                         type="submit"
-                        disabled={busy || !message.trim()}
+                        disabled={
+                          busy || !canReachGameServer || !message.trim()
+                        }
                         aria-label="Send phrase"
                       >
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1837,6 +2569,16 @@ function App() {
                   {storageWarning && (
                     <p className="game-warning" role="status">
                       {storageWarning}
+                    </p>
+                  )}
+                  {!canReachGameServer && (
+                    <p
+                      className="connection-note"
+                      role="status"
+                      aria-live="polite"
+                    >
+                      You are offline. Your unsent message stays in the draft;
+                      reconnect to send it or choose a response.
                     </p>
                   )}
                 </>
@@ -1871,11 +2613,18 @@ function App() {
                   {replaceSaveError}
                 </p>
               )}
+              {!canReachGameServer && !saveOutdated && (
+                <p className="connection-note" role="status" aria-live="polite">
+                  You are offline. Reconnect to resume or replace this saved
+                  journey; you can still keep it.
+                </p>
+              )}
               {!saveOutdated &&
                 (selectedSavedSession || legacySavedSession) && (
                   <button
                     className="begin-button"
                     type="button"
+                    disabled={!canReachGameServer}
                     onClick={() =>
                       void restore({
                         focusComposer: true,
@@ -1889,6 +2638,7 @@ function App() {
               <button
                 className="pause-link"
                 type="button"
+                disabled={!canReachGameServer}
                 onClick={() => {
                   closeReplaceSave();
                   void start(route);
@@ -1929,6 +2679,12 @@ function App() {
                   {deleteSaveError}
                 </p>
               )}
+              {!canReachGameServer && (
+                <p className="connection-note" role="status" aria-live="polite">
+                  Reconnect before removing this server-backed journey. You can
+                  keep it here for now.
+                </p>
+              )}
               <button
                 className="pause-link"
                 type="button"
@@ -1940,10 +2696,54 @@ function App() {
               <button
                 className="pause-link"
                 type="button"
-                disabled={busy}
+                disabled={busy || !canReachGameServer}
                 onClick={deleteSavedJourney}
               >
                 Remove saved journey
+              </button>
+            </div>
+          </div>
+        )}
+
+        {pendingCampaignBackup && !session && (
+          <div
+            ref={campaignBackupDialog}
+            className="pause-shade"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="campaign-backup-title"
+            tabIndex={-1}
+          >
+            <div className="pause-menu">
+              <Seal />
+              <h2 id="campaign-backup-title">
+                Replace this browser's campaign data?
+              </h2>
+              <p>
+                This backup contains{" "}
+                {campaignBackupSavedJourneyCount(pendingCampaignBackup)} saved
+                journeys. Restoring it replaces this browser's chapter saves,
+                decisions, drafts, and reading preferences. The saved game
+                sessions remain on the server that created them.
+              </p>
+              {backupError && (
+                <p className="game-error" role="alert">
+                  {backupError}
+                </p>
+              )}
+              <button
+                className="pause-link"
+                type="button"
+                onClick={closeCampaignBackup}
+              >
+                Cancel and keep current progress
+              </button>
+              <button
+                className="begin-button"
+                type="button"
+                onClick={restoreCampaignBackup}
+              >
+                Replace with this backup
               </button>
             </div>
           </div>
@@ -2004,6 +2804,16 @@ function App() {
                     You can return to the chapter list with this save intact, or
                     delete this chapter's save from this device.
                   </p>
+                  {!canReachGameServer && (
+                    <p
+                      className="connection-note"
+                      role="status"
+                      aria-live="polite"
+                    >
+                      Reconnect before deleting this server-backed save. You can
+                      still leave it intact and return to the chapter list.
+                    </p>
+                  )}
                   <button
                     className="pause-link"
                     type="button"
@@ -2021,6 +2831,7 @@ function App() {
                   <button
                     className="pause-link"
                     type="button"
+                    disabled={!canReachGameServer}
                     onClick={deleteCurrentSave}
                   >
                     Delete this chapter's save
@@ -2169,11 +2980,17 @@ function App() {
                   </li>
                 )}
                 <li>
+                  <strong>Choose a response</strong>
+                  <p>
+                    Select a listed action to take that authored path directly,
+                    or write your own words below.
+                  </p>
+                </li>
+                <li>
                   <strong>Write naturally</strong>
                   <p>
-                    Send a short message in your own words. The story checks it
-                    against actions written for this chapter. It does not call a
-                    conversational AI.
+                    Your message is matched against actions written for this
+                    chapter. It does not call a conversational AI.
                   </p>
                 </li>
                 <li>

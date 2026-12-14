@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "id": "a-memorial-answers-the-winter",
+  "sequence": 44,
+  "title": "A Memorial Answers the Winter",
+  "startNodeId": "the-memorial-takes-up-the-signs",
+  "speakers": { "narrator": "Narrator", "court_recorder": "Court recorder" },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": { "backgroundImage": "/assets/palace-audience-room.webp" },
+  "historicalContext": {
+    "summary": "On 16 December 1521, the Royal Lecture Hall submitted a long memorial answering Jungjong's call for the court to examine itself after unusual winter weather. It used Confucian classics to argue that a ruler's sincere self-cultivation should shape the realm, then criticised the king's lessons, schools, appointments, royal households and the court's failure to ease popular burdens after two Ming missions. It linked the weather to court conduct through a historical cosmology. The article records the memorial, not independent verification of its criticisms or a royal answer to it.",
+    "dramatization": "You are an imagined copyist filing the memorial beside yesterday's instruction to consider court conduct. Your desk and private thoughts are fictional. Your choices organise the petition's argument, not the truth of every charge or a royal decision absent from this entry.",
+    "contentNote": "The source records a memorial's moral and political argument, including its belief that human conduct and natural portents were connected. These are the petitioners' claims and historical cosmology, not modern scientific conclusions or independent findings about every office it criticises.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, twelfth lunar month, day 16, item 3 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11612016_003",
+        "supports": "Records the Royal Lecture Hall's memorial. It invokes classical texts, interprets recent unusual winter weather and fog as a warning, and criticises royal study, schooling, appointments, royal-household spending and the handling of popular burdens after two Ming missions. It calls for sincere self-examination and continuing study. This article records the petition, not independent confirmation of each criticism or Jungjong's response."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your register names the Royal Lecture Hall as the source of the criticisms."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your notes separate a memorial's claims from verified findings or a royal reply."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "The Royal Lecture Hall's 16 December memorial uses classical arguments to connect unusual winter weather to court conduct and calls for self-examination.",
+    "what is real": "The Annals record the memorial and its criticisms. This chapter keeps those claims attributed to the petitioners; the entry does not independently verify each charge or record Jungjong's answer. The copyist and private notes are fictional."
+  },
+  "nodes": [
+    {
+      "id": "the-memorial-takes-up-the-signs",
+      "speaker": "narrator",
+      "text": "Hanseong, 16 December 1521. The Royal Lecture Hall submits a memorial after Jungjong's remarks about the unfrozen streams. Its authors cite classical writings on sincerity, rule and the natural world, and call the season's warmth and the earlier haze signs that the court should examine its conduct. How will you head this argument?",
+      "choices": [
+        {
+          "id": "name_the_royal_lecture_hall_as_author",
+          "text": "Name the Royal Lecture Hall as the voice interpreting the signs",
+          "aliases": [
+            "name the royal lecture hall as author",
+            "attribute the memorial to the royal lecture hall",
+            "say the petitioners interpreted the signs",
+            "keep the authors behind the argument visible"
+          ],
+          "memory": "Your heading identifies the Royal Lecture Hall as the source of the memorial's interpretation. Attribution rose by 1.",
+          "targetNodeId": "a-petition-with-several-criticisms",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "separate_portent_from_petitioners_claim",
+          "text": "Separate the recorded weather from the petitioners' cosmology",
+          "aliases": [
+            "separate the portent from the petitioners claim",
+            "do not present the weather as modern proof",
+            "distinguish the observation and the petitioners explanation",
+            "mark the natural warning as their historical belief"
+          ],
+          "memory": "Your note distinguishes the petitioners' historical cosmology from a modern explanation of the weather. Distinction rose by 1.",
+          "targetNodeId": "a-petition-with-several-criticisms",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a-petition-with-several-criticisms",
+      "speaker": "court_recorder",
+      "text": "The petition turns to the king's lessons, the condition of schools, disputed appointments, lavish royal households and the burden of two recent Ming missions. It argues that the court must care for people and study the classics with diligence. The Annals record the long petition here, but this entry gives no royal answer. How will your closing line treat its criticisms?",
+      "choices": [
+        {
+          "id": "keep_the_criticisms_in_the_petitioners_voice",
+          "text": "Keep the criticisms attributed to their authors",
+          "aliases": [
+            "keep the criticisms in the petitioners voice",
+            "attribute each criticism to the memorial",
+            "do not present every accusation as independently verified",
+            "record the petition not a finding"
+          ],
+          "memory": "Your register records what the memorial argues without silently converting its claims into independent findings. Attribution rose by 1.",
+          "targetNodeId": "ending-the-petition-is-recorded",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "mark_the_missing_royal_reply",
+          "text": "Mark that this entry does not give Jungjong's reply",
+          "aliases": [
+            "mark the missing royal reply",
+            "do not invent the king's response",
+            "say the article records the petition only",
+            "leave the answer unstated"
+          ],
+          "memory": "Your closing note leaves the king's answer open because it does not appear in this entry. Distinction rose by 1.",
+          "targetNodeId": "ending-the-petition-is-recorded",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending-the-petition-is-recorded",
+      "speaker": "narrator",
+      "ending": "the-petition-is-recorded",
+      "routes": ["historical", "drama"],
+      "text": "Your register preserves the Royal Lecture Hall's argument and the issues it raised. The memorial's cosmology and criticisms remain the petitioners' words; this entry records neither independent findings on each charge nor a royal answer. The page closes where the source closes."
+    }
+  ]
+}

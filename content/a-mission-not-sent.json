@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "id": "a-mission-not-sent",
+  "sequence": 16,
+  "title": "A Mission Not Sent",
+  "startNodeId": "an-order-under-consideration",
+  "speakers": {
+    "narrator": "Narrator",
+    "senior_recorder": "Senior historiographer"
+  },
+  "portraits": {
+    "senior_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "contentNote": "This chapter discusses a proposed military capture and the risk of border conflict. It contains no graphic violence.",
+    "summary": "Two entries dated 17 August 1518 record a debate over sending the defence officer Yi Jibang to capture Sokgonai. Cho Gwangjo warns against a surprise operation when no current border disturbance is recorded; Yu Damnyeon argues that frontier expertise should guide the decision. Jungjong orders further consultation. A second entry records censors' arguments against the mission and the king's decision not to send Yi.",
+    "dramatization": "You are an imagined copyist arranging the two entries, not a participant in the council. The Annals record the debate and decision, not your index or questions. Your choices affect only your fictional headings; they do not change the historical decision.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 13, eighth lunar month, day 17, item 1 (1518)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics. English paraphrase prepared for this game.",
+        "url": "https://sillok.history.go.kr/id/kka_11308017_001",
+        "supports": "The entry records debate over sending Yi Jibang to capture Sokgonai. Cho Gwangjo warns against a surprise capture absent a current border disturbance; Yu Damnyeon argues that the matter requires listening to his frontier experience. Jungjong orders another consultation. This entry does not record the final decision."
+      },
+      {
+        "title": "Annals of King Jungjong, year 13, eighth lunar month, day 17, item 2 (1518)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics. English paraphrase prepared for this game.",
+        "url": "https://sillok.history.go.kr/id/kka_11308017_002",
+        "supports": "The censors argue that sending Yi to capture Sokgonai could create a border conflict and cite an earlier raid followed by no later border incursion. The king states that this agrees with his view and orders that Yi not be sent. The earlier raid is attributed here to the censors' memorial; the game does not independently verify it."
+      }
+    ]
+  },
+  "stats": {
+    "sequence": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Sequence",
+      "description": "How clearly your imagined index keeps the deliberation and decision in order."
+    },
+    "attribution": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How carefully your imagined index identifies the sources of each claim."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes two entries about a proposed military capture, arguments over risk and expertise, and the king's decision not to send the officer.",
+    "what is real": "The two 1518 entries record the debate, a further consultation, the censors' later memorial, and the king's decision not to send Yi Jibang. The earlier raid is a claim made by the memorialists. The copyist and dialogue are invented; no choice changes the historical record."
+  },
+  "nodes": [
+    {
+      "id": "an-order-under-consideration",
+      "speaker": "narrator",
+      "text": "Hanseong, 17 August 1518. The first entry records discussion of sending Yi Jibang to capture Sokgonai. Cho Gwangjo warns of a surprise operation and possible border conflict; Yu Damnyeon insists that frontier matters require practical experience. The king orders the officials to consult again. You are an imagined copyist indexing the entries, not a witness. What should your first heading make clear?",
+      "choices": [
+        {
+          "id": "mark_the_dispatch_as_under_review",
+          "text": "Mark the dispatch as under review, with no decision yet recorded in this entry",
+          "aliases": [
+            "mark the dispatch as under review with no decision yet recorded in this entry",
+            "record that the king ordered another consultation",
+            "do not treat the proposed mission as a completed order",
+            "keep the first entry's outcome open",
+            "i will index the discussion before the decision"
+          ],
+          "memory": "Your imagined index marks the first entry as deliberation followed by a further consultation, not the final decision. Sequence rose by 1.",
+          "targetNodeId": "a-second-entry-records-the-decision",
+          "effects": [{ "stat": "sequence", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_competing_counsel",
+          "text": "Keep Cho Gwangjo's caution and Yu Damnyeon's expertise argument distinct",
+          "aliases": [
+            "keep Cho Gwangjo's caution and Yu Damnyeon's expertise argument distinct",
+            "attribute the warning to Cho and the frontier counsel to Yu",
+            "record who raised the diplomatic risk and who urged practical expertise",
+            "keep each official's argument with its speaker",
+            "i will attribute the two positions"
+          ],
+          "memory": "Your imagined heading keeps Cho's warning and Yu's appeal to frontier experience separately attributed. Attribution rose by 1.",
+          "targetNodeId": "a-second-entry-records-the-decision",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a-second-entry-records-the-decision",
+      "speaker": "senior_recorder",
+      "text": "The second entry records a memorial by the censors. They argue that an attempted capture could provoke a border conflict, and the king says their view agrees with his: Yi Jibang is not to be sent. What should your index preserve about the two entries together?",
+      "choices": [
+        {
+          "id": "link_deliberation_to_outcome",
+          "text": "Link the renewed counsel to the recorded decision not to send Yi",
+          "aliases": [
+            "link the renewed counsel to the recorded decision not to send Yi",
+            "record the king's decision after the censors' memorial",
+            "keep the first consultation and later decision in order",
+            "note that the king ordered Yi not to be sent",
+            "i will link the discussion and decision"
+          ],
+          "memory": "Your imagined index links the first entry's further consultation to the second entry's decision: Yi Jibang was not to be sent.",
+          "targetNodeId": "ending_decision_in_sequence",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "question_the_gap_between_entries",
+          "text": "Add a fictional margin asking what changed between the two entries",
+          "aliases": [
+            "add a fictional margin asking what changed between the two entries",
+            "wonder what happened between the consultation and the memorial",
+            "mark a question about how the decision developed",
+            "ask why the king's view was expressed in the later entry",
+            "i will question the gap between entries"
+          ],
+          "memory": "Dramatic route only: your imagined margin asks what changed between the entries. The Annals do not record this question.",
+          "targetNodeId": "ending_margin_question",
+          "condition": { "stat": "sequence", "op": "gte", "value": 3 },
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_decision_in_sequence",
+      "speaker": "narrator",
+      "ending": "dispatch_not_authorised",
+      "routes": ["historical", "drama"],
+      "text": "Read together, the entries move from a disputed proposal and an order to consult again to the censors' memorial and the king's decision not to send Yi Jibang. The decision is recorded; your index does not invent what followed beyond these entries."
+    },
+    {
+      "id": "ending_margin_question",
+      "speaker": "narrator",
+      "ending": "interval_question_marked",
+      "routes": ["drama"],
+      "text": "Dramatic ending: your imagined margin asks what changed between the entries. The sources preserve the consultation and the later decision, not this question or a complete account of every discussion in between."
+    }
+  ]
+}

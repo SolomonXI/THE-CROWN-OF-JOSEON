@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T03:33:08.912Z",
+  "author": "SolomonXI",
+  "scene": "2021-house-for-tablet-sources-final",
+  "why": "Verify the primary Annals article is accessible before play on a phone",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "a-house-for-the-tablet",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:53932/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "9fe823c29225e6e6a4318e5d79092d003f86ed84",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 8,
+  "screenshot": "development-evidence/gameplay/20261213T033307Z-solomonxi-2021-house-for-tablet-sources-final-390x844.png"
+}

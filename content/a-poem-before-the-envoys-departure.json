@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "id": "a-poem-before-the-envoys-departure",
+  "sequence": 40,
+  "title": "A Poem Before the Envoy's Departure",
+  "startNodeId": "a-feast-is-moved-forward",
+  "speakers": { "narrator": "Narrator", "court_recorder": "Court recorder" },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": { "backgroundImage": "/assets/palace-audience-room.webp" },
+  "historicalContext": {
+    "summary": "On 11 December 1521, Nam Gon, Hong Suk and Yun Hui-in reported that a Ming envoy had asked for a feast at dawn the next day, so a feast was held that day. Yun also reported that the vice envoy had given him a poem for the king. In its accompanying prose, the vice envoy praised Jungjong and the hospitality, and described his departure with regret. These compliments are the envoy's words as reported in the Annals, not independent evidence of his private feelings.",
+    "dramatization": "You are an imagined copyist arranging a court report and the envoy's accompanying poem. Your desk and private thoughts are fictional. Your choices organise attribution, not the feast or the diplomatic exchange.",
+    "contentNote": "This chapter presents diplomatic praise as attributed language from a translated court record. It does not treat the envoy's formal compliments as independent evidence of private feelings.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, twelfth lunar month, day 11, item 1 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11612011_001",
+        "supports": "Records the officials' report that a feast was held after the Ming envoy requested one for the next dawn, and Yun Hui-in's report that the vice envoy sent a poem and accompanying prose praising Jungjong and describing regret at departure. The compliments are attributed to the envoy; the entry does not independently establish his private feelings."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your entry names who reported and wrote each line."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your heading separates the feast report from the envoy's praise."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An imagined copyist organises a 11 December 1521 court report about a feast for a Ming envoy and a poem sent by the vice envoy.",
+    "what is real": "The Annals record what the officials said about the feast and Yun Hui-in's report of the vice envoy's poem and accompanying prose. Praise and regret are attributed to the envoy's words; they are not independently verified private feelings. The copyist and private thoughts are fictional."
+  },
+  "nodes": [
+    {
+      "id": "a-feast-is-moved-forward",
+      "speaker": "narrator",
+      "text": "Hanseong, 11 December 1521. Nam Gon, Hong Suk and Yun Hui-in return from Byeokje and report that a Ming envoy had asked for a feast at dawn the next day, so one was held today. Yun adds that the vice envoy gave him a poem for the king. Two items arrive in a single report. How will you mark the first?",
+      "choices": [
+        {
+          "id": "attribute_the_feast_report",
+          "text": "Keep the feast's timing attributed to the returning officials",
+          "aliases": [
+            "attribute the feast report",
+            "name the officials who returned from byeokje",
+            "record what nam gon reported",
+            "keep the feast timing attached to its source"
+          ],
+          "memory": "Your first line says who reported the request and the feast, without turning their account into an unqualified observation. Attribution rose by 1.",
+          "targetNodeId": "a-poem-crosses-the-court",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "separate_request_from_feast",
+          "text": "Separate the envoy's request from the feast held that day",
+          "aliases": [
+            "separate the request and feast",
+            "distinguish the next dawn request from today's feast",
+            "record that the feast was moved earlier",
+            "keep the reported request apart from the event"
+          ],
+          "memory": "Your note distinguishes the requested time from the feast the officials said was held. Distinction rose by 1.",
+          "targetNodeId": "a-poem-crosses-the-court",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a-poem-crosses-the-court",
+      "speaker": "court_recorder",
+      "text": "Yun Hui-in says the vice envoy praised Jungjong's wisdom and the attendants' good fortune. The envoy's accompanying prose recalls three days of feasting, says he could not sleep after reaching Byeokje and regrets leaving. The court entry preserves these words through Yun's report. They are diplomatic praise in the source, not a private diary. How will you catalogue them?",
+      "choices": [
+        {
+          "id": "attribute_the_envoys_praise",
+          "text": "Attribute the compliments and farewell to the vice envoy",
+          "aliases": [
+            "attribute the praise to the vice envoy",
+            "say the envoy wrote the compliments",
+            "keep the poem with its author",
+            "record the farewell as the envoy's words"
+          ],
+          "memory": "Your catalogue identifies the vice envoy as the source of the praise reported by Yun, rather than treating it as the narrator's judgement. Attribution rose by 1.",
+          "targetNodeId": "ending_the-reported-poem",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "separate_ceremony_and_rhetoric",
+          "text": "Keep the reported feast distinct from the envoy's rhetorical praise",
+          "aliases": [
+            "separate the feast from the praise",
+            "distinguish ceremony and diplomatic rhetoric",
+            "do not treat compliments as proof of feeling",
+            "separate the court event from the poem"
+          ],
+          "memory": "Your heading separates the reported ceremony from the envoy's formal language and makes no claim about private feeling. Distinction rose by 1.",
+          "targetNodeId": "ending_the-reported-poem",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_the-reported-poem",
+      "speaker": "narrator",
+      "ending": "the-reported-poem",
+      "routes": ["historical", "drama"],
+      "text": "The record keeps its voices in order: officials report the feast, Yun Hui-in reports the vice envoy's poem, and the compliments remain the envoy's own words in translation. The entry documents a diplomatic exchange, not an independent measure of what either court privately felt."
+    }
+  ]
+}

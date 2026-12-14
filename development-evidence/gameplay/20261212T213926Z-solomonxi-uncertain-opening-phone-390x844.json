@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T21:39:28.402Z",
+  "author": "SolomonXI",
+  "scene": "uncertain-opening-phone",
+  "why": "Chapter 22 opening with attributed military-readiness proposal at phone size",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "a-case-marked-uncertain",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Name Go Hyeongsan as the official proposing military training",
+  "localPreview": "http://127.0.0.1:5194/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "85df9b95e8424bb5e0054b29431b2421fec4f213",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261212T213926Z-solomonxi-uncertain-opening-phone-390x844.png"
+}

@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "id": "a-place-in-the-college",
+  "sequence": 13,
+  "title": "A Place in the College",
+  "startNodeId": "appointments-enter-the-register",
+  "speakers": {
+    "narrator": "Narrator",
+    "senior_recorder": "Senior historiographer"
+  },
+  "portraits": {
+    "senior_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On the twenty-ninth day of the eighth lunar month of 1515, the Annals record three appointments: Kim Anguk to the Ministry of Rites, Cho Bang-eon to the Royal Music Bureau, and Cho Gwangjo to Sungkyunkwan. The entry then appends a historian's comments on Kim Anguk and Cho Bang-eon, but not Cho Gwangjo.",
+    "dramatization": "You are an imagined copyist arranging an index from this entry, not a participant in the appointments. The Annals do not identify you or record your questions. Your choices change only your fictional index; they do not change any appointment or the attached comments.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 10, eighth lunar month, day 29, item 2 (1515)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics. English paraphrase prepared for this game.",
+        "url": "https://sillok.history.go.kr/id/kka_11008029_002",
+        "supports": "The entry records Kim Anguk's appointment as vice-minister of Rites, Cho Bang-eon's as head of the Royal Music Bureau, and Cho Gwangjo's as a Seonggyungwan official (jeonjeok). Its appended historian's comments praise Kim Anguk and criticise Cho Bang-eon. The comments do not discuss Cho Gwangjo or explain the appointments. The entry does not identify the fictional copyist."
+      }
+    ]
+  },
+  "stats": {
+    "precision": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Precision",
+      "description": "How clearly your imagined index keeps the three offices tied to their appointees."
+    },
+    "attribution": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How carefully your imagined index limits each appended comment to its named subject."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes three appointments in 1515 and keeps the appended comments on two officials distinct from Cho Gwangjo's appointment.",
+    "what is real": "The cited entry records appointments for Kim Anguk, Cho Bang-eon and Cho Gwangjo, followed by a historian's comments on Kim Anguk and Cho Bang-eon. The comments do not discuss Cho Gwangjo or explain the appointments. The copyist and dialogue are invented; no choice changes the historical record."
+  },
+  "nodes": [
+    {
+      "id": "appointments-enter-the-register",
+      "speaker": "narrator",
+      "text": "Hanseong, 1515. The dated entry lists Kim Anguk for the Ministry of Rites, Cho Bang-eon for the Royal Music Bureau and Cho Gwangjo for Sungkyunkwan. The appointment line is followed by a historian's comments on Kim Anguk and Cho Bang-eon. You are an imagined copyist making an index, not a witness to these appointments. What should the heading make easiest to recover?",
+      "choices": [
+        {
+          "id": "index_each_office",
+          "text": "List each official beside the office named in the appointment line",
+          "aliases": [
+            "list each official beside the office named in the appointment line",
+            "keep all three appointments with their offices",
+            "record who was appointed to each office",
+            "index the offices and appointees together",
+            "i will keep the appointments in the register"
+          ],
+          "memory": "Your imagined index keeps the three appointees beside their recorded offices. Precision rose by 1.",
+          "targetNodeId": "the-note-has-two-subjects",
+          "effects": [{ "stat": "precision", "add": 1 }]
+        },
+        {
+          "id": "mark_the_comment_boundary",
+          "text": "Mark where the appointment list ends and the historian's comments begin",
+          "aliases": [
+            "mark the boundary between appointments and comments",
+            "separate the appointment line from the historian's comments",
+            "keep the appended note distinct from the appointments",
+            "label where the historian begins commenting",
+            "i will separate the entry from its note"
+          ],
+          "memory": "Your imagined index marks the transition from the appointment line to the attached comments. Attribution rose by 1.",
+          "targetNodeId": "the-note-has-two-subjects",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-note-has-two-subjects",
+      "speaker": "senior_recorder",
+      "text": "The appended comments describe Kim Anguk and Cho Bang-eon. They say nothing about Cho Gwangjo, whose appointment to Sungkyunkwan appears in the same dated entry. How will your index keep that limit visible?",
+      "choices": [
+        {
+          "id": "attribute_only_the_named_comments",
+          "text": "Attach each comment only to the official it names",
+          "aliases": [
+            "attach each comment only to the official it names",
+            "keep Kim Anguk and Cho Bang-eon as the comments' subjects",
+            "do not extend the comments to Cho Gwangjo",
+            "record that the note says nothing about Cho Gwangjo",
+            "i will keep the comments' subjects clear"
+          ],
+          "memory": "Your imagined index keeps the comments on Kim Anguk and Cho Bang-eon; it does not extend them to Cho Gwangjo or explain the appointments.",
+          "targetNodeId": "ending_attribution_kept",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "question_the_juxtaposition",
+          "text": "Add a fictional margin asking whether the nearby comment bears on another appointment",
+          "aliases": [
+            "ask whether the nearby comment bears on another appointment",
+            "wonder if the comment relates to Cho Gwangjo's appointment",
+            "add an imagined question about the juxtaposition",
+            "question whether neighbouring lines are connected",
+            "i will mark the connection as a question"
+          ],
+          "memory": "Dramatic route only: your fictional margin questions whether the nearby comments relate to another appointment. The entry does not make that connection.",
+          "targetNodeId": "ending_question_marked",
+          "condition": { "stat": "attribution", "op": "gte", "value": 3 },
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_attribution_kept",
+      "speaker": "narrator",
+      "ending": "appointments_and_comments_distinguished",
+      "routes": ["historical", "drama"],
+      "text": "Your imagined index keeps each official beside the named office and confines the appended comments to Kim Anguk and Cho Bang-eon. The entry does not use those comments to explain Cho Gwangjo's appointment."
+    },
+    {
+      "id": "ending_question_marked",
+      "speaker": "narrator",
+      "ending": "juxtaposition_question_marked",
+      "routes": ["drama"],
+      "text": "Dramatic ending: your imagined margin asks whether neighbouring lines bear on each other. The Annals record appointments and separately attributed comments; this entry does not connect the comments to Cho Gwangjo's appointment."
+    }
+  ]
+}

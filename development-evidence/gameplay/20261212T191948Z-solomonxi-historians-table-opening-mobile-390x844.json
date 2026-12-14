@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T19:19:49.900Z",
+  "author": "solomonxi",
+  "scene": "historians-table-opening-mobile",
+  "why": "Verify the new historical chapter opens cleanly at phone width and accepts a typed action.",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "at-the-historians-table",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Only record what the entry says",
+  "localPreview": "http://127.0.0.1:5191/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "74740f5add5f3a0662957663227490b66c15092a",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261212T191948Z-solomonxi-historians-table-opening-mobile-390x844.png"
+}

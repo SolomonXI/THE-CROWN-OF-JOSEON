@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T21:11:19.698Z",
+  "author": "SolomonXI",
+  "scene": "charge-record-sources-tall-phone",
+  "why": "Inspect the complete source citations in the scrollable source note on a tall phone viewport.",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "the-charge-in-the-record",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5192/",
+  "viewport": {
+    "width": 390,
+    "height": 1180,
+    "mobileEmulation": true
+  },
+  "codeRevision": "fb078b32dee17ac993c0d9e6cceb7bbcbf996dc1",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 7,
+  "screenshot": "development-evidence/gameplay/20261212T211118Z-solomonxi-charge-record-sources-tall-phone-390x1180.png"
+}

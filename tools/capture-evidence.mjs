@@ -47,6 +47,157 @@ const scenarios = {
     ],
     ending: /You write it down and give the page to the archive/,
   },
+  "salt-relief-historical": {
+    route: "historical",
+    steps: [
+      [
+        "Name Seong Un's request and the king's assent",
+        /The line records a request and its acceptance/,
+      ],
+      [
+        "Record assent without claiming that supplies arrived",
+        /Your heading is almost ready/,
+      ],
+      [
+        "Close with the recorded request and assent, leaving delivery open",
+        /Your index records Seong Un's request/,
+      ],
+    ],
+    ending: /Your index records Seong Un's request/,
+  },
+  "jeju-famine-fields-historical": {
+    route: "historical",
+    steps: [
+      [
+        "Name Lee Un as the petitioner and Jungjong as the one who agrees",
+        /The entry records a plan/,
+      ],
+      [
+        "Record approval of the plan without claiming cultivation began",
+        /Your heading can preserve the proposal/,
+      ],
+      [
+        "Name the approved plan and leave its execution open",
+        /Your index records Lee Un's proposal/,
+      ],
+    ],
+    ending: /Approval is where this record ends/,
+  },
+  "jeju-petition-mixed-ruling-historical": {
+    route: "historical",
+    steps: [
+      [
+        "Name Lee Un's petition, then identify the ministry as respondent",
+        /it requests a register of households and grain received/,
+      ],
+      [
+        "Record that reconsideration awaits household and grain records",
+        /says not to carry out the request/,
+      ],
+      [
+        "Keep the ministry, not the king's assent, as the source of this reply",
+        /The answer is not only refusal/,
+      ],
+      [
+        "Name the unpaid goods and the two-year half reduction separately",
+        /one matter awaited records, one request was refused/,
+      ],
+      [
+        "Close with the mixed decisions and leave later effects unclaimed",
+        /The entry records the decisions, not their later administration or effects/,
+      ],
+    ],
+    ending:
+      /The entry records the decisions, not their later administration or effects/,
+  },
+  "court-natural-events-historical": {
+    route: "historical",
+    steps: [
+      [
+        "Record both events on the same day without claiming one caused the other",
+        /Left and right chief councillors Nam Gon and Yi Yu-cheong/,
+      ],
+      [
+        "Attribute the political reading and resignation offer to the councillors",
+        /Jungjong replies that dismissing the chief councillors/,
+      ],
+      [
+        "Record that Jungjong refuses the offers and calls for mutual correction",
+        /The entry contains the day's reports/,
+      ],
+      [
+        "Close with the court's attributed interpretation, not a causal claim",
+        /does not establish a modern cause for the natural events/,
+      ],
+    ],
+    ending: /does not establish a modern cause for the natural events/,
+  },
+  "april-diplomatic-report-historical": {
+    route: "historical",
+    steps: [
+      [
+        "Keep the emperor's death unconfirmed for now",
+        /give different ages for the successor: one says thirteen/i,
+      ],
+      [
+        "Do not choose which reported age is correct",
+        /same account relays an imperial demand to select young women/i,
+      ],
+      [
+        "Document the demand without implying compliance",
+        /a provincial report gives the court a further account/i,
+      ],
+      [
+        "Keep the received confirmation beside the royal decision",
+        /preserves the chain of reports and the court's action/i,
+      ],
+    ],
+    ending: /preserves the chain of reports and the court's action/i,
+  },
+  "envoy-feast-historical": {
+    route: "historical",
+    steps: [
+      [
+        "Mark the question as unresolved rather than implying a decision",
+        /Yoon points to the new emperor's testament/i,
+      ],
+      [
+        "Keep the release instruction distinct from the eunuch petition",
+        /Jungjong agrees that an edict difficult to carry out should be explained/i,
+      ],
+      [
+        "Stop at the referral to the State Council",
+        /The index closes on a debate, not a resolution/i,
+      ],
+    ],
+    ending: /The index closes on a debate, not a resolution/i,
+  },
+  "silver-reserve-historical": {
+    route: "historical",
+    steps: [
+      [
+        "Keep alleged trade separate from proven conduct",
+        /Go proposes that people described in the record as publicly enslaved/,
+      ],
+      [
+        "Keep the publicly enslaved labour visible as part of the proposal",
+        /Chief councillor Nam Gon suggests asking the relevant ministry/,
+      ],
+      [
+        "Record only an order to deliberate",
+        /A separate article that day concerns rumours/,
+      ],
+      [
+        "Keep the mining proposal apart from the investigation of alleged trade",
+        /The government warns that a broad interrogation could implicate innocent townspeople/,
+      ],
+      [
+        "Record a conditional next step and leave the inquiry's outcome open",
+        /The sources cited here do not establish that mining began/,
+      ],
+    ],
+    ending: /The sources cited here do not establish that mining began/,
+  },
 };
 const baseUrl = new URL(options.url ?? "http://127.0.0.1:5173/");
 const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);

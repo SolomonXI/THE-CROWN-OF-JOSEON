@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 1,
+  "id": "silver-for-the-treasury",
+  "sequence": 32,
+  "title": "Silver for the Treasury",
+  "startNodeId": "a-price-and-a-report",
+  "speakers": {
+    "narrator": "Narrator",
+    "court_recorder": "Court recorder"
+  },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On 27 August 1521, officials discussed reports that silver was being carried to China and whether silver from Dancheon should be collected for future state needs. Go Hyeongsan proposed supervised collection by publicly enslaved people in silver-producing places, arguing advance preparation could prevent burdensome emergency mining. Jungjong ordered the relevant ministry to deliberate, not that the plan had been carried out. In separate entries that day, the court considered alleged illicit trade and how far to investigate it; Jungjong warned against drawing innocent townspeople into a major prosecution without evidence.",
+    "dramatization": "You are an imagined court copyist keeping a policy proposal beside a separate investigation. The lecture, officials, orders and deliberations are historical; the copyist, desk and private marginal question are fictional. Choices shape the index, not the court's decisions. The cited entries do not establish that the mining proposal was implemented or that every allegation was proven.",
+    "contentNote": "The proposal concerns labour by people described in the source as publicly enslaved. Their status is named without inventing personal testimony or treating coercive labour as a neutral resource. Allegations of illicit trade are kept distinct from findings.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, eighth lunar month, day 27, item 1 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11608027_001",
+        "supports": "At the morning lecture, Go Hyeongsan says silver from Dancheon is becoming more expensive and proposes supervised collection by publicly enslaved people at silver-producing places for future state needs. He argues preparation could avoid burdens caused by sudden mining. The article records a proposal and discussion, not its implementation."
+      },
+      {
+        "title": "Annals of King Jungjong, year 16, eighth lunar month, day 27, item 2 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11608027_002",
+        "supports": "Jungjong orders the relevant ministry to deliberate on collecting silver from Dancheon through publicly enslaved people. This is an instruction to deliberate, not evidence that collection began."
+      },
+      {
+        "title": "Annals of King Jungjong, year 16, eighth lunar month, day 27, item 3 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11608027_003",
+        "supports": "Jungjong says he has heard that Ming envoys and interpreters may have carried gold or silver across the border and asks the government to consider what to do. The report preserves an allegation and a request for advice, not a verdict."
+      },
+      {
+        "title": "Annals of King Jungjong, year 16, eighth lunar month, day 27, item 5 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11608027_005",
+        "supports": "The government and king discuss whether to question interpreters and attendants over alleged trade. Jungjong warns that unsupported questioning could implicate innocent townspeople and become a sprawling prosecution; he says further inquiry should follow if the Kim Hyeongseok case yields a lead. The entry records deliberation and a conditional instruction, not the investigation's later outcome."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly the register names the officials and office behind each statement."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully the register separates proposals, orders to deliberate, allegations and findings."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes a silver-mining proposal and a separate investigation into alleged trade discussed at court in August 1521.",
+    "what is real": "The Annals record Go Hyeongsan's proposal to collect silver with publicly enslaved labour, Jungjong's order for the ministry to deliberate, and separate discussion of alleged illicit trade. They do not establish implementation of the mining proposal, proof of every allegation or the later outcome of the inquiry. The copyist and private margin are fictional."
+  },
+  "nodes": [
+    {
+      "id": "a-price-and-a-report",
+      "speaker": "narrator",
+      "text": "Hanseong, 27 August 1521. In the morning lecture, officials discuss reports of gold and silver leaving for China. Go Hyeongsan says silver from Dancheon has become more expensive and argues that the kingdom should prepare a reserve. The record preserves statements and concern, not a proven account of every trade. How will you mark the first line?",
+      "choices": [
+        {
+          "id": "attribute_the_price_report",
+          "text": "Keep Go Hyeongsan attached to the claim about rising silver prices",
+          "aliases": [
+            "keep go hyeongsan attached to the claim about rising silver prices",
+            "attribute the rising silver price to go hyeongsan",
+            "name the official who raised the silver price",
+            "keep the price claim attached to its speaker",
+            "i will attribute the price report to go hyeongsan"
+          ],
+          "memory": "Your heading names Go Hyeongsan as the speaker reporting a rise in silver prices. Attribution rose by 1.",
+          "targetNodeId": "a-plan-for-the-reserve",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "keep_trade_as_report",
+          "text": "Label the cross-border trade as a report under discussion, not a finding",
+          "aliases": [
+            "label the cross border trade as a report under discussion not a finding",
+            "keep alleged trade separate from proven conduct",
+            "do not call the report a verdict",
+            "mark the gold and silver trade as an allegation",
+            "i will keep the trade report unproven"
+          ],
+          "memory": "Your line preserves the difference between a report before the court and a finding. Distinction rose by 1.",
+          "targetNodeId": "a-plan-for-the-reserve",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a-plan-for-the-reserve",
+      "speaker": "court_recorder",
+      "text": "Go proposes that people described in the record as publicly enslaved be made to collect silver at producing places, with officials supervising the work. He says stored silver could answer future needs and that preparation might avert the greater burdens of mining in an emergency. The proposal places a coercive labour system inside a state finance plan. What must the heading retain?",
+      "choices": [
+        {
+          "id": "name_the_proposer",
+          "text": "Name Go Hyeongsan as the official proposing supervised collection",
+          "aliases": [
+            "name go hyeongsan as the official proposing supervised collection",
+            "attribute the reserve proposal to go hyeongsan",
+            "keep the proposal with the official who made it",
+            "record that go hyeongsan proposed collection",
+            "i will name go hyeongsan as the proposer"
+          ],
+          "memory": "Your register keeps the proposal attached to Go Hyeongsan rather than presenting it as an adopted policy. Attribution rose by 1.",
+          "targetNodeId": "an-order-to-deliberate",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "label_coercive_labour",
+          "text": "Keep the publicly enslaved labour visible as part of the proposal",
+          "aliases": [
+            "keep the publicly enslaved labour visible as part of the proposal",
+            "name the coercive labour system in the plan",
+            "do not make the proposed labour sound voluntary",
+            "describe the public slaves as people proposed for mining",
+            "i will retain the labour context"
+          ],
+          "memory": "Your heading does not make the proposed labour sound voluntary or detach it from the state reserve plan. Distinction rose by 1.",
+          "targetNodeId": "an-order-to-deliberate",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "an-order-to-deliberate",
+      "speaker": "narrator",
+      "text": "Chief councillor Nam Gon suggests asking the relevant ministry to arrange the proposal. In the next entry, Jungjong orders that office to deliberate on collecting silver from Dancheon. The order is to consider the plan, not a record that mining began. How will you index it?",
+      "choices": [
+        {
+          "id": "record_ministry_deliberation",
+          "text": "Record that Jungjong sent the proposal to the ministry for deliberation",
+          "aliases": [
+            "record that jungjong sent the proposal to the ministry for deliberation",
+            "say the ministry was ordered to deliberate",
+            "keep the order to discuss separate from implementation",
+            "do not say mining began after the order",
+            "i will record only an order to deliberate"
+          ],
+          "memory": "Your register stops at the recorded instruction to deliberate and does not claim that mining began. Distinction rose by 1.",
+          "targetNodeId": "a-separate-inquiry",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_instruction",
+          "text": "Name Jungjong as the person who issued the instruction",
+          "aliases": [
+            "name jungjong as the person who issued the instruction",
+            "attribute the ministry order to jungjong",
+            "keep the king attached to the recorded instruction",
+            "say jungjong asked the ministry to deliberate",
+            "i will name jungjong as the speaker"
+          ],
+          "memory": "Your index names Jungjong as the issuer of the instruction and leaves its outcome open. Attribution rose by 1.",
+          "targetNodeId": "a-separate-inquiry",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a-separate-inquiry",
+      "speaker": "court_recorder",
+      "text": "A separate article that day concerns rumours of envoys and interpreters carrying gold or silver across the border. Jungjong asks the government for advice about possible questioning. Do not let this inquiry collapse into the silver reserve proposal, or turn an allegation into a verdict. What will your index keep apart?",
+      "choices": [
+        {
+          "id": "separate_the_two_matters",
+          "text": "Keep the mining proposal apart from the investigation of alleged trade",
+          "aliases": [
+            "keep the mining proposal apart from the investigation of alleged trade",
+            "separate the reserve plan and the trade inquiry",
+            "do not merge two different articles",
+            "index the silver proposal and investigation separately",
+            "i will keep the two matters separate"
+          ],
+          "memory": "Your index keeps fiscal planning in one entry and the separate allegation and inquiry in another. Distinction rose by 1.",
+          "targetNodeId": "a-threshold-for-inquiry",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_consultation",
+          "text": "Attribute the request for advice to Jungjong",
+          "aliases": [
+            "attribute the request for advice to jungjong",
+            "say jungjong asked the government for advice",
+            "name the king as the speaker on the inquiry",
+            "keep jungjong attached to the consultation order",
+            "i will attribute the request to jungjong"
+          ],
+          "memory": "Your note identifies who requested advice without deciding whether the allegations were true. Attribution rose by 1.",
+          "targetNodeId": "a-threshold-for-inquiry",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a-threshold-for-inquiry",
+      "speaker": "narrator",
+      "text": "The government warns that a broad interrogation could implicate innocent townspeople. Jungjong recalls a recent inquiry that spread widely and says further questioning of interpreters should follow only if the case against Kim Hyeongseok yields a lead. The Annals record this caution and condition, not a verdict on every accusation or the later result. How will you close the register?",
+      "choices": [
+        {
+          "id": "stop_at_the_conditional_instruction",
+          "text": "Record a conditional next step and leave the inquiry's outcome open",
+          "aliases": [
+            "record a conditional next step and leave the inquiry's outcome open",
+            "say further questioning depends on a lead in the kim hyeongseok case",
+            "do not invent a verdict or later outcome",
+            "keep the caution against implicating innocents",
+            "i will leave the inquiry outcome open"
+          ],
+          "memory": "Your closing line records the threshold for further inquiry and does not supply an unrecorded outcome.",
+          "targetNodeId": "ending-at-the-threshold",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "name_jungjongs_caution",
+          "text": "Name Jungjong's concern about implicating innocent townspeople",
+          "aliases": [
+            "name jungjongs concern about implicating innocent townspeople",
+            "attribute the warning about innocent townspeople to jungjong",
+            "keep the king attached to the caution against a sprawling case",
+            "say jungjong warned against questioning without evidence",
+            "i will name jungjong as the speaker"
+          ],
+          "memory": "Your closing line attributes the caution to Jungjong and does not turn the allegations into a verdict.",
+          "targetNodeId": "ending-at-the-threshold",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "leave_a_margin_question",
+          "text": "In a fictional margin, ask whether the proposed reserve ever followed",
+          "aliases": [
+            "in a fictional margin ask whether the proposed reserve ever followed",
+            "leave an imagined question about whether silver was collected",
+            "wonder whether the mining plan was implemented but mark it fiction",
+            "ask what happened next in the fictional margin",
+            "i will mark my question as imagined"
+          ],
+          "memory": "Dramatic route only: the imagined copyist asks about the reserve's later fate. The cited entries do not answer the question.",
+          "targetNodeId": "ending_a-margin-question",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending-at-the-threshold",
+      "speaker": "narrator",
+      "ending": "at-the-threshold",
+      "routes": ["historical", "drama"],
+      "text": "The register keeps the silver reserve as a proposal sent for deliberation. It keeps the alleged cross-border trade in a separate entry and ends with Jungjong's caution against drawing innocent people into a prosecution without a lead. The sources cited here do not establish that mining began, that every allegation was proven or how the inquiry later ended."
+    },
+    {
+      "id": "ending_a-margin-question",
+      "speaker": "narrator",
+      "ending": "a-margin-question",
+      "routes": ["drama"],
+      "text": "Dramatic route only: the imagined copyist leaves a question about whether the silver reserve was ever collected. The question belongs to the fictional margin. The cited entries record a proposal and an order to deliberate, not the plan's later implementation."
+    }
+  ]
+}

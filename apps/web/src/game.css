@@ -331,6 +331,37 @@ textarea:focus-visible {
   line-height: 1.5;
   text-shadow: 0 3px 12px #000;
 }
+.title-play-guide {
+  max-width: 30rem;
+  margin: -1.1rem 0 1.25rem;
+  color: #f0e6d9;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-shadow: 0 2px 9px rgb(0 0 0 / 90%);
+}
+.title-play-guide summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  width: fit-content;
+  color: #e9bf7f;
+  text-decoration: underline;
+  text-decoration-color: rgb(233 191 127 / 50%);
+  text-underline-offset: 0.24em;
+  cursor: pointer;
+}
+.title-play-guide summary:hover,
+.title-play-guide summary:focus-visible {
+  color: #fff0d7;
+  text-decoration-color: currentColor;
+}
+.title-play-guide > div {
+  max-width: 28rem;
+  padding: 0.15rem 0 0.35rem;
+}
+.title-play-guide p {
+  margin: 0 0 0.55rem;
+}
 .chapter-picker {
   display: grid;
   max-width: 500px;
@@ -387,6 +418,98 @@ textarea:focus-visible {
 .campaign-progress progress::-moz-progress-bar {
   background: #c9d7b8;
 }
+.chapter-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 0.45rem;
+  padding: 0.35rem 0.3rem 0.55rem;
+}
+.chapter-search label {
+  grid-column: 1 / -1;
+  color: #e0bb82;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.chapter-search input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid rgb(246 215 170 / 48%);
+  border-radius: 2px;
+  background: rgb(18 17 19 / 84%);
+  color: #f5eee1;
+  font: inherit;
+}
+.chapter-search input::placeholder {
+  color: #c3b5a3;
+}
+.chapter-search input:focus-visible,
+.chapter-search button:focus-visible {
+  outline: 2px solid #e0bb82;
+  outline-offset: 2px;
+}
+.chapter-search button {
+  min-width: 48px;
+  min-height: 44px;
+  border: 1px solid rgb(246 215 170 / 48%);
+  background: transparent;
+  color: #f5eee1;
+  font: inherit;
+  cursor: pointer;
+}
+.chapter-search button:hover {
+  background: rgb(107 50 41 / 62%);
+}
+.chapter-search [role="status"] {
+  grid-column: 1 / -1;
+  color: #e4d8c8;
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+.chapter-progress-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.1rem 0.3rem 0.55rem;
+}
+.chapter-progress-filter label {
+  color: #e0bb82;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+.chapter-progress-filter select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid rgb(246 215 170 / 48%);
+  border-radius: 2px;
+  background: #211d1a;
+  color: #f5eee1;
+  font: inherit;
+}
+.chapter-progress-filter select:focus-visible {
+  outline: 2px solid #e0bb82;
+  outline-offset: 2px;
+}
+.chapter-search-empty {
+  margin: 0.5rem 0.75rem;
+  color: #e4d8c8;
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.45;
+}
+.chapter-search-selection {
+  margin: 0.25rem 0.75rem;
+  color: #e4d8c8;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+.chapter-search-selection strong {
+  color: #f5eee1;
+}
 .chapter-choice {
   display: grid;
   grid-template-columns: 2rem minmax(0, 1fr) auto;
@@ -420,6 +543,12 @@ textarea:focus-visible {
   font-size: 1rem;
   font-weight: 500;
   line-height: 1.3;
+}
+.chapter-search-source {
+  grid-column: 2 / -1;
+  color: #d8c5a6;
+  font-size: 0.68rem;
+  line-height: 1.35;
 }
 .chapter-selected {
   grid-column: 2;
@@ -640,6 +769,56 @@ textarea:focus-visible {
   font-size: 0.72rem;
   line-height: 1.45;
 }
+.campaign-backup {
+  margin-top: 0.35rem;
+  color: #e8dccb;
+  text-align: left;
+}
+.campaign-backup summary {
+  width: fit-content;
+  min-height: 44px;
+  padding: 0.65rem 0;
+  color: #d0ac76;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.campaign-backup > p {
+  max-width: 38rem;
+  margin: 0.15rem 0 0.65rem;
+  color: #bcb2a5;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+.campaign-backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.campaign-backup-actions button {
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgb(240 200 134 / 42%);
+  background: #15161b;
+  color: #f4eee5;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.campaign-backup-actions button:hover {
+  border-color: #d4a45e;
+  color: #f1d49d;
+}
+.campaign-backup-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.campaign-backup .campaign-backup-status {
+  color: #c9d2b9;
+}
 
 /* Keep the complete chapter and route picker visible at common desktop heights. */
 @media (min-width: 821px) and (max-height: 950px) {
@@ -849,6 +1028,34 @@ textarea:focus-visible {
   margin-left: 2.4rem;
   border-top: 1px solid rgb(232 204 161 / 22%);
 }
+.choice-list > summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  color: #e7c58e;
+  font-size: 0.76rem;
+  cursor: pointer;
+  list-style: none;
+}
+.choice-list > summary::-webkit-details-marker {
+  display: none;
+}
+.choice-list > summary::after {
+  color: #c69a62;
+  content: "+";
+  font-size: 1.2rem;
+}
+.choice-list[open] > summary {
+  min-height: 30px;
+}
+.choice-list[open] > summary::after {
+  content: "−";
+}
+.choice-list > summary:focus-visible {
+  outline: 2px solid #f2c57c;
+  outline-offset: 2px;
+}
 .game-choice {
   display: grid;
   grid-template-columns: 38px 1fr 20px;
@@ -982,6 +1189,14 @@ textarea:focus-visible {
   margin: 0.6rem 0 0 2.4rem;
   color: #f1c986;
   font-size: 0.78rem;
+}
+.connection-note {
+  margin: 0.6rem 0 0 2.4rem;
+  padding-left: 0.7rem;
+  border-left: 2px solid #d4a45e;
+  color: #e6d5bd;
+  font-size: 0.78rem;
+  line-height: 1.5;
 }
 .ending-title {
   margin: 0.1rem 0 0;
@@ -1382,6 +1597,7 @@ textarea:focus-visible {
   }
   .game-error,
   .game-warning,
+  .connection-note,
   .decision-echo,
   .side-reply {
     margin-left: 0;
@@ -1505,6 +1721,9 @@ textarea:focus-visible {
   }
   .chapter-saved {
     font-size: 0.62rem;
+  }
+  .chapter-search-source {
+    font-size: 0.58rem;
   }
   .route-choice {
     grid-template-columns: 32px 1fr;
@@ -1645,6 +1864,16 @@ textarea:focus-visible {
     display: flex;
     flex-direction: column;
   }
+  .game-shell.is-playing .speaker-context,
+  .game-shell.is-playing .speaker-line i {
+    display: none;
+  }
+  .game-shell.is-playing .speaker-line small {
+    flex-basis: 100%;
+    margin-left: 32px;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
   .game-shell.is-playing .transcript-frame {
     display: flex;
     flex: 1 1 auto;
@@ -1652,6 +1881,10 @@ textarea:focus-visible {
   }
   .game-shell.is-playing .chat-transcript {
     flex: 1 1 auto;
+  }
+  /* Leave enough scroll room to pin a long final reply at the top of a phone's transcript. */
+  .game-shell.is-playing .dialogue-scene.is-ending .chat-transcript {
+    padding-bottom: min(45vh, 14rem);
   }
   .game-shell.is-playing .speaker-line,
   .game-shell.is-playing .player-input-row {
@@ -1808,7 +2041,10 @@ textarea:focus-visible {
   }
   .game-shell.is-playing .player-input-row {
     width: 100%;
-    margin: 0.35rem 0 0;
+    margin: 0.2rem 0 0;
+  }
+  .game-shell.is-playing .choice-list > summary {
+    min-height: 22px;
   }
   .game-shell.is-title {
     height: auto;
@@ -1953,6 +2189,13 @@ textarea:focus-visible {
   }
   .game-shell.is-playing .player-input-row {
     margin-top: 0.2rem;
+  }
+}
+
+/* Preserve the conversation and composer on very short screens; free-text play remains available. */
+@media (max-height: 400px) and (orientation: landscape) {
+  .game-shell.is-playing .choice-list {
+    display: none;
   }
 }
 

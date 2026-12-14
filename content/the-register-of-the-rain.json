@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "id": "the-register-of-the-rain",
+  "sequence": 31,
+  "title": "The Register of the Rain",
+  "startNodeId": "three-reports-arrive",
+  "speakers": {
+    "narrator": "Narrator",
+    "court_recorder": "Court recorder"
+  },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "In the seventh lunar month of 1521, the Annals recorded destructive rain in several regions. A 1 July report counted deaths and people swept away in Yangju and Pocheon; a 4 July entry reported deaths, a collapsed fortification and three households swept away in Uiju; a 9 July entry described deaths in Ungcheon without a number. On 16 July Jungjong acknowledged many deaths from the continuing rain and ordered officials to discuss reducing tribute and taxes. These selected entries preserve separate dated reports and an instruction to discuss remission, not a completed relief decision or a single count of victims.",
+    "dramatization": "You are an imagined court copyist arranging dated reports in a register. The weather reports and court discussion are historical; the copyist, desk and private marginal question are fictional. Keep each place, date and count with its own entry. The cited records do not provide a complete total or the later decision on remission.",
+    "contentNote": "The records concern deaths and homes lost in severe flooding. The story does not invent victims' names or portray their deaths as spectacle; it keeps the reports' limits visible.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, seventh lunar month, day 1, item 4 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11607001_004",
+        "supports": "The report states that landslides killed three people in Yangju and two in Pocheon, and that five people were swept away in Pocheon. It does not identify the victims or describe individual circumstances."
+      },
+      {
+        "title": "Annals of King Jungjong, year 16, seventh lunar month, day 4, item 1 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11607004_001",
+        "supports": "The entry reports nine deaths from a landslide in Uiju, a collapsed fortification at Bangsan and three households swept away. It is a separate dated report from the one about Yangju and Pocheon."
+      },
+      {
+        "title": "Annals of King Jungjong, year 16, seventh lunar month, day 9, item 3 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11607009_003",
+        "supports": "The entry reports a severe thunderstorm in Ungcheon, with many people crushed and some swept away and killed, without giving a count."
+      },
+      {
+        "title": "Annals of King Jungjong, year 16, seventh lunar month, day 16, item 1 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11607016_001",
+        "supports": "Jungjong and chief councillor Nam Gon discuss the severity of the rain, deaths and hardship after the previous year's poor harvest. Jungjong orders officials to discuss reducing tribute and taxes; the entry records the instruction to discuss remission, not a final decision or its implementation."
+      },
+      {
+        "title": "Annals of King Jungjong, year 16, seventh lunar month, day 16, item 3 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11607016_003",
+        "supports": "Jungjong says the rain has continued and orders a rain-stopping rite to be held promptly. This is recorded alongside, but in a separate article from, the discussion of possible tribute and tax remission."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How consistently your register keeps each report attached to its date and place."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your entries separate reported counts from the court's discussion of possible relief."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes July 1521 flood reports from different regions and a later court instruction to discuss reducing tribute and taxes.",
+    "what is real": "The cited Annals entries record separate reports from Yangju and Pocheon, near Uiju, and Ungcheon, followed by a 16 July discussion in which Jungjong orders officials to discuss remission. They do not supply one combined count of victims or a final remission decision. The copyist and marginal question are fictional."
+  },
+  "nodes": [
+    {
+      "id": "three-reports-arrive",
+      "speaker": "narrator",
+      "text": "Seventh lunar month, 1521. Reports reach the court from several regions after destructive rain. The first says landslides killed three people in Yangju and two in Pocheon; five people were swept away in Pocheon. It gives no names or individual accounts. How will you enter these numbers?",
+      "choices": [
+        {
+          "id": "keep_each_place_attached",
+          "text": "Keep Yangju and Pocheon beside their separate counts",
+          "aliases": [
+            "keep yangju and pocheon beside their separate counts",
+            "record three deaths in yangju and two in pocheon",
+            "attribute the first report to its two places",
+            "keep the five people swept away attached to pocheon",
+            "i will keep each place beside its count"
+          ],
+          "memory": "Your first entry keeps the reported deaths and people swept away attached to Yangju and Pocheon. Attribution rose by 1.",
+          "targetNodeId": "the-next-date-has-its-own-report",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "separate_deaths_from_displacement",
+          "text": "Distinguish the five deaths from the five people swept away",
+          "aliases": [
+            "distinguish the five deaths from the five people swept away",
+            "keep deaths and people swept away as different counts",
+            "do not merge the two kinds of loss",
+            "preserve the report's separate categories",
+            "i will separate deaths from those swept away"
+          ],
+          "memory": "Your entry keeps the report's two categories distinct rather than turning them into one figure. Distinction rose by 1.",
+          "targetNodeId": "the-next-date-has-its-own-report",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-next-date-has-its-own-report",
+      "speaker": "court_recorder",
+      "text": "On 4 July, a separate entry reports nine deaths from a landslide in Uiju, a collapsed fortification at Bangsan, and three households swept away. The report gives places and counts, not names. What should your heading preserve?",
+      "choices": [
+        {
+          "id": "keep_households_separate",
+          "text": "Record the three households separately from the nine deaths",
+          "aliases": [
+            "record the three households separately from the nine deaths",
+            "keep households and people as different measures",
+            "do not add three households to nine deaths",
+            "keep the damaged fortification with the uiju report",
+            "i will keep households separate from deaths"
+          ],
+          "memory": "Your heading preserves the entry's distinct measures: deaths, households and damage to a fortification. Distinction rose by 1.",
+          "targetNodeId": "one-report-gives-no-number",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "date_the_uiju_report",
+          "text": "Name the 4 July report and keep it apart from the earlier dispatch",
+          "aliases": [
+            "name the 4 july report and keep it apart from the earlier dispatch",
+            "mark uiju as a separate dated report",
+            "keep this entry attached to its date and place",
+            "do not combine the uiju report with yangju and pocheon",
+            "i will date the separate uiju report"
+          ],
+          "memory": "Your register keeps the Uiju report dated and separate from the earlier dispatch. Attribution rose by 1.",
+          "targetNodeId": "one-report-gives-no-number",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "one-report-gives-no-number",
+      "speaker": "narrator",
+      "text": "A 9 July entry describes a severe thunderstorm in Ungcheon: many people were crushed, and some were swept away and died. It supplies no number. Three reports now sit in your register, but the record does not say whether their counts can be made into one total. How will you handle the Ungcheon line?",
+      "choices": [
+        {
+          "id": "preserve_unspecified_count",
+          "text": "Keep the report's words many and some without inventing a figure",
+          "aliases": [
+            "keep the report's words many and some without inventing a figure",
+            "leave the ungcheon count unspecified",
+            "do not invent a number for the people affected",
+            "preserve many and some as the source gives them",
+            "i will not add a count the report does not give"
+          ],
+          "memory": "Your line retains the report's limited wording and does not supply a number the entry omits. Distinction rose by 1.",
+          "targetNodeId": "the-court-considers-the-burden",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "avoid_a_combined_total",
+          "text": "Keep the dated reports separate instead of adding their figures",
+          "aliases": [
+            "keep the dated reports separate instead of adding their figures",
+            "do not sum the reports into one total",
+            "avoid making one count from separate entries",
+            "keep the limits of the surviving reports visible",
+            "i will not combine the separate reports"
+          ],
+          "memory": "Your register keeps the reports apart; their dates, measures and incomplete detail do not support a single total here. Distinction rose by 1.",
+          "targetNodeId": "the-court-considers-the-burden",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-court-considers-the-burden",
+      "speaker": "court_recorder",
+      "text": "On 16 July, Jungjong says deaths from the continuing rain have been numerous. Chief councillor Nam Gon recalls the previous year's poor harvest and the hardship of finding food. Jungjong orders officials to discuss reducing tribute and taxes. In a separate article that day, he also orders a rain-stopping rite. The entries record those instructions, not the outcome of a remission discussion. What will your final line claim?",
+      "choices": [
+        {
+          "id": "mark_remission_for_discussion",
+          "text": "Record an order to discuss remission, not a completed grant",
+          "aliases": [
+            "record an order to discuss remission not a completed grant",
+            "say the king ordered officials to discuss reducing tribute and taxes",
+            "do not claim that remission was enacted",
+            "keep the discussion order separate from a final decision",
+            "i will stop at the order to discuss remission"
+          ],
+          "memory": "Your closing line records the instruction to discuss possible remission and stops before any unrecorded outcome.",
+          "targetNodeId": "ending-at-the-instruction",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "attribute_the_order_to_jungjong",
+          "text": "Name Jungjong as the speaker who ordered discussion of remission",
+          "aliases": [
+            "name jungjong as the speaker who ordered discussion of remission",
+            "attribute the order to discuss remission to the king",
+            "keep jungjong attached to his recorded instruction",
+            "say jungjong ordered officials to discuss tribute and tax relief",
+            "i will name jungjong as the speaker"
+          ],
+          "memory": "Your register attributes the instruction to Jungjong and does not turn it into a later policy outcome. Attribution rose by 1.",
+          "targetNodeId": "ending-at-the-instruction",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "leave_a_fictional_question",
+          "text": "In a fictional margin, ask what the remission discussion decided",
+          "aliases": [
+            "in a fictional margin ask what the remission discussion decided",
+            "leave a fictional question about the discussion's outcome",
+            "wonder what officials decided afterward in an imagined margin",
+            "ask whether any remission followed but mark it as fiction",
+            "i will mark this question as an imagined margin"
+          ],
+          "memory": "Dramatic route only: your imagined copyist asks what officials decided afterward. The cited entries do not give that outcome.",
+          "targetNodeId": "ending_a-margin-in-the-register",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending-at-the-instruction",
+      "speaker": "narrator",
+      "ending": "at-the-instruction",
+      "routes": ["historical", "drama"],
+      "text": "Your register keeps the July reports in their separate places and dates. Some entries give counts; another says many and some without numbers. On 16 July Jungjong ordered officials to discuss reducing tribute and taxes. The entries cited here do not supply one total of victims or the result of that discussion."
+    },
+    {
+      "id": "ending_a-margin-in-the-register",
+      "speaker": "narrator",
+      "ending": "a-margin-in-the-register",
+      "routes": ["drama"],
+      "text": "Dramatic route only: the imagined copyist leaves a question about the remission discussion's outcome. The question belongs to the fictional margin. The cited entries record an order to discuss possible reductions, not a final decision."
+    }
+  ]
+}

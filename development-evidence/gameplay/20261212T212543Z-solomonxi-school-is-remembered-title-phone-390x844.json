@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T21:25:44.736Z",
+  "author": "solomonxi",
+  "scene": "school-is-remembered-title-phone",
+  "why": "Shows the new chapter selected with its pre-play historical framing on a phone viewport.",
+  "flow": "title",
+  "route": null,
+  "chapterId": "the-school-is-remembered",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5193/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "b4c90ee1eeece6ddd57eed917bcb60a153b9ed99",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T212543Z-solomonxi-school-is-remembered-title-phone-390x844.png"
+}

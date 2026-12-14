@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T19:54:36.728Z",
+  "author": "SolomonXI",
+  "scene": "study-among-daily-affairs-title-mobile",
+  "why": "Check the 1516 chapter selection and paired-source summary at phone size",
+  "flow": "title",
+  "route": null,
+  "chapterId": "study-among-daily-affairs",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5193/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "05a15d6437e032796583c04f8f885eee81eaf71c",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T195435Z-solomonxi-study-among-daily-affairs-title-mobile-390x844.png"
+}

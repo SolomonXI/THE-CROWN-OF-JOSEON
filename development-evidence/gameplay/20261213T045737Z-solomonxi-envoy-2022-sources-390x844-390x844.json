@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T04:57:39.042Z",
+  "author": "SolomonXI",
+  "scene": "envoy-2022-sources-390x844",
+  "why": "Review the direct Annals citation and evidence boundary for the new 1522 chapter on a phone",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "before-the-next-envoy",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:54052/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "2a25c1c7530b94b383cb03efbd88d61be739e0ed",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 6,
+  "screenshot": "development-evidence/gameplay/20261213T045737Z-solomonxi-envoy-2022-sources-390x844-390x844.png"
+}

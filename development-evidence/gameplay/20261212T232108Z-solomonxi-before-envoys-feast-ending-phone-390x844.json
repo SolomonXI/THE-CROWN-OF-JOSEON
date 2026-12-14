@@ -1,0 +1,28 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T23:21:10.733Z",
+  "author": "SolomonXI",
+  "scene": "before-envoys-feast-ending-phone",
+  "why": "Verify the ending pins the final reply cleanly above the prior exchange on a phone.",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "before-the-envoys-feast",
+  "scenario": "envoy-feast-historical",
+  "scenarioMessages": [
+    "Mark the question as unresolved rather than implying a decision",
+    "Keep the release instruction distinct from the eunuch petition",
+    "Stop at the referral to the State Council"
+  ],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5198/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "30a21a994f4e03db3a52e18cdb3907faf4317bd5",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 5,
+  "screenshot": "development-evidence/gameplay/20261212T232108Z-solomonxi-before-envoys-feast-ending-phone-390x844.png"
+}

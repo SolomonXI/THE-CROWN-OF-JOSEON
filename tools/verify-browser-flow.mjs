@@ -213,6 +213,186 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
 
 const browser = await chromium.launch({ headless: true });
 try {
+  const backupContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  const backupPage = await backupContext.newPage();
+  await pinTechnicalEpisode(backupPage);
+  await backupPage.goto(appUrl, { waitUntil: "networkidle" });
+  await backupPage.evaluate(() =>
+    localStorage.setItem("another-app-preference", "preserve me"),
+  );
+  const createdForBackup = await backupPage.request.post(
+    new URL("/api/sessions", appUrl).toString(),
+    { data: { episodeId: technicalEpisode.id, route: "drama" } },
+  );
+  assert.equal(createdForBackup.status(), 201);
+  const { id: backupSessionId, scene: backupScene } =
+    await createdForBackup.json();
+  const backupChat = [
+    {
+      speaker: "character",
+      name: backupScene.speaker,
+      text: backupScene.text,
+    },
+    { speaker: "player", name: "You", text: "I preserved this decision." },
+  ];
+  const backupData = {
+    format: "the-crown-of-joseon-campaign",
+    version: 1,
+    entries: [
+      ["joseon-game-session", backupSessionId],
+      [
+        "joseon-game-chapter-sessions",
+        JSON.stringify({
+          [`${technicalEpisode.title}::drama`]: backupSessionId,
+        }),
+      ],
+      ["joseon-game-completed-journeys", "{}"],
+      [
+        "joseon-game-title-selection",
+        JSON.stringify({ episodeId: technicalEpisode.id, route: "drama" }),
+      ],
+      ["joseon-game-reading-scale", "large"],
+      [`joseon-game-chat:${backupSessionId}`, JSON.stringify(backupChat)],
+      [
+        `joseon-game-draft:${backupSessionId}`,
+        JSON.stringify({
+          text: "A draft kept for later",
+          token: "backup-draft",
+        }),
+      ],
+    ],
+  };
+  await backupPage.locator(".reader-preferences > summary").click();
+  await backupPage.locator(".campaign-backup summary").click();
+  await backupPage
+    .getByRole("button", { name: "Choose backup to restore" })
+    .click();
+  await backupPage.locator('input[type="file"]').setInputFiles({
+    name: "not-a-campaign.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ version: 99, entries: [] })),
+  });
+  await backupPage
+    .getByRole("alert")
+    .getByText(/not a supported Crown of Joseon campaign backup/)
+    .waitFor({ state: "visible" });
+  assert.equal(
+    await backupPage.getByRole("dialog").count(),
+    0,
+    "An unsupported backup must be rejected before it can replace progress.",
+  );
+  await backupPage.locator('input[type="file"]').setInputFiles({
+    name: "campaign-backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(backupData)),
+  });
+  const backupDialog = backupPage.getByRole("dialog", {
+    name: "Replace this browser's campaign data?",
+  });
+  await backupDialog.getByRole("button", { name: /Cancel/ }).click();
+  assert.equal(
+    await backupPage
+      .locator(".route-choice")
+      .nth(1)
+      .getAttribute("aria-pressed"),
+    "false",
+    "Cancelling a backup restore must leave the current route selection unchanged.",
+  );
+  await backupPage
+    .getByRole("button", { name: "Choose backup to restore" })
+    .click();
+  await backupPage.locator('input[type="file"]').setInputFiles({
+    name: "campaign-backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(backupData)),
+  });
+  await backupPage
+    .getByRole("dialog", { name: "Replace this browser's campaign data?" })
+    .getByRole("button", { name: "Replace with this backup" })
+    .click();
+  assert.equal(
+    await backupPage.evaluate(() =>
+      localStorage.getItem("another-app-preference"),
+    ),
+    "preserve me",
+    "Restoring a campaign backup must leave unrelated browser data untouched.",
+  );
+  await backupPage
+    .getByText(/Restored 1 saved journeys/)
+    .waitFor({ state: "visible" });
+  assert.equal(
+    await backupPage
+      .locator('[data-episode-id="technical"]')
+      .getAttribute("aria-pressed"),
+    "true",
+    "Restoring a campaign backup must restore the selected chapter.",
+  );
+  assert.equal(
+    await backupPage
+      .locator(".route-choice")
+      .nth(1)
+      .getAttribute("aria-pressed"),
+    "true",
+    "Restoring a campaign backup must restore the selected route.",
+  );
+  assert.equal(
+    await backupPage.locator(".game-shell").getAttribute("data-reading-scale"),
+    "large",
+    "Restoring a campaign backup must restore reading preferences.",
+  );
+  await backupPage
+    .getByRole("button", {
+      name: `Resume Dramatic retelling journey for ${technicalEpisode.title}`,
+    })
+    .click();
+  assert.equal(
+    await backupPage.locator(".chat-line.from-player p").textContent(),
+    "I preserved this decision.",
+    "Restoring a campaign backup must bring back the saved conversation record.",
+  );
+  assert.equal(
+    await backupPage.locator("#player-phrase").inputValue(),
+    "A draft kept for later",
+    "Restoring a campaign backup must bring back an unsent draft.",
+  );
+  await backupPage.getByRole("button", { name: "Pause game" }).click();
+  await backupPage.getByRole("button", { name: "Leave this journey" }).click();
+  await backupPage
+    .getByRole("button", { name: "Return to chapter selection" })
+    .click();
+  await backupPage.locator(".reader-preferences > summary").click();
+  await backupPage.locator(".campaign-backup summary").click();
+  const backupDownload = backupPage.waitForEvent("download");
+  await backupPage
+    .getByRole("button", { name: "Download campaign backup" })
+    .click();
+  const campaignDownload = await backupDownload;
+  assert.match(
+    campaignDownload.suggestedFilename(),
+    /campaign-\d{4}-\d{2}-\d{2}\.json$/,
+  );
+  const downloadedBackup = JSON.parse(
+    readFileSync(await campaignDownload.path(), "utf8"),
+  );
+  assert.equal(downloadedBackup.format, "the-crown-of-joseon-campaign");
+  assert.ok(
+    downloadedBackup.entries.some(
+      ([key]) => key === `joseon-game-draft:${backupSessionId}`,
+    ),
+    "The campaign backup must include the draft associated with its saved journey.",
+  );
+  assert.ok(
+    !downloadedBackup.entries.some(([key]) => key === "another-app-preference"),
+    "The campaign backup must not export unrelated browser data.",
+  );
+  await backupPage.request.delete(
+    new URL(`/api/sessions/${backupSessionId}`, appUrl).toString(),
+  );
+  await backupContext.close();
+
   const readerContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
     reducedMotion: "reduce",
@@ -224,7 +404,7 @@ try {
   await readerPage.goto(appUrl, { waitUntil: "networkidle" });
   await mirroredReaderPage.goto(appUrl, { waitUntil: "networkidle" });
   const readerPreferences = readerPage.locator(".reader-preferences").first();
-  await readerPreferences.locator("summary").click();
+  await readerPreferences.locator(":scope > summary").click();
   await readerPage
     .getByRole("combobox", { name: "Reading text size" })
     .selectOption("large");
@@ -251,10 +431,39 @@ try {
   });
   const selectionPage = await selectionContext.newPage();
   await selectionPage.goto(appUrl, { waitUntil: "networkidle" });
+  const mirroredSelectionPage = await selectionContext.newPage();
+  await mirroredSelectionPage.goto(appUrl, { waitUntil: "networkidle" });
+  const playGuide = selectionPage.locator(".title-play-guide");
+  await playGuide.locator("summary").click();
+  await playGuide
+    .getByText(/does not use a conversational AI/)
+    .waitFor({ state: "visible" });
+  await selectionPage.setViewportSize({ width: 280, height: 480 });
+  await playGuide.locator("summary").scrollIntoViewIfNeeded();
+  assert.ok(
+    await playGuide.evaluate(
+      (guide) => guide.getBoundingClientRect().width <= window.innerWidth,
+    ),
+    "The expanded play guide must not overflow the narrow phone viewport.",
+  );
+  await selectionPage
+    .getByRole("button", { name: "Begin journey" })
+    .scrollIntoViewIfNeeded();
+  await selectionPage.setViewportSize({ width: 390, height: 844 });
+  await playGuide.locator("summary").click();
   await selectionPage.locator('[data-episode-id="the-day-was-kept"]').click();
   await selectionPage
     .getByRole("button", { name: "Dramatic retelling" })
     .click();
+  await mirroredSelectionPage.waitForFunction(
+    () =>
+      document
+        .querySelector('[data-episode-id="the-day-was-kept"]')
+        ?.getAttribute("aria-pressed") === "true" &&
+      document
+        .querySelectorAll(".route-choice")[1]
+        ?.getAttribute("aria-pressed") === "true",
+  );
   await selectionPage.reload({ waitUntil: "networkidle" });
   assert.equal(
     await selectionPage
@@ -316,6 +525,40 @@ try {
   await readerPage.setViewportSize({ width: 280, height: 480 });
   await readerPage.getByRole("button", { name: "Begin journey" }).click();
   await readerPage.locator(".dialogue-scene").waitFor();
+  await mirroredReaderPage.waitForFunction(() =>
+    document
+      .querySelector(".chapter-saved")
+      ?.textContent?.includes("Journey saved"),
+  );
+  await readerPage.evaluate(() =>
+    localStorage.setItem(
+      "joseon-game-completed-journeys",
+      JSON.stringify({
+        "A fictional court encounter::historical": true,
+        "A fictional court encounter::drama": true,
+      }),
+    ),
+  );
+  await mirroredReaderPage.waitForFunction(() =>
+    document
+      .querySelector(".chapter-saved")
+      ?.textContent?.includes("Chapter complete"),
+  );
+  assert.equal(
+    await readerPage.locator(".dialogue-scene").count(),
+    1,
+    "Campaign progress from another tab must not replace the current conversation.",
+  );
+  console.log(
+    "PASS: title selection, saved journeys and chapter completion sync across tabs while the active conversation stays in place.",
+  );
+  assert.equal(
+    await readerPage
+      .locator(".choice-list")
+      .evaluate((choices) => choices.open),
+    false,
+    "The response list must start collapsed when the short phone viewport needs transcript space.",
+  );
   const readerInput = readerPage.getByRole("textbox", {
     name: "Write your message to Attendant",
   });
@@ -403,6 +646,9 @@ try {
   );
   await assertSpeakerAndReplyFit(readerPage, "largest reading phone");
   await readerPage.setViewportSize({ width: 844, height: 390 });
+  await readerPage.waitForFunction(
+    () => document.querySelector(".choice-list")?.open === false,
+  );
   await assertSpeakerAndReplyFit(readerPage, "largest reading landscape");
   await readerPage.getByRole("button", { name: "Pause game" }).click();
   await readerPauseDialog
@@ -436,6 +682,14 @@ try {
       routes: ["historical", "drama"],
       historicalContext: {
         summary: "A test episode with a useful chapter preview.",
+        sources: [
+          {
+            title: "Veritable Records of the Joseon Dynasty",
+            publisher: "National Institute of Korean History",
+            url: "https://example.org/veritable-records",
+            supports: "The court entry recorded for this chapter.",
+          },
+        ],
       },
     },
     {
@@ -493,7 +747,118 @@ try {
           "On the second day of the ninth lunar month of 1506, the Annals record Jungjong's enthronement and Yeonsangun's transfer to Gyodong.",
       },
     },
+    {
+      id: "the-straight-brush",
+      title: "The Straight Brush",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary:
+          "In 1507, the Annals record appointments to compile Yeonsangun's daily record and a later order opening the history office.",
+      },
+    },
+    {
+      id: "at-the-historians-table",
+      title: "An Order to Attend",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary:
+          "In 1508, the Annals record an order for historians to attend banquets given to Royal Lectures officials.",
+      },
+    },
+    {
+      id: "the-weight-of-the-brush",
+      title: "The Weight of the Brush",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary:
+          "In 1514, the Annals record an order to select historians of talent and character.",
+      },
+    },
   ];
+  const progressContext = await browser.newContext({
+    viewport: { width: 320, height: 568 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  await progressContext.addInitScript(() => {
+    localStorage.setItem(
+      "joseon-game-chapter-sessions",
+      JSON.stringify({
+        "A Line in the Annals::historical": "saved-in-progress",
+        "A Question in the Hall::historical": "saved-partial",
+      }),
+    );
+    localStorage.setItem(
+      "joseon-game-completed-journeys",
+      JSON.stringify({
+        "A Question in the Hall::historical": true,
+        "The Day Was Kept::historical": true,
+        "The Day Was Kept::drama": true,
+      }),
+    );
+  });
+  const progressPage = await progressContext.newPage();
+  await progressPage.route("**/api/episodes", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(chapterOptions),
+    }),
+  );
+  await progressPage.goto(appUrl, { waitUntil: "networkidle" });
+  const progressFilter = progressPage.getByRole("combobox", {
+    name: "Chapter progress",
+  });
+  const progressChoices = progressPage.locator(".chapter-choice");
+  await progressFilter.selectOption("completed");
+  assert.equal(
+    await progressChoices.count(),
+    1,
+    "The completed filter must only show chapters with every route ending recorded.",
+  );
+  assert.equal(
+    await progressChoices.first().getAttribute("data-episode-id"),
+    "the-day-was-kept",
+  );
+  await progressPage
+    .getByText(/progress filters do not change your selection/)
+    .waitFor();
+  await progressFilter.selectOption("in-progress");
+  assert.equal(
+    await progressChoices.count(),
+    2,
+    "Saved journeys and chapters with one of several endings must remain in progress until every route is complete.",
+  );
+  await progressFilter.selectOption("not-started");
+  assert.equal(
+    await progressChoices.count(),
+    7,
+    "The not-started filter must exclude saved and partially completed chapters.",
+  );
+  await progressPage
+    .getByRole("searchbox", { name: "Find a chapter" })
+    .fill("1503");
+  assert.equal(
+    await progressChoices.count(),
+    1,
+    "Chapter search must combine with progress filtering instead of resetting it.",
+  );
+  assert.equal(
+    await progressChoices.first().getAttribute("data-episode-id"),
+    "ten-matters-before-the-throne",
+  );
+  assert.ok(
+    await progressPage.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+    "Search and progress filters must fit a narrow phone viewport.",
+  );
+  await progressContext.close();
+  console.log(
+    "PASS: the chapter archive filters not-started, in-progress, and fully completed chapters, combines with search, and fits a narrow phone.",
+  );
+
   await chapterPage.route("**/api/episodes", (route) =>
     route.fulfill({
       status: 200,
@@ -510,15 +875,85 @@ try {
   const chapterChoices = chapterPage.locator(".chapter-choice");
   assert.equal(
     await chapterChoices.count(),
-    7,
+    10,
     "Every available episode must appear as an explicit chapter choice.",
+  );
+  const chapterSearch = chapterPage.getByRole("searchbox", {
+    name: "Find a chapter",
+  });
+  await chapterSearch.fill("1514");
+  assert.equal(
+    await chapterChoices.count(),
+    1,
+    "Chapter search must include years from the historical summary.",
+  );
+  assert.match(
+    await chapterChoices.first().innerText(),
+    /10\s*The Weight of the Brush/,
+    "A year search must show its matching chapter with the original campaign number.",
+  );
+  assert.equal(
+    await chapterPage.locator(".chapter-search [role='status']").innerText(),
+    "1 of 10 chapters shown",
+    "The live search status must announce the number of matching chapters.",
+  );
+  assert.match(
+    await chapterPage.locator(".chapter-search-selection").innerText(),
+    /Selected chapter remains A fictional court encounter/,
+    "Filtering must make clear that search results do not silently change the chosen chapter.",
+  );
+  await chapterSearch.fill("National Institute of Korean History");
+  assert.equal(
+    await chapterChoices.count(),
+    1,
+    "Chapter search must include the publisher of a cited historical source.",
+  );
+  assert.equal(
+    await chapterChoices.first().getAttribute("data-episode-id"),
+    "technical",
+    "Source searches must return the chapter that cites the source.",
+  );
+  assert.match(
+    await chapterChoices.first().innerText(),
+    /Source match: Veritable Records of the Joseon Dynasty/,
+    "Source searches must identify the citation that matched.",
+  );
+  const chapterViewport = chapterPage.viewportSize();
+  await chapterPage.setViewportSize({ width: 280, height: 480 });
+  assert.ok(
+    await chapterSearch.evaluate(
+      (input) =>
+        input.getBoundingClientRect().right <= window.innerWidth + 1 &&
+        document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+    "The chapter search control must fit a 280-pixel-wide phone.",
+  );
+  if (chapterViewport) await chapterPage.setViewportSize(chapterViewport);
+  await chapterSearch.fill("no matching chapter");
+  assert.equal(
+    await chapterChoices.count(),
+    0,
+    "A search with no matches must hide chapter choices without hiding the empty state.",
+  );
+  await chapterPage
+    .getByText(
+      "No chapters match these filters. Try another search or progress setting.",
+    )
+    .waitFor();
+  await chapterPage
+    .getByRole("button", { name: "Clear chapter search" })
+    .click();
+  assert.equal(
+    await chapterChoices.count(),
+    10,
+    "Clearing chapter search must restore the complete campaign list.",
   );
   const campaignProgress = chapterPage.getByRole("progressbar", {
     name: "Campaign journeys completed",
   });
   assert.equal(
     await campaignProgress.getAttribute("max"),
-    "14",
+    "20",
     "Campaign progress must cover both authored routes in every public chapter.",
   );
   assert.equal(
@@ -570,20 +1005,25 @@ try {
   assert.match(
     await chapterChoices.nth(6).innerText(),
     /The Last Entry/,
-    "The title screen must include the sourced final chapter.",
+    "The title screen must include the sourced 1506 chapter.",
   );
-  await chapterChoices.nth(6).click();
+  assert.match(
+    await chapterChoices.nth(7).innerText(),
+    /The Straight Brush/,
+    "The title screen must include the sourced 1507 follow-up.",
+  );
+  await chapterChoices.nth(7).click();
   assert.equal(
-    await chapterChoices.nth(6).getAttribute("aria-pressed"),
+    await chapterChoices.nth(7).getAttribute("aria-pressed"),
     "true",
     "The final chapter must remain selectable after scrolling the phone-sized picker.",
   );
   assert.equal(
     await chapterMark.locator("strong").innerText(),
-    "The Last Entry",
+    "The Straight Brush",
     "Selecting the final phone-picker item must update the chapter HUD.",
   );
-  const finalPhoneChoice = await chapterChoices.nth(6).evaluate((choice) => {
+  const finalPhoneChoice = await chapterChoices.nth(7).evaluate((choice) => {
     const choiceBounds = choice.getBoundingClientRect();
     const picker = choice.closest(".chapter-picker");
     const pickerBounds = picker.getBoundingClientRect();
@@ -778,9 +1218,12 @@ try {
   });
   const authoredDesktopPage = await authoredDesktopContext.newPage();
   await authoredDesktopPage.goto(appUrl, { waitUntil: "networkidle" });
+  const authoredEpisodeCount = await fetch(new URL("/api/episodes", appUrl))
+    .then((response) => response.json())
+    .then((episodes) => episodes.length);
   assert.equal(
     await authoredDesktopPage.locator(".chapter-choice").count(),
-    7,
+    authoredEpisodeCount,
     "The desktop title screen must show the authored public chapters.",
   );
   await authoredDesktopPage
@@ -811,6 +1254,1228 @@ try {
   await authoredDesktopContext.close();
   console.log(
     "PASS: phone and desktop chapter pickers keep the primary action visible; the phone flow exposes every episode, updates selection and starts the selected chapter without horizontal overflow.",
+  );
+
+  const stationContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  const stationPage = await stationContext.newPage();
+  await stationPage.goto(appUrl, { waitUntil: "networkidle" });
+  const stationEpisode = stationPage.locator(
+    '[data-episode-id="the-road-of-appeals"]',
+  );
+  await stationEpisode.click();
+  assert.equal(
+    await stationPage.locator(".chapter-mark strong").innerText(),
+    "The Road of Appeals",
+    "The September 1521 chapter must be selectable from the live episode catalogue.",
+  );
+  await stationPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const stationSources = stationPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await stationSources.waitFor();
+  assert.equal(
+    await stationSources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11609021_003"]')
+      .count(),
+    1,
+    "The relay-station episode must expose its September 1521 primary source.",
+  );
+  assert.match(
+    await stationSources.innerText(),
+    /the entry records no approval or implementation/i,
+    "The source note must separate the requested relief from a recorded decision.",
+  );
+  await stationSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await stationPage.getByRole("button", { name: "Begin journey" }).click();
+  await stationPage.locator(".dialogue-scene").waitFor();
+  const stationInput = stationPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const [phrase, step] of [
+    [
+      "name an yun deok as the official reporting the stations condition",
+      "the report's attribution",
+    ],
+    [
+      "record a request to remit the station clerks field tax",
+      "the requested tax relief",
+    ],
+    [
+      "label both as precedents cited by an yun deok in support of relief",
+      "the cited precedents",
+    ],
+    [
+      "close with an instruction to consult leaving the outcome unrecorded",
+      "the consultation instruction",
+    ],
+  ]) {
+    const previousLines = await stationPage.locator(".chat-line").count();
+    await stationInput.fill(phrase);
+    await stationInput.press("Enter");
+    await stationPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+    assert.ok(
+      await stationPage.locator(".chat-line.from-character").last().innerText(),
+      `The playable relay-station chapter must return a character response after recording ${step}.`,
+    );
+  }
+  assert.equal(
+    await stationPage
+      .locator(".dialogue-scene")
+      .evaluate((scene) => scene.classList.contains("is-ending")),
+    true,
+    "The historical route through the relay-station chapter must reach its authored ending.",
+  );
+  assert.match(
+    await stationPage.locator(".dialogue-scene").innerText(),
+    /does not claim that the requested tax relief or transport measures were approved/i,
+    "The ending must not invent an outcome absent from the cited entry.",
+  );
+  await stationContext.close();
+  console.log(
+    "PASS: the September 1521 relay-station chapter is selectable, exposes its primary source and completes its historical route without inventing an approval.",
+  );
+
+  const docketContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const docketPage = await docketContext.newPage();
+  const docketErrors = [];
+  docketPage.on("pageerror", (error) => docketErrors.push(error.message));
+  await docketPage.goto(appUrl, { waitUntil: "networkidle" });
+  const docketEpisode = docketPage.locator(
+    '[data-episode-id="two-questions-before-court"]',
+  );
+  await docketEpisode.click();
+  assert.equal(
+    await docketPage.locator(".chapter-mark strong").innerText(),
+    "Two Questions Before Court",
+    "The follow-up docket must be selectable from the live catalogue.",
+  );
+  await docketPage.getByRole("button", { name: "History and sources" }).click();
+  const docketSources = docketPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await docketSources.waitFor();
+  assert.equal(
+    await docketSources
+      .locator('a[href="https://sillok.history.go.kr/id/wka_11609027_002"]')
+      .count(),
+    1,
+    "The docket must expose the exact 27 September primary source.",
+  );
+  assert.match(
+    await docketSources.innerText(),
+    /two separate deliberations/i,
+    "The source note must distinguish the road discussion from the rank dispute.",
+  );
+  await docketSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await docketPage.getByRole("button", { name: "Begin journey" }).click();
+  await docketPage.locator(".dialogue-scene").waitFor();
+  const docketInput = docketPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  const authoredResponses = docketPage.locator(".choice-list");
+  assert.equal(
+    await authoredResponses.evaluate((choices) => choices.open),
+    true,
+    "The response list must stay open on a phone viewport with enough panel height.",
+  );
+  assert.equal(
+    await authoredResponses.getByRole("button").count(),
+    2,
+    "Every available authored choice must also be available as a direct button.",
+  );
+  const firstAuthoredResponse = authoredResponses.getByRole("button").first();
+  const firstAuthoredResponseText = await firstAuthoredResponse
+    .locator("span")
+    .nth(1)
+    .innerText();
+  const firstChoiceSubmission = docketPage.waitForRequest(
+    (request) =>
+      request.url().includes("/turns") && request.method() === "POST",
+  );
+  const firstResponseLines = await docketPage.locator(".chat-line").count();
+  await firstAuthoredResponse.click();
+  const firstChoicePayload = (await firstChoiceSubmission).postDataJSON();
+  assert.equal(
+    firstChoicePayload.choiceId,
+    "keep_the_matters_distinct",
+    "Selecting an authored response must send its stable choice id to the API.",
+  );
+  assert.equal(
+    firstChoicePayload.text,
+    undefined,
+    "A direct response must not depend on fuzzy matching its display text.",
+  );
+  await docketPage.waitForFunction(
+    (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+    firstResponseLines,
+  );
+  assert.equal(
+    await docketPage.locator(".chat-line.from-player p").last().innerText(),
+    firstAuthoredResponseText,
+    "A direct choice must be recorded in the transcript with its authored label.",
+  );
+  for (const [phrase, step] of [
+    [
+      "list the remitted station tax and assigned packhorses as measures already in place",
+      "the distinction between prior relief and new orders",
+    ],
+    [
+      "record the proposed limits and the refusal to transfer horses from other provinces",
+      "the ministers' horse-allocation advice",
+    ],
+    [
+      "record the ministers concern and the king reason for following yi gyemaeng",
+      "the separate rank deliberation",
+    ],
+    [
+      "close with the reported road measures and the separate rank decision",
+      "the two recorded outcomes",
+    ],
+  ]) {
+    const previousLines = await docketPage.locator(".chat-line").count();
+    await docketInput.fill(phrase);
+    await docketInput.press("Enter");
+    await docketPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+    assert.ok(
+      await docketPage.locator(".chat-line.from-character").last().innerText(),
+      `The September docket must answer after recording ${step}.`,
+    );
+  }
+  assert.equal(
+    await docketPage
+      .locator(".dialogue-scene")
+      .evaluate((scene) => scene.classList.contains("is-ending")),
+    true,
+    "The historical docket route must reach its authored ending.",
+  );
+  const docketEnding = await docketPage.locator(".dialogue-scene").innerText();
+  assert.match(
+    docketEnding,
+    /no transfer of horses from other provinces/i,
+    "The ending must retain the ministers' limit on interprovincial horse transfers.",
+  );
+  assert.match(
+    docketEnding,
+    /on the separate question of An Dang/i,
+    "The ending must keep the rank decision separate from the road measures.",
+  );
+  assert.deepEqual(
+    docketErrors,
+    [],
+    "The September docket flow must not raise browser errors.",
+  );
+  await docketContext.close();
+  console.log(
+    "PASS: the September 1521 follow-up docket links its primary source and completes a mobile historical route while preserving the separate road and rank decisions.",
+  );
+
+  const accusationContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const accusationPage = await accusationContext.newPage();
+  const accusationErrors = [];
+  accusationPage.on("pageerror", (error) =>
+    accusationErrors.push(error.message),
+  );
+  await accusationPage.goto(appUrl, { waitUntil: "networkidle" });
+  await accusationPage
+    .locator('[data-episode-id="the-names-under-accusation"]')
+    .click();
+  assert.equal(
+    await accusationPage.locator(".chapter-mark strong").innerText(),
+    "The Names Under Accusation",
+    "The October investigation chapter must be selectable from the live catalogue.",
+  );
+  assert.match(
+    await accusationPage.locator(".chapter-content-note").innerText(),
+    /coercive questioning including beatings, executions and punishment of relatives/i,
+    "The chapter must disclose its sensitive material before play.",
+  );
+  await accusationPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const accusationSources = accusationPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await accusationSources.waitFor();
+  for (const id of [
+    "kka_11610011_002",
+    "kka_11610016_001",
+    "kka_11610016_005",
+    "kka_11610017_008",
+    "kka_11610027_002",
+  ]) {
+    assert.equal(
+      await accusationSources
+        .locator(`a[href="https://sillok.history.go.kr/id/${id}"]`)
+        .count(),
+      1,
+      `The chapter must expose the exact Annals article ${id}.`,
+    );
+  }
+  await accusationSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await accusationPage.getByRole("button", { name: "Begin journey" }).click();
+  await accusationPage.locator(".dialogue-scene").waitFor();
+  const accusationInput = accusationPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "mark this as an accusation",
+    "label it testimony under coercive questioning",
+    "record the executions and family punishment",
+    "attribute the question to jungjong",
+  ]) {
+    const previousLines = await accusationPage.locator(".chat-line").count();
+    await accusationInput.fill(phrase);
+    await accusationInput.press("Enter");
+    await accusationPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.equal(
+    await accusationPage
+      .locator(".dialogue-scene")
+      .evaluate((scene) => scene.classList.contains("is-ending")),
+    true,
+    "The historical route must reach its authored ending.",
+  );
+  assert.match(
+    await accusationPage.locator(".dialogue-scene").innerText(),
+    /do not independently establish the alleged plot/i,
+    "The ending must keep the accusation distinct from independently verified fact.",
+  );
+  assert.deepEqual(
+    accusationErrors,
+    [],
+    "The chapter's mobile route must not raise browser errors.",
+  );
+  await accusationContext.close();
+  console.log(
+    "PASS: The Names Under Accusation discloses its content note, links five exact Annals articles and completes its attributed historical route on a phone.",
+  );
+
+  const namedHearingsContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const namedHearingsPage = await namedHearingsContext.newPage();
+  const namedHearingsErrors = [];
+  namedHearingsPage.on("pageerror", (error) =>
+    namedHearingsErrors.push(error.message),
+  );
+  await namedHearingsPage.goto(appUrl, { waitUntil: "networkidle" });
+  await namedHearingsPage
+    .locator('[data-episode-id="who-is-named-who-is-heard"]')
+    .click();
+  assert.equal(
+    await namedHearingsPage.locator(".chapter-mark strong").innerText(),
+    "Who Is Named, Who Is Heard",
+    "The 1 November proceedings chapter must be in the live catalogue.",
+  );
+  await namedHearingsPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const namedHearingsSources = namedHearingsPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await namedHearingsSources.waitFor();
+  assert.equal(
+    await namedHearingsSources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11611001_002"]')
+      .count(),
+    1,
+    "The proceedings chapter must link its exact primary source.",
+  );
+  await namedHearingsSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await namedHearingsPage
+    .getByRole("button", { name: "Begin journey" })
+    .click();
+  await namedHearingsPage.locator(".dialogue-scene").waitFor();
+  const namedHearingsInput = namedHearingsPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "give the two reports separate headings",
+    "do not infer guilt from a name",
+    "keep the allegation conditional",
+  ]) {
+    const previousLines = await namedHearingsPage.locator(".chat-line").count();
+    await namedHearingsInput.fill(phrase);
+    await namedHearingsInput.press("Enter");
+    await namedHearingsPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.equal(
+    await namedHearingsPage
+      .locator(".dialogue-scene")
+      .evaluate((scene) => scene.classList.contains("is-ending")),
+    true,
+    "The historical route must reach its ending.",
+  );
+  assert.match(
+    await namedHearingsPage.locator(".dialogue-scene").innerText(),
+    /not independent proof of guilt in either case/i,
+    "The ending must not present the reports as independently proved.",
+  );
+  assert.deepEqual(
+    namedHearingsErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await namedHearingsContext.close();
+  console.log(
+    "PASS: Who Is Named, Who Is Heard links its primary source and completes a mobile historical route that keeps two proceedings separate.",
+  );
+
+  const dayAndNightContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const dayAndNightPage = await dayAndNightContext.newPage();
+  const dayAndNightErrors = [];
+  dayAndNightPage.on("pageerror", (error) =>
+    dayAndNightErrors.push(error.message),
+  );
+  await dayAndNightPage.goto(appUrl, { waitUntil: "networkidle" });
+  await dayAndNightPage
+    .locator('[data-episode-id="the-day-and-the-night"]')
+    .click();
+  assert.equal(
+    await dayAndNightPage.locator(".chapter-mark strong").innerText(),
+    "The Day and the Night",
+    "The 11 November chapter must be selectable from the live catalogue.",
+  );
+  assert.match(
+    await dayAndNightPage.locator(".chapter-content-note").innerText(),
+    /historical gendered expectations/i,
+    "The chapter must frame the gendered historical advice before play.",
+  );
+  await dayAndNightPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const dayAndNightSources = dayAndNightPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await dayAndNightSources.waitFor();
+  for (const id of ["kka_11611011_001", "kka_11611011_003"]) {
+    assert.equal(
+      await dayAndNightSources
+        .locator(`a[href="https://sillok.history.go.kr/id/${id}"]`)
+        .count(),
+      1,
+      `The chapter must expose the exact Annals article ${id}.`,
+    );
+  }
+  await dayAndNightSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await dayAndNightPage.getByRole("button", { name: "Begin journey" }).click();
+  await dayAndNightPage.locator(".dialogue-scene").waitFor();
+  const dayAndNightInput = dayAndNightPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "do not speak for the princess",
+    "do not link the earthquake and instruction",
+  ]) {
+    const previousLines = await dayAndNightPage.locator(".chat-line").count();
+    await dayAndNightInput.fill(phrase);
+    await dayAndNightInput.press("Enter");
+    await dayAndNightPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.equal(
+    await dayAndNightPage
+      .locator(".dialogue-scene")
+      .evaluate((scene) => scene.classList.contains("is-ending")),
+    true,
+    "The historical route must reach its authored ending.",
+  );
+  assert.match(
+    await dayAndNightPage.locator(".dialogue-scene").innerText(),
+    /do not say the advice reached the princess or connect the earthquake/i,
+    "The ending must keep the two records and their limits distinct.",
+  );
+  assert.deepEqual(
+    dayAndNightErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await dayAndNightContext.close();
+  console.log(
+    "PASS: The Day and the Night discloses its contextual note, links both exact Annals entries and completes a mobile route without connecting the records.",
+  );
+
+  const tabletHouseContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const tabletHousePage = await tabletHouseContext.newPage();
+  const tabletHouseErrors = [];
+  tabletHousePage.on("pageerror", (error) =>
+    tabletHouseErrors.push(error.message),
+  );
+  await tabletHousePage.goto(appUrl, { waitUntil: "networkidle" });
+  await tabletHousePage
+    .locator('[data-episode-id="a-house-for-the-tablet"]')
+    .click();
+  assert.equal(
+    await tabletHousePage.locator(".chapter-mark strong").innerText(),
+    "A House for the Tablet",
+    "The 15 November chapter must be selectable from the live catalogue.",
+  );
+  assert.match(
+    await tabletHousePage.locator(".chapter-content-note").innerText(),
+    /official wording is presented as the Annals' wording/i,
+    "The chapter must frame the Annals' official label before play.",
+  );
+  await tabletHousePage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const tabletHouseSources = tabletHousePage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await tabletHouseSources.waitFor();
+  assert.equal(
+    await tabletHouseSources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11611015_001"]')
+      .count(),
+    1,
+    "The chapter must expose its exact Annals article.",
+  );
+  await tabletHouseSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await tabletHousePage.getByRole("button", { name: "Begin journey" }).click();
+  await tabletHousePage.locator(".dialogue-scene").waitFor();
+  const tabletHouseInput = tabletHousePage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "attribute the report to jungjong",
+    "label this as an order",
+  ]) {
+    const previousLines = await tabletHousePage.locator(".chat-line").count();
+    await tabletHouseInput.fill(phrase);
+    await tabletHouseInput.press("Enter");
+    await tabletHousePage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await tabletHousePage.locator(".dialogue-scene").innerText(),
+    /not confirmation that the transfer occurred/i,
+    "The ending must preserve the difference between an order and its completion.",
+  );
+  assert.deepEqual(
+    tabletHouseErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await tabletHouseContext.close();
+  console.log(
+    "PASS: A House for the Tablet discloses its source, links the exact Annals article and completes a mobile route without claiming the order was carried out.",
+  );
+
+  const examinationContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const examinationPage = await examinationContext.newPage();
+  const examinationErrors = [];
+  examinationPage.on("pageerror", (error) =>
+    examinationErrors.push(error.message),
+  );
+  await examinationPage.goto(appUrl, { waitUntil: "networkidle" });
+  await examinationPage
+    .locator('[data-episode-id="an-examination-before-year-end"]')
+    .click();
+  assert.equal(
+    await examinationPage.locator(".chapter-mark strong").innerText(),
+    "An Examination Before Year-End",
+    "The December examination chapter must be selectable from the live catalogue.",
+  );
+  await examinationPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const examinationSources = examinationPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await examinationSources.waitFor();
+  assert.equal(
+    await examinationSources
+      .locator('a[href="https://sillok.history.go.kr/id/wka_11612012_001"]')
+      .count(),
+    1,
+    "The chapter must expose the exact Annals article.",
+  );
+  await examinationSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await examinationPage.getByRole("button", { name: "Begin journey" }).click();
+  await examinationPage.locator(".dialogue-scene").waitFor();
+  const examinationInput = examinationPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "keep the original principle visible",
+    "separate the examination and appointment",
+  ]) {
+    const previousLines = await examinationPage.locator(".chat-line").count();
+    await examinationInput.fill(phrase);
+    await examinationInput.press("Enter");
+    await examinationPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await examinationPage.locator(".dialogue-scene").innerText(),
+    /does not say how a later examination proceeded/i,
+    "The ending must stay within the decision recorded in the source.",
+  );
+  assert.deepEqual(
+    examinationErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await examinationContext.close();
+  console.log(
+    "PASS: An Examination Before Year-End links its primary Annals entry and completes a mobile route while keeping the exam rule and personnel request distinct.",
+  );
+
+  const envoyPoemContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const envoyPoemPage = await envoyPoemContext.newPage();
+  const envoyPoemErrors = [];
+  envoyPoemPage.on("pageerror", (error) => envoyPoemErrors.push(error.message));
+  await envoyPoemPage.goto(appUrl, { waitUntil: "networkidle" });
+  await envoyPoemPage
+    .locator('[data-episode-id="a-poem-before-the-envoys-departure"]')
+    .click();
+  assert.equal(
+    await envoyPoemPage.locator(".chapter-mark strong").innerText(),
+    "A Poem Before the Envoy's Departure",
+    "The 11 December envoy chapter must be selectable from the live catalogue.",
+  );
+  await envoyPoemPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const envoyPoemSources = envoyPoemPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await envoyPoemSources.waitFor();
+  assert.equal(
+    await envoyPoemSources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11612011_001"]')
+      .count(),
+    1,
+    "The chapter must expose the exact Annals article.",
+  );
+  await envoyPoemSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await envoyPoemPage.getByRole("button", { name: "Begin journey" }).click();
+  await envoyPoemPage.locator(".dialogue-scene").waitFor();
+  const envoyPoemInput = envoyPoemPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "separate the request and feast",
+    "do not treat compliments as proof of feeling",
+  ]) {
+    const previousLines = await envoyPoemPage.locator(".chat-line").count();
+    await envoyPoemInput.fill(phrase);
+    await envoyPoemInput.press("Enter");
+    await envoyPoemPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await envoyPoemPage.locator(".dialogue-scene").innerText(),
+    /not an independent measure of what either court privately felt/i,
+    "The ending must preserve attribution for diplomatic praise.",
+  );
+  assert.deepEqual(
+    envoyPoemErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await envoyPoemContext.close();
+  console.log(
+    "PASS: A Poem Before the Envoy's Departure links its primary Annals entry and completes a mobile route while attributing the diplomatic language.",
+  );
+
+  const repeatedPetitionContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const repeatedPetitionPage = await repeatedPetitionContext.newPage();
+  const repeatedPetitionErrors = [];
+  repeatedPetitionPage.on("pageerror", (error) =>
+    repeatedPetitionErrors.push(error.message),
+  );
+  await repeatedPetitionPage.goto(appUrl, { waitUntil: "networkidle" });
+  await repeatedPetitionPage
+    .locator('[data-episode-id="a-petition-entered-again"]')
+    .click();
+  assert.equal(
+    await repeatedPetitionPage.locator(".chapter-mark strong").innerText(),
+    "A Petition Entered Again",
+    "The 12-13 December chapter must be selectable from the live catalogue.",
+  );
+  await repeatedPetitionPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const repeatedPetitionSources = repeatedPetitionPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await repeatedPetitionSources.waitFor();
+  for (const url of [
+    "https://sillok.history.go.kr/id/kka_11612012_003",
+    "https://sillok.history.go.kr/id/kka_11612013_002",
+  ]) {
+    assert.equal(
+      await repeatedPetitionSources.locator(`a[href="${url}"]`).count(),
+      1,
+      `The source panel must expose ${url}.`,
+    );
+  }
+  await repeatedPetitionSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await repeatedPetitionPage
+    .getByRole("button", { name: "Begin journey" })
+    .click();
+  await repeatedPetitionPage.locator(".dialogue-scene").waitFor();
+  const repeatedPetitionInput = repeatedPetitionPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "do not invent charges",
+    "do not treat refusal as proof of guilt",
+  ]) {
+    const previousLines = await repeatedPetitionPage
+      .locator(".chat-line")
+      .count();
+    await repeatedPetitionInput.fill(phrase);
+    await repeatedPetitionInput.press("Enter");
+    await repeatedPetitionPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await repeatedPetitionPage.locator(".dialogue-scene").innerText(),
+    /cannot turn either decision into a finding about guilt or innocence/i,
+    "The ending must distinguish refusal from a verdict.",
+  );
+  assert.deepEqual(
+    repeatedPetitionErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await repeatedPetitionContext.close();
+  console.log(
+    "PASS: A Petition Entered Again links both consecutive Annals articles and completes a mobile route without inventing charges or conclusions.",
+  );
+
+  const winterContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const winterPage = await winterContext.newPage();
+  const winterErrors = [];
+  winterPage.on("pageerror", (error) => winterErrors.push(error.message));
+  await winterPage.goto(appUrl, { waitUntil: "networkidle" });
+  await winterPage.locator('[data-episode-id="a-winter-without-ice"]').click();
+  assert.equal(
+    await winterPage.locator(".chapter-mark strong").innerText(),
+    "A Winter Without Ice",
+    "The 14 December chapter must be selectable from the live catalogue.",
+  );
+  assert.match(
+    await winterPage.locator(".chapter-content-note").innerText(),
+    /not modern scientific evidence/i,
+    "The chapter must distinguish the historical cosmology from modern science before play.",
+  );
+  await winterPage.getByRole("button", { name: "History and sources" }).click();
+  const winterSources = winterPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await winterSources.waitFor();
+  for (const url of [
+    "https://sillok.history.go.kr/id/kka_11612014_001",
+    "https://sillok.history.go.kr/id/kka_11612014_004",
+  ]) {
+    assert.equal(
+      await winterSources.locator(`a[href="${url}"]`).count(),
+      1,
+      `The source panel must expose ${url}.`,
+    );
+  }
+  await winterSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await winterPage.getByRole("button", { name: "Begin journey" }).click();
+  await winterPage.locator(".dialogue-scene").waitFor();
+  const winterInput = winterPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "do not present weather as proof of policy failure",
+    "separate the court debate and provincial letter",
+  ]) {
+    const previousLines = await winterPage.locator(".chat-line").count();
+    await winterInput.fill(phrase);
+    await winterInput.press("Enter");
+    await winterPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await winterPage.locator(".dialogue-scene").innerText(),
+    /do not say what those inquiries later found/i,
+    "The ending must stop at the recorded instructions.",
+  );
+  assert.deepEqual(
+    winterErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await winterContext.close();
+  console.log(
+    "PASS: A Winter Without Ice presents the cosmology content note, links both same-day Annals articles and completes a mobile route without claiming the inquiries' outcome.",
+  );
+
+  const measuredSilverContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const measuredSilverPage = await measuredSilverContext.newPage();
+  const measuredSilverErrors = [];
+  measuredSilverPage.on("pageerror", (error) =>
+    measuredSilverErrors.push(error.message),
+  );
+  await measuredSilverPage.goto(appUrl, { waitUntil: "networkidle" });
+  await measuredSilverPage
+    .locator('[data-episode-id="the-silver-must-be-measured"]')
+    .click();
+  assert.equal(
+    await measuredSilverPage.locator(".chapter-mark strong").innerText(),
+    "The Silver Must Be Measured",
+    "The 15 December chapter must be selectable from the live catalogue.",
+  );
+  assert.match(
+    await measuredSilverPage.locator(".chapter-content-note").innerText(),
+    /not evidence that court conduct caused the weather/i,
+    "The pre-play note must attribute the political weather interpretation.",
+  );
+  await measuredSilverPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const measuredSilverSources = measuredSilverPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await measuredSilverSources.waitFor();
+  assert.equal(
+    await measuredSilverSources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11612015_003"]')
+      .count(),
+    1,
+    "The source panel must expose the primary 15 December Annals entry.",
+  );
+  await measuredSilverSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await measuredSilverPage
+    .getByRole("button", { name: "Begin journey" })
+    .click();
+  await measuredSilverPage.locator(".dialogue-scene").waitFor();
+  const measuredSilverInput = measuredSilverPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "separate the observation from the king's explanation",
+    "do not claim a rule was adopted",
+  ]) {
+    const previousLines = await measuredSilverPage
+      .locator(".chat-line")
+      .count();
+    await measuredSilverInput.fill(phrase);
+    await measuredSilverInput.press("Enter");
+    await measuredSilverPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await measuredSilverPage.locator(".dialogue-scene").innerText(),
+    /records neither the final rule nor what the court later spent/i,
+    "The ending must stop at the order and proposed discussion.",
+  );
+  assert.deepEqual(
+    measuredSilverErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await measuredSilverContext.close();
+  console.log(
+    "PASS: The Silver Must Be Measured attributes Jungjong's weather interpretation, links its primary Annals entry and completes the mobile route without inventing a final spending rule.",
+  );
+
+  const winterMemorialContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const winterMemorialPage = await winterMemorialContext.newPage();
+  const winterMemorialErrors = [];
+  winterMemorialPage.on("pageerror", (error) =>
+    winterMemorialErrors.push(error.message),
+  );
+  await winterMemorialPage.goto(appUrl, { waitUntil: "networkidle" });
+  await winterMemorialPage
+    .locator('[data-episode-id="a-memorial-answers-the-winter"]')
+    .click();
+  assert.equal(
+    await winterMemorialPage.locator(".chapter-mark strong").innerText(),
+    "A Memorial Answers the Winter",
+    "The 16 December chapter must be selectable from the live catalogue.",
+  );
+  assert.match(
+    await winterMemorialPage.locator(".chapter-content-note").innerText(),
+    /petitioners' claims and historical cosmology/i,
+    "The chapter must disclose the memorial's status as argument before play.",
+  );
+  await winterMemorialPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const winterMemorialSources = winterMemorialPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await winterMemorialSources.waitFor();
+  assert.equal(
+    await winterMemorialSources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11612016_003"]')
+      .count(),
+    1,
+    "The source panel must expose the primary memorial entry.",
+  );
+  await winterMemorialSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await winterMemorialPage
+    .getByRole("button", { name: "Begin journey" })
+    .click();
+  await winterMemorialPage.locator(".dialogue-scene").waitFor();
+  const winterMemorialInput = winterMemorialPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "distinguish the observation and the petitioners explanation",
+    "do not invent the king's response",
+  ]) {
+    const previousLines = await winterMemorialPage
+      .locator(".chat-line")
+      .count();
+    await winterMemorialInput.fill(phrase);
+    await winterMemorialInput.press("Enter");
+    await winterMemorialPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await winterMemorialPage.locator(".dialogue-scene").innerText(),
+    /neither independent findings on each charge nor a royal answer/i,
+    "The ending must preserve the petition's voice and missing reply.",
+  );
+  assert.deepEqual(
+    winterMemorialErrors,
+    [],
+    "The mobile chapter flow must not raise browser errors.",
+  );
+  await winterMemorialContext.close();
+  console.log(
+    "PASS: A Memorial Answers the Winter attributes the Royal Lecture Hall's claims, links its primary Annals article and completes the mobile route without inventing a royal reply.",
+  );
+
+  const earthquakeContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const earthquakePage = await earthquakeContext.newPage();
+  const earthquakeErrors = [];
+  earthquakePage.on("pageerror", (error) =>
+    earthquakeErrors.push(error.message),
+  );
+  await earthquakePage.goto(appUrl, { waitUntil: "networkidle" });
+  await earthquakePage
+    .locator('[data-episode-id="the-earthquake-in-one-line"]')
+    .click();
+  assert.equal(
+    await earthquakePage.locator(".chapter-mark strong").innerText(),
+    "The Earthquake in One Line",
+    "The 16 December earthquake entry must be selectable.",
+  );
+  assert.match(
+    await earthquakePage.locator(".chapter-content-note").innerText(),
+    /does not describe its effects/i,
+    "The chapter must disclose the limits of its short source before play.",
+  );
+  await earthquakePage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const earthquakeSources = earthquakePage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await earthquakeSources.waitFor();
+  assert.equal(
+    await earthquakeSources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11612016_004"]')
+      .count(),
+    1,
+    "The source panel must link the exact Haeju notice.",
+  );
+  await earthquakeSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await earthquakePage.getByRole("button", { name: "Begin journey" }).click();
+  await earthquakePage.locator(".dialogue-scene").waitFor();
+  const earthquakeInput = earthquakePage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "keep the place in the heading",
+    "silence does not prove there was no damage",
+  ]) {
+    const previousLines = await earthquakePage.locator(".chat-line").count();
+    await earthquakeInput.fill(phrase);
+    await earthquakeInput.press("Enter");
+    await earthquakePage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await earthquakePage.locator(".dialogue-scene").innerText(),
+    /silence cannot tell us that there were no effects/i,
+    "The ending must not turn missing detail into a claim of no impact.",
+  );
+  assert.deepEqual(
+    earthquakeErrors,
+    [],
+    "The earthquake chapter's mobile flow must not raise browser errors.",
+  );
+  await earthquakeContext.close();
+  console.log(
+    "PASS: The Earthquake in One Line links the Haeju notice, preserves its missing detail and completes the mobile route without claiming no consequences.",
+  );
+
+  const envoyContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const envoyPage = await envoyContext.newPage();
+  const envoyErrors = [];
+  envoyPage.on("pageerror", (error) => envoyErrors.push(error.message));
+  await envoyPage.goto(appUrl, { waitUntil: "networkidle" });
+  await envoyPage.locator('[data-episode-id="before-the-next-envoy"]').click();
+  assert.equal(
+    await envoyPage.locator(".chapter-mark strong").innerText(),
+    "Before the Next Envoy",
+    "The December 1522 dispatch chapter must be selectable.",
+  );
+  assert.match(
+    await envoyPage.locator(".chapter-content-note").innerText(),
+    /does not name them or describe their individual experiences/i,
+    "The chapter must disclose the source's limits before play.",
+  );
+  await envoyPage.getByRole("button", { name: "History and sources" }).click();
+  const envoySources = envoyPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await envoySources.waitFor();
+  assert.equal(
+    await envoySources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11712011_001"]')
+      .count(),
+    1,
+    "The source panel must link the exact December 1522 article.",
+  );
+  await envoySources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await envoyPage.getByRole("button", { name: "Begin journey" }).click();
+  await envoyPage.locator(".dialogue-scene").waitFor();
+  const envoyInput = envoyPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "say waiting until next year is too late",
+    "do not claim they travelled",
+  ]) {
+    const previousLines = await envoyPage.locator(".chat-line").count();
+    await envoyInput.fill(phrase);
+    await envoyInput.press("Enter");
+    await envoyPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await envoyPage.locator(".dialogue-scene").innerText(),
+    /ends with the decision, not the journey/i,
+    "The ending must distinguish approval from an unrecorded journey.",
+  );
+  assert.deepEqual(
+    envoyErrors,
+    [],
+    "The dispatch chapter's mobile flow must not raise browser errors.",
+  );
+  await envoyContext.close();
+  console.log(
+    "PASS: Before the Next Envoy links its primary article and completes the mobile route without inventing individual experiences or a completed journey.",
+  );
+
+  const courtyardContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const courtyardPage = await courtyardContext.newPage();
+  const courtyardErrors = [];
+  courtyardPage.on("pageerror", (error) => courtyardErrors.push(error.message));
+  await courtyardPage.goto(appUrl, { waitUntil: "networkidle" });
+  await courtyardPage
+    .locator('[data-episode-id="a-meal-in-the-courtyard"]')
+    .click();
+  assert.equal(
+    await courtyardPage.locator(".chapter-mark strong").innerText(),
+    "A Meal in the Courtyard",
+    "The 1523 New Year notice must be selectable.",
+  );
+  assert.match(
+    await courtyardPage.locator(".chapter-content-note").innerText(),
+    /does not name them or state their number, ages, the menu or why the meal was held/i,
+    "The short source's limits must be visible before play.",
+  );
+  assert.ok(
+    await courtyardPage
+      .getByRole("button", { name: "Begin journey" })
+      .evaluate((button) => {
+        const bounds = button.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      }),
+    "The primary action must remain visible after selecting a long-noted chapter on a phone.",
+  );
+  await courtyardPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const courtyardSources = courtyardPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await courtyardSources.waitFor();
+  assert.equal(
+    await courtyardSources
+      .locator('a[href="https://sillok.history.go.kr/id/kka_11801001_001"]')
+      .count(),
+    1,
+    "The source panel must link the exact 1 January 1523 article.",
+  );
+  await courtyardSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await courtyardPage.getByRole("button", { name: "Begin journey" }).click();
+  await courtyardPage.locator(".dialogue-scene").waitFor();
+  const courtyardInput = courtyardPage.getByRole("textbox", {
+    name: /Write your message to/,
+  });
+  for (const phrase of [
+    "keep the act and place together",
+    "leave the details open",
+  ]) {
+    const previousLines = await courtyardPage.locator(".chat-line").count();
+    await courtyardInput.fill(phrase);
+    await courtyardInput.press("Enter");
+    await courtyardPage.waitForFunction(
+      (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+      previousLines,
+    );
+  }
+  assert.match(
+    await courtyardPage.locator(".dialogue-scene").innerText(),
+    /supplies no names, numbers, ages, menu or reason for the meal/i,
+    "The historical ending must not add particulars absent from the notice.",
+  );
+  assert.deepEqual(
+    courtyardErrors,
+    [],
+    "The 1523 chapter's mobile flow must not raise browser errors.",
+  );
+  await courtyardContext.close();
+  console.log(
+    "PASS: A Meal in the Courtyard links its primary article, discloses the source's limits and completes the mobile historical route without inventing particulars.",
   );
 
   const sourcesContext = await browser.newContext({
@@ -1140,6 +2805,14 @@ try {
     { width: 280, height: 480 },
   ]) {
     await page.setViewportSize(viewport);
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+      const shell = document.querySelector(".game-shell");
+      if (shell) shell.scrollTop = 0;
+    });
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(resolve)),
+    );
     const shortPortraitEmblem = await page
       .locator(".title-emblem")
       .boundingBox();
@@ -1211,10 +2884,15 @@ try {
   );
   await landscapeSafeAreaStyle.evaluate((style) => style.remove());
   await page.setViewportSize({ width: 360, height: 640 });
+  const responseChoices = page.locator(".choice-list button");
   assert.equal(
-    await page.locator(".choice-list button").count(),
-    0,
-    "The conversation must not expose suggested-reply buttons.",
+    await responseChoices.count(),
+    2,
+    "The conversation must expose the two authored responses as direct choices.",
+  );
+  assert.ok(
+    (await responseChoices.first().getAttribute("data-choice-id"))?.length,
+    "Each response button must submit an authored choice id.",
   );
   const initialSpriteBox = await page
     .locator(".character-sprite")
@@ -1309,10 +2987,10 @@ try {
     openingTranscriptLength,
     "Opening help must not submit a turn or advance the scene.",
   );
-  assert.equal(
-    await page.locator(".choice-list button").count(),
-    0,
-    "The help panel must explain typed play without showing suggested replies.",
+  assert.match(
+    await helpDialog.innerText(),
+    /select a listed action to take that authored path directly, or write your own words below/i,
+    "The help panel must explain both direct choices and custom phrases.",
   );
   assert.equal(
     await input.inputValue(),
@@ -1411,8 +3089,8 @@ try {
   );
   assert.equal(
     await page.locator(".choice-list button").count(),
-    0,
-    "Clarification must keep the typed-only interaction and show no suggested replies.",
+    2,
+    "Clarification must keep the scene's two authored responses available alongside typed input.",
   );
   await input.fill("I can bring the ledger");
   await input.press("Enter");
@@ -1481,6 +3159,22 @@ try {
       height: viewport.height,
     });
     await assertSpeakerAndReplyFit(page, viewport.name);
+    if (viewport.height <= 700 && viewport.height > 400) {
+      assert.equal(
+        await page.locator(".choice-list").evaluate((list) => list.open),
+        false,
+        `Authored choices must collapse by default when the ${viewport.name} needs transcript room.`,
+      );
+    }
+    if (viewport.height <= 400) {
+      assert.equal(
+        await page
+          .locator(".choice-list")
+          .evaluate((list) => getComputedStyle(list).display),
+        "none",
+        `Quick responses must yield space to the readable exchange on ${viewport.name}; free-text play remains available.`,
+      );
+    }
     if (viewport.width <= 400) {
       const chapterTitle = page.locator(".chapter-mark strong");
       const titleLineCount = await chapterTitle.evaluate((title) => {
@@ -2289,6 +3983,19 @@ try {
     },
   );
   await connectionPage.goto(appUrl, { waitUntil: "networkidle" });
+  await connectionContext.setOffline(true);
+  await connectionPage
+    .getByText(/You are offline.*reconnect to begin or resume a scene/i)
+    .waitFor();
+  assert.equal(
+    await connectionPage
+      .getByRole("button", { name: "Reconnect to begin your journey" })
+      .isDisabled(),
+    true,
+    "Starting a server-backed scene must wait until the browser is connected.",
+  );
+  await connectionContext.setOffline(false);
+  await connectionPage.getByRole("button", { name: "Begin journey" }).waitFor();
   await connectionPage.getByRole("alert").waitFor();
   assert.match(
     await connectionPage.getByRole("alert").innerText(),
@@ -2310,6 +4017,25 @@ try {
     name: "Your last decision in this chapter is still saved.",
   });
   await connectionDialog.waitFor();
+  await connectionContext.setOffline(true);
+  await connectionPage
+    .getByText(/Reconnect to resume or replace this saved journey/i)
+    .waitFor();
+  assert.equal(
+    await connectionDialog
+      .getByRole("button", { name: "Resume this chapter" })
+      .isDisabled(),
+    true,
+    "A saved server session must not offer resume while offline.",
+  );
+  assert.equal(
+    await connectionDialog
+      .getByRole("button", { name: "Replace this chapter's save" })
+      .isDisabled(),
+    true,
+    "Starting a replacement session must wait for connectivity.",
+  );
+  await connectionContext.setOffline(false);
   connectionRecovered = true;
   await connectionPage
     .getByRole("button", { name: "Resume this chapter" })
@@ -2324,6 +4050,27 @@ try {
     name: /Write your message/,
   });
   await connectionInput.fill("I will bring the ledger");
+  await connectionContext.setOffline(true);
+  await connectionPage
+    .getByText(/Your unsent message stays in the draft/i)
+    .waitFor();
+  assert.equal(
+    await connectionPage
+      .getByRole("button", { name: "Send phrase" })
+      .isDisabled(),
+    true,
+    "A server-bound turn must not be sent while the browser is offline.",
+  );
+  assert.equal(
+    await connectionPage.evaluate((id) => {
+      const saved = localStorage.getItem(`joseon-game-draft:${id}`);
+      return saved ? JSON.parse(saved).text : null;
+    }, "saved-over-connection"),
+    "I will bring the ledger",
+    "The offline indicator must leave the typed turn recoverable as a draft.",
+  );
+  await connectionContext.setOffline(false);
+  await connectionPage.getByRole("button", { name: "Send phrase" }).waitFor();
   await connectionInput.press("Enter");
   await connectionPage.getByRole("alert").waitFor();
   assert.match(
@@ -2342,6 +4089,21 @@ try {
     ),
     "saved-over-connection",
     "A failed turn must keep the current local save available for retry.",
+  );
+  await connectionPage.getByRole("button", { name: "Pause game" }).click();
+  await connectionPage
+    .getByRole("button", { name: "Leave this journey" })
+    .click();
+  await connectionContext.setOffline(true);
+  await connectionPage
+    .getByText(/Reconnect before deleting this server-backed save/i)
+    .waitFor();
+  assert.equal(
+    await connectionPage
+      .getByRole("button", { name: "Delete this chapter's save" })
+      .isDisabled(),
+    true,
+    "Deleting the server-backed active save must wait for a connection.",
   );
   await connectionContext.close();
 
@@ -2472,8 +4234,252 @@ try {
       "ten-matters-before-the-throne",
       "the-day-was-kept",
       "the-last-entry",
+      "a-measure-of-mourning",
+      "the-straight-brush",
+      "at-the-historians-table",
+      "the-weight-of-the-brush",
+      "three-names-in-the-register",
+      "a-place-in-the-college",
+      "study-among-daily-affairs",
+      "summoning-the-unseen-scholars",
+      "a-mission-not-sent",
+      "the-kings-account",
+      "the-list-remains",
+      "the-annalists-margin",
+      "the-charge-in-the-record",
+      "the-school-is-remembered",
+      "a-case-marked-uncertain",
+      "the-arrow-and-its-measure",
+      "salt-for-the-relief-stores",
+      "fields-before-famine",
+      "when-the-petition-reached-hujo",
+      "when-the-court-read-the-sky",
+      "the-report-before-the-rite",
+      "before-the-envoys-feast",
+      "the-memorial-kept-in-view",
+      "the-register-of-the-rain",
+      "silver-for-the-treasury",
+      "the-road-of-appeals",
+      "two-questions-before-court",
+      "the-names-under-accusation",
+      "who-is-named-who-is-heard",
+      "the-day-and-the-night",
+      "a-house-for-the-tablet",
+      "an-examination-before-year-end",
+      "a-poem-before-the-envoys-departure",
+      "a-petition-entered-again",
+      "a-winter-without-ice",
+      "the-silver-must-be-measured",
+      "a-memorial-answers-the-winter",
+      "the-earthquake-in-one-line",
+      "before-the-next-envoy",
+      "a-meal-in-the-courtyard",
     ],
     "Player-facing chapters must follow their authored story sequence.",
+  );
+  const memorialContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const memorialPage = await memorialContext.newPage();
+  const memorialErrors = [];
+  memorialPage.on("pageerror", (error) => memorialErrors.push(error.message));
+  await memorialPage.goto(appUrl, { waitUntil: "networkidle" });
+  await memorialPage
+    .getByRole("button", { name: "The Memorial Kept in View" })
+    .click();
+  await memorialPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const memorialSources = memorialPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await memorialSources.waitFor();
+  assert.deepEqual(
+    await memorialSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    [
+      "https://sillok.history.go.kr/id/kka_11606006_006",
+      "https://sillok.history.go.kr/id/kka_11606007_001",
+    ],
+    "The memorial chapter must link the submission and its next-day response.",
+  );
+  await memorialSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await memorialPage.getByRole("button", { name: "Begin journey" }).click();
+  const memorialInput = memorialPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await memorialInput.fill("Keep all five proposals visible");
+  await memorialInput.press("Enter");
+  await memorialPage
+    .getByText(/On 7 June, Jungjong says the five matters are appropriate/)
+    .waitFor();
+  await memorialInput.fill(
+    "Separate the general approval from the answers about individual cases",
+  );
+  await memorialInput.press("Enter");
+  await memorialPage
+    .getByText(/Jungjong orders the Royal Secretariat/)
+    .waitFor();
+  await memorialInput.fill(
+    "Stop at the copying order without claiming a later review",
+  );
+  await memorialInput.press("Enter");
+  await memorialPage
+    .getByText(/do not establish whether the proposals were later carried out/)
+    .waitFor();
+  assert.deepEqual(
+    memorialErrors,
+    [],
+    "The memorial chapter must not produce browser runtime errors.",
+  );
+  await memorialContext.close();
+  console.log(
+    "PASS: June 1521 memorial chapter source links, mobile historical route and bounded ending.",
+  );
+  const rainContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const rainPage = await rainContext.newPage();
+  const rainErrors = [];
+  rainPage.on("pageerror", (error) => rainErrors.push(error.message));
+  await rainPage.goto(appUrl, { waitUntil: "networkidle" });
+  await rainPage
+    .getByRole("button", { name: "The Register of the Rain" })
+    .click();
+  await rainPage.getByRole("button", { name: "History and sources" }).click();
+  const rainSources = rainPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await rainSources.waitFor();
+  assert.deepEqual(
+    await rainSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    [
+      "https://sillok.history.go.kr/id/kka_11607001_004",
+      "https://sillok.history.go.kr/id/kka_11607004_001",
+      "https://sillok.history.go.kr/id/kka_11607009_003",
+      "https://sillok.history.go.kr/id/kka_11607016_001",
+      "https://sillok.history.go.kr/id/kka_11607016_003",
+    ],
+    "The July flood chapter must link every dated report and the court discussion.",
+  );
+  await rainSources.getByRole("button", { name: "Return to the game" }).click();
+  await rainPage.getByRole("button", { name: "Begin journey" }).click();
+  const rainInput = rainPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  for (const [message, expectedText] of [
+    [
+      "Keep Yangju and Pocheon beside their separate counts",
+      /On 4 July, a separate entry reports nine deaths/,
+    ],
+    [
+      "Record the three households separately from the nine deaths",
+      /A 9 July entry describes a severe thunderstorm/,
+    ],
+    [
+      "Keep the report's words many and some without inventing a figure",
+      /On 16 July, Jungjong says deaths from the continuing rain/,
+    ],
+    [
+      "Record an order to discuss remission, not a completed grant",
+      /The entries cited here do not supply one total of victims or the result of that discussion/,
+    ],
+  ]) {
+    await rainInput.fill(message);
+    await rainInput.press("Enter");
+    await rainPage.getByText(expectedText).waitFor();
+  }
+  assert.deepEqual(
+    rainErrors,
+    [],
+    "The July flood chapter must not produce browser runtime errors.",
+  );
+  await rainContext.close();
+  console.log(
+    "PASS: July 1521 flood reports link to five primary sources, retain separate counts and end at the remission discussion.",
+  );
+  const silverContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const silverPage = await silverContext.newPage();
+  const silverErrors = [];
+  silverPage.on("pageerror", (error) => silverErrors.push(error.message));
+  await silverPage.goto(appUrl, { waitUntil: "networkidle" });
+  await silverPage
+    .getByRole("button", { name: "Silver for the Treasury" })
+    .click();
+  await silverPage.getByRole("button", { name: "History and sources" }).click();
+  const silverSources = silverPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await silverSources.waitFor();
+  assert.deepEqual(
+    await silverSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    [
+      "https://sillok.history.go.kr/id/kka_11608027_001",
+      "https://sillok.history.go.kr/id/kka_11608027_002",
+      "https://sillok.history.go.kr/id/kka_11608027_003",
+      "https://sillok.history.go.kr/id/kka_11608027_005",
+    ],
+    "The August chapter must link the proposal, deliberation instruction and separate inquiry.",
+  );
+  await silverSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await silverPage.getByRole("button", { name: "Begin journey" }).click();
+  const silverInput = silverPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  for (const [message, expectedText] of [
+    [
+      "Keep alleged trade separate from proven conduct",
+      /Go proposes that people described in the record as publicly enslaved/,
+    ],
+    [
+      "Keep the publicly enslaved labour visible as part of the proposal",
+      /Chief councillor Nam Gon suggests asking the relevant ministry/,
+    ],
+    [
+      "Record only an order to deliberate",
+      /A separate article that day concerns rumours/,
+    ],
+    [
+      "Keep the mining proposal apart from the investigation of alleged trade",
+      /The government warns that a broad interrogation could implicate innocent townspeople/,
+    ],
+    [
+      "Record a conditional next step and leave the inquiry's outcome open",
+      /The sources cited here do not establish that mining began/,
+    ],
+  ]) {
+    await silverInput.fill(message);
+    await silverInput.press("Enter");
+    await silverPage.getByText(expectedText).waitFor();
+  }
+  assert.deepEqual(
+    silverErrors,
+    [],
+    "The August silver chapter must not produce browser runtime errors.",
+  );
+  await silverContext.close();
+  console.log(
+    "PASS: August 1521 silver proposal links to four Annals articles and ends at the conditional inquiry instruction.",
   );
   if (availableEpisodes.some((episode) => episode.id === "first-encounter")) {
     const thresholdBackground = "/assets/yeonsangun-threshold.webp";
@@ -2512,8 +4518,8 @@ try {
     );
     assert.equal(
       await storyPage.locator(".choice-list button").count(),
-      0,
-      "The Yeonsangun story must keep free-text input without suggested replies.",
+      2,
+      "The Yeonsangun story must expose both authored responses alongside free-text input.",
     );
     const storyInput = storyPage.getByRole("textbox", {
       name: /Write your message/,
@@ -2902,9 +4908,11 @@ try {
       .click();
     assert.match(
       await storyPage
-        .getByText("1 of 14 journeys completed", { exact: true })
+        .getByText(`1 of ${availableEpisodes.length * 2} journeys completed`, {
+          exact: true,
+        })
         .innerText(),
-      /1 of 14 journeys completed/,
+      new RegExp(`1 of ${availableEpisodes.length * 2} journeys completed`),
       "Returning from an ending must update campaign-wide route completion.",
     );
     await completedFirstChapter.waitFor();
@@ -3080,6 +5088,533 @@ try {
       "The sourced archival chapter must not produce browser runtime errors.",
     );
     await annalsContext.close();
+
+    const historiansContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const historiansPage = await historiansContext.newPage();
+    const historiansErrors = [];
+    historiansPage.on("pageerror", (error) =>
+      historiansErrors.push(error.message),
+    );
+    await historiansPage.goto(appUrl, { waitUntil: "networkidle" });
+    await historiansPage
+      .getByRole("button", { name: "An Order to Attend" })
+      .click();
+    await historiansPage.getByRole("button", { name: "Begin journey" }).click();
+    await historiansPage
+      .getByText(/one line in the Annals gives an instruction/i)
+      .waitFor();
+    const historiansInput = historiansPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await historiansInput.fill("Only record what the entry says");
+    await historiansInput.press("Enter");
+    await historiansPage
+      .getByText(/A careful heading can preserve the order/i)
+      .waitFor();
+    await historiansInput.fill("Leave open whether a banquet was held");
+    await historiansInput.press("Enter");
+    await historiansPage
+      .getByText(/Your imagined index preserves the order as an order/i)
+      .waitFor();
+    assert.equal(
+      await historiansPage.locator(".active-speaker").innerText(),
+      "Narrator",
+      "The sourced 1508 instruction must reach its authored ending.",
+    );
+    assert.deepEqual(
+      historiansErrors,
+      [],
+      "The 1508 historian instruction must not produce browser runtime errors.",
+    );
+    await historiansContext.close();
+    console.log(
+      "PASS: 1508 historian-attendance chapter selection, mobile typed flow, and sourced ending.",
+    );
+
+    const weightContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const weightPage = await weightContext.newPage();
+    const weightErrors = [];
+    weightPage.on("pageerror", (error) => weightErrors.push(error.message));
+    await weightPage.goto(appUrl, { waitUntil: "networkidle" });
+    await weightPage
+      .getByRole("button", { name: "The Weight of the Brush" })
+      .click();
+    await weightPage.getByRole("button", { name: "Begin journey" }).click();
+    await weightPage.getByText(/another entry turns to their work/i).waitFor();
+    const weightInput = weightPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await weightInput.fill(
+      "Record talent and character as the stated standard",
+    );
+    await weightInput.press("Enter");
+    await weightPage
+      .getByText(/A standard tells us what the order values/i)
+      .waitFor();
+    await weightInput.fill("I will leave the selection open");
+    await weightInput.press("Enter");
+    await weightPage
+      .getByText(/Your imagined index preserves the order's standard/i)
+      .waitFor();
+    assert.deepEqual(
+      weightErrors,
+      [],
+      "The 1514 standards chapter must not produce browser runtime errors.",
+    );
+    await weightContext.close();
+    console.log(
+      "PASS: 1514 historian-selection chapter, mobile typed flow and sourced ending.",
+    );
+
+    const namesContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const namesPage = await namesContext.newPage();
+    const namesErrors = [];
+    namesPage.on("pageerror", (error) => namesErrors.push(error.message));
+    await namesPage.goto(appUrl, { waitUntil: "networkidle" });
+    await namesPage
+      .getByRole("button", { name: "Three Names in the Register" })
+      .click();
+    await namesPage
+      .locator(".chapter-summary")
+      .getByText(/eighth day of the sixth lunar month of 1515/i)
+      .waitFor();
+    await namesPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const namesSources = namesPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await namesSources.waitFor();
+    assert.equal(
+      await namesSources.locator(".source-list a").getAttribute("href"),
+      "https://sillok.history.go.kr/id/kka_11006008_002",
+      "The 1515 recommendation must link directly to the cited primary entry.",
+    );
+    await namesSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await namesPage.getByRole("button", { name: "Begin journey" }).click();
+    await namesPage
+      .getByText(/Ahn Dang reporting a Sungkyunkwan recommendation/i)
+      .waitFor();
+    const namesInput = namesPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await namesInput.fill("Keep the recommendation and approval in order");
+    await namesInput.press("Enter");
+    await namesPage
+      .getByText(
+        /entry records the king's approval, then gives a separate assessment/i,
+      )
+      .waitFor();
+    await namesInput.fill("Mark it as an attached historian's note");
+    await namesInput.press("Enter");
+    await namesPage
+      .getByText(/Your imagined index keeps Sungkyunkwan's recommendation/i)
+      .waitFor();
+    assert.deepEqual(
+      namesErrors,
+      [],
+      "The 1515 recommendation chapter must not produce browser runtime errors.",
+    );
+    await namesContext.close();
+    console.log(
+      "PASS: 1515 recommendation chapter, direct primary source, mobile route and distinction between decision and appended comment.",
+    );
+
+    const collegeContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const collegePage = await collegeContext.newPage();
+    const collegeErrors = [];
+    collegePage.on("pageerror", (error) => collegeErrors.push(error.message));
+    await collegePage.goto(appUrl, { waitUntil: "networkidle" });
+    await collegePage
+      .getByRole("button", { name: "A Place in the College" })
+      .click();
+    await collegePage
+      .locator(".chapter-summary")
+      .getByText(/twenty-ninth day of the eighth lunar month of 1515/i)
+      .waitFor();
+    await collegePage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const collegeSources = collegePage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await collegeSources.waitFor();
+    assert.equal(
+      await collegeSources.locator(".source-list a").getAttribute("href"),
+      "https://sillok.history.go.kr/id/kka_11008029_002",
+      "The appointment chapter must link directly to its cited primary entry.",
+    );
+    await collegeSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await collegePage.getByRole("button", { name: "Begin journey" }).click();
+    await collegePage
+      .getByText(/Kim Anguk for the Ministry of Rites/i)
+      .waitFor();
+    const collegeInput = collegePage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await collegeInput.fill("Keep all three appointments with their offices");
+    await collegeInput.press("Enter");
+    await collegePage
+      .getByText(/The appended comments describe Kim Anguk and Cho Bang-eon/i)
+      .waitFor();
+    await collegeInput.fill("Do not extend the comments to Cho Gwangjo");
+    await collegeInput.press("Enter");
+    await collegePage
+      .getByText(
+        /The entry does not use those comments to explain Cho Gwangjo's appointment/i,
+      )
+      .waitFor();
+    assert.deepEqual(
+      collegeErrors,
+      [],
+      "The 1515 appointment chapter must not produce browser runtime errors.",
+    );
+    await collegeContext.close();
+    console.log(
+      "PASS: 1515 appointments chapter, direct primary source, mobile typed historical route and careful note attribution.",
+    );
+
+    const affairsContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const affairsPage = await affairsContext.newPage();
+    const affairsErrors = [];
+    affairsPage.on("pageerror", (error) => affairsErrors.push(error.message));
+    await affairsPage.goto(appUrl, { waitUntil: "networkidle" });
+    await affairsPage
+      .getByRole("button", { name: "Study Among the Daily Affairs" })
+      .click();
+    await affairsPage
+      .locator(".chapter-summary")
+      .getByText(/12 December 1516/i)
+      .waitFor();
+    await affairsPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const affairsSources = affairsPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await affairsSources.waitFor();
+    assert.deepEqual(
+      await affairsSources
+        .locator(".source-list a")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+      [
+        "https://sillok.history.go.kr/id/kka_11112012_003",
+        "https://sillok.history.go.kr/id/kka_11112012_004",
+      ],
+      "The lecture chapter must link to both dated Annals entries.",
+    );
+    await affairsSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await affairsPage.getByRole("button", { name: "Begin journey" }).click();
+    await affairsPage
+      .getByText(/The officials debate how study fits daily work/i)
+      .waitFor();
+    const affairsInput = affairsPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await affairsInput.fill("Link learning and public affairs");
+    await affairsInput.press("Enter");
+    await affairsPage
+      .getByText(/Another entry dated the same day records the king asking/i)
+      .waitFor();
+    await affairsInput.fill("Preserve the clarification");
+    await affairsInput.press("Enter");
+    await affairsPage
+      .getByText(
+        /preserving the Secretariat's clarification and the king's final qualification/i,
+      )
+      .waitFor();
+    assert.deepEqual(
+      affairsErrors,
+      [],
+      "The 1516 lecture chapter must not produce browser runtime errors.",
+    );
+    await affairsContext.close();
+    console.log(
+      "PASS: 1516 lecture chapter, both direct sources, mobile typed historical route and king's qualification.",
+    );
+
+    const scholarsContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const scholarsPage = await scholarsContext.newPage();
+    const scholarsErrors = [];
+    scholarsPage.on("pageerror", (error) => scholarsErrors.push(error.message));
+    await scholarsPage.goto(appUrl, { waitUntil: "networkidle" });
+    await scholarsPage
+      .getByRole("button", { name: "Summoning the Unseen Scholars" })
+      .click();
+    await scholarsPage
+      .locator(".chapter-summary")
+      .getByText(/20 August 1517/i)
+      .waitFor();
+    await scholarsPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const scholarsSources = scholarsPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await scholarsSources.waitFor();
+    assert.deepEqual(
+      await scholarsSources
+        .locator(".source-list a")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+      ["https://sillok.history.go.kr/id/kka_11208020_001"],
+      "The scholar chapter must link directly to its dated Annals entry.",
+    );
+    await scholarsSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await scholarsPage.getByRole("button", { name: "Begin journey" }).click();
+    const scholarsInput = scholarsPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await scholarsInput.fill("Mark that Cho proposed an examination");
+    await scholarsInput.press("Enter");
+    await scholarsPage
+      .getByText(/Choi Suk-saeng cautions that those who came merely/i)
+      .waitFor();
+    await scholarsInput.fill(
+      "Record that Shin proposed an order and the king agreed",
+    );
+    await scholarsInput.press("Enter");
+    await scholarsPage
+      .getByText(/does not turn either proposal into a completed examination/i)
+      .waitFor();
+    assert.deepEqual(
+      scholarsErrors,
+      [],
+      "The 1517 scholar chapter must not produce browser runtime errors.",
+    );
+    await scholarsContext.close();
+    console.log(
+      "PASS: 1517 scholars chapter, direct source, mobile typed historical route and proposed-versus-completed distinction.",
+    );
+
+    const missionContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const missionPage = await missionContext.newPage();
+    const missionErrors = [];
+    missionPage.on("pageerror", (error) => missionErrors.push(error.message));
+    await missionPage.goto(appUrl, { waitUntil: "networkidle" });
+    await missionPage
+      .getByRole("button", { name: "A Mission Not Sent" })
+      .click();
+    await missionPage
+      .locator(".chapter-content-note")
+      .getByText(/proposed military capture and the risk of border conflict/i)
+      .waitFor();
+    await missionPage
+      .locator(".chapter-summary")
+      .getByText(/17 August 1518/i)
+      .waitFor();
+    await missionPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const missionSources = missionPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await missionSources.waitFor();
+    assert.deepEqual(
+      await missionSources
+        .locator(".source-list a")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+      [
+        "https://sillok.history.go.kr/id/kka_11308017_001",
+        "https://sillok.history.go.kr/id/kka_11308017_002",
+      ],
+      "The mission chapter must link directly to both dated Annals entries.",
+    );
+    await missionSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await missionPage.getByRole("button", { name: "Begin journey" }).click();
+    const missionInput = missionPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await missionInput.fill(
+      "Record that the king ordered another consultation",
+    );
+    await missionInput.press("Enter");
+    await missionPage
+      .getByText(
+        /the king says their view agrees with his: Yi Jibang is not to be sent/i,
+      )
+      .waitFor();
+    await missionInput.fill(
+      "Record the king's decision after the censors' memorial",
+    );
+    await missionInput.press("Enter");
+    await missionPage.getByText(/decision not to send Yi Jibang/i).waitFor();
+    assert.deepEqual(
+      missionErrors,
+      [],
+      "The 1518 decision chapter must not produce browser runtime errors.",
+    );
+    await missionContext.close();
+    console.log(
+      "PASS: 1518 decision chapter, pre-play content note, both direct sources, mobile typed historical route and two-entry outcome.",
+    );
+
+    const accountContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const accountPage = await accountContext.newPage();
+    const accountErrors = [];
+    accountPage.on("pageerror", (error) => accountErrors.push(error.message));
+    await accountPage.goto(appUrl, { waitUntil: "networkidle" });
+    await accountPage
+      .getByRole("button", { name: "The King's Account" })
+      .click();
+    await accountPage
+      .locator(".chapter-content-note")
+      .getByText(
+        /1519 court purge, imprisonment and proposed severe punishments/i,
+      )
+      .waitFor();
+    await accountPage
+      .locator(".chapter-summary")
+      .getByText(/Three entries follow the 1519 court purge/i)
+      .waitFor();
+    await accountPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const accountSources = accountPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await accountSources.waitFor();
+    assert.deepEqual(
+      await accountSources
+        .locator(".source-list a")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+      [
+        "https://sillok.history.go.kr/id/kka_11411016_011",
+        "https://sillok.history.go.kr/id/kka_11412014_002",
+        "https://sillok.history.go.kr/id/kka_11412027_001",
+      ],
+      "The king's account chapter must link to all three dated Annals entries.",
+    );
+    await accountSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await accountPage
+      .getByRole("button", { name: /History-inspired fiction \(prototype\)/ })
+      .click();
+    await accountPage.locator(".begin-button:not(:disabled)").click();
+    const accountInput = accountPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await accountInput.fill(
+      "Mark the grave penalty as proposed under a legal analogy, not as the outcome recorded here",
+    );
+    await accountInput.press("Enter");
+    await accountPage
+      .getByText(/On 14 December, Chief Inspector Yi Hang/i)
+      .waitFor();
+    await accountInput.fill(
+      "Keep Jungjong's warning against punishing an entire group beside the demand",
+    );
+    await accountInput.press("Enter");
+    await accountPage
+      .getByText(/On 27 December, Jungjong's proclamation/i)
+      .waitFor();
+    await accountInput.fill(
+      "Record the king's later admission about his promotions",
+    );
+    await accountInput.press("Enter");
+    await accountPage
+      .getByText(/retrospective account; your index cannot turn it into/i)
+      .waitFor();
+    assert.deepEqual(
+      accountErrors,
+      [],
+      "The 1519 historical account chapter must not produce browser errors.",
+    );
+    await accountContext.close();
+
+    const accountDramaContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const accountDramaPage = await accountDramaContext.newPage();
+    await accountDramaPage.goto(appUrl, { waitUntil: "networkidle" });
+    await accountDramaPage
+      .getByRole("button", { name: "The King's Account" })
+      .click();
+    await accountDramaPage
+      .getByRole("button", { name: "Dramatic retelling" })
+      .click();
+    await accountDramaPage.locator(".begin-button:not(:disabled)").click();
+    const accountDramaInput = accountDramaPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await accountDramaInput.fill(
+      "Mark the grave penalty as proposed under a legal analogy, not as the outcome recorded here",
+    );
+    await accountDramaInput.press("Enter");
+    await accountDramaPage
+      .getByText(/On 14 December, Chief Inspector Yi Hang/i)
+      .waitFor();
+    await accountDramaInput.fill(
+      "Attribute the call for wider punishment to Chief Inspector Yi Hang",
+    );
+    await accountDramaInput.press("Enter");
+    await accountDramaPage
+      .getByText(/On 27 December, Jungjong's proclamation/i)
+      .waitFor();
+    await accountDramaInput.fill(
+      "Add a fictional margin asking what these court records leave unresolved",
+    );
+    await accountDramaInput.press("Enter");
+    await accountDramaPage
+      .getByText(/The Annals do not record this question/i)
+      .waitFor();
+    await accountDramaContext.close();
+    console.log(
+      "PASS: 1519 court-purge chapter, pre-play content note, three sources, mobile historical route through all three entries, and labelled dramatic question.",
+    );
     console.log(
       "PASS: sourced 1498 archival chapter, selected chapter preview, direct primary-source link, historical route guard and dramatic-only ending.",
     );
@@ -3409,12 +5944,91 @@ try {
     await lastEntryInput.fill("Mark this as the court's account");
     await lastEntryInput.press("Enter");
     await lastEntryPage.getByText(/no such note is documented/i).waitFor();
-    assert.equal(
-      await lastEntryPage
-        .getByRole("button", { name: /Next chapter:/ })
-        .count(),
-      0,
-      "The final chapter must not offer a next-chapter action beyond the story arc.",
+    await lastEntryPage
+      .getByRole("button", { name: "Next chapter: A Measure of Mourning" })
+      .click();
+    await lastEntryPage.locator(".title-screen").waitFor();
+    await lastEntryPage
+      .getByRole("button", { name: "A Measure of Mourning" })
+      .waitFor();
+    await lastEntryPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const mourningSources = lastEntryPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await mourningSources.waitFor();
+    assert.deepEqual(
+      await mourningSources
+        .locator(".source-list a")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+      [
+        "https://sillok.history.go.kr/id/kka_10111007_004",
+        "https://sillok.history.go.kr/id/kka_10111008_002",
+      ],
+      "The sequel must expose both primary entries behind the illness report and funeral debate.",
+    );
+    await mourningSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await lastEntryPage.getByRole("button", { name: "Begin journey" }).click();
+    const mourningInput = lastEntryPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await mourningInput.fill("Mark it as a report from Gyodong");
+    await mourningInput.press("Enter");
+    await lastEntryPage.getByText(/The next day's entry reports/).waitFor();
+    await mourningInput.fill("Keep the debate and decision together");
+    await mourningInput.press("Enter");
+    await lastEntryPage
+      .getByText(/keeps the illness report, the reported day of death/i)
+      .waitFor();
+    await lastEntryPage
+      .getByRole("button", { name: "Next chapter: The Straight Brush" })
+      .click();
+    await lastEntryPage.locator(".title-screen").waitFor();
+    await lastEntryPage
+      .getByRole("button", { name: "The Straight Brush" })
+      .click();
+    await lastEntryPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const brushSources = lastEntryPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    assert.deepEqual(
+      await brushSources
+        .locator(".source-list a")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+      [
+        "https://sillok.history.go.kr/id/kka_10204011_005",
+        "https://sillok.history.go.kr/id/kka_10206002_006",
+      ],
+      "The next chapter must expose both primary entries about the compiler appointments and history office.",
+    );
+    await brushSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await lastEntryPage.getByRole("button", { name: "Begin journey" }).click();
+    const brushInput = lastEntryPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await brushInput.fill("Record the concern about favour and impartiality");
+    await brushInput.press("Enter");
+    await lastEntryPage
+      .getByText(/A later entry says the history office/)
+      .waitFor();
+    await brushInput.fill(
+      "Keep the April appointment and June opening separate",
+    );
+    await brushInput.press("Enter");
+    await lastEntryPage
+      .getByText(/keeps the appointment request of the fourth lunar month/i)
+      .waitFor();
+    assert.deepEqual(
+      lastEntryErrors,
+      [],
+      "The chapter transition and sequel must not produce browser runtime errors.",
     );
     assert.deepEqual(
       lastEntryErrors,
@@ -3423,7 +6037,7 @@ try {
     );
     await lastEntryContext.close();
     console.log(
-      "PASS: sourced 1506 final chapter, primary source, historical sequence and dramatic-only imagined margin.",
+      "PASS: sourced 1506 and 1507 chapter transitions, paired primary sources and witnessed-report distinctions.",
     );
 
     const reportContext = await browser.newContext({
@@ -3765,7 +6379,7 @@ try {
     );
     await dramaContext.close();
     console.log(
-      "PASS: complete Yeonsangun dramatic route, typed choices, conditional hidden-copy ending, and saved four-choice recap.",
+      "PASS: complete Yeonsangun dramatic route, authored choices, typed alternatives, conditional hidden-copy ending, and saved four-choice recap.",
     );
   } else {
     console.log(
@@ -3773,7 +6387,7 @@ try {
     );
   }
   console.log(
-    "PASS: latest player/reply exchange fits at 280x480, 360x640, 390x844, 375x667, 768x1024, 667x375, 844x390 and 1440x900; the title remains reachable at 280x480; landscape portraits have an uncropped stage beside dialogue; short-landscape title clears at 390/560/600px; typed-only flow; unrecognised-text clarification; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
+    "PASS: latest player/reply exchange fits at 280x480, 360x640, 390x844, 375x667, 768x1024, 667x375, 844x390 and 1440x900; the title remains reachable at 280x480; landscape portraits have an uncropped stage beside dialogue; short-landscape title clears at 390/560/600px; authored-response controls collapse when transcript space is tight; free-text remains available; unrecognised-text clarification; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
   );
   await context.close();
 
@@ -4182,6 +6796,835 @@ try {
     "PASS: separate chapters retain independent saves, resume correctly and delete without affecting other progress.",
   );
 
+  const listContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  const listPage = await listContext.newPage();
+  await listPage.goto(appUrl, { waitUntil: "networkidle" });
+  await listPage.getByRole("button", { name: "The List Remains" }).click();
+  await listPage.getByRole("button", { name: "History and sources" }).click();
+  const listSources = listPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await listSources
+    .getByText(/Annals of King Jungjong, year 15, first lunar month, day 10/)
+    .waitFor();
+  await listSources
+    .getByText(/Annals of King Jungjong, year 15, first lunar month, day 19/)
+    .waitFor();
+  await listSources.getByRole("button", { name: "Return to the game" }).click();
+  await listPage.getByRole("button", { name: "Begin journey" }).click();
+  const listInput = listPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await listPage.getByText(/Hanseong, 10 January 1520/).waitFor();
+  await listInput.fill("Record that the king refused to cancel the list");
+  await listInput.press("Enter");
+  await listPage.getByText(/On 19 January/).waitFor();
+  await listInput.fill(
+    "Attribute the broad indictment to Nam Se-jun's memorial",
+  );
+  await listInput.press("Enter");
+  await listPage.getByText(/The January entries preserve a refusal/).waitFor();
+  assert.equal(
+    await listPage.locator(".chapter-mark strong").innerText(),
+    "The List Remains",
+    "The 1520 record chapter must be selectable and playable end to end.",
+  );
+  await listContext.close();
+  console.log(
+    "PASS: The List Remains exposes its two primary sources and completes its 1520 historical route on a phone viewport.",
+  );
+
+  const annalistContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const annalistPage = await annalistContext.newPage();
+  const annalistErrors = [];
+  annalistPage.on("pageerror", (error) => annalistErrors.push(error.message));
+  await annalistPage.goto(appUrl, { waitUntil: "networkidle" });
+  await annalistPage
+    .getByRole("button", { name: "The Annalist's Margin" })
+    .click();
+  await annalistPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const annalistSources = annalistPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await annalistSources
+    .getByText(/Annals of King Jungjong, year 15, ninth lunar month, day 30/)
+    .waitFor();
+  assert.equal(
+    await annalistSources.locator(".source-list a").getAttribute("href"),
+    "https://sillok.history.go.kr/id/kka_11509030_001",
+    "The retrospective chapter must expose its exact primary source.",
+  );
+  await annalistSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await annalistPage.getByRole("button", { name: "Begin journey" }).click();
+  const annalistInput = annalistPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await annalistPage.getByText(/Hanseong, 30 September 1520/).waitFor();
+  await annalistInput.fill("Name Jungjong as the speaker on faction");
+  await annalistInput.press("Enter");
+  await annalistPage.getByText(/Its historian's note says/).waitFor();
+  await annalistInput.fill(
+    "Mark the retrospective note as the historian's judgement",
+  );
+  await annalistInput.press("Enter");
+  await annalistPage
+    .getByText(/The entry preserves a court discussion/)
+    .waitFor();
+  assert.deepEqual(
+    annalistErrors,
+    [],
+    "The historical retrospective flow must not produce browser errors.",
+  );
+  await annalistContext.close();
+  console.log(
+    "PASS: The Annalist's Margin exposes its exact source and completes the 1520 historical route on a phone viewport.",
+  );
+
+  const chargeContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const chargePage = await chargeContext.newPage();
+  const chargeErrors = [];
+  chargePage.on("pageerror", (error) => chargeErrors.push(error.message));
+  await chargePage.goto(appUrl, { waitUntil: "networkidle" });
+  await chargePage
+    .getByRole("button", { name: "The Charge in the Record" })
+    .click();
+  await chargePage.getByRole("button", { name: "History and sources" }).click();
+  const chargeSources = chargePage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await chargeSources
+    .getByText(/Annals of King Jungjong, year 15, tenth lunar month, day 1/)
+    .waitFor();
+  await chargeSources
+    .getByText(/Annals of King Jungjong, year 15, tenth lunar month, day 29/)
+    .waitFor();
+  assert.deepEqual(
+    await chargeSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    [
+      "https://sillok.history.go.kr/id/kka_11510001_001",
+      "https://sillok.history.go.kr/id/kka_11510029_001",
+    ],
+    "The October chapter must expose both exact primary sources.",
+  );
+  await chargeSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await chargePage.getByRole("button", { name: "Begin journey" }).click();
+  const chargeInput = chargePage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await chargePage.getByText(/Hanseong, 1 October 1520/).waitFor();
+  await chargeInput.fill("Name Seohu as the speaker making the allegations");
+  await chargeInput.press("Enter");
+  await chargePage
+    .getByText(/The same entry appends a historian's note/)
+    .waitFor();
+  await chargeInput.fill(
+    "Label the rebuttal as the historian's note and omit its personal ridicule",
+  );
+  await chargeInput.press("Enter");
+  await chargePage.getByText(/On 29 October/).waitFor();
+  await chargeInput.fill(
+    "Record both fears about how later readers may understand the punishment",
+  );
+  await chargeInput.press("Enter");
+  await chargePage
+    .getByText(/The October entries preserve accusations/)
+    .waitFor();
+  assert.deepEqual(
+    chargeErrors,
+    [],
+    "The historical October debate flow must not produce browser errors.",
+  );
+  await chargeContext.close();
+  console.log(
+    "PASS: The Charge in the Record exposes its two exact sources and completes the October 1520 historical route on a phone viewport.",
+  );
+
+  const schoolContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const schoolPage = await schoolContext.newPage();
+  const schoolErrors = [];
+  schoolPage.on("pageerror", (error) => schoolErrors.push(error.message));
+  await schoolPage.goto(appUrl, { waitUntil: "networkidle" });
+  await schoolPage
+    .getByRole("button", { name: "The School Is Remembered" })
+    .click();
+  await schoolPage.getByRole("button", { name: "History and sources" }).click();
+  const schoolSources = schoolPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await schoolSources
+    .getByText(/eleventh lunar month, day 16, item 3/)
+    .waitFor();
+  assert.deepEqual(
+    await schoolSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    ["https://sillok.history.go.kr/id/kka_11511016_003"],
+    "The November chapter must expose the exact primary source.",
+  );
+  await schoolSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await schoolPage.getByRole("button", { name: "Begin journey" }).click();
+  const schoolInput = schoolPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await schoolPage.getByText(/Hanseong, 16 November 1520/).waitFor();
+  await schoolInput.fill("Name Pak Ho as the official who raises the concern");
+  await schoolInput.press("Enter");
+  await schoolPage
+    .getByText(/Jungjong agrees\. The entry records a change to the schedule/)
+    .waitFor();
+  await schoolInput.fill(
+    "Separate the agreed timetable from visits the entry does not document",
+  );
+  await schoolInput.press("Enter");
+  await schoolPage
+    .getByText(/The record leaves a small but important gap between a decision/)
+    .waitFor();
+  await schoolInput.fill(
+    "Keep the decision without claiming the councillors all attended",
+  );
+  await schoolInput.press("Enter");
+  await schoolPage
+    .getByText(/It does not establish how faithfully the later turns were kept/)
+    .waitFor();
+  assert.deepEqual(
+    schoolErrors,
+    [],
+    "The historical November chapter flow must not produce browser errors.",
+  );
+  await schoolContext.close();
+  console.log(
+    "PASS: The School Is Remembered exposes its exact primary source and completes the November 1520 historical route on a phone viewport.",
+  );
+
+  const uncertainContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const uncertainPage = await uncertainContext.newPage();
+  const uncertainErrors = [];
+  uncertainPage.on("pageerror", (error) => uncertainErrors.push(error.message));
+  await uncertainPage.goto(appUrl, { waitUntil: "networkidle" });
+  await uncertainPage
+    .getByRole("button", { name: "A Case Marked Uncertain" })
+    .click();
+  await uncertainPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const uncertainSources = uncertainPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await uncertainSources
+    .getByText(/twelfth lunar month, day 15, item 2/)
+    .waitFor();
+  assert.deepEqual(
+    await uncertainSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    ["https://sillok.history.go.kr/id/kka_11512015_002"],
+    "The December chapter must expose the exact primary source.",
+  );
+  await uncertainSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await uncertainPage.getByRole("button", { name: "Begin journey" }).click();
+  const uncertainInput = uncertainPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await uncertainPage.getByText(/Hanseong, 15 December 1520/).waitFor();
+  await uncertainInput.fill(
+    "Name Go Hyeongsan as the official proposing military training",
+  );
+  await uncertainInput.press("Enter");
+  await uncertainPage
+    .getByText(/the censors continue to criticise him/)
+    .waitFor();
+  await uncertainInput.fill(
+    "Keep Go's qualified defence beside the censors' objection",
+  );
+  await uncertainInput.press("Enter");
+  await uncertainPage
+    .getByText(/The entry preserves a recommendation, a continuing objection/)
+    .waitFor();
+  await uncertainInput.fill(
+    "Record the rejected petition and leave the disputed conduct open",
+  );
+  await uncertainInput.press("Enter");
+  await uncertainPage
+    .getByText(/does not settle every claim or document the later training/)
+    .waitFor();
+  assert.deepEqual(
+    uncertainErrors,
+    [],
+    "The historical December chapter flow must not produce browser errors.",
+  );
+  await uncertainContext.close();
+  console.log(
+    "PASS: A Case Marked Uncertain exposes its primary source and completes the December 1520 historical route on a phone viewport.",
+  );
+
+  const arrowContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const arrowPage = await arrowContext.newPage();
+  const arrowErrors = [];
+  arrowPage.on("pageerror", (error) => arrowErrors.push(error.message));
+  await arrowPage.goto(appUrl, { waitUntil: "networkidle" });
+  await arrowPage
+    .getByRole("button", { name: "The Arrow and Its Measure" })
+    .click();
+  await arrowPage.getByRole("button", { name: "History and sources" }).click();
+  const arrowSources = arrowPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await arrowSources.getByText(/first lunar month, day 16, item 3/).waitFor();
+  assert.deepEqual(
+    await arrowSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    ["https://sillok.history.go.kr/id/kka_11601016_003"],
+    "The January 1521 chapter must expose the exact primary source.",
+  );
+  await arrowSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await arrowPage.getByRole("button", { name: "Begin journey" }).click();
+  const arrowInput = arrowPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await arrowPage
+    .getByText(/16th day of the first lunar month, 1521/)
+    .waitFor();
+  await arrowInput.fill(
+    "Keep the 300-geun order apart from the 120-geun crossbow",
+  );
+  await arrowInput.press("Enter");
+  await arrowPage
+    .getByText(/Seo Hu says his whip-branch arrow reached/)
+    .waitFor();
+  await arrowInput.fill(
+    "Attribute the 70-step account to Seo Hu and training rules to the king",
+  );
+  await arrowInput.press("Enter");
+  await arrowPage
+    .getByText(/The entry ends with instructions for training and manufacture/)
+    .waitFor();
+  await arrowInput.fill(
+    "Say what was ordered but not whether the weapons worked",
+  );
+  await arrowInput.press("Enter");
+  await arrowPage
+    .getByText(/does not document a later trial or combat use/)
+    .waitFor();
+  assert.deepEqual(
+    arrowErrors,
+    [],
+    "The historical January 1521 chapter flow must not produce browser errors.",
+  );
+  await arrowContext.close();
+  console.log(
+    "PASS: The Arrow and Its Measure exposes the January 1521 primary source and completes its historical route on a phone viewport.",
+  );
+
+  const reliefContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const reliefPage = await reliefContext.newPage();
+  const reliefErrors = [];
+  reliefPage.on("pageerror", (error) => reliefErrors.push(error.message));
+  await reliefPage.goto(appUrl, { waitUntil: "networkidle" });
+  await reliefPage
+    .getByRole("button", { name: "Salt for the Relief Stores" })
+    .click();
+  await reliefPage.getByRole("button", { name: "History and sources" }).click();
+  const reliefSources = reliefPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await reliefSources.getByText(/second lunar month, day 3, item 3/).waitFor();
+  assert.deepEqual(
+    await reliefSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    ["https://sillok.history.go.kr/id/kka_11602003_003"],
+    "The February 1521 chapter must expose the exact primary source.",
+  );
+  await reliefSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await reliefPage.getByRole("button", { name: "Begin journey" }).click();
+  const reliefInput = reliefPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await reliefPage
+    .getByText(
+      /3 February 1521\. A short entry names Gyeonggi Governor Seong Un/,
+    )
+    .waitFor();
+  await reliefInput.fill(
+    "Record that the governor petitioned and the king agreed",
+  );
+  await reliefInput.press("Enter");
+  await reliefPage
+    .getByText(/The line records a request and its acceptance/)
+    .waitFor();
+  await reliefInput.fill(
+    "Separate the king's agreement from proof of delivery",
+  );
+  await reliefInput.press("Enter");
+  await reliefPage.getByText(/Your heading is almost ready/).waitFor();
+  await reliefInput.fill("Say what the entry records and leave delivery open");
+  await reliefInput.press("Enter");
+  await reliefPage
+    .getByText(
+      /This brief entry supplies no quantities, recipients, delivery account or later result/,
+    )
+    .waitFor();
+  assert.deepEqual(
+    reliefErrors,
+    [],
+    "The historical February 1521 chapter flow must not produce browser errors.",
+  );
+  await reliefContext.close();
+  console.log(
+    "PASS: Salt for the Relief Stores exposes its exact February 1521 source and completes the historical route on a phone viewport.",
+  );
+
+  const fieldsContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const fieldsPage = await fieldsContext.newPage();
+  const fieldsErrors = [];
+  fieldsPage.on("pageerror", (error) => fieldsErrors.push(error.message));
+  await fieldsPage.goto(appUrl, { waitUntil: "networkidle" });
+  await fieldsPage
+    .getByRole("button", { name: "Fields Before Famine" })
+    .click();
+  await fieldsPage.getByRole("button", { name: "History and sources" }).click();
+  const fieldsSources = fieldsPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await fieldsSources.getByText(/third lunar month, day 8, item 4/).waitFor();
+  assert.deepEqual(
+    await fieldsSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    ["https://sillok.history.go.kr/id/kka_11603008_004"],
+    "The March 1521 chapter must expose its exact primary source.",
+  );
+  await fieldsSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await fieldsPage.getByRole("button", { name: "Begin journey" }).click();
+  const fieldsInput = fieldsPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await fieldsPage
+    .getByText(
+      /eighth day of the third lunar month, 1521\. Governor Lee Un reports/,
+    )
+    .waitFor();
+  await fieldsInput.fill(
+    "Record that the governor proposed and the king approved",
+  );
+  await fieldsInput.press("Enter");
+  await fieldsPage.getByText(/The entry records a plan/).waitFor();
+  await fieldsInput.fill("Separate royal assent from evidence of planting");
+  await fieldsInput.press("Enter");
+  await fieldsPage
+    .getByText(/Your heading can preserve the proposal/)
+    .waitFor();
+  await fieldsInput.fill(
+    "Say that the entry records approval but not cultivation",
+  );
+  await fieldsInput.press("Enter");
+  await fieldsPage
+    .getByText(
+      /does not establish that cultivation began, a harvest followed or relief succeeded/,
+    )
+    .waitFor();
+  assert.ok(
+    await fieldsPage.locator(".speaker-line").evaluate((speaker) => {
+      const transcript = document.querySelector(".transcript-frame");
+      return Boolean(
+        transcript &&
+        transcript.getBoundingClientRect().top >=
+          speaker.getBoundingClientRect().bottom,
+      );
+    }),
+    "On a phone, the speaker context must finish above the scrolling transcript.",
+  );
+  assert.deepEqual(
+    fieldsErrors,
+    [],
+    "The historical March 1521 chapter flow must not produce browser errors.",
+  );
+  await fieldsContext.close();
+  console.log(
+    "PASS: Fields Before Famine exposes its exact March 1521 source and completes the historical route on a phone viewport.",
+  );
+
+  const petitionContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const petitionPage = await petitionContext.newPage();
+  const petitionErrors = [];
+  petitionPage.on("pageerror", (error) => petitionErrors.push(error.message));
+  await petitionPage.goto(appUrl, { waitUntil: "networkidle" });
+  await petitionPage
+    .getByRole("button", { name: "When the Petition Reached the Ministry" })
+    .click();
+  await petitionPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  const petitionSources = petitionPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await petitionSources
+    .getByText(/third lunar month, day 10, item 4/)
+    .waitFor();
+  assert.deepEqual(
+    await petitionSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    ["https://sillok.history.go.kr/id/kka_11603010_004"],
+    "The March 1521 petition chapter must expose its exact primary source.",
+  );
+  await petitionSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await petitionPage.getByRole("button", { name: "Begin journey" }).click();
+  const petitionInput = petitionPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await petitionPage
+    .getByText(/tenth day of the third lunar month, 1521\. Lee Un's report/)
+    .waitFor();
+  await petitionInput.fill(
+    "Keep the governor's requests separate from the ministry's replies",
+  );
+  await petitionInput.press("Enter");
+  await petitionPage
+    .getByText(/it requests a register of households and grain received/)
+    .waitFor();
+  await petitionInput.fill(
+    "Say the debt remission was deferred pending a register",
+  );
+  await petitionInput.press("Enter");
+  await petitionPage.getByText(/says not to carry out the request/).waitFor();
+  await petitionInput.fill(
+    "Keep the ministry not the king's assent as the source of this reply",
+  );
+  await petitionInput.press("Enter");
+  await petitionPage.getByText(/The answer is not only refusal/).waitFor();
+  await petitionInput.fill(
+    "Keep green tangerines ox hair and personal tribute distinct",
+  );
+  await petitionInput.press("Enter");
+  await petitionPage
+    .getByText(/one matter awaited records, one request was refused/)
+    .waitFor();
+  await petitionInput.fill(
+    "Say the entry records decisions but not their later effects",
+  );
+  await petitionInput.press("Enter");
+  await petitionPage
+    .getByText(
+      /The entry records the decisions, not their later administration or effects/,
+    )
+    .waitFor();
+  assert.deepEqual(
+    petitionErrors,
+    [],
+    "The historical March 1521 petition flow must not produce browser errors.",
+  );
+  await petitionContext.close();
+  console.log(
+    "PASS: When the Petition Reached the Ministry exposes its exact March 1521 source and completes the historical route on a phone viewport.",
+  );
+
+  const skyContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const skyPage = await skyContext.newPage();
+  const skyErrors = [];
+  skyPage.on("pageerror", (error) => skyErrors.push(error.message));
+  await skyPage.goto(appUrl, { waitUntil: "networkidle" });
+  await skyPage
+    .getByRole("button", { name: "When the Court Read the Sky" })
+    .click();
+  await skyPage.getByRole("button", { name: "History and sources" }).click();
+  const skySources = skyPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await skySources.getByText(/third lunar month, day 12, item 1/).waitFor();
+  assert.deepEqual(
+    await skySources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    ["https://sillok.history.go.kr/id/kka_11603012_001"],
+    "The March 1521 court chapter must expose its exact primary source.",
+  );
+  await skySources.getByRole("button", { name: "Return to the game" }).click();
+  await skyPage.getByRole("button", { name: "Begin journey" }).click();
+  const skyInput = skyPage.getByRole("textbox", { name: /Write your message/ });
+  await skyPage
+    .getByText(/twelfth day of the third lunar month, 1521\. The entry reports/)
+    .waitFor();
+  await skyInput.fill("Keep the same-day reports but do not infer causation");
+  await skyInput.press("Enter");
+  await skyPage.getByText(/offer to resign/).waitFor();
+  await skyInput.fill(
+    "Keep the councillors' interpretation in their own voice",
+  );
+  await skyInput.press("Enter");
+  await skyPage
+    .getByText(/Jungjong replies that dismissing the chief councillors/)
+    .waitFor();
+  await skyInput.fill("Keep the offer and royal response in separate voices");
+  await skyInput.press("Enter");
+  await skyPage.getByText(/entry contains the day's reports/).waitFor();
+  await skyInput.fill("Stop where the dated entry stops");
+  await skyInput.press("Enter");
+  await skyPage
+    .getByText(/does not establish a modern cause for the natural events/)
+    .waitFor();
+  assert.deepEqual(
+    skyErrors,
+    [],
+    "The historical March 1521 court flow must not produce browser errors.",
+  );
+  await skyContext.close();
+  console.log(
+    "PASS: When the Court Read the Sky exposes its exact March 1521 source and completes its historical route on a phone viewport.",
+  );
+
+  const riteContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const ritePage = await riteContext.newPage();
+  const riteErrors = [];
+  ritePage.on("pageerror", (error) => riteErrors.push(error.message));
+  await ritePage.goto(appUrl, { waitUntil: "networkidle" });
+  await ritePage
+    .getByRole("button", { name: "The Report Before the Rite" })
+    .click();
+  await ritePage
+    .locator(".chapter-content-note")
+    .getByText(/coercive demand, not its fulfilment/i)
+    .waitFor();
+  await ritePage.getByRole("button", { name: "History and sources" }).click();
+  const riteSources = ritePage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await riteSources.waitFor();
+  assert.deepEqual(
+    await riteSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    [
+      "https://sillok.history.go.kr/id/kka_11604018_004",
+      "https://sillok.history.go.kr/id/kka_11604026_001",
+      "https://sillok.history.go.kr/id/kka_11604027_002",
+    ],
+    "The April 1521 chapter must expose each exact dated source in order.",
+  );
+  await riteSources.getByRole("button", { name: "Return to the game" }).click();
+  await ritePage.getByRole("button", { name: "Begin journey" }).click();
+  const riteInput = ritePage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await riteInput.fill("Keep the emperor's death unconfirmed for now");
+  await riteInput.press("Enter");
+  await ritePage
+    .getByText(/give different ages for the successor: one says thirteen/i)
+    .waitFor();
+  await riteInput.fill("Do not choose which reported age is correct");
+  await riteInput.press("Enter");
+  await ritePage
+    .getByText(
+      /same account relays an imperial demand to select young women and child eunuch candidates/i,
+    )
+    .waitFor();
+  await riteInput.fill("Document the demand without implying compliance");
+  await riteInput.press("Enter");
+  await ritePage
+    .getByText(/a provincial report gives the court a further account/i)
+    .waitFor();
+  await riteInput.fill(
+    "Keep the received confirmation beside the royal decision",
+  );
+  await riteInput.press("Enter");
+  await ritePage
+    .getByText(/preserves the chain of reports and the court's action/i)
+    .waitFor();
+  assert.deepEqual(
+    riteErrors,
+    [],
+    "The historical April 1521 route must not produce browser errors.",
+  );
+  await riteContext.close();
+  console.log(
+    "PASS: The Report Before the Rite exposes three exact April 1521 sources, foregrounds its coercion note and completes the historical route on a phone viewport.",
+  );
+
+  const edictContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const edictPage = await edictContext.newPage();
+  const edictErrors = [];
+  edictPage.on("pageerror", (error) => edictErrors.push(error.message));
+  await edictPage.goto(appUrl, { waitUntil: "networkidle" });
+  await edictPage
+    .getByRole("button", { name: "Before the Envoy's Feast" })
+    .click();
+  await edictPage
+    .locator(".chapter-content-note")
+    .getByText(
+      /coercive demand.*not whether anyone was selected or transferred/i,
+    )
+    .waitFor();
+  await edictPage.getByRole("button", { name: "History and sources" }).click();
+  const edictSources = edictPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await edictSources.waitFor();
+  assert.deepEqual(
+    await edictSources
+      .locator(".source-list a")
+      .evaluateAll((links) => links.map((link) => link.href)),
+    ["https://sillok.history.go.kr/id/kka_11605025_002"],
+    "The May 1521 chapter must expose its exact dated source.",
+  );
+  await edictSources
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  await edictPage.getByRole("button", { name: "Begin journey" }).click();
+  const edictInput = edictPage.getByRole("textbox", {
+    name: /Write your message/,
+  });
+  await edictInput.fill(
+    "Mark the question as unresolved rather than implying a decision",
+  );
+  await edictInput.press("Enter");
+  await edictPage
+    .getByText(/Yoon points to the new emperor's testament/i)
+    .waitFor();
+  await edictInput.fill(
+    "Keep the release instruction distinct from the eunuch petition",
+  );
+  await edictInput.press("Enter");
+  await edictPage
+    .getByText(
+      /Jungjong agrees that an edict difficult to carry out should be explained/i,
+    )
+    .waitFor();
+  await edictInput.fill("Stop at the referral to the State Council");
+  await edictInput.press("Enter");
+  await edictPage
+    .getByText(/The index closes on a debate, not a resolution/i)
+    .waitFor();
+  for (const viewport of [
+    { width: 280, height: 480 },
+    { width: 320, height: 568 },
+    { width: 390, height: 844 },
+  ]) {
+    await edictPage.setViewportSize(viewport);
+    await edictPage.waitForFunction(() => {
+      const transcript = document.querySelector(".chat-transcript");
+      const latest = transcript?.querySelector(".chat-line:last-child");
+      return (
+        transcript instanceof HTMLElement &&
+        latest instanceof HTMLElement &&
+        Math.abs(
+          latest.getBoundingClientRect().top -
+            transcript.getBoundingClientRect().top,
+        ) <= 2
+      );
+    });
+    const endingTranscript = await edictPage
+      .locator(".chat-transcript")
+      .boundingBox();
+    const endingLines = await edictPage
+      .locator(".chat-transcript .chat-line")
+      .evaluateAll((lines) =>
+        lines.map((line) => {
+          const bounds = line.getBoundingClientRect();
+          return { top: bounds.top, bottom: bounds.bottom };
+        }),
+      );
+    assert.ok(
+      endingTranscript &&
+        endingLines.at(-1) &&
+        Math.abs(endingLines.at(-1).top - endingTranscript.y) <= 2 &&
+        endingLines
+          .slice(0, -1)
+          .every((line) => line.bottom <= endingTranscript.y),
+      `The ending reply must begin cleanly at the transcript top without a clipped fragment at ${viewport.width}x${viewport.height}.`,
+    );
+    await edictPage.waitForFunction(
+      () => !document.querySelector(".transcript-latest"),
+    );
+  }
+  assert.deepEqual(
+    edictErrors,
+    [],
+    "The historical May 1521 route must not produce browser errors.",
+  );
+  await edictContext.close();
+  console.log(
+    "PASS: Before the Envoy's Feast exposes its exact May 1521 source, foregrounds the unresolved coercive order and completes its historical route on a phone viewport.",
+  );
+
   const chronicleContext = await browser.newContext({
     viewport: { width: 360, height: 640 },
     isMobile: true,
@@ -4258,6 +7701,98 @@ try {
   await chronicleContext.close();
   console.log(
     "PASS: a player can download a private Markdown chronicle with the conversation, decision record and chapter sources.",
+  );
+
+  let catalogueApiAvailable = false;
+  const cachedCatalogueContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  await cachedCatalogueContext.addInitScript(
+    (catalogue) => {
+      localStorage.setItem(
+        "joseon-game-episode-catalogue",
+        JSON.stringify(catalogue),
+      );
+    },
+    [
+      {
+        id: technicalEpisode.id,
+        title: technicalEpisode.title,
+        routes: ["historical", "drama"],
+        historicalContext: {
+          summary:
+            "This cached context is available to browse without the game server.",
+          dramatization: "The scene remains an invented conversation.",
+          sources: [
+            {
+              title: "Cached test source",
+              publisher: "Test publisher",
+              url: "https://example.org/cached-source",
+              supports: "A source citation shown in the cached catalogue.",
+            },
+          ],
+        },
+      },
+    ],
+  );
+  const cachedCataloguePage = await cachedCatalogueContext.newPage();
+  await cachedCataloguePage.route("**/api/episodes", (route) =>
+    catalogueApiAvailable
+      ? route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          json: [
+            {
+              id: technicalEpisode.id,
+              title: technicalEpisode.title,
+              routes: ["historical", "drama"],
+            },
+          ],
+        })
+      : route.abort("failed"),
+  );
+  await cachedCataloguePage.goto(appUrl, { waitUntil: "networkidle" });
+  await cachedCataloguePage
+    .getByRole("button", { name: technicalEpisode.title })
+    .waitFor();
+  assert.equal(
+    await cachedCataloguePage
+      .getByRole("button", { name: /reconnect to begin your journey/i })
+      .isDisabled(),
+    true,
+    "A cached catalogue must never imply that the unavailable game server can create a session.",
+  );
+  await cachedCataloguePage
+    .getByText(/browsing the last story catalogue saved on this device/i)
+    .waitFor();
+  await cachedCataloguePage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  await cachedCataloguePage
+    .getByRole("link", { name: /cached test source/i })
+    .waitFor();
+  await cachedCataloguePage
+    .getByRole("button", { name: "Return to the game" })
+    .click();
+  catalogueApiAvailable = true;
+  await cachedCataloguePage
+    .getByRole("button", { name: "Retry connection" })
+    .click();
+  await cachedCataloguePage
+    .getByRole("button", { name: "Begin journey" })
+    .waitFor({ state: "visible" });
+  assert.equal(
+    await cachedCataloguePage
+      .getByRole("button", { name: "Begin journey" })
+      .isDisabled(),
+    false,
+    "A successful catalogue retry must unlock server-backed play.",
+  );
+  await cachedCatalogueContext.close();
+  console.log(
+    "PASS: when the catalogue API is unavailable, a valid local catalogue keeps chapter and source browsing available while session creation stays gated until retry succeeds.",
   );
 } finally {
   await browser.close();

@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "id": "a-petition-entered-again",
+  "sequence": 41,
+  "title": "A Petition Entered Again",
+  "startNodeId": "six-names-one-refusal",
+  "speakers": { "narrator": "Narrator", "court_recorder": "Court recorder" },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": { "backgroundImage": "/assets/palace-audience-room.webp" },
+  "historicalContext": {
+    "summary": "On 12 December 1521, the Annals say the censors and the Office of the Inspector-General raised matters concerning six officials, and Jungjong did not grant their requests. On the next day, a separate entry names Oh Han-sang, Jo Sang-hyeon and Kwon Jak and again says their matters were not granted. These brief entries do not explain the allegations or the reasons for the refusals.",
+    "dramatization": "You are an imagined copyist entering two brief court records on consecutive days. Your desk and private thoughts are fictional. Your choices shape the headings, not the petitions or the king's decisions.",
+    "contentNote": "The source entries name officials in matters raised by court offices, but these brief records do not state the allegations. This chapter does not invent charges or treat a refusal as proof of guilt or innocence.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, twelfth lunar month, day 12, item 3 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11612012_003",
+        "supports": "Records the Censors and the Office of the Inspector-General reporting matters concerning Oh Han-sang, Jo Sang-hyeon, Kwon Jak, Yi Wan, Jeong Gwang-bo and Park Eon-sin, and says Jungjong did not grant the requests. It does not state the allegations or the reasons for the refusals."
+      },
+      {
+        "title": "Annals of King Jungjong, year 16, twelfth lunar month, day 13, item 2 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11612013_002",
+        "supports": "Records another report concerning Oh Han-sang, Jo Sang-hyeon and Kwon Jak and says Jungjong did not grant the requests. The brief entry gives no allegations or reasons."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your register names the offices and officials in each entry."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your headings separate what the entries say from what they leave unstated."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An imagined copyist indexes two consecutive Annals entries about court offices raising matters concerning named officials and Jungjong refusing the requests.",
+    "what is real": "The cited entries record the reports and refusals, but these brief entries do not explain the allegations or reasons. The copyist and private notes are fictional; a refusal is not proof of guilt or innocence."
+  },
+  "nodes": [
+    {
+      "id": "six-names-one-refusal",
+      "speaker": "narrator",
+      "text": "Hanseong, 12 December 1521. One entry says the Censors raised matters about Oh Han-sang and Jo Sang-hyeon; the Office of the Inspector-General raised matters about Kwon Jak, Yi Wan, Jeong Gwang-bo and Park Eon-sin. Jungjong granted none of the requests. The short record gives no allegations. What will your first heading preserve?",
+      "choices": [
+        {
+          "id": "keep_offices_and_names_together",
+          "text": "Keep each office's report beside the names it raised",
+          "aliases": [
+            "keep the offices and names together",
+            "attribute the reports to the censors and inspector general",
+            "name which office raised each matter",
+            "preserve the offices behind the reports"
+          ],
+          "memory": "Your heading keeps the two offices distinct and attaches each list of names to its reported matter. Attribution rose by 1.",
+          "targetNodeId": "three-names-the-next-day",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "mark_the_missing_allegations",
+          "text": "Note that the entry does not give the allegations",
+          "aliases": [
+            "mark the missing allegations",
+            "do not invent charges",
+            "say the source does not state the allegations",
+            "record what the entry leaves unstated"
+          ],
+          "memory": "Your note resists filling the source's silence with an accusation. Distinction rose by 1.",
+          "targetNodeId": "three-names-the-next-day",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "three-names-the-next-day",
+      "speaker": "court_recorder",
+      "text": "The next day's brief entry names Oh Han-sang, Jo Sang-hyeon and Kwon Jak, then says their matters were not granted either. It does not explain what was alleged or why Jungjong refused. Two refusals are visible; their reasoning is not. How will you close the register?",
+      "choices": [
+        {
+          "id": "record_the_repeated_refusal_not_a_verdict",
+          "text": "Record the repeated refusals without turning them into verdicts",
+          "aliases": [
+            "record the refusals not a verdict",
+            "say the king refused the requests",
+            "do not treat refusal as proof of guilt",
+            "keep the repeated decision within the source"
+          ],
+          "memory": "Your final line records the decision without claiming it settles the named officials' conduct. Distinction rose by 1.",
+          "targetNodeId": "ending-the-records-stop-short",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "attribute_the_second_report",
+          "text": "Keep the next day's report attached to its three named officials",
+          "aliases": [
+            "attribute the second report",
+            "keep the next day attached to its names",
+            "name oh han-sang jo sang-hyeon and kwon jak",
+            "record who was named again"
+          ],
+          "memory": "Your register makes clear which names appear in the next day's separate entry. Attribution rose by 1.",
+          "targetNodeId": "ending-the-records-stop-short",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending-the-records-stop-short",
+      "speaker": "narrator",
+      "ending": "the-records-stop-short",
+      "routes": ["historical", "drama"],
+      "text": "Your register holds two entries and two refusals. It does not supply the missing allegations or explain the king's reasons, so it cannot turn either decision into a finding about guilt or innocence. The names and the limits of the record remain together."
+    }
+  ]
+}

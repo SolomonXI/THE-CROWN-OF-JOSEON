@@ -1,0 +1,28 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T00:55:08Z",
+  "author": "SolomonXI",
+  "scene": "opening-authored-responses",
+  "why": "Check the new deterministic response controls in the existing mobile conversation layout.",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "first-encounter",
+  "scenario": "phone-authored-responses",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "1f87d0a35168a1c90198077435e823de485791e5",
+  "workingTree": "modified feature branch; tested changes pending commit",
+  "screenshot": "20261213T005508Z-solomonxi-authored-responses-390x844.png",
+  "checks": {
+    "directChoicePayload": "The 27 September browser flow verified the selected authored choice id is sent without text matching.",
+    "responsiveFlow": "Full browser flow passed on phone, short-phone, tablet, short-landscape, narrow-landscape and desktop viewports.",
+    "automatedSuite": "179 unit and API tests passed across 36 test files; typecheck, lint, format check, content validation and build passed."
+  },
+  "iterationFindings": [
+    "First browser pass caught transcript compression at 280x480 after adding choices; the choices now collapse on short screens.",
+    "Follow-up geometry checks caught composer overflow in short landscape and 375x667 portrait; quick choices now yield space while free-text remains available."
+  ]
+}

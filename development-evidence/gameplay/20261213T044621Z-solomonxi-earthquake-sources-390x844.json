@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T04:46:23.219Z",
+  "author": "SolomonXI",
+  "scene": "earthquake-sources",
+  "why": "Check the exact Haeju article citation and source note on a phone",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "the-earthquake-in-one-line",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:54042/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "62f083aa7f915d75d9c0cfd8b0d2e63dc9e8284b",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 5,
+  "screenshot": "development-evidence/gameplay/20261213T044621Z-solomonxi-earthquake-sources-390x844.png"
+}

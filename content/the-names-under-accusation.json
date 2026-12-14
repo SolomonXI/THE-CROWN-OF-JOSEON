@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "id": "the-names-under-accusation",
+  "sequence": 35,
+  "title": "The Names Under Accusation",
+  "startNodeId": "a-report-enters-the-register",
+  "speakers": {
+    "narrator": "Narrator",
+    "court_recorder": "Court recorder"
+  },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "The Annals record an accusation of an alleged plot brought to Jungjong on 11 October 1521, subsequent questioning and executions, and a 27 October debate in which the king questioned whether everyone named in the accusation had taken part and argued that coerced followers should not be punished. The record documents a state investigation and its consequences; it does not independently establish the accusation or the truth of testimony given under coercion.",
+    "dramatization": "You are an imagined copyist sorting dated entries from the court record. Your desk, private thoughts and all dialogue are fictional. The accusation, questioning, punishments and later debate are attributed to the Annals. Your choices alter the labels and order of your notes, not the historical events or anyone's fate.",
+    "contentNote": "This chapter concerns an alleged treason plot, coercive questioning including beatings, executions and punishment of relatives. It describes these events without graphic detail and does not reenact interrogation or speak for those harmed.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, tenth lunar month, day 11, item 2 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11610011_002",
+        "supports": "Records Song Saryeon and Jeong Sang reporting an alleged plot to Jungjong and the king requesting details."
+      },
+      {
+        "title": "Annals of King Jungjong, year 16, tenth lunar month, day 16, item 1 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11610016_001",
+        "supports": "Records questioning in the investigation and notes that some suspects were questioned with beatings. The chapter does not treat such testimony as independently verified."
+      },
+      {
+        "title": "Annals of King Jungjong, year 16, tenth lunar month, day 16, item 5 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11610016_005",
+        "supports": "Records executions following the investigation, including that of An Cheo-gyeom."
+      },
+      {
+        "title": "Annals of King Jungjong, year 16, tenth lunar month, day 17, item 8 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11610017_008",
+        "supports": "Records punishment extended to An Cheo-gyeom's father and other relatives."
+      },
+      {
+        "title": "Annals of King Jungjong, year 16, tenth lunar month, day 27, item 2 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11610027_002",
+        "supports": "Records Jungjong questioning whether all those named in the accusation had participated and arguing during court debate that coerced followers should not be punished. This is one position in the recorded debate, not an independent finding about the case."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your notes distinguish an accusation, testimony and a speaker's position."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your register separates documented outcomes from disputed claims."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An imagined copyist arranges the Annals' October 1521 entries on an alleged treason investigation, its consequences and a later court debate about responsibility and coercion.",
+    "what is real": "The cited Annals record the accusation, coercive questioning, punishments and a later disagreement. The record does not independently verify the accusation or establish that coerced testimony was true. The copyist and private notes are fictional; no choice changes the historical events."
+  },
+  "nodes": [
+    {
+      "id": "a-report-enters-the-register",
+      "speaker": "narrator",
+      "text": "Hanseong, October 1521. The court record changes character: on the eleventh day, it says, Song Saryeon and Jeong Sang reported an alleged plot to Jungjong, who asked for details. Your first line can carry the accusation forward as fact, or keep its speaker and status attached. How will you write the heading?",
+      "choices": [
+        {
+          "id": "label_the_accusation",
+          "text": "Mark it as an accusation reported by Song Saryeon and Jeong Sang",
+          "aliases": [
+            "mark this as an accusation",
+            "attribute the report to song saryeon and jeong sang",
+            "write alleged plot, not proven plot",
+            "keep the accusers attached to the claim"
+          ],
+          "memory": "Your heading keeps the allegation attributed to those who brought it. Attribution rose by 1.",
+          "targetNodeId": "testimony-under-coercion",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "record_the_kings_request",
+          "text": "Begin with Jungjong's recorded request for details",
+          "aliases": [
+            "begin with the kings request",
+            "say jungjong asked for details",
+            "record the request for further details",
+            "keep the inquiry attached to the king"
+          ],
+          "memory": "Your note records what Jungjong requested without restating the allegation as a finding. Distinction rose by 1.",
+          "targetNodeId": "testimony-under-coercion",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "testimony-under-coercion",
+      "speaker": "court_recorder",
+      "text": "The sixteenth-day entry describes repeated questioning and says that some suspects were questioned with beatings. The record gives testimony, but it also records the coercion under which some statements were taken. It cannot make those conditions disappear. What label belongs in your register?",
+      "choices": [
+        {
+          "id": "name_the_conditions",
+          "text": "Label the statements as testimony recorded under coercive questioning",
+          "aliases": [
+            "label it testimony under coercive questioning",
+            "record the conditions of questioning",
+            "include the beatings without graphic detail",
+            "do not call coerced testimony independently verified"
+          ],
+          "memory": "Your label preserves the recorded conditions and does not turn testimony into independent proof. Distinction rose by 1.",
+          "targetNodeId": "punishments-enter-the-record",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_entry",
+          "text": "Attribute the account of questioning to the dated Annals entry",
+          "aliases": [
+            "attribute it to the annals",
+            "name the dated entry as the source",
+            "say the court record describes questioning",
+            "keep the recorder separate from the annals"
+          ],
+          "memory": "Your line identifies the Annals as the source of the account, rather than an eyewitness voice invented for the game. Attribution rose by 1.",
+          "targetNodeId": "punishments-enter-the-record",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "punishments-enter-the-record",
+      "speaker": "narrator",
+      "text": "Two entries record executions on successive days, and the later entry extends punishment to relatives of An Cheo-gyeom. There is no reenactment to write. The documented consequence can be named without making the underlying accusation a settled truth. What will your note preserve?",
+      "choices": [
+        {
+          "id": "record_the_consequences",
+          "text": "Name the executions and family punishment as outcomes recorded by the court",
+          "aliases": [
+            "record the executions and family punishment",
+            "note that punishment extended to relatives",
+            "keep the outcomes attributed to the court record",
+            "describe the consequences without graphic detail"
+          ],
+          "memory": "Your note records the grave outcomes as court actions without presenting them as proof of the allegation. Distinction rose by 1.",
+          "targetNodeId": "a_later_question",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_outcome",
+          "text": "Keep each consequence beside its dated source entry",
+          "aliases": [
+            "keep each consequence with its dated source",
+            "attribute the outcomes to their dates",
+            "write the dates beside the punishments",
+            "cite the two entries separately"
+          ],
+          "memory": "Your register retains the dates and sources for the recorded outcomes. Attribution rose by 1.",
+          "targetNodeId": "a_later_question",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a_later_question",
+      "speaker": "court_recorder",
+      "text": "On 27 October, the Annals record Jungjong asking whether everyone named in the accusation had taken part. In debate, he argues that coerced followers should not be punished. This is a recorded position in the court discussion; it neither reverses the earlier outcomes nor independently resolves what happened. How will you file it?",
+      "choices": [
+        {
+          "id": "attribute_the_dissent",
+          "text": "Attribute the question and argument to Jungjong in the later debate",
+          "aliases": [
+            "attribute the question to jungjong",
+            "say jungjong questioned whether all named people participated",
+            "record his position on coerced followers",
+            "keep this as one position in debate"
+          ],
+          "memory": "Your final entry attributes the question to Jungjong and leaves it within the recorded debate. Attribution rose by 1.",
+          "targetNodeId": "ending_the_record_and_its_limits",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "separate_debate_from_finding",
+          "text": "Label the debate as disagreement, not a final finding about guilt",
+          "aliases": [
+            "label it disagreement not a finding",
+            "separate debate from judgment",
+            "do not resolve the allegation",
+            "leave the facts disputed"
+          ],
+          "memory": "Your register keeps the king's recorded argument distinct from an independent finding about the accusation. Distinction rose by 1.",
+          "targetNodeId": "ending_the_record_and_its_limits",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_the_record_and_its_limits",
+      "speaker": "narrator",
+      "ending": "the-record-and-its-limits",
+      "routes": ["historical", "drama"],
+      "text": "The register holds accusation, coerced testimony, state punishment and later disagreement in separate lines. The Annals record what the court said and did. They do not independently establish the alleged plot or make testimony taken under coercion self-verifying. The consequences remain historical; the copyist's neat categories cannot undo them."
+    }
+  ]
+}

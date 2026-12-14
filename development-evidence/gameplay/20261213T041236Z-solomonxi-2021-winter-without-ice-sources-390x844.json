@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T04:12:38.320Z",
+  "author": "SolomonXI",
+  "scene": "2021-winter-without-ice-sources",
+  "why": "Review the two December 14 primary citations in the mobile source panel",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "a-winter-without-ice",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:54032/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "28882450b187c7f388afa08c180c8e492736d9ee",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261213T041236Z-solomonxi-2021-winter-without-ice-sources-390x844.png"
+}

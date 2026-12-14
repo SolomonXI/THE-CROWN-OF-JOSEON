@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T19:39:32.955Z",
+  "author": "SolomonXI",
+  "scene": "three-names-register-mobile-opening",
+  "why": "Check the 1515 recommendation exchange and source-accurate names on the mobile game screen.",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "three-names-in-the-register",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Keep the recommendation and approval in order",
+  "localPreview": "http://127.0.0.1:5191/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "35d5a1d8cb4bae172011e1d94c965995a6328e0c",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261212T193931Z-solomonxi-three-names-register-mobile-opening-390x844.png"
+}

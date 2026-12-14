@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "id": "before-the-envoys-feast",
+  "sequence": 29,
+  "title": "Before the Envoy's Feast",
+  "startNodeId": "ten-days-unsettled",
+  "speakers": { "narrator": "Narrator", "court_recorder": "Court recorder" },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": { "backgroundImage": "/assets/palace-audience-room.webp" },
+  "historicalContext": {
+    "summary": "On the 25th day of the fifth lunar month in 1521, Hongmungwan vice chief Yoon Eunp'il reported that the Joseon court and Ming envoy had remained at odds for more than ten days over an edict demanding the selection of women and eunuchs. Yoon argued that a later imperial testament ordered selected women released, and advised memorialising the matter to the new emperor before acting. Jungjong agreed that an order difficult to carry out should be explained and submitted for reply, then sent the question back to the State Council. This entry records a debate and a proposed course, not the eventual outcome.",
+    "dramatization": "You are an imagined copyist arranging one day's report for a court index. The named officials, debate and royal response are historical; your desk, dialogue and marginal note are fictional. Your choices organise the record only and do not change the decision or tell us what happened afterward.",
+    "contentNote": "This entry discusses a coercive demand to select women and eunuchs for transfer. It records officials debating how to respond, not whether anyone was selected or transferred. The people affected are not treated as spectacle.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, fifth lunar month, day 25, item 2 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11605025_002",
+        "supports": "Yoon Eunp'il reports the unresolved dispute over the edict, cites the later testament directing that selected women be released, and advises that the court petition the new emperor. Jungjong says difficult orders should be explained and submitted for a reply, rejects using a deferential appeal to the envoy, and orders the State Council to reconsider. The entry does not give the eventual outcome."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your index names the officials and offices behind the report."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your index separates the edict, the arguments and the unresolved outcome."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes a debate on the 25th day of the fifth lunar month in 1521 about an imperial edict and Jungjong's decision to submit the difficulty for an answer.",
+    "what is real": "The cited entry records Yoon Eunp'il's report and proposal, Jungjong's response, and the referral back to the State Council. It does not establish what happened to the people named in the edict or the eventual result of the diplomatic exchange. The copyist and marginal note are fictional."
+  },
+  "nodes": [
+    {
+      "id": "ten-days-unsettled",
+      "speaker": "narrator",
+      "text": "Hanseong, 25th day of the fifth lunar month, 1521. Hongmungwan vice chief Yoon Eunp'il reports that the Ming envoy and Joseon officials have held to opposing positions for more than ten days over an edict demanding the selection of women and eunuchs. The matter remains unresolved. At tomorrow's banquet, he expects the envoy to raise the demand with Jungjong directly. How will your index frame this report?",
+      "choices": [
+        {
+          "id": "attribute_the_report_to_yoon",
+          "text": "Name Yoon as the official reporting the continued dispute",
+          "aliases": [
+            "name yoon as the official reporting the continued dispute",
+            "attribute the ten days of disagreement to yoon's report",
+            "say yoon eunpil reported that the dispute remained unresolved",
+            "keep the reported duration with its speaker",
+            "i will attribute the report to yoon"
+          ],
+          "memory": "Your heading names Yoon Eunp'il as the source of this account. Attribution rose by 1.",
+          "targetNodeId": "a-testament-and-a-memorial",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "keep_the_dispute_open",
+          "text": "Mark the question as unresolved rather than implying a decision",
+          "aliases": [
+            "mark the question as unresolved rather than implying a decision",
+            "say the ten day dispute had no recorded resolution yet",
+            "do not say the court had settled the edict",
+            "keep the dispute open in the index",
+            "i will mark the outcome as unresolved"
+          ],
+          "memory": "Your entry preserves what this report leaves undecided. Distinction rose by 1.",
+          "targetNodeId": "a-testament-and-a-memorial",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a-testament-and-a-memorial",
+      "speaker": "court_recorder",
+      "text": "Yoon points to the new emperor's testament, which ordered that women selected by other states be released from the inner palace. He advises that the court petition on this basis and submit the question of selecting eunuchs as well. The entry gives his argument, not a later reply. What will you place side by side?",
+      "choices": [
+        {
+          "id": "keep_the_two_parts_distinct",
+          "text": "Index the testament about women and the proposal about eunuchs separately",
+          "aliases": [
+            "index the testament about women and the proposal about eunuchs separately",
+            "keep the release instruction distinct from the eunuch petition",
+            "record the two questions without blending them",
+            "separate the testament's instruction from yoon's proposal",
+            "i will keep the two parts distinct"
+          ],
+          "memory": "Your index distinguishes the cited testament from Yoon's advice about the separate question of eunuchs. Distinction rose by 1.",
+          "targetNodeId": "submit-for-an-answer",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        },
+        {
+          "id": "attribute_the_petition_proposal",
+          "text": "Attach the proposed memorial to Yoon's recommendation",
+          "aliases": [
+            "attach the proposed memorial to yoon's recommendation",
+            "say yoon advised petitioning the new emperor",
+            "name yoon as the source of the memorial proposal",
+            "do not present the petition as already sent",
+            "i will attribute the proposal to yoon"
+          ],
+          "memory": "Your line records a recommendation without turning it into a completed diplomatic act. Attribution rose by 1.",
+          "targetNodeId": "submit-for-an-answer",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "submit-for-an-answer",
+      "speaker": "narrator",
+      "text": "Jungjong agrees that an edict difficult to carry out should be explained and submitted for a reply. He rejects an appeal that would simply seek the envoy's favour through deferential words, and sends the matter back to the State Council for further discussion. The record stops at that direction. What should your closing line claim?",
+      "choices": [
+        {
+          "id": "stop_at_the_royal_direction",
+          "text": "Close with Jungjong's direction to explain the difficulty and await a reply",
+          "aliases": [
+            "close with jungjong's direction to explain the difficulty and await a reply",
+            "record the king's order to submit the difficulty for a reply",
+            "stop at the referral to the state council",
+            "do not invent the result of the petition",
+            "i will stop at the recorded direction"
+          ],
+          "memory": "Your final line reaches the recorded royal direction and leaves the unanswered outcome open. Distinction rose by 1.",
+          "targetNodeId": "ending_the-question-remains-open",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "credit_yoon_and_jungjong",
+          "text": "Name Yoon's proposal and Jungjong's referral as separate acts",
+          "aliases": [
+            "name yoon's proposal and jungjong's referral as separate acts",
+            "keep the official's recommendation separate from the king's direction",
+            "record who proposed and who referred the matter",
+            "distinguish yoon's memorial from jungjong's order to discuss",
+            "i will name both decisions and their speakers"
+          ],
+          "memory": "Your heading keeps the recommendation and the royal direction attached to their respective speakers. Attribution rose by 1.",
+          "targetNodeId": "ending_the-question-remains-open",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_the-question-remains-open",
+      "speaker": "narrator",
+      "ending": "the-question-remains-open",
+      "routes": ["historical", "drama"],
+      "text": "The index closes on a debate, not a resolution: Yoon Eunp'il's report, his proposed memorial, and Jungjong's direction to submit the difficulty and discuss it again. The Annals entry does not tell this page what reply came or what happened to the people named in the edict."
+    }
+  ]
+}
