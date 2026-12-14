@@ -396,7 +396,14 @@ textarea:focus-visible {
   gap: 0.2rem 0.55rem;
   padding: 0 0.45rem 0.45rem 2.45rem;
 }
+.chapter-save-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.55rem;
+}
 .chapter-resume {
+  min-height: 44px;
   padding: 0.2rem 0;
   border: 0;
   background: transparent;
@@ -412,6 +419,29 @@ textarea:focus-visible {
   text-underline-offset: 0.18em;
 }
 .chapter-resume:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+.chapter-remove-save {
+  min-height: 44px;
+  padding: 0.2rem 0;
+  border: 0;
+  background: transparent;
+  color: #c7a39a;
+  font: inherit;
+  font-size: 0.68rem;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+.chapter-remove-save:hover:not(:disabled),
+.chapter-remove-save:focus-visible {
+  color: #ffe3d8;
+  text-decoration-color: currentColor;
+}
+.chapter-remove-save:disabled {
   cursor: wait;
   opacity: 0.62;
 }

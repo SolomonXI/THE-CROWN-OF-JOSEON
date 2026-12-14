@@ -199,6 +199,36 @@ it("persists state and exact replay through restart and detects changed content"
     rmSync(folder, { recursive: true });
   }
 });
+it("deletes a session and its replay receipts atomically with an idempotent API action", async () => {
+  const { store, app } = setup();
+  try {
+    const created = await request(app)
+      .post("/api/sessions")
+      .send({ episodeId: "technical", route: "historical" });
+    const id = created.body.id;
+    const command = {
+      choiceId: "take",
+      expectedRevision: 0,
+      requestId: "delete-receipt",
+    };
+    expect(
+      (await request(app).post(`/api/sessions/${id}/turns`).send(command))
+        .status,
+    ).toBe(200);
+
+    expect((await request(app).delete(`/api/sessions/${id}`)).body).toEqual({
+      deleted: true,
+    });
+    expect((await request(app).delete(`/api/sessions/${id}`)).status).toBe(200);
+    expect((await request(app).get(`/api/sessions/${id}`)).status).toBe(404);
+    expect(
+      (await request(app).post(`/api/sessions/${id}/turns`).send(command))
+        .status,
+    ).toBe(404);
+  } finally {
+    store.close();
+  }
+});
 it("idempotency is scoped per session and malformed sessions cannot be created", async () => {
   const { store, app } = setup();
   try {

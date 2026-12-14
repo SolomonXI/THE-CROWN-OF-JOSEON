@@ -1,10 +1,18 @@
 # The Crown of Joseon
 
-A responsive React and Express conversational game. Its six public Yeonsangun chapters and two routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players type free-form messages, can inspect historical sources and story notes, and can review saved decisions in a local journal. Chapter-authored standing labels and explanations appear in the HUD and Help panel, so the game makes its choice tracking explicit. Documented context and invented dialogue are distinguished in the game, with pre-play content notes where a chapter discusses a royal death sentence and suicide.
+A responsive React and Express conversational game. Its seven public Yeonsangun chapters and two routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players type free-form messages, can inspect historical sources and story notes, and can review saved decisions in a local journal. Chapter-authored standing labels and explanations appear in the HUD and Help panel, so the game makes its choice tracking explicit. Documented context and invented dialogue are distinguished in the game, with pre-play content notes where a chapter discusses a royal death sentence and suicide.
+
+**The recorder and the king** opens the sequence with an Annals entry about Yeonsangun's order that palace eunuchs wear a wooden plaque bearing a four-line warning. Institutional histories also document the political purges of 1498 and 1504.
+
+**A Line in the Annals** follows the 1498 order to bring Kim Il-son's draft histories into the palace. The chapter keeps the historiographers' objection and the sealed selection distinct from the later royal-family request.
 
 **Five Hundred for the Hall** follows an invented junior clerk's abstract of a 1502 request for soldiers to help repaint Injeongjeon. The primary source records the request and approval, not the later work or soldiers' experience. The chapter keeps that limit visible in its source note and endings.
 
 **Ten Matters Before the Throne** follows an invented copyist indexing a 1503 memorial. It attributes the petition's claims to its authors and does not invent a royal answer or implementation.
+
+**A Question in the Hall** follows a 1504 court report about an official who had died after receiving a royal death sentence. Its pre-play content note is followed by a non-graphic account that does not reenact the death.
+
+**The Day Was Kept** follows a 1505 entry about observances for deceased rulers. It distinguishes the proposed order, officials' assent and the Annals' retrospective note that observances later ceased even for Lady Yun, without inventing a reason.
 
 **The Last Entry** concludes the sequence with the _Daily Records of King Yeonsangun_ entry for the second day of the ninth lunar month of 1506. It records Jungjong's enthronement and Yeonsangun's transfer to Gyodong; its invented copyist and private margin do not change that record.
 
@@ -17,7 +25,7 @@ npm ci
 npm run dev
 ```
 
-The React game is at http://127.0.0.1:5173 and the Express API listens on http://127.0.0.1:3001. The API stores saves in `data/sessions.sqlite` on that device. Treat session IDs as bearer secrets. The development server binds to localhost; this prototype does not provide a public deployment or authentication system.
+The React game is at http://127.0.0.1:5173 and the Express API listens on http://127.0.0.1:3001. The API stores saves in `data/sessions.sqlite` on that device. Resume or remove individual chapter-and-route saves from the chapter list; confirmed removal also deletes that conversation and its replay receipts from the local database. Treat session IDs as bearer secrets. The development server binds to localhost; this prototype does not provide a public deployment or authentication system.
 
 ## Run a second local preview
 
@@ -55,6 +63,6 @@ npm run build
 npm run test:browser
 ```
 
-The browser test needs the API and web preview running. It exercises source links and keyboard focus, the technical test fixture, and all six public Yeonsangun chapters across their historical and dramatic routes. A story-flow skip means the story file was unavailable; it is not a pass for that story.
+The browser test needs the API and web preview running. It exercises source links and keyboard focus, the technical test fixture, and all seven public Yeonsangun chapters across their historical and dramatic routes. It also verifies independent resume and removal of saved routes. A story-flow skip means the story file was unavailable; it is not a pass for that story.
 
 The completed-ending replay flow and its phone/short-landscape screenshots are recorded in [`development-evidence/records/2026-12-12-a-ending-replay.md`](development-evidence/records/2026-12-12-a-ending-replay.md).

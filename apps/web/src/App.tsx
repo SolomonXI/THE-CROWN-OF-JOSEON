@@ -56,6 +56,7 @@ const MESSAGE_LIMIT = 240;
 type ChatLine = { speaker: "player" | "character"; name: string; text: string };
 type StoredValue = { value: string | null; available: boolean };
 type SavedSessions = Record<string, string>;
+type SavedJourney = { episodeTitle: string; route: Route; sessionId: string };
 
 const saveSlotKey = (chapterTitle: string, route: Route) =>
   `${chapterTitle}::${route}`;
@@ -320,6 +321,10 @@ function App() {
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [confirmReplaceSave, setConfirmReplaceSave] = useState(false);
   const [replaceSaveError, setReplaceSaveError] = useState("");
+  const [deleteSaveTarget, setDeleteSaveTarget] = useState<SavedJourney | null>(
+    null,
+  );
+  const [deleteSaveError, setDeleteSaveError] = useState("");
   const reducedMotion = useReducedMotion();
   const transcriptContainer = useRef<HTMLDivElement>(null);
   const previousScene = useRef<Scene | null>(null);
@@ -337,6 +342,8 @@ function App() {
   const pauseDialog = useRef<HTMLDivElement>(null);
   const replaceSaveDialog = useRef<HTMLDivElement>(null);
   const replaceSaveDialogOpen = useRef(false);
+  const deleteSaveDialog = useRef<HTMLDivElement>(null);
+  const deleteSaveTrigger = useRef<HTMLButtonElement | null>(null);
   const phraseInput = useRef<HTMLTextAreaElement>(null);
   const focusComposerAfterRestore = useRef(false);
   const memoryTrigger = useRef<HTMLButtonElement>(null);
@@ -398,6 +405,7 @@ function App() {
     setConfirmReplaceSave(false);
     setReplaceSaveError("");
   }, []);
+  const closeDeleteSave = useCallback(() => setDeleteSaveTarget(null), []);
   useModalKeyboard(showMemory, memoryDialog, memoryTrigger, closeMemory);
   useModalKeyboard(showHelp, helpDialog, helpTrigger, closeHelp, true, true);
   useModalKeyboard(
@@ -423,6 +431,12 @@ function App() {
     replaceSaveDialog,
     beginTrigger,
     closeReplaceSave,
+  );
+  useModalKeyboard(
+    deleteSaveTarget !== null,
+    deleteSaveDialog,
+    deleteSaveTrigger,
+    closeDeleteSave,
   );
 
   const restore = useCallback(
@@ -758,19 +772,59 @@ function App() {
     setConfirmReplaceSave(true);
   };
 
-  const deleteCurrentSave = () => {
-    if (!session) return;
+  const forgetSavedJourney = (journey: SavedJourney) => {
     const remainingSlots = { ...readSavedSessions().sessions };
-    delete remainingSlots[
-      saveSlotKey(session.scene.episodeTitle, session.scene.route)
-    ];
+    delete remainingSlots[saveSlotKey(journey.episodeTitle, journey.route)];
     setSavedSessions(remainingSlots);
     const indexSaved = writeSavedSessions(remainingSlots);
-    removeStoredValue(`${CHAT_KEY}:${session.id}`);
-    if (readStoredValue(SAVE_KEY).value === session.id)
-      removeStoredValue(SAVE_KEY);
-    if (!indexSaved) setStorageWarning(storageUnavailableMessage);
-    backToTitle();
+    const chatRemoved = removeStoredValue(`${CHAT_KEY}:${journey.sessionId}`);
+    const activeId = readStoredValue(SAVE_KEY);
+    const activePointerRemoved =
+      activeId.value !== journey.sessionId || removeStoredValue(SAVE_KEY);
+    if (!indexSaved || !chatRemoved || !activePointerRemoved)
+      setStorageWarning(storageUnavailableMessage);
+    else setStorageWarning("");
+  };
+
+  const removeSavedJourney = async (
+    journey: SavedJourney,
+  ): Promise<boolean> => {
+    if (busy) return false;
+    setBusy(true);
+    setDeleteSaveError("");
+    try {
+      await request<{ deleted: true }>(`/api/sessions/${journey.sessionId}`, {
+        method: "DELETE",
+      });
+      forgetSavedJourney(journey);
+      setDeleteSaveTarget(null);
+      return true;
+    } catch (caught) {
+      setDeleteSaveError(
+        caught instanceof Error
+          ? caught.message
+          : "The saved journey could not be removed. Please try again.",
+      );
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const deleteCurrentSave = () => {
+    if (!session) return;
+    void removeSavedJourney({
+      episodeTitle: session.scene.episodeTitle,
+      route: session.scene.route,
+      sessionId: session.id,
+    }).then((removed) => {
+      if (removed) backToTitle();
+    });
+  };
+
+  const deleteSavedJourney = () => {
+    if (!deleteSaveTarget) return;
+    void removeSavedJourney(deleteSaveTarget);
   };
 
   return (
@@ -985,21 +1039,47 @@ function App() {
                           <div className="chapter-resume-options">
                             {savedRoutes.map(
                               ({ route: savedRoute, sessionId }) => (
-                                <button
-                                  className="chapter-resume"
+                                <span
+                                  className="chapter-save-actions"
                                   key={savedRoute}
-                                  type="button"
-                                  disabled={busy}
-                                  aria-label={`Resume ${routeNames[savedRoute]} journey for ${episode.title}`}
-                                  onClick={() =>
-                                    void restore({
-                                      focusComposer: true,
-                                      sessionId,
-                                    })
-                                  }
                                 >
-                                  Resume · {routeNames[savedRoute]}
-                                </button>
+                                  <button
+                                    className="chapter-resume"
+                                    type="button"
+                                    disabled={busy}
+                                    aria-label={`Resume ${routeNames[savedRoute]} journey for ${episode.title}`}
+                                    onClick={() =>
+                                      void restore({
+                                        focusComposer: true,
+                                        sessionId,
+                                      })
+                                    }
+                                  >
+                                    Resume · {routeNames[savedRoute]}
+                                  </button>
+                                  <button
+                                    className="chapter-remove-save"
+                                    type="button"
+                                    disabled={busy}
+                                    aria-label={`Remove ${routeNames[savedRoute]} saved journey for ${episode.title}`}
+                                    onClick={(event) => {
+                                      deleteSaveTrigger.current =
+                                        event.currentTarget
+                                          .closest(".chapter-option")
+                                          ?.querySelector<HTMLButtonElement>(
+                                            ".chapter-choice",
+                                          ) ?? null;
+                                      setDeleteSaveError("");
+                                      setDeleteSaveTarget({
+                                        episodeTitle: episode.title,
+                                        route: savedRoute,
+                                        sessionId,
+                                      });
+                                    }}
+                                  >
+                                    Remove
+                                  </button>
+                                </span>
                               ),
                             )}
                           </div>
@@ -1370,6 +1450,48 @@ function App() {
           </div>
         )}
 
+        {deleteSaveTarget && !session && (
+          <div
+            ref={deleteSaveDialog}
+            className="pause-shade"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-save-title"
+            tabIndex={-1}
+          >
+            <div className="pause-menu">
+              <Seal />
+              <h2 id="delete-save-title">Remove this saved journey?</h2>
+              <p>
+                Remove the {routeNames[deleteSaveTarget.route]} progress for{" "}
+                {deleteSaveTarget.episodeTitle} and its decision record from
+                this device? Other chapter and route saves will be kept.
+              </p>
+              {deleteSaveError && (
+                <p className="game-error" role="alert">
+                  {deleteSaveError}
+                </p>
+              )}
+              <button
+                className="pause-link"
+                type="button"
+                disabled={busy}
+                onClick={closeDeleteSave}
+              >
+                Keep this journey
+              </button>
+              <button
+                className="pause-link"
+                type="button"
+                disabled={busy}
+                onClick={deleteSavedJourney}
+              >
+                Remove saved journey
+              </button>
+            </div>
+          </div>
+        )}
+
         {paused && session && !showHistoricalSources && (
           <div
             ref={pauseDialog}
@@ -1405,6 +1527,11 @@ function App() {
                   role="group"
                   aria-label="Confirm leaving this journey"
                 >
+                  {deleteSaveError && (
+                    <p className="game-error" role="alert">
+                      {deleteSaveError}
+                    </p>
+                  )}
                   <p>
                     You can return to the chapter list with this save intact, or
                     delete this chapter's save from this device.
