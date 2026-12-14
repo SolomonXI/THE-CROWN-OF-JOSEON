@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T11:56:52.801Z",
+  "author": "SolomonXI",
+  "scene": "annals-title-preview-desktop",
+  "why": "Shows the selected 1498 chapter summary, routes and Begin action on desktop",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-line-in-the-annals",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5174/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "32be4954232e5b5486591c34e4f04231a3b55c1c",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 1,
+  "screenshot": "development-evidence/gameplay/20261212T115650Z-solomonxi-annals-title-preview-desktop-1440x900.png"
+}

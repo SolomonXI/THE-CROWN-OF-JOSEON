@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "technical",
   "title": "A fictional court encounter",
+  "internal": true,
   "startNodeId": "arrival",
   "speakers": {
     "attendant": "Attendant",
@@ -18,7 +19,9 @@
     "favour": {
       "min": 0,
       "max": 10,
-      "initial": 5
+      "initial": 5,
+      "label": "Favour",
+      "description": "How warmly the king regards your action in this test story."
     }
   },
   "flags": ["ledger"],

@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T14:52:41.008Z",
+  "author": "SolomonXI",
+  "scene": "six-chapter-picker-final-chapter-desktop",
+  "why": "Verify the final chapter preview and both routes fit with the longer six-chapter catalogue",
+  "flow": "title",
+  "route": null,
+  "chapterId": "the-last-entry",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5195/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "ab3f556915125aa0d93d40168767724dc371ae90",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 6,
+  "screenshot": "development-evidence/gameplay/20261212T145239Z-solomonxi-six-chapter-picker-final-chapter-desktop-1440x900.png"
+}

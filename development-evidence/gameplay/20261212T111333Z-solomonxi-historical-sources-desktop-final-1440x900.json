@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T11:13:35.897Z",
+  "author": "SolomonXI",
+  "scene": "historical-sources-desktop-final",
+  "why": "Final source note and all four citations on desktop",
+  "flow": "sources",
+  "route": null,
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "72bdc8a746f2c69775b72a49b9366716ad849547",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 10,
+  "screenshot": "development-evidence/gameplay/20261212T111333Z-solomonxi-historical-sources-desktop-final-1440x900.png"
+}

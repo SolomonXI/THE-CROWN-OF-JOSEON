@@ -12,6 +12,8 @@ const width = positiveInteger(options.width ?? "1440", "width");
 const height = positiveInteger(options.height ?? "900", "height");
 const flow = options.flow ?? (options.message ? "play" : "title");
 const route = options.route ?? "historical";
+const chapterId =
+  options["chapter-id"] ?? (flow === "saved" ? "first-encounter" : null);
 const scenario = options.scenario ?? null;
 const scenarios = {
   "dramatic-ending": {
@@ -45,6 +47,9 @@ if (baseUrl.protocol !== "http:" || !localHosts.has(baseUrl.hostname)) {
 if (options.message && options.message.length > 240) {
   throw new Error("--message must fit the game's 240-character chat limit.");
 }
+if (chapterId && !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(chapterId)) {
+  throw new Error("--chapter-id must be a valid authored chapter ID.");
+}
 if (scenario && !scenarios[scenario]) {
   throw new Error(`Unknown --scenario: ${scenario}.`);
 }
@@ -52,8 +57,8 @@ if (scenario && options.message) {
   throw new Error("Use either --message or --scenario, not both.");
 }
 
-if (!["title", "play"].includes(flow)) {
-  throw new Error("--flow must be either title or play.");
+if (!["title", "play", "sources", "help", "saved"].includes(flow)) {
+  throw new Error("--flow must be title, play, sources, help or saved.");
 }
 if (!["historical", "drama"].includes(route)) {
   throw new Error("--route must be either historical or drama.");
@@ -141,6 +146,30 @@ try {
     if (message.type() === "error") errors.push(message.text());
   });
 
+  if (flow === "saved") {
+    captureStage = "creating a saved chapter for the title screen preview";
+    const savedResponse = await fetch(new URL("/api/sessions", baseUrl), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ episodeId: chapterId, route }),
+    });
+    if (!savedResponse.ok)
+      throw new Error(
+        `The preview save could not be created (${savedResponse.status}).`,
+      );
+    const savedSession = await savedResponse.json();
+    const slot = `${savedSession.scene.episodeTitle}::${route}`;
+    await page.addInitScript(
+      ({ savedSlot, sessionId }) => {
+        localStorage.setItem(
+          "joseon-game-chapter-sessions",
+          JSON.stringify({ [savedSlot]: sessionId }),
+        );
+      },
+      { savedSlot: slot, sessionId: savedSession.id },
+    );
+  }
+
   captureStage = "opening the local preview";
   await page.goto(baseUrl.toString(), {
     waitUntil: "networkidle",
@@ -150,7 +179,16 @@ try {
     .locator(".game-shell")
     .waitFor({ state: "visible", timeout: 15_000 });
 
-  if (flow === "title") {
+  if (chapterId) {
+    captureStage = `selecting chapter ${chapterId}`;
+    const chapter = page.locator(
+      `.chapter-choice[data-episode-id="${chapterId}"]`,
+    );
+    await chapter.waitFor({ state: "visible", timeout: 15_000 });
+    await chapter.click();
+  }
+
+  if (flow === "title" || flow === "saved") {
     captureStage = "waiting for the title screen";
     await page
       .locator(".title-screen")
@@ -158,6 +196,27 @@ try {
     await page
       .locator(".begin-button:not(:disabled)")
       .waitFor({ state: "visible", timeout: 15_000 });
+    if (flow === "saved" && route === "drama") {
+      await page
+        .locator(".route-choice")
+        .filter({ hasText: "Dramatic retelling" })
+        .click();
+    }
+  } else if (flow === "sources") {
+    captureStage = "opening the historical sources panel";
+    await page.getByRole("button", { name: "History and sources" }).click();
+    await page
+      .getByRole("dialog", { name: "History and sources" })
+      .waitFor({ state: "visible", timeout: 15_000 });
+    await page.waitForFunction(() => {
+      const dialog = document.querySelector(".source-shade");
+      const panel = document.querySelector(".source-panel");
+      return (
+        dialog instanceof HTMLElement &&
+        document.activeElement === dialog &&
+        panel?.scrollTop === 0
+      );
+    });
   } else {
     captureStage = "starting the selected story route";
     const routeButton = page.getByRole("button", {
@@ -171,6 +230,14 @@ try {
     await page
       .locator(".dialogue-scene")
       .waitFor({ state: "visible", timeout: 15_000 });
+
+    if (flow === "help") {
+      captureStage = "opening the gameplay help panel";
+      await page.getByRole("button", { name: "How to play" }).click();
+      await page
+        .getByRole("dialog", { name: "Your words guide the scene." })
+        .waitFor({ state: "visible", timeout: 15_000 });
+    }
 
     if (scenario) {
       captureStage = `playing the ${scenario} scenario`;
@@ -274,7 +341,9 @@ try {
     scene: name,
     why,
     flow,
-    route: flow === "play" ? route : null,
+    route:
+      flow === "play" || flow === "help" || flow === "saved" ? route : null,
+    chapterId,
     scenario,
     scenarioMessages: scenario
       ? scenarios[scenario].steps.map(([message]) => message)
@@ -317,7 +386,9 @@ try {
     scene: name,
     why,
     flow,
-    route: flow === "play" ? route : null,
+    route:
+      flow === "play" || flow === "help" || flow === "saved" ? route : null,
+    chapterId,
     scenario,
     scenarioMessages: scenario
       ? scenarios[scenario].steps.map(([message]) => message)

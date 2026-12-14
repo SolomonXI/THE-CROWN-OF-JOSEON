@@ -27,15 +27,26 @@ const string = (v: unknown, max: number) => {
  */
 export function createApp(store: SessionStore, episodes: Episode[]) {
   const app = express();
+  const chapterCatalogue = episodes
+    .filter((episode) => !episode.internal)
+    .sort(
+      (left, right) =>
+        (left.sequence ?? Number.MAX_SAFE_INTEGER) -
+          (right.sequence ?? Number.MAX_SAFE_INTEGER) ||
+        (left.title < right.title ? -1 : left.title > right.title ? 1 : 0),
+    );
   app.disable("x-powered-by");
   app.use(express.json({ limit: "16kb" }));
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
   app.get("/api/episodes", (_req, res) =>
     res.json(
-      episodes.map((e) => ({
+      chapterCatalogue.map((e) => ({
         id: e.id,
         title: e.title,
         routes: ["historical", "drama"],
+        ...(e.historicalContext
+          ? { historicalContext: e.historicalContext }
+          : {}),
       })),
     ),
   );

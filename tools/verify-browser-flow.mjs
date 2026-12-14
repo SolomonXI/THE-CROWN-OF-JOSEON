@@ -1,23 +1,30 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const appUrl = process.env.APP_URL ?? "http://127.0.0.1:5173/";
+const technicalEpisode = JSON.parse(
+  readFileSync(new URL("../content/technical-encounter.json", import.meta.url)),
+);
 const healthUrl = new URL("/api/health", appUrl);
 const health = await fetch(healthUrl);
 assert.equal(health.status, 200, "The Express API must be running.");
 assert.deepEqual(await health.json(), { status: "ok" });
 
 async function pinTechnicalEpisode(page) {
-  await page.route("**/api/episodes", async (route) => {
-    const response = await route.fetch();
-    const episodes = await response.json();
-    const technical = episodes.find((episode) => episode.id === "technical");
-    assert.ok(
-      technical,
-      "The deterministic technical test episode must exist.",
-    );
-    await route.fulfill({ response, json: [technical] });
-  });
+  await page.route("**/api/episodes", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      json: [
+        {
+          id: technicalEpisode.id,
+          title: technicalEpisode.title,
+          routes: ["historical", "drama"],
+        },
+      ],
+    }),
+  );
   await page.route("**/api/sessions", async (route) => {
     const response = await route.fetch();
     const session = await response.json();
@@ -73,16 +80,23 @@ async function characterFrameStaysStill(page, stableForMs, timeoutMs) {
 }
 
 // Wheel gestures, because scrollIntoView can also move overflow-hidden boxes.
-async function assertDialogReachable(page, dialog, viewport) {
+async function assertDialogReachable(
+  page,
+  dialog,
+  viewport,
+  scrollContainerSelector = ".pause-shade",
+) {
   await page.setViewportSize(viewport);
-  const shade = page.locator(".pause-shade");
+  const scrollContainer = page.locator(scrollContainerSelector);
   assert.equal(
-    await shade.evaluate((element) => getComputedStyle(element).overflowY),
+    await scrollContainer.evaluate(
+      (element) => getComputedStyle(element).overflowY,
+    ),
     "auto",
-    "The modal shade must own its scroll area rather than relying on nested page scrolling.",
+    "The dialog scroll container must own its scroll area rather than relying on nested page scrolling.",
   );
   assert.ok(
-    await shade.evaluate(
+    await scrollContainer.evaluate(
       (element) => element.scrollHeight > element.clientHeight,
     ),
     "The modal shade must scroll when its contents exceed a short viewport.",
@@ -106,7 +120,7 @@ async function assertDialogReachable(page, dialog, viewport) {
     const box = await target.boundingBox();
     assert.ok(
       box && box.y >= 0 && box.y + box.height <= viewport.height,
-      `The saved-journey dialog must be reachable by scrolling at ${viewport.width}x${viewport.height}: ${JSON.stringify(box)}`,
+      `The dialog must be reachable by scrolling at ${viewport.width}x${viewport.height}: ${JSON.stringify(box)}`,
     );
   }
 }
@@ -182,6 +196,464 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
 
 const browser = await chromium.launch({ headless: true });
 try {
+  const chapterContext = await browser.newContext({
+    viewport: { width: 320, height: 568 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const chapterPage = await chapterContext.newPage();
+  const chapterOptions = [
+    {
+      id: "technical",
+      title: "A fictional court encounter",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary: "A test episode with a useful chapter preview.",
+      },
+    },
+    {
+      id: "a-line-in-the-annals",
+      title: "A Line in the Annals",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary: "A test preview about the bounds of a royal history.",
+      },
+    },
+    {
+      id: "a-question-in-the-hall",
+      title: "A Question in the Hall",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary:
+          "An invented registrar prepares an abstract of a court report.",
+        contentNote:
+          "This chapter discusses a royal death sentence and suicide. The account avoids graphic detail.",
+      },
+    },
+    {
+      id: "five-hundred-for-the-hall",
+      title: "Five Hundred for the Hall",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary:
+          "In 1502, officials requested 500 soldiers to help repaint Injeongjeon. The king approved the request.",
+      },
+    },
+    {
+      id: "ten-matters-before-the-throne",
+      title: "Ten Matters Before the Throne",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary:
+          "On the nineteenth day of the second lunar month of 1503, officials submitted a memorial setting out ten matters for the court.",
+      },
+    },
+    {
+      id: "the-day-was-kept",
+      title: "The Day Was Kept",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary:
+          "A 1505 entry records an order about royal death-anniversary observances and a later note about their cessation.",
+      },
+    },
+    {
+      id: "the-last-entry",
+      title: "The Last Entry",
+      routes: ["historical", "drama"],
+      historicalContext: {
+        summary:
+          "On the second day of the ninth lunar month of 1506, the Annals record Jungjong's enthronement and Yeonsangun's transfer to Gyodong.",
+      },
+    },
+  ];
+  await chapterPage.route("**/api/episodes", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(chapterOptions),
+    }),
+  );
+  let requestedChapter;
+  await chapterPage.route("**/api/sessions", async (route) => {
+    requestedChapter = route.request().postDataJSON();
+    await route.continue();
+  });
+  await chapterPage.goto(appUrl, { waitUntil: "networkidle" });
+  const chapterChoices = chapterPage.locator(".chapter-choice");
+  assert.equal(
+    await chapterChoices.count(),
+    7,
+    "Every available episode must appear as an explicit chapter choice.",
+  );
+  assert.equal(
+    await chapterChoices.nth(0).getAttribute("aria-pressed"),
+    "true",
+    "The first available chapter must have an announced default selection.",
+  );
+  assert.match(
+    await chapterChoices.nth(0).innerText(),
+    /A fictional court encounter/,
+    "The title screen must show the authored title for the first available chapter.",
+  );
+  const chapterMark = chapterPage.locator(".chapter-mark");
+  assert.equal(
+    await chapterMark.locator(".hud-caption").innerText(),
+    "CHAPTER SELECT",
+    "The title screen HUD must identify itself as chapter selection.",
+  );
+  assert.equal(
+    await chapterMark.locator("strong").innerText(),
+    "A fictional court encounter",
+    "The title HUD must not name a different chapter than the selected one.",
+  );
+  assert.match(
+    await chapterChoices.nth(1).innerText(),
+    /A Line in the Annals/,
+    "The title screen must show the authored title for every available chapter.",
+  );
+  assert.match(
+    await chapterChoices.nth(2).innerText(),
+    /A Question in the Hall/,
+    "The title screen must include the sourced third chapter.",
+  );
+  assert.match(
+    await chapterChoices.nth(3).innerText(),
+    /Five Hundred for the Hall/,
+    "The title screen must include the sourced fourth chapter.",
+  );
+  assert.match(
+    await chapterChoices.nth(4).innerText(),
+    /Ten Matters Before the Throne/,
+    "The title screen must include the sourced 1503 memorial between the 1502 and 1506 chapters.",
+  );
+  assert.match(
+    await chapterChoices.nth(5).innerText(),
+    /The Day Was Kept/,
+    "The title screen must include the sourced 1505 chapter before the 1506 conclusion.",
+  );
+  assert.match(
+    await chapterChoices.nth(6).innerText(),
+    /The Last Entry/,
+    "The title screen must include the sourced final chapter.",
+  );
+  await chapterChoices.nth(6).click();
+  assert.equal(
+    await chapterChoices.nth(6).getAttribute("aria-pressed"),
+    "true",
+    "The final chapter must remain selectable after scrolling the phone-sized picker.",
+  );
+  assert.equal(
+    await chapterMark.locator("strong").innerText(),
+    "The Last Entry",
+    "Selecting the final phone-picker item must update the chapter HUD.",
+  );
+  const finalPhoneChoice = await chapterChoices.nth(6).evaluate((choice) => {
+    const choiceBounds = choice.getBoundingClientRect();
+    const picker = choice.closest(".chapter-picker");
+    const pickerBounds = picker.getBoundingClientRect();
+    return {
+      visible:
+        choiceBounds.top >= pickerBounds.top - 1 &&
+        choiceBounds.bottom <= pickerBounds.bottom + 1,
+      choice: { top: choiceBounds.top, bottom: choiceBounds.bottom },
+      picker: {
+        top: pickerBounds.top,
+        bottom: pickerBounds.bottom,
+        scrollTop: picker.scrollTop,
+        clientHeight: picker.clientHeight,
+        scrollHeight: picker.scrollHeight,
+      },
+    };
+  });
+  assert.ok(
+    finalPhoneChoice.visible,
+    `Selecting the last chapter must scroll it fully into view inside the phone-sized picker: ${JSON.stringify(finalPhoneChoice)}`,
+  );
+  assert.equal(
+    await chapterPage.locator(".route-choice").evaluateAll((buttons) =>
+      buttons.every((button) => {
+        const bounds = button.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      }),
+    ),
+    true,
+    "Scrolling to the last chapter must not hide either route choice on a short phone screen.",
+  );
+  assert.equal(
+    await chapterPage
+      .getByRole("button", { name: "Begin journey" })
+      .evaluate((button) => {
+        const bounds = button.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      }),
+    true,
+    "Scrolling to the last chapter must leave Begin visible on a short phone screen.",
+  );
+  assert.equal(
+    await chapterPage.locator(".chapter-summary").isVisible(),
+    false,
+    "The optional chapter summary must give the primary action room on a short phone screen.",
+  );
+  assert.equal(
+    await chapterPage.locator(".chapter-content-note").count(),
+    0,
+    "Chapters without a content note must not show an empty warning.",
+  );
+  await chapterChoices.nth(1).click();
+  assert.equal(
+    await chapterChoices.nth(1).getAttribute("aria-pressed"),
+    "true",
+    "Selecting a chapter must update the announced selection.",
+  );
+  assert.equal(
+    await chapterMark.locator(".hud-caption").innerText(),
+    "CHAPTER SELECT",
+  );
+  assert.equal(
+    await chapterMark.locator("strong").innerText(),
+    "A Line in the Annals",
+    "Changing chapters must update the title HUD label as well as the picker.",
+  );
+  const chapterBegin = chapterPage.getByRole("button", {
+    name: "Begin journey",
+  });
+  assert.ok(
+    await chapterBegin.evaluate((button) => {
+      const bounds = button.getBoundingClientRect();
+      return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+    }),
+    "The primary action must be fully visible on a short phone screen.",
+  );
+  await chapterBegin.scrollIntoViewIfNeeded();
+  assert.ok(
+    await chapterPage.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+    "The chapter picker must not introduce horizontal overflow on a narrow phone.",
+  );
+  await chapterChoices.nth(2).click();
+  await chapterPage.evaluate(() => window.scrollTo(0, 0));
+  const contentNote = chapterPage.locator(".chapter-content-note");
+  assert.equal(
+    await contentNote.isVisible(),
+    true,
+    "A sensitive chapter must show its content note before play.",
+  );
+  assert.match(
+    await contentNote.innerText(),
+    /death sentence and suicide/i,
+    "The pre-play notice must describe the chapter's sensitive subject.",
+  );
+  assert.equal(
+    await chapterPage.locator(".route-choice").count(),
+    2,
+    "Both story routes must remain selectable beneath the warning.",
+  );
+  assert.ok(
+    await chapterBegin.evaluate((button) => {
+      const bounds = button.getBoundingClientRect();
+      return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+    }),
+    "The content note must not push Begin below the fold on a short phone.",
+  );
+  assert.ok(
+    await chapterPage.locator(".route-choice").evaluateAll((buttons) =>
+      buttons.every((button) => {
+        const bounds = button.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      }),
+    ),
+    "Both route labels must remain visible beside the sensitive content note on a short phone.",
+  );
+  await chapterBegin.click();
+  await chapterPage.locator(".dialogue-scene").waitFor();
+  assert.equal(
+    requestedChapter.episodeId,
+    "a-question-in-the-hall",
+    "Beginning a journey must send the selected chapter to the game API.",
+  );
+  assert.equal(
+    await chapterMark.locator(".hud-caption").innerText(),
+    "CHAPTER 03",
+    "Starting a chapter must show its sequence number in the game HUD.",
+  );
+  assert.equal(
+    await chapterMark.locator("strong").innerText(),
+    "A Question in the Hall",
+    "Starting a chapter must retain its title in the game HUD.",
+  );
+  await chapterContext.close();
+  const previewContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const previewPage = await previewContext.newPage();
+  await previewPage.route("**/api/episodes", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(chapterOptions),
+    }),
+  );
+  await previewPage.goto(appUrl, { waitUntil: "networkidle" });
+  assert.match(
+    await previewPage.locator(".chapter-summary").innerText(),
+    /A test episode with a useful chapter preview/,
+    "A taller phone must show the selected chapter's premise before play.",
+  );
+  await previewPage
+    .getByRole("button", { name: "A Line in the Annals" })
+    .click();
+  assert.match(
+    await previewPage.locator(".chapter-summary").innerText(),
+    /bounds of a royal history/,
+    "Changing chapters must update the selected premise with its title.",
+  );
+  await previewContext.close();
+  const desktopChapterContext = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: "reduce",
+  });
+  const desktopChapterPage = await desktopChapterContext.newPage();
+  await desktopChapterPage.route("**/api/episodes", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(chapterOptions),
+    }),
+  );
+  await desktopChapterPage.goto(appUrl, { waitUntil: "networkidle" });
+  const desktopChapterBegin = desktopChapterPage.getByRole("button", {
+    name: "Begin journey",
+  });
+  assert.ok(
+    await desktopChapterBegin.evaluate((button) => {
+      const bounds = button.getBoundingClientRect();
+      return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+    }),
+    "The primary action must be fully visible on a 1440×900 desktop screen.",
+  );
+  await desktopChapterContext.close();
+  const authoredDesktopContext = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: "reduce",
+  });
+  const authoredDesktopPage = await authoredDesktopContext.newPage();
+  await authoredDesktopPage.goto(appUrl, { waitUntil: "networkidle" });
+  assert.equal(
+    await authoredDesktopPage.locator(".chapter-choice").count(),
+    7,
+    "The desktop title screen must show the authored public chapters.",
+  );
+  await authoredDesktopPage
+    .getByRole("button", { name: "The Last Entry" })
+    .click();
+  await authoredDesktopPage
+    .locator(".chapter-summary")
+    .getByText(/second day of the ninth lunar month of 1506/i)
+    .waitFor();
+  assert.ok(
+    await authoredDesktopPage
+      .getByRole("button", { name: "Begin journey" })
+      .evaluate((button) => {
+        const bounds = button.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      }),
+    "The primary action must fit beside the real first chapter's summary and route guidance on desktop.",
+  );
+  assert.ok(
+    await authoredDesktopPage.locator(".route-choice").evaluateAll((buttons) =>
+      buttons.every((button) => {
+        const bounds = button.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      }),
+    ),
+    "Both route explanations must remain visible on the real desktop title screen.",
+  );
+  await authoredDesktopContext.close();
+  console.log(
+    "PASS: phone and desktop chapter pickers keep the primary action visible; the phone flow exposes every episode, updates selection and starts the selected chapter without horizontal overflow.",
+  );
+
+  const sourcesContext = await browser.newContext({
+    viewport: { width: 320, height: 568 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const sourcesPage = await sourcesContext.newPage();
+  await sourcesPage.goto(appUrl, { waitUntil: "networkidle" });
+  const sourcesTrigger = sourcesPage.getByRole("button", {
+    name: "History and sources",
+  });
+  await sourcesTrigger.click();
+  const sourcesDialog = sourcesPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await sourcesDialog.waitFor();
+  assert.equal(
+    await sourcesDialog.evaluate((dialog) => document.activeElement === dialog),
+    true,
+    "The source dialog should open at its heading rather than scrolling the player into its references.",
+  );
+  assert.equal(
+    await sourcesDialog
+      .locator(".source-panel")
+      .evaluate((panel) => panel.scrollTop),
+    0,
+    "The source panel should open at the beginning of its scrollable content.",
+  );
+  assert.match(
+    await sourcesDialog.innerText(),
+    /the junior recorder, the eunuch's meeting with the king, this audience and every line of dialogue are invented/i,
+    "The source note must distinguish the recorded plaque from the invented scene.",
+  );
+  assert.equal(
+    await sourcesDialog
+      .locator('a[href="https://sillok.history.go.kr/id/kja_11003013_008"]')
+      .getAttribute("href"),
+    "https://sillok.history.go.kr/id/kja_11003013_008",
+    "Players must be able to open the primary record cited for the eunuch's warning plaque.",
+  );
+  await sourcesPage.keyboard.press("Escape");
+  await sourcesDialog.waitFor({ state: "detached" });
+  assert.equal(
+    await sourcesTrigger.evaluate(
+      (button) => document.activeElement === button,
+    ),
+    true,
+    "Closing the source dialog must restore focus to its trigger.",
+  );
+  await sourcesPage.getByRole("button", { name: "Begin journey" }).click();
+  await sourcesPage.locator(".dialogue-scene").waitFor();
+  await sourcesPage.getByRole("button", { name: "Pause game" }).click();
+  await sourcesPage
+    .getByRole("button", { name: "History and sources" })
+    .click();
+  await sourcesPage
+    .getByRole("dialog", { name: "History and sources" })
+    .waitFor();
+  await sourcesPage.keyboard.press("Escape");
+  const pausedSourcesTrigger = sourcesPage.getByRole("button", {
+    name: "History and sources",
+  });
+  assert.equal(
+    await pausedSourcesTrigger.evaluate(
+      (button) => document.activeElement === button,
+    ),
+    true,
+    "Closing sources during play must return focus to the pause menu.",
+  );
+  await sourcesPage.keyboard.press("Escape");
+  await sourcesContext.close();
+  console.log(
+    "PASS: historical notes distinguish sourced context from fictional dialogue, open primary citations and return focus from title and pause menus.",
+  );
+
   const context = await browser.newContext({
     viewport: { width: 360, height: 640 },
     isMobile: true,
@@ -333,6 +805,14 @@ try {
     name: /History-inspired fiction \(prototype\)/,
   });
   await historicalRoute.waitFor();
+  assert.match(
+    await historicalRoute.innerText(),
+    /Keep the record grounded in known history; your audience remains fictional\./,
+  );
+  assert.match(
+    await page.getByRole("button", { name: /Dramatic retelling/ }).innerText(),
+    /Shape an imagined personal ending without changing documented events\./,
+  );
   const beginButton = page.getByRole("button", { name: "Begin journey" });
   for (const viewport of [
     { width: 280, height: 480 },
@@ -361,14 +841,25 @@ try {
         const heading = document
           .querySelector("#game-title")
           .getBoundingClientRect();
-        const subtitle = document
-          .querySelector(".title-line")
-          .getBoundingClientRect();
-        return heading.bottom <= subtitle.top;
+        const subtitle = document.querySelector(".title-line");
+        const subtitleStyle = getComputedStyle(subtitle);
+        return (
+          subtitleStyle.display === "none" ||
+          heading.bottom <= subtitle.getBoundingClientRect().top
+        );
       }),
-      "The game title and subtitle must not collide.",
+      "The game title and any visible subtitle must not collide.",
     );
-    await beginButton.scrollIntoViewIfNeeded();
+    await page.evaluate(() => {
+      const bounds = document
+        .querySelector(".begin-button")
+        .getBoundingClientRect();
+      if (bounds.bottom > window.innerHeight) {
+        window.scrollBy(0, bounds.bottom - window.innerHeight + 1);
+      } else if (bounds.top < 0) {
+        window.scrollBy(0, bounds.top - 1);
+      }
+    });
     assert.ok(
       await beginButton.evaluate((button) => {
         const bounds = button.getBoundingClientRect();
@@ -449,7 +940,7 @@ try {
   await page.setViewportSize({ width: 360, height: 640 });
   assert.match(
     await historicalRoute.innerText(),
-    /A fictional audience set in Yeonsangun's reign/i,
+    /Keep the record grounded in known history; your audience remains fictional\./,
   );
   await page.getByRole("button", { name: "Begin journey" }).click();
   await page.locator(".dialogue-scene").waitFor();
@@ -528,6 +1019,82 @@ try {
   await gameSafeAreaStyle.evaluate((style) => style.remove());
 
   const input = page.getByRole("textbox", { name: /Write your message/ });
+  const howToPlay = page.getByRole("button", { name: "How to play" });
+  const openingTranscriptLength = await page.locator(".chat-line").count();
+  await input.fill("I will keep this draft while I read");
+  await howToPlay.click();
+  const helpDialog = page.getByRole("dialog", {
+    name: "Your words guide the scene.",
+  });
+  await helpDialog.waitFor();
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.id),
+    "help-title",
+    "The help dialog must announce its heading on open without scrolling to its last action.",
+  );
+  await helpDialog.getByText(/it does not call a conversational AI/i).waitFor();
+  await helpDialog.getByText("Your standing", { exact: true }).waitFor();
+  await helpDialog.getByText("Favour", { exact: true }).waitFor();
+  await helpDialog
+    .getByText(/How warmly the king regards your action in this test story/)
+    .waitFor();
+  await page
+    .locator(
+      '.stat-value[aria-label="Favour: 5 out of 10. How warmly the king regards your action in this test story."]',
+    )
+    .waitFor();
+  await helpDialog
+    .getByText(/That reply does not advance the story or change your standing/)
+    .waitFor();
+  await assertDialogReachable(
+    page,
+    helpDialog,
+    { width: 320, height: 568 },
+    ".memory-book",
+  );
+  await page.keyboard.press("Shift+Tab");
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.textContent?.trim()),
+    "Return to the conversation ↗",
+    "Reverse tab from the help heading must remain inside the modal.",
+  );
+  await page.keyboard.press("Tab");
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.textContent?.trim()),
+    "Return to the conversation ↗",
+    "Forward tab from the last help action must wrap inside the modal.",
+  );
+  await assertDialogReachable(
+    page,
+    helpDialog,
+    { width: 280, height: 480 },
+    ".memory-book",
+  );
+  assert.equal(
+    await page.locator(".chat-line").count(),
+    openingTranscriptLength,
+    "Opening help must not submit a turn or advance the scene.",
+  );
+  assert.equal(
+    await page.locator(".choice-list button").count(),
+    0,
+    "The help panel must explain typed play without showing suggested replies.",
+  );
+  assert.equal(
+    await input.inputValue(),
+    "I will keep this draft while I read",
+    "Opening help must preserve the unsent player draft.",
+  );
+  await page.keyboard.press("Escape");
+  await helpDialog.waitFor({ state: "hidden" });
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute("aria-label") === "How to play",
+  );
+  assert.equal(
+    await input.inputValue(),
+    "I will keep this draft while I read",
+    "Closing help must return focus and retain the unsent draft.",
+  );
   assert.equal(await input.getAttribute("maxlength"), "240");
   assert.equal(await page.locator(".active-speaker").innerText(), "Attendant");
   await input.fill("x".repeat(241));
@@ -622,7 +1189,9 @@ try {
     "polite",
     "A screen reader must be told when a story action changes character standing.",
   );
-  await page.locator('[aria-label="favour: 10"]').waitFor();
+  await page
+    .locator('.stat-value[aria-label^="Favour: 10 out of 10."]')
+    .waitFor();
   assert.equal(
     await page
       .locator(".game-shell")
@@ -925,6 +1494,7 @@ try {
     for (const target of [
       page.getByRole("button", { name: "Pause game" }),
       page.getByRole("button", { name: /Open decision record/ }),
+      page.getByRole("button", { name: "How to play" }),
     ]) {
       const bounds = await target.boundingBox();
       assert.ok(
@@ -1117,9 +1687,7 @@ try {
   releaseSaveCheck();
   await page.locator(".title-screen .begin-button:not(:disabled)").waitFor();
   assert.equal(
-    await page
-      .getByRole("button", { name: "Resume your saved journey" })
-      .count(),
+    await page.getByRole("button", { name: "Resume this chapter" }).count(),
     0,
     "A save from a changed story must not be offered for resume.",
   );
@@ -1153,7 +1721,7 @@ try {
   await replaceDialog.waitFor();
   assert.equal(
     await replaceDialog
-      .getByRole("button", { name: "Resume my saved journey" })
+      .getByRole("button", { name: "Resume this chapter" })
       .count(),
     0,
     "The dialog for a changed story must offer only replace and cancel.",
@@ -1178,7 +1746,7 @@ try {
   await page.getByRole("button", { name: "Begin journey" }).click();
   await replaceDialog.waitFor();
   await page
-    .getByRole("button", { name: "Replace it with a new journey" })
+    .getByRole("button", { name: "Replace this chapter's save" })
     .click();
   await page.locator(".dialogue-scene").waitFor();
   assert.notEqual(
@@ -1224,6 +1792,20 @@ try {
           portrait: "/assets/kitchen-matron.webp",
           text: "Will you bring the ledger?",
           stats: { favour: 5, house_regard: 7 },
+          statDefinitions: {
+            favour: {
+              label: "Favour",
+              description: "The king's regard.",
+              min: 0,
+              max: 10,
+            },
+            house_regard: {
+              label: "House regard",
+              description: "The household's trust.",
+              min: 0,
+              max: 10,
+            },
+          },
           memories: [],
           choices: [],
         },
@@ -1233,19 +1815,17 @@ try {
   await resumePage.goto(appUrl, { waitUntil: "networkidle" });
   await resumePage.locator(".title-screen").waitFor();
   await resumePage
-    .getByRole("button", { name: "Resume your saved journey" })
+    .getByRole("button", { name: "Resume this chapter" })
     .waitFor();
   await resumePage
     .locator(".title-screen .begin-button:not(:disabled)")
     .waitFor();
   await resumePage.locator(".title-screen .begin-button").click();
   const resumedDialog = resumePage.getByRole("dialog", {
-    name: "Your last decision is still saved.",
+    name: "Your last decision in this chapter is still saved.",
   });
   await resumedDialog.waitFor();
-  await resumePage
-    .getByRole("button", { name: "Resume my saved journey" })
-    .click();
+  await resumePage.getByRole("button", { name: "Resume this chapter" }).click();
   await resumedDialog
     .getByRole("alert")
     .getByText(/still stored on this device/i)
@@ -1263,9 +1843,7 @@ try {
   });
   await resumePage.setViewportSize({ width: 360, height: 640 });
   resumeRetrySucceeds = true;
-  await resumePage
-    .getByRole("button", { name: "Resume my saved journey" })
-    .click();
+  await resumePage.getByRole("button", { name: "Resume this chapter" }).click();
   await resumedDialog.waitFor({ state: "hidden" });
   await resumePage.locator(".dialogue-scene").waitFor();
   assert.equal(
@@ -1273,8 +1851,12 @@ try {
     2,
     "The HUD must render every stat supplied by the active episode.",
   );
-  await resumePage.locator('[aria-label="favour: 5"]').waitFor();
-  await resumePage.locator('[aria-label="house_regard: 7"]').waitFor();
+  await resumePage
+    .locator('.stat-value[aria-label^="Favour: 5 out of 10."]')
+    .waitFor();
+  await resumePage
+    .locator('.stat-value[aria-label^="House regard: 7 out of 10."]')
+    .waitFor();
   await resumePage.waitForFunction(
     () => document.activeElement?.id === "player-phrase",
   );
@@ -1334,7 +1916,7 @@ try {
   );
   assert.equal(
     await missingSavePage
-      .getByRole("button", { name: "Resume your saved journey" })
+      .getByRole("button", { name: "Resume this chapter" })
       .count(),
     0,
     "The expired session must no longer be offered for resume.",
@@ -1399,12 +1981,12 @@ try {
     .waitFor();
   await connectionPage.getByRole("button", { name: "Begin journey" }).click();
   const connectionDialog = connectionPage.getByRole("dialog", {
-    name: "Your last decision is still saved.",
+    name: "Your last decision in this chapter is still saved.",
   });
   await connectionDialog.waitFor();
   connectionRecovered = true;
   await connectionPage
-    .getByRole("button", { name: "Resume my saved journey" })
+    .getByRole("button", { name: "Resume this chapter" })
     .click();
   await connectionDialog.waitFor({ state: "hidden" });
   await connectionPage.locator(".dialogue-scene").waitFor();
@@ -1545,6 +2127,28 @@ try {
   const storyResponse = await fetch(new URL("/api/episodes", appUrl));
   assert.equal(storyResponse.status, 200);
   const availableEpisodes = await storyResponse.json();
+  assert.equal(
+    availableEpisodes.some((episode) => episode.id === "technical"),
+    false,
+    "Internal deterministic fixtures must not appear as playable chapters.",
+  );
+  assert.ok(
+    availableEpisodes.some((episode) => episode.id === "a-line-in-the-annals"),
+    "The sourced 1498 chapter must be available to players.",
+  );
+  assert.deepEqual(
+    availableEpisodes.map((episode) => episode.id),
+    [
+      "first-encounter",
+      "a-line-in-the-annals",
+      "a-question-in-the-hall",
+      "five-hundred-for-the-hall",
+      "ten-matters-before-the-throne",
+      "the-day-was-kept",
+      "the-last-entry",
+    ],
+    "Player-facing chapters must follow their authored story sequence.",
+  );
   if (availableEpisodes.some((episode) => episode.id === "first-encounter")) {
     const thresholdBackground = "/assets/yeonsangun-threshold.webp";
     const storyContext = await browser.newContext({
@@ -1859,22 +2463,32 @@ try {
       const speaker = storyPage.locator(".speaker-line");
       const transcript = storyPage.locator(".chat-transcript");
       const latestReply = storyPage.locator(".chat-line.from-character").last();
-      const endingAction = storyPage.getByRole("button", {
-        name: "Return to the title screen",
+      const replayAction = storyPage.getByRole("button", {
+        name: "Replay this route",
+      });
+      const selectionAction = storyPage.getByRole("button", {
+        name: "Return to chapter selection",
+      });
+      const nextChapterAction = storyPage.getByRole("button", {
+        name: "Next chapter: A Line in the Annals",
       });
       const [
         sceneBox,
         speakerBox,
         transcriptBox,
         replyBox,
-        actionBox,
+        replayBox,
+        selectionBox,
+        nextChapterBox,
         scrollTop,
       ] = await Promise.all([
         scene.boundingBox(),
         speaker.boundingBox(),
         transcript.boundingBox(),
         latestReply.boundingBox(),
-        endingAction.boundingBox(),
+        replayAction.boundingBox(),
+        selectionAction.boundingBox(),
+        nextChapterAction.boundingBox(),
         scene.evaluate((element) => element.scrollTop),
       ]);
       assert.ok(
@@ -1882,19 +2496,96 @@ try {
           speakerBox &&
           transcriptBox &&
           replyBox &&
-          actionBox &&
+          replayBox &&
+          selectionBox &&
+          nextChapterBox &&
           speakerBox.y >= sceneBox.y &&
           speakerBox.y + speakerBox.height <= sceneBox.y + sceneBox.height &&
           replyBox.y >= transcriptBox.y - 1 &&
           replyBox.y + replyBox.height <=
             transcriptBox.y + transcriptBox.height + 1 &&
-          actionBox.y >= sceneBox.y &&
-          actionBox.y + actionBox.height <= sceneBox.y + sceneBox.height &&
-          actionBox.y + actionBox.height <= viewport.height &&
+          replayBox.y >= sceneBox.y &&
+          replayBox.y + replayBox.height <= sceneBox.y + sceneBox.height &&
+          replayBox.y + replayBox.height <= viewport.height &&
+          selectionBox.y >= sceneBox.y &&
+          selectionBox.y + selectionBox.height <=
+            sceneBox.y + sceneBox.height &&
+          selectionBox.y + selectionBox.height <= viewport.height &&
+          nextChapterBox.y >= sceneBox.y &&
+          nextChapterBox.y + nextChapterBox.height <=
+            sceneBox.y + sceneBox.height &&
+          nextChapterBox.y + nextChapterBox.height <= viewport.height &&
           scrollTop === 0,
-        `The ending speaker, final narration, and return action must remain visible without scrolling the whole dialogue panel at ${viewport.name}: ${JSON.stringify({ sceneBox, speakerBox, transcriptBox, replyBox, actionBox, scrollTop })}`,
+        `The ending speaker, final narration, and replay/chapter navigation actions must remain visible without scrolling the whole dialogue panel at ${viewport.name}: ${JSON.stringify({ sceneBox, speakerBox, transcriptBox, replyBox, replayBox, selectionBox, nextChapterBox, scrollTop })}`,
       );
     }
+    await storyPage
+      .getByRole("button", { name: "Next chapter: A Line in the Annals" })
+      .click();
+    assert.equal(
+      await storyPage
+        .getByRole("button", { name: "A Line in the Annals" })
+        .getAttribute("aria-pressed"),
+      "true",
+      "Continuing from an ending must preselect the next chapter in sequence.",
+    );
+    assert.equal(
+      await storyPage.locator('.route-choice[aria-pressed="true"]').count(),
+      1,
+      "Continuing to the next chapter must preserve the finished route selection.",
+    );
+    assert.equal(
+      await storyPage
+        .getByRole("button", { name: "Resume this chapter" })
+        .count(),
+      0,
+      "Selecting the next chapter must not mistake the finished chapter's save for a save in the next chapter.",
+    );
+    await storyPage
+      .locator('.chapter-choice[data-episode-id="first-encounter"]')
+      .click();
+    await storyPage
+      .getByRole("button", { name: "Resume this chapter" })
+      .waitFor();
+    await storyPage
+      .getByRole("button", { name: "Resume this chapter" })
+      .click();
+    await storyPage
+      .getByRole("button", { name: "Replay this route" })
+      .waitFor();
+    await storyPage.getByRole("button", { name: "Replay this route" }).click();
+    const replayDialog = storyPage.getByRole("dialog", {
+      name: "Your last decision in this chapter is still saved.",
+    });
+    await replayDialog.waitFor();
+    await replayDialog
+      .getByRole("button", { name: "Cancel and keep my save" })
+      .click();
+    await storyPage
+      .getByRole("button", { name: "Resume this chapter" })
+      .waitFor();
+    await storyPage.getByRole("button", { name: "Begin journey" }).click();
+    await storyPage
+      .getByRole("dialog", {
+        name: "Your last decision in this chapter is still saved.",
+      })
+      .getByRole("button", { name: "Replace this chapter's save" })
+      .click();
+    await storyPage
+      .getByText(/Wait\. Before the door opens, look at what hangs on my chest/)
+      .waitFor();
+    assert.equal(
+      await storyPage.locator(".active-speaker").innerText(),
+      "Palace eunuch",
+      "Replaying an ending must restart the same chapter and route after confirmation.",
+    );
+    assert.equal(
+      await storyPage
+        .getByRole("button", { name: "Open decision record, 0 decisions" })
+        .count(),
+      1,
+      "A confirmed replay must begin with a fresh decision record.",
+    );
     assert.deepEqual(
       storyErrors,
       [],
@@ -1903,6 +2594,533 @@ try {
     await storyContext.close();
     console.log(
       "PASS: complete Yeonsangun historical route, typed hand-offs, 240-character input, mobile speaker/transcript geometry, saved four-choice recap, and ending.",
+    );
+
+    const annalsContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const annalsPage = await annalsContext.newPage();
+    const annalsErrors = [];
+    annalsPage.on("pageerror", (error) => annalsErrors.push(error.message));
+    await annalsPage.goto(appUrl, { waitUntil: "networkidle" });
+    await annalsPage
+      .getByRole("button", { name: "A Line in the Annals" })
+      .click();
+    assert.equal(
+      await annalsPage
+        .getByRole("button", { name: "A Line in the Annals" })
+        .getAttribute("data-episode-id"),
+      "a-line-in-the-annals",
+      "The selected chapter must expose its stable authored ID for evidence capture.",
+    );
+    await annalsPage
+      .locator(".chapter-summary")
+      .getByText(/Annals of King Yeonsangun record/)
+      .waitFor();
+    await annalsPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const annalsSources = annalsPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await annalsSources.waitFor();
+    assert.match(
+      await annalsSources.locator(".source-summary").innerText(),
+      /11th day of the seventh lunar month in 1498/,
+      "The selected chapter must show its dated historical framing before play.",
+    );
+    assert.equal(
+      await annalsSources.locator(".source-list a").getAttribute("href"),
+      "https://sillok.history.go.kr/id/kja_10407011_001",
+      "The chapter's source panel must link directly to the cited primary entry.",
+    );
+    await annalsSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await annalsPage.getByRole("button", { name: "Begin journey" }).click();
+    const annalsInput = annalsPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await annalsInput.fill("Record the order");
+    await annalsInput.press("Enter");
+    await annalsPage.getByText(/The senior historians object/).waitFor();
+    await annalsInput.fill("Record the objection");
+    await annalsInput.press("Enter");
+    await annalsPage
+      .getByText(/The Annals say the senior officials proposed selecting/)
+      .waitFor();
+    await annalsInput.fill("keep a private copy");
+    await annalsInput.press("Enter");
+    await annalsPage.getByText(/I could not make out what you mean/).waitFor();
+    assert.match(
+      await annalsPage.locator(".chat-line.from-character").last().innerText(),
+      /I could not make out what you mean/,
+      "An unavailable dramatic ending must ask for clarification without advancing the historical route.",
+    );
+    assert.equal(
+      await annalsPage
+        .getByRole("button", { name: "Return to chapter selection" })
+        .count(),
+      0,
+      "A dramatic-only choice must not end the historical route.",
+    );
+    await annalsInput.fill("Index the order and objection together");
+    await annalsInput.press("Enter");
+    await annalsPage
+      .getByText(/Your invented index keeps the command and the objection/)
+      .waitFor();
+    await annalsPage
+      .getByRole("button", { name: "Return to chapter selection" })
+      .click();
+    await annalsPage
+      .getByRole("button", { name: /Dramatic retelling/ })
+      .click();
+    await annalsPage.getByRole("button", { name: "Begin journey" }).click();
+    await annalsPage.locator(".dialogue-scene").waitFor();
+    assert.equal(
+      await annalsPage.evaluate(
+        () =>
+          Object.keys(
+            JSON.parse(
+              localStorage.getItem("joseon-game-chapter-sessions") ?? "{}",
+            ),
+          ).filter((slot) => slot.startsWith("A Line in the Annals::")).length,
+      ),
+      2,
+      "Historical and dramatic retellings must have independent save slots within the same chapter.",
+    );
+    await annalsInput.fill("Record the order");
+    await annalsInput.press("Enter");
+    await annalsPage.getByText(/The senior historians object/).waitFor();
+    await annalsInput.fill("Record the objection");
+    await annalsInput.press("Enter");
+    await annalsPage
+      .getByText(/The Annals say the senior officials proposed selecting/)
+      .waitFor();
+    await annalsInput.fill("keep a private copy");
+    await annalsInput.press("Enter");
+    await annalsPage.getByText(/Dramatic ending: you imagine/).waitFor();
+    assert.deepEqual(
+      annalsErrors,
+      [],
+      "The sourced archival chapter must not produce browser runtime errors.",
+    );
+    await annalsContext.close();
+    console.log(
+      "PASS: sourced 1498 archival chapter, selected chapter preview, direct primary-source link, historical route guard and dramatic-only ending.",
+    );
+
+    const labourContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const labourPage = await labourContext.newPage();
+    const labourErrors = [];
+    labourPage.on("pageerror", (error) => labourErrors.push(error.message));
+    await labourPage.goto(appUrl, { waitUntil: "networkidle" });
+    await labourPage
+      .getByRole("button", { name: "Five Hundred for the Hall" })
+      .click();
+    await labourPage
+      .locator(".chapter-summary")
+      .getByText(/On the fifth day of the third lunar month in 1502/)
+      .waitFor();
+    await labourPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const labourSources = labourPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await labourSources.waitFor();
+    assert.equal(
+      await labourSources.locator(".source-list a").getAttribute("href"),
+      "https://sillok.history.go.kr/id/kja_10803005_001",
+      "The fourth chapter must expose its exact primary source.",
+    );
+    await labourSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await labourPage.getByRole("button", { name: "Begin journey" }).click();
+    const labourInput = labourPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await labourInput.fill("Start with five hundred");
+    await labourInput.press("Enter");
+    await labourPage
+      .getByText(/The officials' explanation and the king's approval/)
+      .waitFor();
+    await labourInput.fill(
+      "Keep the request beside its stated reason and approval",
+    );
+    await labourInput.press("Enter");
+    await labourPage
+      .getByText(
+        /Your imagined index keeps the request, its stated reason and the approval together/,
+      )
+      .waitFor();
+    await labourPage
+      .getByRole("button", { name: "Return to chapter selection" })
+      .click();
+    await labourPage
+      .getByRole("button", { name: /Dramatic retelling/ })
+      .click();
+    await labourPage.getByRole("button", { name: "Begin journey" }).click();
+    await labourInput.fill("Start with five hundred");
+    await labourInput.press("Enter");
+    await labourPage
+      .locator('.stat-value[aria-label^="Candour: 3 out of 5."]')
+      .waitFor();
+    await labourInput.fill("Question what happened to the workers");
+    await labourInput.press("Enter");
+    await labourPage
+      .getByText(/Dramatic ending: your private margin asks what lies outside/)
+      .waitFor();
+    assert.deepEqual(
+      labourErrors,
+      [],
+      "The labour chapter's complete route flows must not produce browser errors.",
+    );
+    await labourContext.close();
+    console.log(
+      "PASS: sourced 1502 palace-labour chapter, primary-source link, historical ending, and condition-gated dramatic ending.",
+    );
+
+    const tenMattersContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const tenMattersPage = await tenMattersContext.newPage();
+    const tenMattersErrors = [];
+    tenMattersPage.on("pageerror", (error) =>
+      tenMattersErrors.push(error.message),
+    );
+    await tenMattersPage.goto(appUrl, { waitUntil: "networkidle" });
+    await tenMattersPage
+      .getByRole("button", { name: "Ten Matters Before the Throne" })
+      .click();
+    await tenMattersPage
+      .locator(".chapter-summary")
+      .getByText(/nineteenth day of the second lunar month of 1503/i)
+      .waitFor();
+    await tenMattersPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const tenMattersSources = tenMattersPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await tenMattersSources.waitFor();
+    assert.equal(
+      await tenMattersSources.locator(".source-list a").getAttribute("href"),
+      "https://sillok.history.go.kr/id/kja_10902019_006",
+      "The 1503 chapter must expose the cited memorial entry.",
+    );
+    await tenMattersSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await tenMattersPage.getByRole("button", { name: "Begin journey" }).click();
+    const tenMattersInput = tenMattersPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await tenMattersInput.fill("Lead with remonstrance");
+    await tenMattersInput.press("Enter");
+    await tenMattersPage.getByText(/The memorial argues its case/).waitFor();
+    await tenMattersInput.fill("Label them as the memorialists' arguments");
+    await tenMattersInput.press("Enter");
+    await tenMattersPage
+      .getByText(/does not provide a royal answer/i)
+      .waitFor();
+    await tenMattersPage
+      .getByRole("button", { name: "Return to chapter selection" })
+      .click();
+    await tenMattersPage
+      .getByRole("button", { name: /Dramatic retelling/ })
+      .click();
+    await tenMattersPage.getByRole("button", { name: "Begin journey" }).click();
+    await tenMattersInput.fill("Lead with remonstrance");
+    await tenMattersInput.press("Enter");
+    await tenMattersPage.getByText(/The memorial argues its case/).waitFor();
+    await tenMattersInput.fill("Question what happened after submission");
+    await tenMattersInput.press("Enter");
+    await tenMattersPage.getByText(/no such note is documented/i).waitFor();
+    assert.deepEqual(
+      tenMattersErrors,
+      [],
+      "The sourced memorial chapter must not produce browser runtime errors.",
+    );
+    await tenMattersContext.close();
+    console.log(
+      "PASS: sourced 1503 ten-matters memorial, primary source, attributed petition claims, unanswered historical route, and dramatic-only margin.",
+    );
+
+    const dayWasKeptContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const dayWasKeptPage = await dayWasKeptContext.newPage();
+    const dayWasKeptErrors = [];
+    dayWasKeptPage.on("pageerror", (error) =>
+      dayWasKeptErrors.push(error.message),
+    );
+    await dayWasKeptPage.goto(appUrl, { waitUntil: "networkidle" });
+    await dayWasKeptPage
+      .getByRole("button", { name: "The Day Was Kept" })
+      .click();
+    await dayWasKeptPage
+      .locator(".chapter-summary")
+      .getByText(/thirteenth day of the fourth lunar month in 1505/i)
+      .waitFor();
+    await dayWasKeptPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const dayWasKeptSources = dayWasKeptPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await dayWasKeptSources.waitFor();
+    assert.equal(
+      await dayWasKeptSources.locator(".source-list a").getAttribute("href"),
+      "https://sillok.history.go.kr/id/kja_11104013_003",
+      "The 1505 chapter must expose the exact primary entry behind its summary.",
+    );
+    await dayWasKeptSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await dayWasKeptPage.getByRole("button", { name: "Begin journey" }).click();
+    const dayWasKeptInput = dayWasKeptPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await dayWasKeptInput.fill("Lead with the question of virtue");
+    await dayWasKeptInput.press("Enter");
+    await dayWasKeptPage
+      .getByText(/The entry says the officials approved/)
+      .waitFor();
+    await dayWasKeptInput.fill("Keep the whole sequence together");
+    await dayWasKeptInput.press("Enter");
+    await dayWasKeptPage
+      .getByText(/does not state why that later change occurred/i)
+      .waitFor();
+    assert.deepEqual(
+      dayWasKeptErrors,
+      [],
+      "The sourced 1505 chapter must not produce browser runtime errors.",
+    );
+    await dayWasKeptContext.close();
+
+    const dayWasKeptDramaContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const dayWasKeptDramaPage = await dayWasKeptDramaContext.newPage();
+    const dayWasKeptDramaErrors = [];
+    dayWasKeptDramaPage.on("pageerror", (error) =>
+      dayWasKeptDramaErrors.push(error.message),
+    );
+    await dayWasKeptDramaPage.goto(appUrl, { waitUntil: "networkidle" });
+    await dayWasKeptDramaPage
+      .getByRole("button", { name: "The Day Was Kept" })
+      .click();
+    await dayWasKeptDramaPage
+      .getByRole("button", { name: /Dramatic retelling/ })
+      .click();
+    await dayWasKeptDramaPage
+      .getByRole("button", { name: "Begin journey" })
+      .click();
+    const dayWasKeptDramaInput = dayWasKeptDramaPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await dayWasKeptDramaInput.fill("Lead with the question of virtue");
+    await dayWasKeptDramaInput.press("Enter");
+    await dayWasKeptDramaPage
+      .getByText(/The entry says the officials approved/)
+      .waitFor();
+    await dayWasKeptDramaInput.fill("Ask what the assent leaves unsaid");
+    await dayWasKeptDramaInput.press("Enter");
+    await dayWasKeptDramaPage
+      .getByText(/No such question is recorded/i)
+      .waitFor();
+    assert.deepEqual(
+      dayWasKeptDramaErrors,
+      [],
+      "The dramatic margin must not produce browser runtime errors.",
+    );
+    await dayWasKeptDramaContext.close();
+    console.log(
+      "PASS: sourced 1505 observance chapter, exact source link, proposal and retrospective sequence, and dramatic-only imagined margin.",
+    );
+
+    const lastEntryContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const lastEntryPage = await lastEntryContext.newPage();
+    const lastEntryErrors = [];
+    lastEntryPage.on("pageerror", (error) =>
+      lastEntryErrors.push(error.message),
+    );
+    await lastEntryPage.goto(appUrl, { waitUntil: "networkidle" });
+    await lastEntryPage.getByRole("button", { name: "The Last Entry" }).click();
+    await lastEntryPage
+      .locator(".chapter-summary")
+      .getByText(/second day of the ninth lunar month of 1506/i)
+      .waitFor();
+    await lastEntryPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const lastEntrySources = lastEntryPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await lastEntrySources.waitFor();
+    assert.equal(
+      await lastEntrySources.locator(".source-list a").getAttribute("href"),
+      "https://sillok.history.go.kr/id/kja_11209002_001",
+      "The final chapter must expose the primary entry for the second day of the ninth lunar month of 1506.",
+    );
+    await lastEntrySources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await lastEntryPage.getByRole("button", { name: "Begin journey" }).click();
+    const lastEntryInput = lastEntryPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await lastEntryInput.fill("Begin with the former king");
+    await lastEntryInput.press("Enter");
+    await lastEntryPage
+      .getByText(/One dated entry holds both changes/)
+      .waitFor();
+    await lastEntryInput.fill("Keep both events together");
+    await lastEntryInput.press("Enter");
+    await lastEntryPage
+      .getByText(/keeps the enthronement and the transfer on the same page/i)
+      .waitFor();
+    await lastEntryPage
+      .getByRole("button", { name: "Return to chapter selection" })
+      .click();
+    await lastEntryPage
+      .getByRole("button", { name: /Dramatic retelling/ })
+      .click();
+    await lastEntryPage.getByRole("button", { name: "Begin journey" }).click();
+    await lastEntryInput.fill("Begin with the former king");
+    await lastEntryInput.press("Enter");
+    await lastEntryPage
+      .getByText(/One dated entry holds both changes/)
+      .waitFor();
+    await lastEntryInput.fill("Mark this as the court's account");
+    await lastEntryInput.press("Enter");
+    await lastEntryPage.getByText(/no such note is documented/i).waitFor();
+    assert.equal(
+      await lastEntryPage
+        .getByRole("button", { name: /Next chapter:/ })
+        .count(),
+      0,
+      "The final chapter must not offer a next-chapter action beyond the story arc.",
+    );
+    assert.deepEqual(
+      lastEntryErrors,
+      [],
+      "The sourced 1506 conclusion must not produce browser runtime errors.",
+    );
+    await lastEntryContext.close();
+    console.log(
+      "PASS: sourced 1506 final chapter, primary source, historical sequence and dramatic-only imagined margin.",
+    );
+
+    const reportContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    const reportPage = await reportContext.newPage();
+    const reportErrors = [];
+    reportPage.on("pageerror", (error) => reportErrors.push(error.message));
+    await reportPage.goto(appUrl, { waitUntil: "networkidle" });
+    await reportPage
+      .getByRole("button", { name: "A Question in the Hall" })
+      .click();
+    assert.match(
+      await reportPage.locator(".chapter-content-note").innerText(),
+      /death sentence and suicide/i,
+      "The sensitive subject must be disclosed before the player begins.",
+    );
+    await reportPage
+      .getByRole("button", { name: "History and sources" })
+      .click();
+    const reportSources = reportPage.getByRole("dialog", {
+      name: "History and sources",
+    });
+    await reportSources.waitFor();
+    assert.equal(
+      await reportSources.locator(".source-list a").getAttribute("href"),
+      "https://sillok.history.go.kr/id/kja_11004009_006",
+      "The chapter's history panel must open its cited primary entry.",
+    );
+    await reportSources
+      .getByRole("button", { name: "Return to the game" })
+      .click();
+    await reportPage.getByRole("button", { name: "Begin journey" }).click();
+    const reportInput = reportPage.getByRole("textbox", {
+      name: /Write your message/,
+    });
+    await reportInput.fill("Record the date and official first");
+    await reportInput.press("Enter");
+    await reportPage
+      .getByText(/The same entry says the king asked about Yi's demeanour/)
+      .waitFor();
+    await reportInput.fill("Keep the inquiry and answer together");
+    await reportInput.press("Enter");
+    await reportPage
+      .getByText(
+        /Your invented abstract keeps the inquiry and answer side by side/,
+      )
+      .waitFor();
+    assert.equal(
+      await reportPage
+        .getByRole("button", { name: "Return to chapter selection" })
+        .count(),
+      1,
+      "The historical report chapter must reach its sourced ending.",
+    );
+    await reportPage
+      .getByRole("button", { name: "Return to chapter selection" })
+      .click();
+    await reportPage
+      .getByRole("button", { name: /Dramatic retelling/ })
+      .click();
+    await reportPage.getByRole("button", { name: "Begin journey" }).click();
+    await reportInput.fill("Record the date and official first");
+    await reportInput.press("Enter");
+    await reportPage
+      .locator('.stat-value[aria-label^="Candour: 3 out of 5."]')
+      .waitFor();
+    await reportPage
+      .locator(".speaker-line small")
+      .getByText("Dramatic retelling")
+      .waitFor();
+    await reportInput.fill("Add a private question");
+    await reportInput.press("Enter");
+    await reportPage
+      .getByText(/Dramatic ending: your private margin/)
+      .waitFor();
+    assert.deepEqual(
+      reportErrors,
+      [],
+      "The sourced report chapter must not produce browser runtime errors.",
+    );
+    await reportContext.close();
+    console.log(
+      "PASS: 1504 report chapter discloses its subject before play, links its primary source, and completes its historical and dramatic routes.",
     );
 
     const motionContext = await browser.newContext({
@@ -2231,6 +3449,124 @@ try {
   await transitionContext.close();
   console.log(
     "PASS: generic scene-background changes animate the outgoing authored art without a story-specific episode.",
+  );
+
+  const chapterSavesContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  const chapterSavesPage = await chapterSavesContext.newPage();
+  await chapterSavesPage.goto(appUrl, { waitUntil: "networkidle" });
+  await chapterSavesPage.setViewportSize({ width: 320, height: 568 });
+  await chapterSavesPage.getByRole("button", { name: "Begin journey" }).click();
+  await chapterSavesPage.locator(".dialogue-scene").waitFor();
+  const firstChapterId = await chapterSavesPage.evaluate(() =>
+    localStorage.getItem("joseon-game-session"),
+  );
+  await chapterSavesPage.getByRole("button", { name: "Pause game" }).click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Leave this journey" })
+    .click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Return to chapter selection" })
+    .click();
+  await chapterSavesPage.locator(".title-screen").waitFor();
+  assert.equal(
+    await chapterSavesPage
+      .getByRole("button", { name: /The recorder and the king.*Journey saved/ })
+      .count(),
+    1,
+    "Returning to chapter selection must keep the current chapter visibly saved.",
+  );
+  await chapterSavesPage
+    .getByRole("button", { name: "A Line in the Annals" })
+    .click();
+  await chapterSavesPage
+    .getByRole("button", { name: /Dramatic retelling/ })
+    .click();
+  await chapterSavesPage.getByRole("button", { name: "Begin journey" }).click();
+  await chapterSavesPage.locator(".dialogue-scene").waitFor();
+  const secondChapterId = await chapterSavesPage.evaluate(() =>
+    localStorage.getItem("joseon-game-session"),
+  );
+  assert.notEqual(secondChapterId, firstChapterId);
+  const savedChapterIds = await chapterSavesPage.evaluate(() =>
+    Object.values(
+      JSON.parse(localStorage.getItem("joseon-game-chapter-sessions") ?? "{}"),
+    ),
+  );
+  assert.deepEqual(
+    new Set(savedChapterIds),
+    new Set([firstChapterId, secondChapterId]),
+    "Starting a different chapter must retain both chapter session IDs.",
+  );
+  await chapterSavesPage.getByRole("button", { name: "Pause game" }).click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Leave this journey" })
+    .click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Return to chapter selection" })
+    .click();
+  await chapterSavesPage
+    .getByRole("button", {
+      name: "Resume Dramatic retelling journey for A Line in the Annals",
+    })
+    .click();
+  await chapterSavesPage.locator(".dialogue-scene").waitFor();
+  assert.equal(
+    await chapterSavesPage.evaluate(() =>
+      localStorage.getItem("joseon-game-session"),
+    ),
+    secondChapterId,
+    "A saved route button must restore its own chapter session.",
+  );
+  assert.equal(
+    await chapterSavesPage.evaluate(async (id) => {
+      const response = await fetch(`/api/sessions/${id}`);
+      return (await response.json()).scene.route;
+    }, secondChapterId),
+    "drama",
+    "A saved route button must restore its own route without requiring the player to select it first.",
+  );
+  await chapterSavesPage.getByRole("button", { name: "Pause game" }).click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Leave this journey" })
+    .click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Return to chapter selection" })
+    .click();
+  await chapterSavesPage
+    .getByRole("button", {
+      name: "Resume History-inspired fiction journey for The recorder and the king",
+    })
+    .click();
+  await chapterSavesPage.locator(".dialogue-scene").waitFor();
+  assert.equal(
+    await chapterSavesPage.evaluate(() =>
+      localStorage.getItem("joseon-game-session"),
+    ),
+    firstChapterId,
+    "A chapter save must remain independently resumable after directly restoring another chapter and route.",
+  );
+  await chapterSavesPage.getByRole("button", { name: "Pause game" }).click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Leave this journey" })
+    .click();
+  await chapterSavesPage
+    .getByRole("button", { name: "Delete this chapter's save" })
+    .click();
+  const remainingChapterIds = await chapterSavesPage.evaluate(() =>
+    Object.values(
+      JSON.parse(localStorage.getItem("joseon-game-chapter-sessions") ?? "{}"),
+    ),
+  );
+  assert.deepEqual(
+    remainingChapterIds,
+    [secondChapterId],
+    "Deleting one chapter save must leave the other chapter's progress intact.",
+  );
+  await chapterSavesContext.close();
+  console.log(
+    "PASS: separate chapters retain independent saves, resume correctly and delete without affecting other progress.",
   );
 } finally {
   await browser.close();

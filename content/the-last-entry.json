@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "id": "the-last-entry",
+  "sequence": 7,
+  "title": "The Last Entry",
+  "startNodeId": "new-ruler-recorded",
+  "speakers": {
+    "narrator": "Narrator",
+    "senior_recorder": "Senior historiographer"
+  },
+  "portraits": {
+    "senior_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On the second day of the ninth lunar month of 1506, the Annals record Jungjong's enthronement at Gyeongbok Palace and the former king's demotion to Yeonsangun and transfer to Gyodong. The chapter follows the dated entry and does not claim that a fictional clerk witnessed the change of rule.",
+    "dramatization": "You are an invented junior copyist arranging an index after the court changes. The desk, copyist and dialogue are fictional. Your choices alter only that imagined index; they do not change the enthronement, the former king's status or his transfer. The Annals entry also offers a retrospective account of the events leading to the change, with judgments that belong to its official narrative.",
+    "sources": [
+      {
+        "title": "Daily Records of King Yeonsangun, year 12, ninth lunar month, day 2, item 1 (1506)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kja_11209002_001",
+        "supports": "The entry for the second day of the ninth lunar month records Jungjong's enthronement at Gyeongbok Palace, the former king's demotion to Yeonsangun and transfer to Gyodong. Its longer retrospective narrative is the court record's account, not a neutral transcript of every person's experience."
+      }
+    ]
+  },
+  "stats": {
+    "precision": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Precision",
+      "description": "How clearly your imagined index separates recorded events from interpretation."
+    },
+    "candour": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Candour",
+      "description": "How openly your imagined index marks the record's limits."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An invented copyist prepares an index to the Annals' entry for the second day of the ninth lunar month of 1506, which records Jungjong's enthronement and Yeonsangun's transfer to Gyodong.",
+    "what is real": "The date, enthronement at Gyeongbok Palace, demotion to Yeonsangun and transfer to Gyodong are recorded in the cited entry. The copyist, desk, dialogue, choices and private margin are invented; the entry's judgments are part of its retrospective official narrative."
+  },
+  "nodes": [
+    {
+      "id": "new-ruler-recorded",
+      "speaker": "narrator",
+      "text": "Hanseong, 1506, the second day of the ninth lunar month. The dated entry says Jungjong was enthroned at Gyeongbok Palace. It also records that the former king was demoted to Yeonsangun and moved to Gyodong. You are an invented copyist arranging an index, not a witness to the court. What will your first heading preserve?",
+      "choices": [
+        {
+          "id": "lead_with_enthronement",
+          "text": "Lead with Jungjong's enthronement and its date",
+          "aliases": [
+            "lead with the enthronement",
+            "record jungjong's enthronement first",
+            "begin with the date and new ruler",
+            "write down who was enthroned",
+            "start with the new king"
+          ],
+          "memory": "Your imagined index led with the dated enthronement. Precision rose by 1.",
+          "targetNodeId": "two-events-one-entry",
+          "effects": [{ "stat": "precision", "add": 1 }]
+        },
+        {
+          "id": "lead_with_transfer",
+          "text": "Lead with Yeonsangun's demotion and transfer",
+          "aliases": [
+            "lead with the transfer",
+            "record yeonsangun's new title",
+            "begin with the former king's move",
+            "begin with the former king",
+            "write down where he was sent",
+            "start with the former king"
+          ],
+          "memory": "Your imagined index made the former king's changed status and destination easy to find. Candour rose by 1.",
+          "targetNodeId": "two-events-one-entry",
+          "effects": [{ "stat": "candour", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "two-events-one-entry",
+      "speaker": "senior_recorder",
+      "text": "One dated entry holds both changes: a new king is enthroned, and the former ruler is sent away with a lower title. The account also explains how the court says the change came about. How will your heading guide a reader without turning that explanation into the only possible account?",
+      "choices": [
+        {
+          "id": "keep_sequence_visible",
+          "text": "Keep the enthronement and transfer beside one another",
+          "aliases": [
+            "keep both events together",
+            "show the enthronement and transfer together",
+            "preserve the sequence in one heading",
+            "put both changes side by side",
+            "keep the two events together"
+          ],
+          "memory": "Your imagined index kept the two recorded changes together without adding an outcome beyond the entry.",
+          "targetNodeId": "ending_sequence"
+        },
+        {
+          "id": "mark_the_narrative",
+          "text": "Add an imagined margin noting that this is the court's account",
+          "aliases": [
+            "mark this as the court's account",
+            "note that the annals tell this story",
+            "add a private question about the official narrative",
+            "mark what the record can and cannot tell us",
+            "question the account without changing it"
+          ],
+          "memory": "Dramatic route only: your invented margin asks how a court account shapes memory. The note is fictional and changes no recorded event.",
+          "targetNodeId": "ending_margin",
+          "condition": { "stat": "candour", "op": "gte", "value": 3 },
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_sequence",
+      "speaker": "narrator",
+      "ending": "sequence_preserved",
+      "routes": ["historical", "drama"],
+      "text": "Your imagined index keeps the enthronement and the transfer on the same page. The cited entry records both on the second day of the ninth lunar month of 1506; this copyist and index are inventions. The record's own account remains available for readers to examine, including its judgments and limits."
+    },
+    {
+      "id": "ending_margin",
+      "speaker": "narrator",
+      "ending": "margin_written",
+      "routes": ["drama"],
+      "text": "Dramatic ending: in your imagined private margin, a question sits beside the court's account. No such note is documented. The enthronement and transfer remain as the cited entry records them; your fictional clerk has changed only the shape of an index."
+    }
+  ]
+}

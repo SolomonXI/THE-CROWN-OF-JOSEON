@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T11:56:52.473Z",
+  "author": "SolomonXI",
+  "scene": "annals-title-preview-phone",
+  "why": "Shows the selected 1498 chapter summary, routes and Begin action on a phone",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-line-in-the-annals",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5174/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "32be4954232e5b5486591c34e4f04231a3b55c1c",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 1,
+  "screenshot": "development-evidence/gameplay/20261212T115650Z-solomonxi-annals-title-preview-phone-390x844.png"
+}

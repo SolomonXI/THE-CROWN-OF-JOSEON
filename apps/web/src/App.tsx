@@ -14,6 +14,7 @@ import {
   useRef,
   useState,
 } from "react";
+import type { HistoricalContext } from "../../../packages/shared/src/types.js";
 
 type Route = "historical" | "drama";
 type Scene = {
@@ -28,11 +29,20 @@ type Scene = {
   text: string;
   ending?: string;
   stats: Record<string, number>;
+  statDefinitions?: Record<
+    string,
+    { label: string; description: string; min: number; max: number }
+  >;
   memories: string[];
   choices: { id: string; text: string }[];
 };
 type Session = { id: string; scene: Scene };
-type Episode = { id: string; title: string; routes: Route[] };
+type Episode = {
+  id: string;
+  title: string;
+  routes: Route[];
+  historicalContext?: HistoricalContext;
+};
 type TurnResult = {
   kind: "help" | "clarification" | "commitment" | "ended";
   reply: string;
@@ -40,10 +50,15 @@ type TurnResult = {
 };
 
 const SAVE_KEY = "joseon-game-session";
+const SAVES_KEY = "joseon-game-chapter-sessions";
 const CHAT_KEY = "joseon-game-chat";
 const MESSAGE_LIMIT = 240;
 type ChatLine = { speaker: "player" | "character"; name: string; text: string };
 type StoredValue = { value: string | null; available: boolean };
+type SavedSessions = Record<string, string>;
+
+const saveSlotKey = (chapterTitle: string, route: Route) =>
+  `${chapterTitle}::${route}`;
 
 /** Reads browser storage without letting privacy settings interrupt the game. */
 function readStoredValue(key: string): StoredValue {
@@ -72,6 +87,30 @@ function removeStoredValue(key: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Reads the chapter save index, ignoring malformed entries without losing saves. */
+function readSavedSessions(): StoredValue & { sessions: SavedSessions } {
+  const stored = readStoredValue(SAVES_KEY);
+  if (!stored.value) return { ...stored, sessions: {} };
+  try {
+    const parsed: unknown = JSON.parse(stored.value);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+      return { ...stored, sessions: {} };
+    const sessions = Object.fromEntries(
+      Object.entries(parsed).filter(
+        ([chapter, id]) => chapter.length > 0 && typeof id === "string",
+      ),
+    );
+    return { ...stored, sessions };
+  } catch {
+    return { ...stored, sessions: {} };
+  }
+}
+
+/** Persists one resumable session per chapter while leaving other chapters intact. */
+function writeSavedSessions(sessions: SavedSessions): boolean {
+  return writeStoredValue(SAVES_KEY, JSON.stringify(sessions));
 }
 
 const storageUnavailableMessage =
@@ -146,6 +185,8 @@ function useModalKeyboard(
   dialogRef: RefObject<HTMLDivElement | null>,
   triggerRef: RefObject<HTMLButtonElement | null>,
   close: () => void,
+  focusDialog = false,
+  focusHeading = false,
 ) {
   useEffect(() => {
     if (!open) return;
@@ -160,7 +201,12 @@ function useModalKeyboard(
       ) ?? []),
     ];
     const initialItems = focusable();
-    (initialItems[0] ?? dialog)?.focus();
+    const heading = focusHeading
+      ? dialog?.querySelector<HTMLElement>("h1, h2, h3")
+      : null;
+    const initialFocus =
+      heading ?? (focusDialog ? dialog : (initialItems[0] ?? dialog));
+    initialFocus?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -182,6 +228,7 @@ function useModalKeyboard(
         event.shiftKey &&
         (document.activeElement === first ||
           document.activeElement === dialog ||
+          document.activeElement === initialFocus ||
           focusEscaped)
       ) {
         event.preventDefault();
@@ -190,6 +237,7 @@ function useModalKeyboard(
         !event.shiftKey &&
         (document.activeElement === last ||
           document.activeElement === dialog ||
+          document.activeElement === initialFocus ||
           focusEscaped)
       ) {
         event.preventDefault();
@@ -203,7 +251,7 @@ function useModalKeyboard(
       if (triggerRef.current?.isConnected) triggerRef.current.focus();
       else previousFocus?.focus();
     };
-  }, [close, dialogRef, open, triggerRef]);
+  }, [close, dialogRef, focusDialog, focusHeading, open, triggerRef]);
 }
 
 /** Renders the decorative, screen-reader-hidden game mark. */
@@ -249,18 +297,23 @@ function alignLatestChatLineToTop(transcript: HTMLDivElement) {
 function App() {
   const [route, setRoute] = useState<Route>("historical");
   const [episodeId, setEpisodeId] = useState("");
+  const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [session, setSession] = useState<Session | null>(null);
   const [handoffBackground, setHandoffBackground] = useState<string | null>(
     null,
   );
   const [message, setMessage] = useState("");
   const [chat, setChat] = useState<ChatLine[]>([]);
+  const [showHelp, setShowHelp] = useState(false);
   const [showMemory, setShowMemory] = useState(false);
+  const [showHistoricalSources, setShowHistoricalSources] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [storageWarning, setStorageWarning] = useState("");
   const [paused, setPaused] = useState(false);
-  const [hasSave, setHasSave] = useState(false);
+  const [savedSessions, setSavedSessions] = useState<SavedSessions>(
+    () => readSavedSessions().sessions,
+  );
   const [saveOutdated, setSaveOutdated] = useState(false);
   const [checkingSave, setCheckingSave] = useState(true);
   const [loadingEpisodes, setLoadingEpisodes] = useState(true);
@@ -279,16 +332,41 @@ function App() {
   const transcriptWasAtBottom = useRef(true);
   const transcriptResizing = useRef(false);
   const memoryDialog = useRef<HTMLDivElement>(null);
+  const helpDialog = useRef<HTMLDivElement>(null);
+  const historicalSourcesDialog = useRef<HTMLDivElement>(null);
   const pauseDialog = useRef<HTMLDivElement>(null);
   const replaceSaveDialog = useRef<HTMLDivElement>(null);
   const replaceSaveDialogOpen = useRef(false);
   const phraseInput = useRef<HTMLTextAreaElement>(null);
   const focusComposerAfterRestore = useRef(false);
   const memoryTrigger = useRef<HTMLButtonElement>(null);
+  const helpTrigger = useRef<HTMLButtonElement>(null);
+  const historicalSourcesTrigger = useRef<HTMLButtonElement>(null);
+  const restoreHistoricalSourcesFocus = useRef(false);
   const pauseTrigger = useRef<HTMLButtonElement>(null);
   const beginTrigger = useRef<HTMLButtonElement>(null);
 
   const currentRoute = session?.scene.route ?? route;
+  const currentEpisode = episodes.find((episode) =>
+    session
+      ? episode.title === session.scene.episodeTitle
+      : episode.id === episodeId,
+  );
+  const selectedSavedSession = currentEpisode
+    ? savedSessions[saveSlotKey(currentEpisode.title, route)]
+    : undefined;
+  const activeSessionId = readStoredValue(SAVE_KEY).value;
+  const legacySavedSession =
+    activeSessionId && !Object.values(savedSessions).includes(activeSessionId)
+      ? activeSessionId
+      : undefined;
+  const selectedSaveId = selectedSavedSession ?? legacySavedSession;
+  const historicalContext = currentEpisode?.historicalContext;
+  const currentChapterIndex = currentEpisode
+    ? episodes.findIndex((episode) => episode.id === currentEpisode.id)
+    : -1;
+  const nextChapter =
+    currentChapterIndex >= 0 ? episodes[currentChapterIndex + 1] : undefined;
 
   useLayoutEffect(() => {
     const currentScene = session?.scene ?? null;
@@ -306,6 +384,11 @@ function App() {
   }, [session]);
 
   const closeMemory = useCallback(() => setShowMemory(false), []);
+  const closeHelp = useCallback(() => setShowHelp(false), []);
+  const closeHistoricalSources = useCallback(() => {
+    restoreHistoricalSourcesFocus.current = true;
+    setShowHistoricalSources(false);
+  }, []);
   const closePause = useCallback(() => {
     setPaused(false);
     setConfirmLeave(false);
@@ -316,7 +399,25 @@ function App() {
     setReplaceSaveError("");
   }, []);
   useModalKeyboard(showMemory, memoryDialog, memoryTrigger, closeMemory);
-  useModalKeyboard(paused, pauseDialog, pauseTrigger, closePause);
+  useModalKeyboard(showHelp, helpDialog, helpTrigger, closeHelp, true, true);
+  useModalKeyboard(
+    paused && !showHistoricalSources,
+    pauseDialog,
+    pauseTrigger,
+    closePause,
+  );
+  useModalKeyboard(
+    showHistoricalSources,
+    historicalSourcesDialog,
+    historicalSourcesTrigger,
+    closeHistoricalSources,
+    true,
+  );
+  useEffect(() => {
+    if (showHistoricalSources || !restoreHistoricalSourcesFocus.current) return;
+    restoreHistoricalSourcesFocus.current = false;
+    historicalSourcesTrigger.current?.focus();
+  }, [showHistoricalSources]);
   useModalKeyboard(
     confirmReplaceSave,
     replaceSaveDialog,
@@ -325,9 +426,15 @@ function App() {
   );
 
   const restore = useCallback(
-    async (options: { focusComposer?: boolean } = {}): Promise<boolean> => {
-      const storedId = readStoredValue(SAVE_KEY);
-      if (!storedId.available) setStorageWarning(storageUnavailableMessage);
+    async (
+      options: { focusComposer?: boolean; sessionId?: string } = {},
+    ): Promise<boolean> => {
+      const storedId = options.sessionId
+        ? { value: options.sessionId, available: true }
+        : readStoredValue(SAVE_KEY);
+      const storedSlots = readSavedSessions();
+      if (!storedId.available || !storedSlots.available)
+        setStorageWarning(storageUnavailableMessage);
       if (!storedId.value) {
         setCheckingSave(false);
         return false;
@@ -335,6 +442,14 @@ function App() {
       const id = storedId.value;
       try {
         const saved = await request<Session>(`/api/sessions/${id}`);
+        const chapterSaves = {
+          ...storedSlots.sessions,
+          [saveSlotKey(saved.scene.episodeTitle, saved.scene.route)]: id,
+        };
+        setSavedSessions(chapterSaves);
+        if (!writeSavedSessions(chapterSaves))
+          setStorageWarning(storageUnavailableMessage);
+        writeStoredValue(SAVE_KEY, id);
         focusComposerAfterRestore.current = options.focusComposer === true;
         setSession(saved);
         setRoute(saved.scene.route);
@@ -360,7 +475,6 @@ function App() {
             },
           ]);
         }
-        setHasSave(true);
         setSaveOutdated(false);
         setError("");
         setCheckingSave(false);
@@ -374,8 +488,16 @@ function App() {
           caught instanceof GameRequestError &&
           caught.code === "session_not_found"
         ) {
-          removeStoredValue(SAVE_KEY);
-          setHasSave(false);
+          const remainingSlots = Object.fromEntries(
+            Object.entries(storedSlots.sessions).filter(
+              ([, savedId]) => savedId !== id,
+            ),
+          );
+          setSavedSessions(remainingSlots);
+          if (!writeSavedSessions(remainingSlots))
+            setStorageWarning(storageUnavailableMessage);
+          if (readStoredValue(SAVE_KEY).value === id)
+            removeStoredValue(SAVE_KEY);
           setSaveOutdated(false);
           restoreMessage =
             "This saved journey is no longer available. You can begin a new one.";
@@ -383,11 +505,9 @@ function App() {
           caught instanceof GameRequestError &&
           caught.code === "content_changed"
         ) {
-          setHasSave(true);
           setSaveOutdated(true);
           restoreMessage = caught.message;
         } else {
-          setHasSave(true);
           restoreMessage =
             "Your saved journey could not be reached. It is still stored on this device; try again when the connection is available.";
         }
@@ -446,12 +566,13 @@ function App() {
     setLoadingEpisodes(true);
     setError("");
     try {
-      const episodes = await request<Episode[]>("/api/episodes");
-      const preferred = episodes.find(
+      const availableEpisodes = await request<Episode[]>("/api/episodes");
+      const preferred = availableEpisodes.find(
         (episode) => episode.id === "first-encounter",
       );
-      setEpisodeId(preferred?.id ?? episodes[0]?.id ?? "");
-      if (!episodes.length) setError("No story is ready to play yet.");
+      setEpisodes(availableEpisodes);
+      setEpisodeId(preferred?.id ?? availableEpisodes[0]?.id ?? "");
+      if (!availableEpisodes.length) setError("No story is ready to play yet.");
     } catch (caught) {
       setError(
         caught instanceof Error
@@ -475,9 +596,9 @@ function App() {
     setChat([]);
     setShowMemory(false);
     try {
-      const previousSave = readStoredValue(SAVE_KEY);
-      if (!previousSave.available) setStorageWarning(storageUnavailableMessage);
-      const previousId = previousSave.value;
+      const previousId = currentEpisode
+        ? savedSessions[saveSlotKey(currentEpisode.title, newRoute)]
+        : undefined;
       const created = await request<Session>("/api/sessions", {
         method: "POST",
         body: JSON.stringify({ episodeId, route: newRoute }),
@@ -485,6 +606,13 @@ function App() {
       if (previousId && previousId !== created.id)
         removeStoredValue(`${CHAT_KEY}:${previousId}`);
       const savedSession = writeStoredValue(SAVE_KEY, created.id);
+      const chapterSaves = {
+        ...readSavedSessions().sessions,
+        [saveSlotKey(created.scene.episodeTitle, created.scene.route)]:
+          created.id,
+      };
+      setSavedSessions(chapterSaves);
+      const savedIndex = writeSavedSessions(chapterSaves);
       setSession(created);
       setRoute(newRoute);
       const firstLine: ChatLine = {
@@ -497,11 +625,10 @@ function App() {
         `${CHAT_KEY}:${created.id}`,
         JSON.stringify([firstLine]),
       );
-      if (!savedSession || !savedChat)
+      if (!savedSession || !savedIndex || !savedChat)
         setStorageWarning(storageUnavailableMessage);
       else setStorageWarning("");
       setPaused(false);
-      setHasSave(true);
       setSaveOutdated(false);
     } catch (caught) {
       setError(
@@ -576,7 +703,6 @@ function App() {
         caught instanceof GameRequestError &&
         caught.code === "content_changed"
       ) {
-        setHasSave(true);
         setSaveOutdated(true);
       } else if (caught instanceof GameRequestError && caught.status === 409) {
         const restored = await restore();
@@ -603,11 +729,48 @@ function App() {
 
   const backToTitle = () => {
     setPaused(false);
+    setConfirmLeave(false);
+    if (session) {
+      const matchingEpisode = episodes.find(
+        (episode) => episode.title === session.scene.episodeTitle,
+      );
+      if (matchingEpisode) setEpisodeId(matchingEpisode.id);
+    }
     setSession(null);
-    removeStoredValue(SAVE_KEY);
-    if (session) removeStoredValue(`${CHAT_KEY}:${session.id}`);
-    setHasSave(false);
     setSaveOutdated(false);
+  };
+
+  const chooseNextChapter = () => {
+    if (!session?.scene.ending || !nextChapter) return;
+    const nextChapterId = nextChapter.id;
+    const finishedRoute = session.scene.route;
+    backToTitle();
+    setEpisodeId(nextChapterId);
+    setRoute(finishedRoute);
+  };
+
+  /** Offers a safe replay without silently replacing the finished chapter save. */
+  const replayCurrentRoute = () => {
+    if (!session?.scene.ending) return;
+    backToTitle();
+    replaceSaveDialogOpen.current = true;
+    setReplaceSaveError("");
+    setConfirmReplaceSave(true);
+  };
+
+  const deleteCurrentSave = () => {
+    if (!session) return;
+    const remainingSlots = { ...readSavedSessions().sessions };
+    delete remainingSlots[
+      saveSlotKey(session.scene.episodeTitle, session.scene.route)
+    ];
+    setSavedSessions(remainingSlots);
+    const indexSaved = writeSavedSessions(remainingSlots);
+    removeStoredValue(`${CHAT_KEY}:${session.id}`);
+    if (readStoredValue(SAVE_KEY).value === session.id)
+      removeStoredValue(SAVE_KEY);
+    if (!indexSaved) setStorageWarning(storageUnavailableMessage);
+    backToTitle();
   };
 
   return (
@@ -678,9 +841,15 @@ function App() {
           <div className="chapter-mark">
             <Seal />
             <div>
-              <span className="hud-caption">CHAPTER 01</span>
+              <span className="hud-caption">
+                {session
+                  ? `CHAPTER ${String(currentChapterIndex + 1).padStart(2, "0")}`
+                  : "CHAPTER SELECT"}
+              </span>
               <strong>
-                {session ? session.scene.episodeTitle : "A Court Divided"}
+                {session
+                  ? session.scene.episodeTitle
+                  : (currentEpisode?.title ?? "Choose a story")}
               </strong>
             </div>
           </div>
@@ -694,10 +863,16 @@ function App() {
                 <span
                   className="stat-value"
                   key={name}
-                  aria-label={`${name}: ${value}`}
+                  aria-label={
+                    session.scene.statDefinitions?.[name]
+                      ? `${session.scene.statDefinitions[name].label}: ${value} out of ${session.scene.statDefinitions[name].max}. ${session.scene.statDefinitions[name].description}`
+                      : `${name}: ${value}`
+                  }
                 >
                   <span className="hud-caption">
-                    {name.replaceAll("_", " ").toUpperCase()}
+                    {(session.scene.statDefinitions?.[name]?.label ?? name)
+                      .replaceAll("_", " ")
+                      .toUpperCase()}
                   </span>
                   <strong>{String(value).padStart(2, "0")}</strong>
                 </span>
@@ -758,6 +933,99 @@ function App() {
               <p className="title-line">
                 A story shaped by the choices you make.
               </p>
+              {episodes.length > 0 && (
+                <div
+                  className="chapter-picker"
+                  role="group"
+                  aria-label="Choose a chapter"
+                >
+                  <p className="chapter-picker-label">Choose a chapter</p>
+                  {episodes.map((episode, index) => {
+                    const selected = episode.id === episodeId;
+                    const savedRoutes = episode.routes.flatMap((savedRoute) => {
+                      const sessionId =
+                        savedSessions[saveSlotKey(episode.title, savedRoute)];
+                      return sessionId
+                        ? [{ route: savedRoute, sessionId }]
+                        : [];
+                    });
+                    return (
+                      <div className="chapter-option" key={episode.id}>
+                        <button
+                          className={`chapter-choice ${selected ? "selected" : ""}`}
+                          data-episode-id={episode.id}
+                          type="button"
+                          onClick={() => {
+                            setEpisodeId(episode.id);
+                            setSaveOutdated(false);
+                          }}
+                          aria-pressed={selected}
+                        >
+                          <span className="chapter-index" aria-hidden="true">
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                          <strong>{episode.title}</strong>
+                          {savedRoutes.length > 0 && (
+                            <span className="chapter-saved">
+                              {savedRoutes.length === 1
+                                ? "Journey saved"
+                                : `${savedRoutes.length} journeys saved`}
+                            </span>
+                          )}
+                          {selected && (
+                            <span
+                              className="chapter-selected"
+                              aria-hidden="true"
+                            >
+                              Selected
+                            </span>
+                          )}
+                        </button>
+                        {savedRoutes.length > 0 && (
+                          <div className="chapter-resume-options">
+                            {savedRoutes.map(
+                              ({ route: savedRoute, sessionId }) => (
+                                <button
+                                  className="chapter-resume"
+                                  key={savedRoute}
+                                  type="button"
+                                  disabled={busy}
+                                  aria-label={`Resume ${routeNames[savedRoute]} journey for ${episode.title}`}
+                                  onClick={() =>
+                                    void restore({
+                                      focusComposer: true,
+                                      sessionId,
+                                    })
+                                  }
+                                >
+                                  Resume · {routeNames[savedRoute]}
+                                </button>
+                              ),
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                  {currentEpisode?.historicalContext && (
+                    <p className="chapter-summary" aria-live="polite">
+                      {
+                        currentEpisode.historicalContext.summary.split(
+                          /(?<=[.!?])\s+/,
+                        )[0]
+                      }
+                    </p>
+                  )}
+                  {currentEpisode?.historicalContext?.contentNote && (
+                    <p className="chapter-content-note" role="note">
+                      <strong>Content note</strong>
+                      <span>
+                        {currentEpisode.historicalContext.contentNote}
+                      </span>
+                    </p>
+                  )}
+                </div>
+              )}
               <div
                 className="route-selection"
                 role="group"
@@ -773,7 +1041,8 @@ function App() {
                   <span>
                     <strong>History-inspired fiction (prototype)</strong>
                     <small>
-                      A fictional audience set in Yeonsangun's reign.
+                      Keep the record grounded in known history; your audience
+                      remains fictional.
                     </small>
                   </span>
                 </button>
@@ -786,27 +1055,37 @@ function App() {
                   <span className="route-index">II</span>
                   <span>
                     <strong>Dramatic retelling</strong>
-                    <small>Enter an imagined path through the court.</small>
+                    <small>
+                      Shape an imagined personal ending without changing
+                      documented events.
+                    </small>
                   </span>
                 </button>
               </div>
-              {hasSave && !saveOutdated && (
-                <button
-                  className="resume-button"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void restore({ focusComposer: true })}
-                >
-                  Resume your saved journey
-                </button>
-              )}
+              {(selectedSavedSession || legacySavedSession) &&
+                !saveOutdated &&
+                !confirmReplaceSave && (
+                  <button
+                    className="resume-button"
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      void restore({
+                        focusComposer: true,
+                        sessionId: selectedSavedSession ?? legacySavedSession,
+                      })
+                    }
+                  >
+                    Resume this chapter
+                  </button>
+                )}
               <button
                 className="begin-button"
                 type="button"
                 ref={beginTrigger}
                 disabled={busy || checkingSave || loadingEpisodes || !episodeId}
                 onClick={() => {
-                  if (hasSave) {
+                  if (selectedSaveId) {
                     setReplaceSaveError("");
                     replaceSaveDialogOpen.current = true;
                     setConfirmReplaceSave(true);
@@ -829,6 +1108,16 @@ function App() {
               <p className="route-note">
                 {routeNames[route]} · Choices are remembered as you play.
               </p>
+              {historicalContext && (
+                <button
+                  className="pause-link history-button"
+                  type="button"
+                  ref={historicalSourcesTrigger}
+                  onClick={() => setShowHistoricalSources(true)}
+                >
+                  History and sources
+                </button>
+              )}
               {storageWarning && (
                 <p className="game-warning" role="status">
                   {storageWarning}
@@ -929,14 +1218,41 @@ function App() {
                   <button
                     className="game-choice"
                     type="button"
-                    onClick={backToTitle}
+                    onClick={replayCurrentRoute}
                   >
-                    Return to the title screen
+                    Replay this route
                   </button>
+                  <div className="ending-navigation">
+                    {nextChapter && (
+                      <button
+                        className="pause-link"
+                        type="button"
+                        onClick={chooseNextChapter}
+                      >
+                        Next chapter: {nextChapter.title}
+                      </button>
+                    )}
+                    <button
+                      className="pause-link"
+                      type="button"
+                      onClick={backToTitle}
+                    >
+                      Return to chapter selection
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <>
                   <div className="player-input-row">
+                    <button
+                      className="help-button"
+                      type="button"
+                      ref={helpTrigger}
+                      aria-label="How to play"
+                      onClick={() => setShowHelp(true)}
+                    >
+                      Help
+                    </button>
                     <form className="phrase-form" onSubmit={submitPhrase}>
                       <label className="sr-only" htmlFor="player-phrase">
                         Write your message to {session.scene.speaker}
@@ -959,7 +1275,7 @@ function App() {
                         }}
                         maxLength={MESSAGE_LIMIT}
                         rows={1}
-                        placeholder="Write what you want to say…"
+                        placeholder="Your reply…"
                         autoComplete="off"
                       />
                       <span className="character-count" aria-live="off">
@@ -992,7 +1308,7 @@ function App() {
           )}
         </AnimatePresence>
 
-        {confirmReplaceSave && !session && (
+        {confirmReplaceSave && !session && selectedSaveId && (
           <div
             ref={replaceSaveDialog}
             className="pause-shade"
@@ -1006,27 +1322,33 @@ function App() {
               <h2 id="replace-save-title">
                 {saveOutdated
                   ? "This save is from an earlier story."
-                  : "Your last decision is still saved."}
+                  : "Your last decision in this chapter is still saved."}
               </h2>
               <p>
                 {saveOutdated
                   ? "It cannot be resumed. Starting a new journey will replace it on this device."
-                  : "Starting a new journey will replace that saved progress. Would you like to resume it or begin again?"}
+                  : "Would you like to resume this chapter or begin it again? Your other chapter and route saves will be kept."}
               </p>
               {replaceSaveError && !saveOutdated && (
                 <p className="game-error" role="alert">
                   {replaceSaveError}
                 </p>
               )}
-              {!saveOutdated && (
-                <button
-                  className="begin-button"
-                  type="button"
-                  onClick={() => void restore({ focusComposer: true })}
-                >
-                  Resume my saved journey
-                </button>
-              )}
+              {!saveOutdated &&
+                (selectedSavedSession || legacySavedSession) && (
+                  <button
+                    className="begin-button"
+                    type="button"
+                    onClick={() =>
+                      void restore({
+                        focusComposer: true,
+                        sessionId: selectedSavedSession ?? legacySavedSession,
+                      })
+                    }
+                  >
+                    Resume this chapter
+                  </button>
+                )}
               <button
                 className="pause-link"
                 type="button"
@@ -1035,7 +1357,7 @@ function App() {
                   void start(route);
                 }}
               >
-                Replace it with a new journey
+                Replace this chapter's save
               </button>
               <button
                 className="pause-link"
@@ -1048,7 +1370,7 @@ function App() {
           </div>
         )}
 
-        {paused && session && (
+        {paused && session && !showHistoricalSources && (
           <div
             ref={pauseDialog}
             className="pause-shade"
@@ -1067,6 +1389,16 @@ function App() {
               >
                 Continue story
               </button>
+              {historicalContext && (
+                <button
+                  className="pause-link"
+                  type="button"
+                  ref={historicalSourcesTrigger}
+                  onClick={() => setShowHistoricalSources(true)}
+                >
+                  History and sources
+                </button>
+              )}
               {confirmLeave ? (
                 <div
                   className="leave-confirmation"
@@ -1074,8 +1406,8 @@ function App() {
                   aria-label="Confirm leaving this journey"
                 >
                   <p>
-                    Leave this journey? Its saved progress on this device will
-                    be removed.
+                    You can return to the chapter list with this save intact, or
+                    delete this chapter's save from this device.
                   </p>
                   <button
                     className="pause-link"
@@ -1089,7 +1421,14 @@ function App() {
                     type="button"
                     onClick={backToTitle}
                   >
-                    Leave and delete save
+                    Return to chapter selection
+                  </button>
+                  <button
+                    className="pause-link"
+                    type="button"
+                    onClick={deleteCurrentSave}
+                  >
+                    Delete this chapter's save
                   </button>
                 </div>
               ) : (
@@ -1102,6 +1441,54 @@ function App() {
                 </button>
               )}
             </div>
+          </div>
+        )}
+        {showHistoricalSources && historicalContext && (
+          <div
+            ref={historicalSourcesDialog}
+            className="source-shade"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="historical-sources-title"
+            tabIndex={-1}
+          >
+            <section className="source-panel">
+              <div className="memory-book-top">
+                <Seal />
+                <span>HISTORICAL NOTE</span>
+              </div>
+              <h2 id="historical-sources-title">History and sources</h2>
+              <p className="source-summary">{historicalContext.summary}</p>
+              <p className="source-dramatization">
+                <strong>What is invented</strong>
+                <span>{historicalContext.dramatization}</span>
+              </p>
+              <h3>References</h3>
+              <ol className="source-list">
+                {historicalContext.sources.map((source) => (
+                  <li key={source.url}>
+                    <a href={source.url} target="_blank" rel="noreferrer">
+                      {source.title}
+                      <span aria-hidden="true"> ↗</span>
+                    </a>
+                    <span className="source-publisher">{source.publisher}</span>
+                    <p>{source.supports}</p>
+                  </li>
+                ))}
+              </ol>
+              <p className="source-translation-note">
+                The references provide the documented context. This story
+                paraphrases that context; its dialogue is not quoted from the
+                records.
+              </p>
+              <button
+                className="begin-button"
+                type="button"
+                onClick={closeHistoricalSources}
+              >
+                Return to the game
+              </button>
+            </section>
           </div>
         )}
         {showMemory && session && (
@@ -1140,6 +1527,80 @@ function App() {
                 className="begin-button"
                 type="button"
                 onClick={closeMemory}
+              >
+                Return to the conversation <span aria-hidden="true">↗</span>
+              </button>
+            </section>
+          </div>
+        )}
+        {showHelp && session && (
+          <div
+            ref={helpDialog}
+            className="memory-shade"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="help-title"
+            tabIndex={-1}
+          >
+            <section className="memory-book">
+              <div className="memory-book-top">
+                <Seal />
+                <span>HOW TO PLAY</span>
+              </div>
+              <h2 id="help-title" tabIndex={-1}>
+                Your words guide the scene.
+              </h2>
+              <ul className="help-list">
+                {session.scene.statDefinitions && (
+                  <li>
+                    <strong>Your standing</strong>
+                    <p>
+                      These chapter-specific measures track how your choices
+                      shape the imagined record. They are not historical scores.
+                    </p>
+                    <ul className="standing-list">
+                      {Object.entries(session.scene.statDefinitions).map(
+                        ([name, definition]) => (
+                          <li key={name}>
+                            <strong>{definition.label}</strong>
+                            <span>
+                              {definition.description} Range: {definition.min}–
+                              {definition.max}.
+                            </span>
+                          </li>
+                        ),
+                      )}
+                    </ul>
+                  </li>
+                )}
+                <li>
+                  <strong>Write naturally</strong>
+                  <p>
+                    Send a short message in your own words. The story checks it
+                    against actions written for this chapter. It does not call a
+                    conversational AI.
+                  </p>
+                </li>
+                <li>
+                  <strong>Unclear is safe</strong>
+                  <p>
+                    If your meaning is uncertain, the character will ask you to
+                    clarify. That reply does not advance the story or change
+                    your standing.
+                  </p>
+                </li>
+                <li>
+                  <strong>Review the record</strong>
+                  <p>
+                    Open Record to revisit remembered decisions. Pause the game
+                    to read this chapter's historical context and sources.
+                  </p>
+                </li>
+              </ul>
+              <button
+                className="begin-button"
+                type="button"
+                onClick={closeHelp}
               >
                 Return to the conversation <span aria-hidden="true">↗</span>
               </button>

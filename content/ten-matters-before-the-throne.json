@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "id": "ten-matters-before-the-throne",
+  "sequence": 5,
+  "title": "Ten Matters Before the Throne",
+  "startNodeId": "memorial-received",
+  "speakers": {
+    "narrator": "Narrator"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On the nineteenth day of the second lunar month of 1503, officials submitted a memorial setting out ten matters for the court. It urged the king to accept remonstrance, restrain private favour and spending, care for the people, and govern consistently. Its descriptions of hardship and court practice are the memorialists' arguments; this entry does not record a royal answer.",
+    "dramatization": "You are an invented junior copyist preparing an index to the memorial. The copyist, desk, dialogue and choices are fictional. Your choices change only that imagined index: they do not show whether the memorial was accepted or whether any requested change followed.",
+    "sources": [
+      {
+        "title": "Daily Records of King Yeonsangun, year 9, second lunar month, day 19, item 6 (1503)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kja_10902019_006",
+        "supports": "The entry records officials submitting ten matters, including accepting remonstrance, restraining private favour, conserving public resources, caring for the people and keeping orders consistent. The claims within the memorial are presented as the officials' arguments; this entry does not supply a royal answer or establish that the requests were implemented."
+      }
+    ]
+  },
+  "stats": {
+    "candour": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Candour",
+      "description": "How clearly your imagined index identifies the memorialists' argument and the record's limits."
+    },
+    "precision": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Precision",
+      "description": "How clearly your imagined index preserves the memorial's structure."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An invented copyist prepares an index to a 1503 memorial that sets out ten matters for the court. The cited entry records the submission, not a royal answer or the implementation of its requests.",
+    "what is real": "The cited entry records a memorial presenting ten matters, including remonstrance, private favour, spending, care for the people and consistent orders. The copyist and index are invented, and the memorial's claims are not treated as independent findings."
+  },
+  "nodes": [
+    {
+      "id": "memorial-received",
+      "speaker": "narrator",
+      "text": "Hanseong, 1503, the nineteenth day of the second lunar month. An entry records officials submitting a memorial of ten matters for the court. It calls for remonstrance to be heard, private favour and spending to be restrained, and the people to be cared for. These are the memorialists' arguments; the entry gives no royal answer. You are an invented copyist arranging an index. What will your first heading make easiest to find?",
+      "choices": [
+        {
+          "id": "lead_with_remonstrance",
+          "text": "Lead with the appeal to hear remonstrance",
+          "aliases": [
+            "lead with remonstrance",
+            "start with hearing remonstrance",
+            "put accepting advice first",
+            "begin with the appeal to listen",
+            "record the request to hear criticism"
+          ],
+          "memory": "Your imagined index led with the memorial's appeal to hear remonstrance. Candour rose by 1.",
+          "targetNodeId": "ten-requests-indexed",
+          "effects": [{ "stat": "candour", "add": 1 }]
+        },
+        {
+          "id": "lead_with_ten_matters",
+          "text": "Lead with the ten matters as a whole",
+          "aliases": [
+            "lead with all ten matters",
+            "start with the ten requests",
+            "index the whole memorial",
+            "record that there were ten points",
+            "put the complete memorial first"
+          ],
+          "memory": "Your imagined index foregrounded the memorial's ten-part structure. Precision rose by 1.",
+          "targetNodeId": "ten-requests-indexed",
+          "effects": [{ "stat": "precision", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ten-requests-indexed",
+      "speaker": "narrator",
+      "text": "The remaining matters range across private favour, public resources, appointments, court work, frugality, people's hardship, consistent orders and precedent. The memorial argues its case; this entry does not confirm every allegation independently. How will your imagined index keep that distinction clear?",
+      "choices": [
+        {
+          "id": "label_the_arguments",
+          "text": "Label the points as the memorialists' arguments",
+          "aliases": [
+            "label them as the memorialists' arguments",
+            "say these are the officials' claims",
+            "identify the petitioners' case",
+            "mark the points as arguments in the memorial",
+            "keep the claims attributed to their authors"
+          ],
+          "memory": "Your imagined index attributes the points to the memorialists instead of turning their arguments into independent findings.",
+          "targetNodeId": "ending-attributed"
+        },
+        {
+          "id": "mark_the_missing_answer",
+          "text": "Mark that this entry gives no royal answer",
+          "aliases": [
+            "mark that no answer is recorded here",
+            "note that the entry gives no reply",
+            "record the missing royal answer",
+            "show that the source stops at submission",
+            "leave the outcome open"
+          ],
+          "memory": "Your imagined index marks the limit of this entry: it records submission, not a royal answer or an outcome.",
+          "targetNodeId": "ending-limit"
+        },
+        {
+          "id": "question_the_record",
+          "text": "Add an imagined margin asking what the entry leaves unresolved",
+          "aliases": [
+            "ask what the entry leaves unresolved",
+            "question what happened after submission",
+            "add a private margin about the unanswered points",
+            "mark what we cannot know from this entry",
+            "write an imagined question about the outcome"
+          ],
+          "memory": "Dramatic route only: your invented margin asks what followed the memorial. It is not part of the historical record.",
+          "targetNodeId": "ending-margin",
+          "condition": { "stat": "candour", "op": "gte", "value": 3 },
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending-attributed",
+      "speaker": "narrator",
+      "ending": "arguments-attributed",
+      "routes": ["historical", "drama"],
+      "text": "Your imagined index keeps the memorialists' arguments attached to their authors. The cited entry records ten matters submitted on the nineteenth day of the second lunar month of 1503; it does not provide a royal answer or show what followed. The copyist and index remain inventions."
+    },
+    {
+      "id": "ending-limit",
+      "speaker": "narrator",
+      "ending": "answer-not-recorded",
+      "routes": ["historical", "drama"],
+      "text": "Your imagined index marks the entry's stopping point. It records the submission of ten matters, not whether the king accepted them or whether any request was implemented. The fictional copyist adds no outcome to the source."
+    },
+    {
+      "id": "ending-margin",
+      "speaker": "narrator",
+      "ending": "unresolved-margin",
+      "routes": ["drama"],
+      "text": "Dramatic ending: a question in your imagined margin asks what followed the memorial. No such note is documented, and this entry does not answer it. Your fictional copyist has changed only the index, not the record or the court's response."
+    }
+  ]
+}

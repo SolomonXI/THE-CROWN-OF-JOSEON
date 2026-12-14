@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T13:13:59.284Z",
+  "author": "SolomonXI",
+  "scene": "typed-play-help-final-phone",
+  "why": "Checks heading-first help guidance, scrollable route instructions and phone presentation at 320x568",
+  "flow": "help",
+  "route": "historical",
+  "chapterId": null,
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5177/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "52f34f3122867c93b000784bc78418f828e2d9ab",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 8,
+  "screenshot": "development-evidence/gameplay/20261212T131357Z-solomonxi-typed-play-help-final-phone-320x568.png"
+}

@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T12:13:54.622Z",
+  "author": "SolomonXI",
+  "scene": "annals-tall-phone-preview-retest",
+  "why": "Confirms the sourced chapter preview remains available on a taller phone",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-line-in-the-annals",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5174/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "a1b8c4620650d4393224ad28fd64c1dfed75f25f",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 6,
+  "screenshot": "development-evidence/gameplay/20261212T121353Z-solomonxi-annals-tall-phone-preview-retest-390x844.png"
+}

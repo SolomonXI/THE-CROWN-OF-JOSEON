@@ -1,0 +1,29 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T14:06:41.976Z",
+  "author": "SolomonXI",
+  "scene": "ending-replay-short-landscape",
+  "why": "Check ending replay and return controls fit on a short landscape phone",
+  "flow": "play",
+  "route": "drama",
+  "chapterId": null,
+  "scenario": "dramatic-ending",
+  "scenarioMessages": [
+    "I will write the truth",
+    "The time and who came",
+    "Hand him the draft",
+    "Hide a copy"
+  ],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5192/",
+  "viewport": {
+    "width": 667,
+    "height": 375,
+    "mobileEmulation": false
+  },
+  "codeRevision": "7bcb7ca143fc4fbec666ee1dc3157a850791b5a4",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261212T140640Z-solomonxi-ending-replay-short-landscape-667x375.png"
+}

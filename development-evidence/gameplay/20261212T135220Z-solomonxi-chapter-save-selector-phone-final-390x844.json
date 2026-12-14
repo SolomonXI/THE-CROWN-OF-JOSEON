@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T13:52:22.140Z",
+  "author": "SolomonXI",
+  "scene": "chapter-save-selector-phone-final",
+  "why": "A saved-route marker and chapter-specific resume action remain visible in the existing selector on a tall phone.",
+  "flow": "saved",
+  "route": "historical",
+  "chapterId": "first-encounter",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5177/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "fb8052ac34fc24199870b267f4330d2a9df6c559",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T135220Z-solomonxi-chapter-save-selector-phone-final-390x844.png"
+}

@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T12:55:17.853Z",
+  "author": "SolomonXI",
+  "scene": "content-note-after-commit-four-chapters",
+  "why": "Confirm the sensitive notice, both route actions and full Begin button fit with four chapters on a short phone",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-question-in-the-hall",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5176/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "8abdcd23379c761e356b91478d8ab975329558db",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 10,
+  "screenshot": "development-evidence/gameplay/20261212T125516Z-solomonxi-content-note-after-commit-four-chapters-320x568.png"
+}

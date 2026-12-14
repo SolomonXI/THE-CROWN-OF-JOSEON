@@ -1,6 +1,12 @@
 # The Crown of Joseon
 
-A responsive React and Express conversational game prototype. The conversation is authored in JSON and resolved by deterministic intent matching; it does not call an AI model at runtime. The player types free-form messages, and story decisions are saved in a local journal. The technical encounter is fictional test content. Yeonsangun story content lives on the separate content pull request until it is integrated.
+A responsive React and Express conversational game. Its six public Yeonsangun chapters and two routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players type free-form messages, can inspect historical sources and story notes, and can review saved decisions in a local journal. Chapter-authored standing labels and explanations appear in the HUD and Help panel, so the game makes its choice tracking explicit. Documented context and invented dialogue are distinguished in the game, with pre-play content notes where a chapter discusses a royal death sentence and suicide.
+
+**Five Hundred for the Hall** follows an invented junior clerk's abstract of a 1502 request for soldiers to help repaint Injeongjeon. The primary source records the request and approval, not the later work or soldiers' experience. The chapter keeps that limit visible in its source note and endings.
+
+**Ten Matters Before the Throne** follows an invented copyist indexing a 1503 memorial. It attributes the petition's claims to its authors and does not invent a royal answer or implementation.
+
+**The Last Entry** concludes the sequence with the _Daily Records of King Yeonsangun_ entry for the second day of the ninth lunar month of 1506. It records Jungjong's enthronement and Yeonsangun's transfer to Gyodong; its invented copyist and private margin do not change that record.
 
 ## Run the game locally
 
@@ -30,6 +36,9 @@ With the intended preview running, capture a screen and a JSON manifest that rec
 
 ```sh
 npm run evidence:capture -- --author SolomonXI --name yeonsangun-opening --why "Check the typed speaker hand-off on a short phone screen" --flow play --message "Your Majesty, I come to report." --width 375 --height 667
+
+# Capture the player-facing historical note and source links
+npm run evidence:capture -- --author SolomonXI --name history-and-sources --why "Check the scrollable citations on a short phone screen" --flow sources --width 320 --height 568
 ```
 
 Use `--url http://127.0.0.1:5174/` for the second preview. Screenshots and manifests are saved under `development-evidence/gameplay/`.
@@ -46,4 +55,6 @@ npm run build
 npm run test:browser
 ```
 
-The browser test needs the API and web preview running. It exercises the technical encounter and runs the Yeonsangun story flow when `first-encounter.json` is present in the API's checkout. A story-flow skip means the story file was unavailable; it is not a pass for that story.
+The browser test needs the API and web preview running. It exercises source links and keyboard focus, the technical test fixture, and all six public Yeonsangun chapters across their historical and dramatic routes. A story-flow skip means the story file was unavailable; it is not a pass for that story.
+
+The completed-ending replay flow and its phone/short-landscape screenshots are recorded in [`development-evidence/records/2026-12-12-a-ending-replay.md`](development-evidence/records/2026-12-12-a-ending-replay.md).
