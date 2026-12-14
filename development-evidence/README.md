@@ -1,5 +1,7 @@
 # Development evidence
 
+- `records/2026-12-14-a-pr21-main-sync-verification.md` records syncing the PR #21 exact-head validation evidence with current `main` and checking its documentation-only diff.
+
 - `records/2026-12-14-a-pr3-current-map-sync.md` records the planning-document refresh and sync with the final campaign main tree.
 
 - [2026-12-08 PR #3 merge-rule correction](records/2026-12-08-a-pr3-merge-rule-correction.md): preserves the earlier requirements-map correction as historical evidence.
