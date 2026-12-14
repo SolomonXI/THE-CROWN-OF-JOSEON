@@ -1,0 +1,15 @@
+{
+  "author": "SolomonXI",
+  "name": "transcript latest navigation",
+  "width": 390,
+  "height": 844,
+  "capturedAt": "2026-12-12T18:33:31.904Z",
+  "reason": "Shows the accessible Latest exchange control after the reader scrolls up through a longer conversation.",
+  "url": "http://127.0.0.1:5181/",
+  "codeRevision": "20cb6e4294e754c294c34e48fb50c3ae1495a6e9",
+  "candidateBasedOn": "20cb6e4294e754c294c34e48fb50c3ae1495a6e9",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 0,
+  "reducedMotion": true
+}

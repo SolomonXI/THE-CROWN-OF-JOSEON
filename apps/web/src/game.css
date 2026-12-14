@@ -753,6 +753,35 @@ textarea:focus-visible {
   scrollbar-color: rgb(197 155 94 / 48%) transparent;
   scrollbar-width: thin;
 }
+.transcript-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: calc(min(36vh, 390px) + 3.2rem);
+  overflow: hidden;
+}
+.transcript-latest {
+  display: inline-flex;
+  flex: 0 0 44px;
+  min-height: 44px;
+  align-self: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.35rem 0.55rem 0;
+  padding: 0.45rem 0.72rem;
+  border: 1px solid rgb(233 204 163 / 58%);
+  background: #211c18;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 48%);
+  color: #f2d19a;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.transcript-latest:hover {
+  background: #33261c;
+  color: #ffe4b5;
+}
 .chat-line {
   width: fit-content;
   max-width: min(76%, 720px);
@@ -1508,6 +1537,9 @@ textarea:focus-visible {
     gap: 0.6rem;
     padding: 0.25rem 0 0.8rem;
   }
+  .transcript-frame {
+    max-height: calc(min(46vh, 360px) + 3.2rem);
+  }
   .chat-line {
     max-width: 90%;
     padding: 0.48rem 0.65rem;
@@ -1612,6 +1644,14 @@ textarea:focus-visible {
   .game-shell.is-playing .dialogue-scene {
     display: flex;
     flex-direction: column;
+  }
+  .game-shell.is-playing .transcript-frame {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+  .game-shell.is-playing .chat-transcript {
+    flex: 1 1 auto;
   }
   .game-shell.is-playing .speaker-line,
   .game-shell.is-playing .player-input-row {
@@ -1741,10 +1781,16 @@ textarea:focus-visible {
     min-height: 80px;
     gap: 0.45rem;
   }
+  .game-shell.is-playing .transcript-frame {
+    max-height: calc(min(50vh, 190px) + 3.2rem);
+  }
   .game-shell.is-playing .dialogue-scene.is-ending .chat-transcript {
     max-height: min(29vh, 108px);
     min-height: 58px;
     padding-bottom: 2.5rem;
+  }
+  .game-shell.is-playing .dialogue-scene.is-ending .transcript-frame {
+    max-height: calc(min(29vh, 108px) + 3.2rem);
   }
   .game-shell.is-playing .chat-line {
     padding: 0.35rem 0.55rem 0.4rem;
@@ -1889,6 +1935,9 @@ textarea:focus-visible {
     min-height: 0;
     gap: 0.25rem;
     padding: 0.15rem 0.25rem 0.35rem 0.6rem;
+  }
+  .game-shell.is-playing .transcript-frame {
+    max-height: calc(min(52vh, 240px) + 3.2rem);
   }
   .game-shell.is-playing .chat-line {
     max-width: 94%;

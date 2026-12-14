@@ -498,6 +498,7 @@ function App() {
   );
   const [readingScale, setReadingScale] =
     useState<ReadingScale>(readReadingScale);
+  const [showLatestTranscript, setShowLatestTranscript] = useState(false);
   const [saveOutdated, setSaveOutdated] = useState(false);
   const [checkingSave, setCheckingSave] = useState(true);
   const [loadingEpisodes, setLoadingEpisodes] = useState(true);
@@ -703,6 +704,8 @@ function App() {
         setMessage(storedDraft.draft?.text ?? "");
         const storedChat = readStoredValue(`${CHAT_KEY}:${id}`);
         if (!storedChat.available) setStorageWarning(storageUnavailableMessage);
+        transcriptWasAtBottom.current = true;
+        setShowLatestTranscript(false);
         setChat(
           readSavedChat(id, [
             {
@@ -777,6 +780,23 @@ function App() {
     }
   }, []);
 
+  const jumpToLatestTranscript = () => {
+    const transcript = transcriptContainer.current;
+    if (!transcript) return;
+    if (session?.scene.ending) alignLatestChatLineToTop(transcript);
+    else scrollTranscriptToLatest(transcript);
+    transcriptWasAtBottom.current = true;
+    setShowLatestTranscript(false);
+  };
+
+  const alignTranscriptAfterSceneEnter = () => {
+    if (!transcriptWasAtBottom.current) return;
+    const transcript = transcriptContainer.current;
+    if (!transcript) return;
+    if (session?.scene.ending) alignLatestChatLineToTop(transcript);
+    else scrollTranscriptToLatest(transcript);
+  };
+
   useEffect(() => {
     if (!transcriptWasAtBottom.current) return;
     const transcript = transcriptContainer.current;
@@ -839,6 +859,7 @@ function App() {
 
   const start = async (newRoute: Route) => {
     transcriptWasAtBottom.current = true;
+    setShowLatestTranscript(false);
     focusComposerAfterRestore.current = false;
     setBusy(true);
     setError("");
@@ -999,6 +1020,8 @@ function App() {
   };
 
   const backToTitle = () => {
+    transcriptWasAtBottom.current = true;
+    setShowLatestTranscript(false);
     setPaused(false);
     setConfirmLeave(false);
     if (session) {
@@ -1558,6 +1581,7 @@ function App() {
               className={`dialogue-scene ${session.scene.ending ? "is-ending" : ""}`}
               initial={reducedMotion ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
+              onAnimationComplete={alignTranscriptAfterSceneEnter}
               exit={reducedMotion ? undefined : { opacity: 0, y: 8 }}
               transition={{ duration: 0.28, ease: "easeOut" }}
             >
@@ -1580,49 +1604,62 @@ function App() {
                 </motion.strong>
                 <small>{routeNames[currentRoute]}</small>
               </div>
-              <div
-                ref={transcriptContainer}
-                className="chat-transcript"
-                role="log"
-                aria-label="Conversation history"
-                aria-live="polite"
-                onScroll={(event) => {
-                  const transcript = event.currentTarget;
-                  if (transcriptResizing.current) return;
-                  transcriptWasAtBottom.current =
-                    transcript.scrollHeight -
-                      transcript.clientHeight -
-                      transcript.scrollTop <=
-                    24;
-                }}
-              >
-                {chat.map((line, index) => (
-                  <motion.div
-                    className={`chat-line ${line.speaker === "player" ? "from-player" : "from-character"}`}
-                    key={`${index}-${line.speaker}`}
-                    initial={
-                      reducedMotion
-                        ? false
-                        : {
-                            opacity: 0,
-                            x: line.speaker === "player" ? 8 : -8,
-                            y: 4,
-                          }
-                    }
-                    animate={{ opacity: 1, x: 0, y: 0 }}
-                    transition={{
-                      duration: reducedMotion ? 0 : 0.22,
-                      ease: "easeOut",
-                    }}
+              <div className="transcript-frame">
+                <div
+                  ref={transcriptContainer}
+                  className="chat-transcript"
+                  role="log"
+                  aria-label="Conversation history"
+                  aria-live="polite"
+                  onScroll={(event) => {
+                    const transcript = event.currentTarget;
+                    if (transcriptResizing.current) return;
+                    const atLatest =
+                      transcript.scrollHeight -
+                        transcript.clientHeight -
+                        transcript.scrollTop <=
+                      24;
+                    transcriptWasAtBottom.current = atLatest;
+                    setShowLatestTranscript(!atLatest);
+                  }}
+                >
+                  {chat.map((line, index) => (
+                    <motion.div
+                      className={`chat-line ${line.speaker === "player" ? "from-player" : "from-character"}`}
+                      key={`${index}-${line.speaker}`}
+                      initial={
+                        reducedMotion
+                          ? false
+                          : {
+                              opacity: 0,
+                              x: line.speaker === "player" ? 8 : -8,
+                              y: 4,
+                            }
+                      }
+                      animate={{ opacity: 1, x: 0, y: 0 }}
+                      transition={{
+                        duration: reducedMotion ? 0 : 0.22,
+                        ease: "easeOut",
+                      }}
+                    >
+                      <span className="chat-speaker">{line.name}</span>
+                      <p>{line.text}</p>
+                    </motion.div>
+                  ))}
+                  {busy && (
+                    <p className="typing-indicator" role="status">
+                      The court is considering your words…
+                    </p>
+                  )}
+                </div>
+                {showLatestTranscript && (
+                  <button
+                    className="transcript-latest"
+                    type="button"
+                    onClick={jumpToLatestTranscript}
                   >
-                    <span className="chat-speaker">{line.name}</span>
-                    <p>{line.text}</p>
-                  </motion.div>
-                ))}
-                {busy && (
-                  <p className="typing-indicator" role="status">
-                    The court is considering your words…
-                  </p>
+                    Latest exchange <span aria-hidden="true">↓</span>
+                  </button>
                 )}
               </div>
               {session.scene.ending ? (
