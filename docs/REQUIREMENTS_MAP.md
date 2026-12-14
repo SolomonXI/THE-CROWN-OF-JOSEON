@@ -4,7 +4,7 @@ Status: the project has moved beyond Stage 1. This file began as a planning map 
 
 ## Current project status
 
-The game is being completed as a solo software project at the owner's direction. For the current main-bound implementation, use the linked PRs and development records rather than the historical status labels below. Current software areas are:
+The owner has directed solo completion, so this work does not wait for or claim Imtj13 review or readiness. Changes are integrated through normal pull requests after exact-head review and passing checks; no direct push to `main` or protection bypass is used. For the current implementation, use the merged game and development records rather than the historical status labels below. Current software areas are:
 
 - React and Vite game UI: `apps/web/src/App.tsx` and `apps/web/src/game.css`.
 - Express session API and shared deterministic turn logic: `apps/api/` and `packages/shared/`.
