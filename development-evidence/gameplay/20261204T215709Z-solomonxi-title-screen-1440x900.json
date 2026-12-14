@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T21:57:11.855Z",
+  "author": "SolomonXI",
+  "scene": "title-screen",
+  "why": "Checks opening composition and route controls at desktop size",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "42abebf",
+  "workingTree": "has uncommitted changes",
+  "screenshot": "development-evidence/gameplay/20261204T215709Z-solomonxi-title-screen-1440x900.png"
+}

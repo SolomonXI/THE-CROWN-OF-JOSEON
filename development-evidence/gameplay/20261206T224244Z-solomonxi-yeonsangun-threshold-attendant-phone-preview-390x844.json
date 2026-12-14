@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T22:42:45.496Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-threshold-attendant-phone-preview",
+  "why": "Shows the opening palace threshold, invented eunuch portrait and dialogue placement at phone size; checks that the scene art supports the story without obstructing the chat.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5175/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "dc79fbcb21e7065d566e527c2becf8de4c8bdd74",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted project files",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T224244Z-solomonxi-yeonsangun-threshold-attendant-phone-preview-390x844.png"
+}

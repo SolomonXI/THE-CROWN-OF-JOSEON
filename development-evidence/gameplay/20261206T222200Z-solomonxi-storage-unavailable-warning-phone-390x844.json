@@ -1,0 +1,17 @@
+{
+  "result": "success",
+  "author": "SolomonXI",
+  "scene": "storage-unavailable-warning-phone",
+  "why": "Records the player-facing warning when private-browsing or quota rules block device save data; useful to verify that the game remains playable and clearly explains the loss of reload recovery.",
+  "flow": "play",
+  "route": "historical",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "085af3fe5420fc8e1d026b7b965f762d5790bda5",
+  "applicationWorkingTree": "has uncommitted project files",
+  "simulatedCondition": "Storage.prototype.setItem throws QuotaExceededError",
+  "screenshot": "development-evidence/gameplay/20261206T222200Z-solomonxi-storage-unavailable-warning-phone-390x844.png"
+}

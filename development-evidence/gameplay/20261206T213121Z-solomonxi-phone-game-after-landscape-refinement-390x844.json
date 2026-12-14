@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T21:31:22.946Z",
+  "author": "SolomonXI",
+  "scene": "phone-game-after-landscape-refinement",
+  "why": "After 00cfb12, confirms the landscape refinements preserve the 390x844 phone experience.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5176/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "6c05045d1f1a17ef6fa5093940b02065282f53ff",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261206T213121Z-solomonxi-phone-game-after-landscape-refinement-390x844.png"
+}

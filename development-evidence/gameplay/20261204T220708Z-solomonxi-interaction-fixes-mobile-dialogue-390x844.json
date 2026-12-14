@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T22:07:10.173Z",
+  "author": "SolomonXI",
+  "scene": "interaction-fixes-mobile-dialogue",
+  "why": "Shows the typed-only dialogue flow at mobile dimensions after preserving in-progress drafts and keyboard-safe dialog focus changes.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I will bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "9bf0e89",
+  "workingTree": "has uncommitted changes",
+  "screenshot": "development-evidence/gameplay/20261204T220708Z-solomonxi-interaction-fixes-mobile-dialogue-390x844.png"
+}

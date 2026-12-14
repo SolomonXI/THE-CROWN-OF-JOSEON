@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T22:45:54.122Z",
+  "author": "SolomonXI",
+  "scene": "idle-character-desktop-frame",
+  "why": "Checks that the character has headroom at desktop size while typed dialogue and the game HUD remain readable",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I will bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "8d6afad",
+  "workingTree": "has uncommitted changes",
+  "screenshot": "development-evidence/gameplay/20261204T224552Z-solomonxi-idle-character-desktop-frame-1440x900.png"
+}

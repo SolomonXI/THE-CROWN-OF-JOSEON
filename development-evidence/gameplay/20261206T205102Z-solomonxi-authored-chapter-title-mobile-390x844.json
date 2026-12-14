@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T20:51:03.491Z",
+  "author": "SolomonXI",
+  "scene": "authored-chapter-title-mobile",
+  "why": "Shows the episode-authored chapter title during a typed exchange on a phone",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "0871fac969a6d3ca0cdf7527b0bbc33e45328d77",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T205102Z-solomonxi-authored-chapter-title-mobile-390x844.png"
+}
