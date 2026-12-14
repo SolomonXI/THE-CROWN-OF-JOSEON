@@ -112,6 +112,53 @@ const negationWords = new Set([
   "without",
   "wont",
 ]);
+const actionFamilies = [
+  ["record", "write", "note", "mark", "enter", "list", "document"],
+  ["combine", "merge", "add", "total", "join", "pool"],
+  ["separate", "distinguish", "split", "divide"],
+  ["give", "hand", "offer", "provide", "present", "submit"],
+  ["withhold", "refuse", "decline", "deny", "reject"],
+  ["ask", "request", "seek", "petition"],
+  ["send", "dispatch", "deliver"],
+  ["bring", "carry", "take"],
+  ["accept", "agree", "approve"],
+  ["show", "reveal", "display"],
+  ["hide", "conceal", "withhold"],
+  ["keep", "retain", "preserve"],
+  ["omit", "exclude", "leave"],
+  ["invent", "fabricate", "make up"],
+  ["attribute", "credit", "name"],
+];
+
+/** Returns a small, conservative action family for polarity-sensitive matches. */
+function actionFamily(value: string): number | undefined {
+  const words = normalise(value)
+    .split(" ")
+    .filter((word) => !ignoredWords.has(word) && !negationWords.has(word));
+  for (let index = 0; index < Math.min(words.length, 5); index += 1) {
+    const family = actionFamilies.findIndex((verbs) =>
+      verbs.includes(words[index]!),
+    );
+    if (family >= 0) return family;
+  }
+  return undefined;
+}
+
+/** Prevents a negative utterance from matching a different negative verb by topic alone. */
+function contradictsNegatedAction(query: string, phrase: string): boolean {
+  const negatedFrame =
+    /^(?:i do not want to|i do not wish to|i will not|i can not|i cannot|i refuse to|i decline to|do not|never)\s+(.+)$/;
+  const queryAction = normalise(query).match(negatedFrame)?.[1];
+  const phraseAction = normalise(phrase).match(negatedFrame)?.[1];
+  if (!queryAction || !phraseAction) return false;
+  const queryFamily = actionFamily(queryAction);
+  const phraseFamily = actionFamily(phraseAction);
+  return (
+    queryFamily !== undefined &&
+    phraseFamily !== undefined &&
+    queryFamily !== phraseFamily
+  );
+}
 /**
  * Scores free text against one authored alias using deterministic word overlap.
  * Negation mismatch always rejects a match before overlap is considered.
@@ -121,11 +168,19 @@ function intentScore(query: string, phrase: string): number {
   const normalPhrase = normalise(phrase);
   if (!normalQuery || !normalPhrase) return 0;
   if (normalQuery === normalPhrase) return 1;
+  if (contradictsNegatedAction(query, phrase)) return 0;
   const queryWords = normalQuery.split(" ");
   const phraseWords = normalPhrase.split(" ");
-  const queryNegated = queryWords.some((word) => negationWords.has(word));
-  const phraseNegated = phraseWords.some((word) => negationWords.has(word));
-  if (queryNegated !== phraseNegated) return 0;
+  // Count negation markers rather than comparing only their presence. A
+  // message that adds "I do not want to" before an already-negative alias
+  // reverses the authored intent even though both strings contain "not".
+  const queryNegations = queryWords.filter((word) =>
+    negationWords.has(word),
+  ).length;
+  const phraseNegations = phraseWords.filter((word) =>
+    negationWords.has(word),
+  ).length;
+  if (queryNegations !== phraseNegations) return 0;
   const contentWords = (words: string[]) => [
     ...new Set(
       words.filter(
@@ -143,6 +198,58 @@ function intentScore(query: string, phrase: string): number {
   const precision = matched / queryContent.length;
   if (coverage < 0.67 || precision < 0.18) return 0;
   return coverage * 0.72 + precision * 0.28;
+}
+
+const questionMarkers = [
+  /\bif\b/g,
+  /\bmaybe\b/g,
+  /\bperhaps\b/g,
+  /\bpossibly\b/g,
+  /\bmight\b/g,
+  /\bsuppos(?:e|ing)\b/g,
+  /\bwonder(?:ing)?\b/g,
+  /\bexplain\b/g,
+  /\b(?:should|could|would|can|may)\s+i\b/g,
+];
+
+/** Counts uncertainty or question markers that must not be introduced by a wrapper. */
+function questionMarkerCount(value: string): number {
+  const normal = normalise(value);
+  return questionMarkers.reduce(
+    (count, marker) => count + (normal.match(marker)?.length ?? 0),
+    (value.match(/\?/g) ?? []).length,
+  );
+}
+
+/** Recognises explicit intent framing without treating a question as a choice. */
+function hasClearActionFrame(value: string): boolean {
+  const normal = normalise(value);
+  return (
+    /^please\b/.test(normal) ||
+    /^kindly\b/.test(normal) ||
+    /\b(?:i want to|i would like to|i intend to|i choose to|i choose this response|i choose that|i plan to|i will|let me|my choice is to)\b/.test(
+      normal,
+    )
+  );
+}
+/** Checks whether a clear, unhedged message contains one complete authored intent. */
+function containsFramedAlias(query: string, alias: string): boolean {
+  const normalQuery = normalise(query);
+  const normalAlias = normalise(alias);
+  if (!hasClearActionFrame(query) || !normalAlias) return false;
+  const paddedQuery = ` ${normalQuery} `;
+  const paddedAlias = ` ${normalAlias} `;
+  const queryNegations = normalQuery
+    .split(" ")
+    .filter((word) => negationWords.has(word)).length;
+  const aliasNegations = normalAlias
+    .split(" ")
+    .filter((word) => negationWords.has(word)).length;
+  return (
+    paddedQuery.includes(paddedAlias) &&
+    queryNegations === aliasNegations &&
+    questionMarkerCount(query) === questionMarkerCount(alias)
+  );
 }
 /** Validates one recursive choice condition and enforces the schema's depth limit. */
 function condition(v: unknown, e: Episode, depth = 0): void {
@@ -557,33 +664,78 @@ export function turn(
     }
     if (exactChoices.length === 1) {
       choice = exactChoices[0]!;
-    } else if (isQuestion(query)) {
-      const helpMatches = Object.entries(e.help)
-        .filter(
-          ([alias]) =>
-            normalise(alias)
-              .split(" ")
-              .filter(
-                (word) => !ignoredWords.has(word) && !negationWords.has(word),
-              ).length >= 2,
-        )
-        .map(([alias, reply]) => ({ reply, score: intentScore(query, alias) }))
-        .sort((left, right) => right.score - left.score);
-      const bestHelp = helpMatches[0];
-      const runnerUp = helpMatches[1];
-      if (
-        bestHelp &&
-        bestHelp.score >= 0.63 &&
-        (!runnerUp ||
-          bestHelp.reply === runnerUp.reply ||
-          bestHelp.score - runnerUp.score >= 0.13)
-      ) {
-        return result("help", bestHelp.reply);
-      }
-      return result(
-        "clarification",
-        "It sounds like you are asking a question. I will not choose an action for you. Tell me what you would like to do.",
+    } else {
+      const framedChoices = available.filter((candidate) =>
+        candidate.aliases.some((alias) => containsFramedAlias(query, alias)),
       );
+      if (framedChoices.length > 1) {
+        return result(
+          "clarification",
+          "I am not sure which action you mean. Could you explain what you intend?",
+        );
+      }
+      if (framedChoices.length === 1) choice = framedChoices[0]!;
+    }
+    if (!choice && isQuestion(query)) {
+      const rankedChoices = available
+        .map((candidate) => ({
+          candidate,
+          matches: candidate.aliases
+            .map((alias) => ({ alias, score: intentScore(query, alias) }))
+            .sort((left, right) => right.score - left.score),
+        }))
+        .map(({ candidate, matches }) => ({
+          candidate,
+          ...matches[0]!,
+        }))
+        .sort((left, right) => right.score - left.score);
+      const bestChoice = rankedChoices[0];
+      const runnerUp = rankedChoices[1];
+      const hasSingleStrongAction = Boolean(
+        hasClearActionFrame(query) &&
+        bestChoice &&
+        bestChoice.score >= 0.63 &&
+        (!runnerUp || bestChoice.score - runnerUp.score >= 0.13) &&
+        questionMarkerCount(query) <= questionMarkerCount(bestChoice.alias),
+      );
+      if (hasSingleStrongAction) {
+        choice = bestChoice!.candidate;
+      }
+      if (choice) {
+        // A clear action frame may contain words such as "might" or
+        // "should I" inside an authored object of the action. Extra markers
+        // beyond that alias remain a question and are handled below.
+      } else {
+        const helpMatches = Object.entries(e.help)
+          .filter(
+            ([alias]) =>
+              normalise(alias)
+                .split(" ")
+                .filter(
+                  (word) => !ignoredWords.has(word) && !negationWords.has(word),
+                ).length >= 2,
+          )
+          .map(([alias, reply]) => ({
+            reply,
+            score: intentScore(query, alias),
+          }))
+          .sort((left, right) => right.score - left.score);
+        const bestHelp = helpMatches[0];
+        const runnerUp = helpMatches[1];
+        if (
+          bestHelp &&
+          bestHelp.score >= 0.63 &&
+          (!runnerUp ||
+            bestHelp.reply === runnerUp.reply ||
+            bestHelp.score - runnerUp.score >= 0.13)
+        ) {
+          return result("help", bestHelp.reply);
+        }
+        return result(
+          "clarification",
+          "It sounds like you are asking a question. I will not choose an action for you. Tell me what you would like to do.",
+        );
+      }
     }
     if (!choice) {
       const ranked = [

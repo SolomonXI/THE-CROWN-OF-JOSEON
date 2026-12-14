@@ -1,6 +1,6 @@
 # The Crown of Joseon
 
-A responsive React and Express conversational game. Its forty-seven public chapters and two routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players can search chapter titles, historical summaries, dates and cited-source details, see which citation matched a source search, type free-form messages, inspect sources and story notes, and review saved decisions in a local journal. Chapter-authored standing labels and explanations appear in the HUD and Help panel, so the game makes its choice tracking explicit. Documented context and invented dialogue are distinguished in the game, with pre-play content notes for sensitive topics including coercive questioning, executions and punishment of relatives.
+A responsive React and Express conversational game. Its forty-eight public chapters and two routes are authored in JSON and resolved by deterministic intent matching; the game does not call an AI model at runtime. Players can search chapter titles, historical summaries, dates and cited-source details, see which citation matched a source search, type free-form messages, inspect sources and story notes, and review saved decisions in a local journal. Chapter-authored standing labels and explanations appear in the HUD and Help panel, so the game makes its choice tracking explicit. Documented context and invented dialogue are distinguished in the game, with pre-play content notes for sensitive topics including coercive questioning, executions and punishment of relatives.
 
 Players can also download a Markdown copy of their current journey from the pause menu. It includes the conversation, recorded choices, route, historical context and cited sources; it is generated in the browser and is not uploaded.
 
@@ -29,6 +29,8 @@ The later chapters continue into Jungjong's reign, following dated discussions o
 **Before the Next Envoy** follows the Office of Interpreters' 11 December 1522 proposal to send people who had escaped captivity to Joseon with an escort official rather than wait for the next year's envoy. It records Jungjong's approval without claiming the people later travelled, and does not invent their names or individual experiences.
 
 **A Meal in the Courtyard** follows a one-line entry from 1 January 1523: food was served to elderly people in the palace courtyard. The chapter keeps the short notice's place and action while leaving attendees, numbers, ages, menu and occasion undescribed.
+
+**A Ring Around the Sun** follows the same day's third article, a one-line observation that a halo appeared around the sun. It does not assign a cause, omen or forecast to the observation. The imagined copyist and any marginal question are identified as fiction.
 
 ## Run the game locally
 
@@ -77,7 +79,7 @@ npm run build
 npm run test:browser
 ```
 
-The browser test needs the API and web preview running. It exercises source links and keyboard focus, the technical test fixture, and the public chapters across their historical and dramatic routes. It also verifies independent resume and removal of saved routes, plus the 1523 courtyard chapter's source link, pre-play note and mobile historical ending. A story-flow skip means the story file was unavailable; it is not a pass for that story.
+The browser test needs the API and web preview running. It exercises source links and keyboard focus, the technical test fixture, and the public chapters across their historical and dramatic routes. It also verifies independent resume and removal of saved routes, plus the two 1 January 1523 chapters' source notes, exact links and mobile endings. Chapter selection must keep the focused Begin journey action visible on the smallest supported 280 by 480 viewport. A story-flow skip means the story file was unavailable; it is not a pass for that story.
 
 The completed-ending replay flow and its phone/short-landscape screenshots are recorded in [`development-evidence/records/2026-12-12-a-ending-replay.md`](development-evidence/records/2026-12-12-a-ending-replay.md).
 

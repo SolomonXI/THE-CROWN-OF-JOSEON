@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "id": "a-ring-around-the-sun",
+  "sequence": 48,
+  "title": "A Ring Around the Sun",
+  "startNodeId": "a-small-sign-in-the-register",
+  "speakers": { "narrator": "Narrator", "court_recorder": "Court recorder" },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": { "backgroundImage": "/assets/palace-audience-room.webp" },
+  "historicalContext": {
+    "summary": "A second brief notice on the first day of the first lunar month in 1523 says that a halo appeared around the sun. It records the observation without giving a cause or interpretation.",
+    "dramatization": "You are an imagined copyist placing the observation in an index. The copyist, desk and exchange are fictional. Your choices cannot turn the short notice into a prediction or explain why the halo appeared.",
+    "contentNote": "The Annals record a halo around the sun but do not explain it. This chapter does not present the observation as an omen or forecast.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 18, first lunar month, day 1, item 3 (1523)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11801001_003",
+        "supports": "The Korean translation states that a halo appeared around the sun. The one-line entry gives no cause, forecast or further detail."
+      }
+    ]
+  },
+  "stats": {
+    "precision": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Precision",
+      "description": "How closely your index keeps to the short observation."
+    },
+    "restraint": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Restraint",
+      "description": "How carefully your note leaves cause and meaning unstated."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An imagined copyist indexes a one-line notice that a halo appeared around the sun on the first day of 1523.",
+    "what is real": "The Annals record the halo. They do not give a cause, prediction or interpretation. The copyist and all choices are fictional."
+  },
+  "nodes": [
+    {
+      "id": "a-small-sign-in-the-register",
+      "speaker": "narrator",
+      "text": "The first day of the first lunar month, 1523. A short notice says a halo appeared around the sun. The entry offers no explanation. You are an imagined copyist preparing the index. What will your heading preserve?",
+      "choices": [
+        {
+          "id": "name_only_the_observation",
+          "text": "Name only the halo the notice records",
+          "aliases": [
+            "name only the halo",
+            "record the halo around the sun",
+            "say a halo appeared around the sun",
+            "keep the observation in the heading",
+            "write only what the notice says"
+          ],
+          "memory": "Your heading records the halo without supplying an explanation. Precision rose by 1.",
+          "targetNodeId": "no-cause-in-the-entry",
+          "effects": [{ "stat": "precision", "add": 1 }]
+        },
+        {
+          "id": "mark_the_notice_as_brief",
+          "text": "Mark the entry as a brief observation",
+          "aliases": [
+            "mark the entry as brief",
+            "say the observation is brief",
+            "note how little the source records",
+            "leave the explanation open",
+            "begin with the limits of the notice"
+          ],
+          "memory": "Your heading signals the short notice's limits instead of filling them with a cause. Restraint rose by 1.",
+          "targetNodeId": "no-cause-in-the-entry",
+          "effects": [{ "stat": "restraint", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "no-cause-in-the-entry",
+      "speaker": "court_recorder",
+      "text": "The source says only that a halo appeared around the sun. It does not say why, or predict what would follow. How should your index close?",
+      "choices": [
+        {
+          "id": "leave_the_cause_unstated",
+          "text": "Leave cause and prediction unstated",
+          "aliases": [
+            "leave the cause unstated",
+            "do not invent an explanation",
+            "do not call it an omen",
+            "the notice makes no prediction",
+            "record only the observation"
+          ],
+          "memory": "Your index stops at the recorded observation and makes no claim about its cause or meaning. Restraint rose by 1.",
+          "targetNodeId": "ending-the-halo-notice",
+          "effects": [{ "stat": "restraint", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "leave_a_fictional_question",
+          "text": "Leave an imagined question beside the entry",
+          "aliases": [
+            "leave a question",
+            "ask what another record might say",
+            "add a fictional margin question",
+            "wonder what the halo meant without answering",
+            "leave the cause unanswered"
+          ],
+          "memory": "Dramatic route only: the copyist leaves a fictional question. It does not explain the halo or appear in the Annals.",
+          "targetNodeId": "ending-the-fictional-margin",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending-the-halo-notice",
+      "speaker": "narrator",
+      "ending": "the-halo-notice",
+      "routes": ["historical", "drama"],
+      "text": "Your index records the notice: a halo appeared around the sun on the first day of the first lunar month in 1523. This entry gives no cause or prediction. The imagined copyist adds no explanation beyond the record."
+    },
+    {
+      "id": "ending-the-fictional-margin",
+      "speaker": "narrator",
+      "ending": "the-fictional-margin",
+      "routes": ["drama"],
+      "text": "Dramatic ending: your imagined copyist leaves a question about what another record might say. The margin is fiction and supplies no answer. The Annals' brief notice records only that a halo appeared around the sun."
+    }
+  ]
+}

@@ -907,6 +907,7 @@ function App() {
   const restoreHistoricalSourcesFocus = useRef(false);
   const pauseTrigger = useRef<HTMLButtonElement>(null);
   const beginTrigger = useRef<HTMLButtonElement>(null);
+  const revealBeginAfterChapterSelect = useRef(false);
 
   useEffect(() => {
     const syncPageVisibility = () =>
@@ -1309,11 +1310,24 @@ function App() {
   }, []);
 
   const chooseEpisode = (nextEpisodeId: string) => {
+    revealBeginAfterChapterSelect.current = true;
     setEpisodeId(nextEpisodeId);
     setSaveOutdated(false);
     if (!writeTitleSelection(nextEpisodeId, route))
       setStorageWarning(storageUnavailableMessage);
   };
+
+  useLayoutEffect(() => {
+    if (!revealBeginAfterChapterSelect.current) return;
+    revealBeginAfterChapterSelect.current = false;
+    const begin = beginTrigger.current;
+    if (!begin) return;
+    begin.scrollIntoView({
+      block: "center",
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+    begin.focus({ preventScroll: true });
+  }, [episodeId, reducedMotion]);
 
   const chooseRoute = (nextRoute: Route) => {
     setRoute(nextRoute);
@@ -1984,144 +1998,149 @@ function App() {
                       </p>
                     )}
                   {matchingEpisodes.length ? (
-                    matchingEpisodes.map(({ episode, index }) => {
-                      const searchQuery = chapterSearch
-                        .trim()
-                        .toLocaleLowerCase("en-GB");
-                      const matchedSource =
-                        searchQuery &&
-                        episode.historicalContext?.sources?.find((source) =>
-                          [source.title, source.publisher, source.supports]
-                            .join(" ")
-                            .toLocaleLowerCase("en-GB")
-                            .includes(searchQuery),
+                    <div className="chapter-results">
+                      {matchingEpisodes.map(({ episode, index }) => {
+                        const searchQuery = chapterSearch
+                          .trim()
+                          .toLocaleLowerCase("en-GB");
+                        const matchedSource =
+                          searchQuery &&
+                          episode.historicalContext?.sources?.find((source) =>
+                            [source.title, source.publisher, source.supports]
+                              .join(" ")
+                              .toLocaleLowerCase("en-GB")
+                              .includes(searchQuery),
+                          );
+                        const selected = episode.id === episodeId;
+                        const savedRoutes = episode.routes.flatMap(
+                          (savedRoute) => {
+                            const sessionId =
+                              savedSessions[
+                                saveSlotKey(episode.title, savedRoute)
+                              ];
+                            return sessionId
+                              ? [
+                                  {
+                                    route: savedRoute,
+                                    sessionId,
+                                    completed:
+                                      completedJourneys[
+                                        saveSlotKey(episode.title, savedRoute)
+                                      ] === true,
+                                  },
+                                ]
+                              : [];
+                          },
                         );
-                      const selected = episode.id === episodeId;
-                      const savedRoutes = episode.routes.flatMap(
-                        (savedRoute) => {
-                          const sessionId =
-                            savedSessions[
-                              saveSlotKey(episode.title, savedRoute)
-                            ];
-                          return sessionId
-                            ? [
-                                {
-                                  route: savedRoute,
-                                  sessionId,
-                                  completed:
-                                    completedJourneys[
-                                      saveSlotKey(episode.title, savedRoute)
-                                    ] === true,
-                                },
-                              ]
-                            : [];
-                        },
-                      );
-                      const completedCount = episode.routes.filter(
-                        (episodeRoute) =>
-                          completedJourneys[
-                            saveSlotKey(episode.title, episodeRoute)
-                          ] === true,
-                      ).length;
-                      return (
-                        <div className="chapter-option" key={episode.id}>
-                          <button
-                            className={`chapter-choice ${selected ? "selected" : ""}`}
-                            data-episode-id={episode.id}
-                            type="button"
-                            onClick={() => chooseEpisode(episode.id)}
-                            aria-pressed={selected}
-                          >
-                            <span className="chapter-index" aria-hidden="true">
-                              {String(index + 1).padStart(2, "0")}
-                            </span>
-                            <strong>{episode.title}</strong>
-                            {matchedSource && (
-                              <span className="chapter-search-source">
-                                Source match: {matchedSource.title}
-                              </span>
-                            )}
-                            {savedRoutes.length > 0 && (
-                              <span className="chapter-saved">
-                                {completedCount === episode.routes.length
-                                  ? "Chapter complete"
-                                  : completedCount > 0
-                                    ? `${completedCount} of ${episode.routes.length} journeys complete`
-                                    : savedRoutes.length === 1
-                                      ? "Journey saved"
-                                      : `${savedRoutes.length} journeys saved`}
-                              </span>
-                            )}
-                            {selected && (
+                        const completedCount = episode.routes.filter(
+                          (episodeRoute) =>
+                            completedJourneys[
+                              saveSlotKey(episode.title, episodeRoute)
+                            ] === true,
+                        ).length;
+                        return (
+                          <div className="chapter-option" key={episode.id}>
+                            <button
+                              className={`chapter-choice ${selected ? "selected" : ""}`}
+                              data-episode-id={episode.id}
+                              type="button"
+                              onClick={() => chooseEpisode(episode.id)}
+                              aria-pressed={selected}
+                            >
                               <span
-                                className="chapter-selected"
+                                className="chapter-index"
                                 aria-hidden="true"
                               >
-                                Selected
+                                {String(index + 1).padStart(2, "0")}
                               </span>
-                            )}
-                          </button>
-                          {savedRoutes.length > 0 && (
-                            <div className="chapter-resume-options">
-                              {savedRoutes.map(
-                                ({
-                                  route: savedRoute,
-                                  sessionId,
-                                  completed,
-                                }) => (
-                                  <span
-                                    className="chapter-save-actions"
-                                    key={savedRoute}
-                                  >
-                                    <button
-                                      className="chapter-resume"
-                                      type="button"
-                                      disabled={busy || !canReachGameServer}
-                                      aria-label={
-                                        completed
-                                          ? `Review ending for ${episode.title} · ${routeNames[savedRoute]}`
-                                          : `Resume ${routeNames[savedRoute]} journey for ${episode.title}`
-                                      }
-                                      onClick={() =>
-                                        void restore({
-                                          focusComposer: true,
-                                          sessionId,
-                                        })
-                                      }
-                                    >
-                                      {completed ? "Review ending" : "Resume"} ·{" "}
-                                      {routeNames[savedRoute]}
-                                    </button>
-                                    <button
-                                      className="chapter-remove-save"
-                                      type="button"
-                                      disabled={busy || !canReachGameServer}
-                                      aria-label={`Remove ${routeNames[savedRoute]} saved journey for ${episode.title}`}
-                                      onClick={(event) => {
-                                        deleteSaveTrigger.current =
-                                          event.currentTarget
-                                            .closest(".chapter-option")
-                                            ?.querySelector<HTMLButtonElement>(
-                                              ".chapter-choice",
-                                            ) ?? null;
-                                        setDeleteSaveError("");
-                                        setDeleteSaveTarget({
-                                          episodeTitle: episode.title,
-                                          route: savedRoute,
-                                          sessionId,
-                                        });
-                                      }}
-                                    >
-                                      Remove
-                                    </button>
-                                  </span>
-                                ),
+                              <strong>{episode.title}</strong>
+                              {matchedSource && (
+                                <span className="chapter-search-source">
+                                  Source match: {matchedSource.title}
+                                </span>
                               )}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })
+                              {savedRoutes.length > 0 && (
+                                <span className="chapter-saved">
+                                  {completedCount === episode.routes.length
+                                    ? "Chapter complete"
+                                    : completedCount > 0
+                                      ? `${completedCount} of ${episode.routes.length} journeys complete`
+                                      : savedRoutes.length === 1
+                                        ? "Journey saved"
+                                        : `${savedRoutes.length} journeys saved`}
+                                </span>
+                              )}
+                              {selected && (
+                                <span
+                                  className="chapter-selected"
+                                  aria-hidden="true"
+                                >
+                                  Selected
+                                </span>
+                              )}
+                            </button>
+                            {savedRoutes.length > 0 && (
+                              <div className="chapter-resume-options">
+                                {savedRoutes.map(
+                                  ({
+                                    route: savedRoute,
+                                    sessionId,
+                                    completed,
+                                  }) => (
+                                    <span
+                                      className="chapter-save-actions"
+                                      key={savedRoute}
+                                    >
+                                      <button
+                                        className="chapter-resume"
+                                        type="button"
+                                        disabled={busy || !canReachGameServer}
+                                        aria-label={
+                                          completed
+                                            ? `Review ending for ${episode.title} · ${routeNames[savedRoute]}`
+                                            : `Resume ${routeNames[savedRoute]} journey for ${episode.title}`
+                                        }
+                                        onClick={() =>
+                                          void restore({
+                                            focusComposer: true,
+                                            sessionId,
+                                          })
+                                        }
+                                      >
+                                        {completed ? "Review ending" : "Resume"}{" "}
+                                        · {routeNames[savedRoute]}
+                                      </button>
+                                      <button
+                                        className="chapter-remove-save"
+                                        type="button"
+                                        disabled={busy || !canReachGameServer}
+                                        aria-label={`Remove ${routeNames[savedRoute]} saved journey for ${episode.title}`}
+                                        onClick={(event) => {
+                                          deleteSaveTrigger.current =
+                                            event.currentTarget
+                                              .closest(".chapter-option")
+                                              ?.querySelector<HTMLButtonElement>(
+                                                ".chapter-choice",
+                                              ) ?? null;
+                                          setDeleteSaveError("");
+                                          setDeleteSaveTarget({
+                                            episodeTitle: episode.title,
+                                            route: savedRoute,
+                                            sessionId,
+                                          });
+                                        }}
+                                      >
+                                        Remove
+                                      </button>
+                                    </span>
+                                  ),
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
                   ) : (
                     <p className="chapter-search-empty">
                       No chapters match these filters. Try another search or
