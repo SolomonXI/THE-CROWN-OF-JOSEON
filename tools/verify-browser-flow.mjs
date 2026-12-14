@@ -50,6 +50,52 @@ async function pinTechnicalEpisode(
   });
 }
 
+/** Waits for a character frame to stay still, or returns false on timeout. */
+async function characterFrameStaysStill(page, stableForMs, timeoutMs) {
+  return page.evaluate(
+    ({ stableForMs, timeoutMs }) =>
+      new Promise((resolve) => {
+        const character = document.querySelector(".character-sprite");
+        if (!character) {
+          resolve(false);
+          return;
+        }
+        const readFrame = () => {
+          const bounds = character.getBoundingClientRect();
+          return { y: bounds.y, height: bounds.height };
+        };
+        let previous = readFrame();
+        const startedAt = performance.now();
+        let stableSince = startedAt;
+        const sample = () => {
+          if (!character.isConnected) {
+            resolve(false);
+            return;
+          }
+          const current = readFrame();
+          const now = performance.now();
+          if (
+            Math.abs(current.y - previous.y) >= 0.05 ||
+            Math.abs(current.height - previous.height) >= 0.05
+          ) {
+            previous = current;
+            stableSince = now;
+          } else if (now - stableSince >= stableForMs) {
+            resolve(true);
+            return;
+          }
+          if (now - startedAt >= timeoutMs) {
+            resolve(false);
+            return;
+          }
+          requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      }),
+    { stableForMs, timeoutMs },
+  );
+}
+
 // Wheel gestures, because scrollIntoView can also move overflow-hidden boxes.
 async function assertDialogReachable(
   page,
@@ -78,7 +124,16 @@ async function assertDialogReachable(
     [-2000, dialog.getByRole("heading")],
   ]) {
     await page.mouse.wheel(0, delta);
-    await page.waitForTimeout(600);
+    const targetElement = await target.elementHandle();
+    assert.ok(targetElement, "The saved-journey target must remain mounted.");
+    await page.waitForFunction(
+      (element) => {
+        const bounds = element.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      },
+      targetElement,
+      { timeout: 2000 },
+    );
     const box = await target.boundingBox();
     assert.ok(
       box && box.y >= 0 && box.y + box.height <= viewport.height,
@@ -4176,11 +4231,23 @@ try {
   await motionPage.getByRole("button", { name: "Begin journey" }).click();
   const character = motionPage.locator(".character-sprite");
   await character.waitFor();
-  await motionPage.waitForTimeout(1400);
   const firstFrame = await character.boundingBox();
-  await motionPage.waitForTimeout(700);
+  assert.ok(firstFrame);
+  await motionPage.waitForFunction(
+    ({ y, height }) => {
+      const element = document.querySelector(".character-sprite");
+      const bounds = element?.getBoundingClientRect();
+      return (
+        bounds &&
+        (Math.abs(bounds.y - y) > 0.05 ||
+          Math.abs(bounds.height - height) > 0.05)
+      );
+    },
+    { y: firstFrame.y, height: firstFrame.height },
+    { timeout: 2000 },
+  );
   const secondFrame = await character.boundingBox();
-  assert.ok(firstFrame && secondFrame);
+  assert.ok(secondFrame);
   assert.ok(
     Math.abs(firstFrame.y - secondFrame.y) > 0.05 ||
       Math.abs(firstFrame.height - secondFrame.height) > 0.05,
@@ -4199,16 +4266,27 @@ try {
     "paused",
     "The scene camera must pause with the game.",
   );
-  await motionPage.waitForTimeout(250);
-  const pausedFrame = await character.boundingBox();
-  await motionPage.waitForTimeout(450);
-  const stillFrame = await character.boundingBox();
-  assert.ok(pausedFrame && stillFrame);
   assert.ok(
-    Math.abs(pausedFrame.y - stillFrame.y) < 0.05 &&
-      Math.abs(pausedFrame.height - stillFrame.height) < 0.05,
+    await characterFrameStaysStill(motionPage, 750, 1800),
     "The character must settle and stop moving when the game is paused.",
   );
+  const deliberatelyMovingAnimation = await character.evaluateHandle(
+    (element) =>
+      element.animate(
+        [
+          { transform: "translateY(0px) scale(1)" },
+          { transform: "translateY(-8px) scale(1.02)" },
+        ],
+        { duration: 300, direction: "alternate", iterations: Infinity },
+      ),
+  );
+  assert.equal(
+    await characterFrameStaysStill(motionPage, 180, 550),
+    false,
+    "The paused-frame check must reject a character that is still moving.",
+  );
+  await deliberatelyMovingAnimation.evaluate((animation) => animation.cancel());
+  await deliberatelyMovingAnimation.dispose();
   await motionPage.setViewportSize({ width: 280, height: 480 });
   const shortPauseDialog = motionPage.getByRole("dialog", {
     name: "The court waits.",
@@ -5898,7 +5976,7 @@ try {
     await dayWasKeptDramaInput.fill("Lead with the question of virtue");
     await dayWasKeptDramaInput.press("Enter");
     await dayWasKeptDramaPage
-      .getByText(/officials approved the proposal/i)
+      .getByText(/The entry says the officials approved/)
       .waitFor();
     await dayWasKeptDramaInput.fill("Ask what the assent leaves unsaid");
     await dayWasKeptDramaInput.press("Enter");
