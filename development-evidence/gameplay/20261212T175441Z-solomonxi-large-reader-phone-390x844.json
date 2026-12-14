@@ -1,0 +1,22 @@
+{
+  "feature": "Accessible reader-size preference",
+  "capturedAt": "2026-12-12T17:54:41.960Z",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "deviceScaleFactor": 1,
+  "reducedMotion": true,
+  "chapter": "The recorder and the king",
+  "route": "historical",
+  "readingScale": "largest",
+  "scene": "The audience exchange after the player promises to hold their tongue",
+  "purpose": "Check that larger dialogue remains legible and the exchange stays visible in the existing phone and landscape layouts.",
+  "candidateBasedOn": "60e82bdef6a6d37a21598fa1e2c9fd5d47d556d1",
+  "sourceFile": "content/first-encounter.json",
+  "workingTreeChangesAtCapture": [
+    "apps/web/src/App.tsx",
+    "apps/web/src/game.css"
+  ],
+  "candidateBranch": "solo/accessible-reader-size-20261212"
+}
