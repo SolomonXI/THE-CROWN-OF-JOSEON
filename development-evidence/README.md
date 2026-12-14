@@ -260,3 +260,4 @@ After capture, review the image and manifest, then commit and push both together
 - `records/2026-12-14-a-pr22-browser-race-fix.md` records the hosted 1505 route timeout, the missing response waits in both 1503/1505 dramatic flows, and the passing corrected full browser suite.
 - `records/2026-12-14-a-pr27-main-sync-verification.md` records merging the reading-size feature with current `main`, resolving its browser assertion conflict, and local full-suite verification.
 - `records/2026-12-14-a-pr25-main-sync-verification.md` records synchronizing the chapter-progress feature with current `main`, retaining the browser fixes, and its local app, content and browser checks.
+- `records/2026-12-14-a-pr30-main-sync-verification.md` records the campaign PR's main sync, README history-index conflict resolution, local checks and full browser run.
