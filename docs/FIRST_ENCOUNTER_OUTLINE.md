@@ -1,6 +1,6 @@
 # First encounter outline: "The Relief Memorial"
 
-Status: archived fictional planning exercise. The game uses the separately authored episode files under `content/`; this outline is not a playable episode and does not describe a specific historical monarch or event. It is retained only for its worked state checks. Its implementation contract is in [`docs/ARCHITECTURE_PROPOSAL.md`](./ARCHITECTURE_PROPOSAL.md), now part of the repository.
+Status: archived fictional planning exercise. The current first playable historical story is the Yeonsangun recorder episode in [`content/first-encounter.json`](../content/first-encounter.json); its source notes are in [`development-evidence/content-reviews/yeonsangun-first-audience.md`](../development-evidence/content-reviews/yeonsangun-first-audience.md). This outline is not playable and does not describe a specific historical monarch or event. It is retained only for its worked state checks. Its implementation contract is in [`docs/ARCHITECTURE_PROPOSAL.md`](./ARCHITECTURE_PROPOSAL.md), now part of the repository.
 
 **Interaction:** the action labels and IDs below are internal authored intents. They are not displayed as selectable replies. The player types their own message, up to 240 characters.
 

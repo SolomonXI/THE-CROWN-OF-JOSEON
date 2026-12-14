@@ -14,6 +14,8 @@ The owner has directed solo completion, so this work does not wait for or claim 
 
 Repository checks and development records document what has been tested. Historical and creative content is not a substitute for a Korean-language reader's review of the Korean and Classical Chinese source material. That specialist review is not claimed as complete. Requirements copied from the assignment summary also remain unverified against the original brief.
 
+The first playable historical story is the Yeonsangun recorder episode in `content/first-encounter.json`. Its sources, researched facts, fictional dialogue and limits are recorded in [`development-evidence/content-reviews/yeonsangun-first-audience.md`](../development-evidence/content-reviews/yeonsangun-first-audience.md).
+
 ## Historical planning basis
 
 - Operating agreement: [`docs/AI_OPERATING_AGREEMENT.md` at `a0bd243`](https://github.com/SolomonXI/THE-CROWN-OF-JOSEON/blob/a0bd2437990f92aee2d7784d48683ebb1438b0f9/docs/AI_OPERATING_AGREEMENT.md) (PR #2, open).
