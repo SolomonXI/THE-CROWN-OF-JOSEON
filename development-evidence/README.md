@@ -1,5 +1,9 @@
 # Development evidence
 
+- `records/2026-12-14-a-pr3-current-map-sync.md` records the planning-document refresh and sync with the final campaign main tree.
+
+- [2026-12-08 PR #3 merge-rule correction](records/2026-12-08-a-pr3-merge-rule-correction.md): preserves the earlier requirements-map correction as historical evidence.
+
 - `records/2026-12-14-a-deterministic-text-framing.md` records the intent-matching regression fix, exhaustive authored-alias coverage across public chapters and both routes, full local checks and remaining limits of deterministic text interpretation.
 - `gameplay/20261214T195637Z-solomonxi-1523-halo-typed-opening-390x844.png` and its manifest show a successful typed free-text choice and response in the final public chapter at a phone viewport; the capture was visually inspected and its application revision is identified in the manifest.
 
