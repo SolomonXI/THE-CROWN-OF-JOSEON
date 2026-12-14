@@ -1,6 +1,11 @@
 # Development evidence
 
-- [2026-12-08 PR #3 merge-rule correction](records/2026-12-08-a-pr3-merge-rule-correction.md): records the earlier requirements-map correction; current status and project direction are clarified in the archived Stage 1 map.
+- `records/2026-12-14-a-pr3-current-map-sync.md` records the planning-document refresh and sync with the final campaign main tree.
+
+- [2026-12-08 PR #3 merge-rule correction](records/2026-12-08-a-pr3-merge-rule-correction.md): preserves the earlier requirements-map correction as historical evidence.
+
+- `records/2026-12-14-a-deterministic-text-framing.md` records the intent-matching regression fix, exhaustive authored-alias coverage across public chapters and both routes, full local checks and remaining limits of deterministic text interpretation.
+- `gameplay/20261214T195637Z-solomonxi-1523-halo-typed-opening-390x844.png` and its manifest show a successful typed free-text choice and response in the final public chapter at a phone viewport; the capture was visually inspected and its application revision is identified in the manifest.
 
 - `records/2026-12-13-before-the-next-envoy.md` documents chapter 46's December 1522 escort proposal, its distinction between approval and an unrecorded journey, full local checks, browser coverage and retained mobile captures.
 
@@ -263,3 +268,4 @@ After capture, review the image and manifest, then commit and push both together
 - `records/2026-12-14-a-pr27-main-sync-verification.md` records merging the reading-size feature with current `main`, resolving its browser assertion conflict, and local full-suite verification.
 - `records/2026-12-14-a-pr25-main-sync-verification.md` records synchronizing the chapter-progress feature with current `main`, retaining the browser fixes, and its local app, content and browser checks.
 - `records/2026-12-14-a-pr30-main-sync-verification.md` records the campaign PR's main sync, README history-index conflict resolution, local checks and full browser run.
+- `records/2026-12-14-a-pr31-main-sync-verification.md` records PR #31's campaign sync and local 430-test, content, build and browser verification, with the outstanding language-review limit stated.

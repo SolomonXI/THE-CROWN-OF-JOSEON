@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T08:44:06.561Z",
+  "author": "SolomonXI",
+  "scene": "a-ring-around-the-sun-title-390x844",
+  "why": "Verify the sourced new-year halo chapter, its history/drama route labels, and the chapter-list mobile scroll behaviour after selection.",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-ring-around-the-sun",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "213d1daed9c72fdb643061ba08380100eae5281f",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261213T084405Z-solomonxi-a-ring-around-the-sun-title-390x844-390x844.png"
+}

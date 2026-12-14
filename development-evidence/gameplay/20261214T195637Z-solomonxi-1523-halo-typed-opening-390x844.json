@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-14T19:56:38.985Z",
+  "author": "SolomonXI",
+  "scene": "1523-halo-typed-opening",
+  "why": "Verify a clearly framed free-text action on the final chapter at a phone viewport.",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "a-ring-around-the-sun",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Please, record the halo around the sun.",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "18d79386348a9bf21a209f77e4f873033e28df5e",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261214T195637Z-solomonxi-1523-halo-typed-opening-390x844.png"
+}

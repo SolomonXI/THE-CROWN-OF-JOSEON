@@ -259,6 +259,63 @@ describe("authored engine", () => {
     }
     expect(turn(e, start, { text: "help" }).kind).toBe("help");
   });
+  it("accepts clear action framing around question-like authored intents", () => {
+    const base = fixture();
+    base.nodes[0]!.choices![0]!.aliases.push(
+      "which extracts should i copy",
+      "add a fictional margin asking what another register might clarify",
+    );
+    const e = validateEpisode(base);
+    const start = initialState(e, "historical");
+    const expected = turn(e, start, { choiceId: "take" }).state;
+
+    for (const text of [
+      "Please, which extracts should I copy.",
+      "I would like to ask which extracts should I copy.",
+      "I choose to add a fictional margin asking what another register might clarify.",
+      "After considering the matter, I would like to add a fictional margin asking what another register might clarify.",
+    ]) {
+      const result = turn(e, start, { text });
+      expect(result.kind, text).toBe("commitment");
+      expect(result.state, text).toEqual(expected);
+    }
+
+    const asked = turn(e, start, {
+      text: "Please, which extracts should I copy?",
+    });
+    expect(asked.kind).toBe("clarification");
+    expect(asked.state).toEqual(start);
+
+    for (const text of [
+      "I might ask which extracts should I copy.",
+      "I would like to ask which extracts should I copy, but perhaps I should do something else.",
+      "Please should I take the ledger?",
+    ]) {
+      const result = turn(e, start, { text });
+      expect(result.kind, text).toBe("clarification");
+      expect(result.state, text).toEqual(start);
+    }
+  });
+  it("does not let an added negation cancel the negation inside an authored intent", () => {
+    const base = fixture();
+    base.nodes[0]!.choices![0]!.aliases.push(
+      "show that the court does not resolve every claim",
+    );
+    const e = validateEpisode(base);
+    const start = initialState(e, "historical");
+
+    expect(
+      turn(e, start, {
+        text: "Show that the court does not resolve every claim.",
+      }).kind,
+    ).toBe("commitment");
+
+    const reversed = turn(e, start, {
+      text: "I do not want to show that the court does not resolve every claim.",
+    });
+    expect(reversed.kind).toBe("clarification");
+    expect(reversed.state).toEqual(start);
+  });
   it("does not treat questions or a refusal as a choice, while keeping exact aliases usable", () => {
     const e = validateEpisode(fixture());
     const arrival = initialState(e, "historical");
