@@ -2845,6 +2845,7 @@ try {
     await tenMattersPage.getByRole("button", { name: "Begin journey" }).click();
     await tenMattersInput.fill("Lead with remonstrance");
     await tenMattersInput.press("Enter");
+    await tenMattersPage.getByText(/The memorial argues its case/).waitFor();
     await tenMattersInput.fill("Question what happened after submission");
     await tenMattersInput.press("Enter");
     await tenMattersPage.getByText(/no such note is documented/i).waitFor();
@@ -2939,6 +2940,9 @@ try {
     });
     await dayWasKeptDramaInput.fill("Lead with the question of virtue");
     await dayWasKeptDramaInput.press("Enter");
+    await dayWasKeptDramaPage
+      .getByText(/The entry says the officials approved/)
+      .waitFor();
     await dayWasKeptDramaInput.fill("Ask what the assent leaves unsaid");
     await dayWasKeptDramaInput.press("Enter");
     await dayWasKeptDramaPage

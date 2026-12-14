@@ -199,3 +199,4 @@ After capture, review the image and manifest, then commit and push both together
 - `records/2026-12-14-a-pr7-main-sync-verification.md` records syncing merged PR #20 into the Yeonsangun branch, resolving the README conflict while retaining both histories, local app/content/browser checks and the remaining language-review limits.
 - `records/2026-12-14-a-pr22-main-sync-verification.md` records synchronizing the campaign branch with the then-current `main` and locally checking its expanded chapter routes.
 - `records/2026-12-14-a-pr22-followup-main-sync.md` records adding PR #7's integration commit to the campaign branch and verifying that the follow-up changes only documentation.
+- `records/2026-12-14-a-pr22-browser-race-fix.md` records the hosted 1505 route timeout, the missing response waits in both 1503/1505 dramatic flows, and the passing corrected full browser suite.
