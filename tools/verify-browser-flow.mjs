@@ -245,6 +245,74 @@ try {
     "large",
     "The reading preference must survive a reload.",
   );
+  const selectionContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  const selectionPage = await selectionContext.newPage();
+  await selectionPage.goto(appUrl, { waitUntil: "networkidle" });
+  await selectionPage.locator('[data-episode-id="the-day-was-kept"]').click();
+  await selectionPage
+    .getByRole("button", { name: "Dramatic retelling" })
+    .click();
+  await selectionPage.reload({ waitUntil: "networkidle" });
+  assert.equal(
+    await selectionPage
+      .locator('[data-episode-id="the-day-was-kept"]')
+      .getAttribute("aria-pressed"),
+    "true",
+    "The selected chapter must survive a title-screen reload.",
+  );
+  assert.equal(
+    await selectionPage
+      .getByRole("button", { name: "Dramatic retelling" })
+      .getAttribute("aria-pressed"),
+    "true",
+    "The selected story route must survive a title-screen reload.",
+  );
+  await selectionPage.getByRole("button", { name: "Begin journey" }).click();
+  await selectionPage.locator(".dialogue-scene").waitFor();
+  assert.equal(
+    await selectionPage.locator(".chapter-mark strong").innerText(),
+    "The Day Was Kept",
+    "Beginning after reload must use the restored chapter selection.",
+  );
+  assert.equal(
+    await selectionPage.locator(".speaker-line small").innerText(),
+    "Dramatic retelling",
+    "Beginning after reload must use the restored route selection.",
+  );
+  await selectionContext.close();
+  const staleSelectionContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  await staleSelectionContext.addInitScript(() => {
+    localStorage.setItem(
+      "joseon-game-title-selection",
+      JSON.stringify({ episodeId: "removed-chapter", route: "unknown" }),
+    );
+  });
+  const staleSelectionPage = await staleSelectionContext.newPage();
+  await staleSelectionPage.goto(appUrl, { waitUntil: "networkidle" });
+  assert.equal(
+    await staleSelectionPage
+      .locator('[data-episode-id="first-encounter"]')
+      .getAttribute("aria-pressed"),
+    "true",
+    "A stale saved chapter choice must fall back to the available opening story.",
+  );
+  assert.equal(
+    await staleSelectionPage
+      .getByRole("button", { name: "History-inspired fiction (prototype)" })
+      .getAttribute("aria-pressed"),
+    "true",
+    "An invalid saved route must fall back to the historical route.",
+  );
+  await staleSelectionContext.close();
+  console.log(
+    "PASS: selected chapter and route persist across reload, begin with the saved choices, and safely recover from stale selection data.",
+  );
   await readerPage.setViewportSize({ width: 280, height: 480 });
   await readerPage.getByRole("button", { name: "Begin journey" }).click();
   await readerPage.locator(".dialogue-scene").waitFor();

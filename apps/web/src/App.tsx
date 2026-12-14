@@ -55,9 +55,11 @@ const COMPLETED_KEY = "joseon-game-completed-journeys";
 const DRAFT_KEY = "joseon-game-draft";
 const CHAT_KEY = "joseon-game-chat";
 const READING_SCALE_KEY = "joseon-game-reading-scale";
+const TITLE_SELECTION_KEY = "joseon-game-title-selection";
 const MESSAGE_LIMIT = 240;
 type ChatLine = { speaker: "player" | "character"; name: string; text: string };
 type ReadingScale = "standard" | "large" | "largest";
+type TitleSelection = { episodeId: string; route: Route };
 type StoredValue = { value: string | null; available: boolean };
 type SavedSessions = Record<string, string>;
 type CompletedJourneys = Record<string, boolean>;
@@ -90,6 +92,38 @@ function writeStoredValue(key: string, value: string): boolean {
 function readReadingScale(): ReadingScale {
   const value = readStoredValue(READING_SCALE_KEY).value;
   return value === "large" || value === "largest" ? value : "standard";
+}
+
+/** Restores a valid chapter and route choice from the last title-screen visit. */
+function readTitleSelection(): TitleSelection | null {
+  const stored = readStoredValue(TITLE_SELECTION_KEY).value;
+  if (!stored) return null;
+  try {
+    const parsed: unknown = JSON.parse(stored);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+      return null;
+    const selection = parsed as Record<string, unknown>;
+    if (
+      typeof selection.episodeId !== "string" ||
+      !selection.episodeId ||
+      (selection.route !== "historical" && selection.route !== "drama")
+    )
+      return null;
+    return {
+      episodeId: selection.episodeId,
+      route: selection.route,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Saves the player's latest chapter and route choice on this device. */
+function writeTitleSelection(episodeId: string, route: Route): boolean {
+  return writeStoredValue(
+    TITLE_SELECTION_KEY,
+    JSON.stringify({ episodeId, route } satisfies TitleSelection),
+  );
 }
 
 /** Offers a native, keyboard-friendly choice of story text size. */
@@ -839,8 +873,25 @@ function App() {
       const preferred = availableEpisodes.find(
         (episode) => episode.id === "first-encounter",
       );
+      const savedSelection = readTitleSelection();
+      const restoredEpisode = availableEpisodes.find(
+        (episode) => episode.id === savedSelection?.episodeId,
+      );
+      const selectedEpisode =
+        restoredEpisode ?? preferred ?? availableEpisodes[0];
       setEpisodes(availableEpisodes);
-      setEpisodeId(preferred?.id ?? availableEpisodes[0]?.id ?? "");
+      setEpisodeId(selectedEpisode?.id ?? "");
+      if (
+        selectedEpisode &&
+        savedSelection &&
+        restoredEpisode?.routes.includes(savedSelection.route)
+      ) {
+        setRoute(savedSelection.route);
+      } else {
+        setRoute("historical");
+        if (selectedEpisode)
+          writeTitleSelection(selectedEpisode.id, "historical");
+      }
       if (!availableEpisodes.length) setError("No story is ready to play yet.");
     } catch (caught) {
       setError(
@@ -852,6 +903,19 @@ function App() {
       setLoadingEpisodes(false);
     }
   }, []);
+
+  const chooseEpisode = (nextEpisodeId: string) => {
+    setEpisodeId(nextEpisodeId);
+    setSaveOutdated(false);
+    if (!writeTitleSelection(nextEpisodeId, route))
+      setStorageWarning(storageUnavailableMessage);
+  };
+
+  const chooseRoute = (nextRoute: Route) => {
+    setRoute(nextRoute);
+    if (episodeId && !writeTitleSelection(episodeId, nextRoute))
+      setStorageWarning(storageUnavailableMessage);
+  };
 
   useEffect(() => {
     void loadEpisodes();
@@ -869,6 +933,7 @@ function App() {
       const previousId = currentEpisode
         ? savedSessions[saveSlotKey(currentEpisode.title, newRoute)]
         : undefined;
+      const titleSelectionSaved = writeTitleSelection(episodeId, newRoute);
       const created = await request<Session>("/api/sessions", {
         method: "POST",
         body: JSON.stringify({ episodeId, route: newRoute }),
@@ -903,7 +968,13 @@ function App() {
         `${CHAT_KEY}:${created.id}`,
         JSON.stringify([firstLine]),
       );
-      if (!savedSession || !savedIndex || !savedChat || !savedCompletions)
+      if (
+        !savedSession ||
+        !savedIndex ||
+        !savedChat ||
+        !savedCompletions ||
+        !titleSelectionSaved
+      )
         setStorageWarning(storageUnavailableMessage);
       else setStorageWarning("");
       setPaused(false);
@@ -1028,7 +1099,11 @@ function App() {
       const matchingEpisode = episodes.find(
         (episode) => episode.title === session.scene.episodeTitle,
       );
-      if (matchingEpisode) setEpisodeId(matchingEpisode.id);
+      if (matchingEpisode) {
+        setEpisodeId(matchingEpisode.id);
+        if (!writeTitleSelection(matchingEpisode.id, session.scene.route))
+          setStorageWarning(storageUnavailableMessage);
+      }
     }
     setSession(null);
     setSaveOutdated(false);
@@ -1041,6 +1116,8 @@ function App() {
     backToTitle();
     setEpisodeId(nextChapterId);
     setRoute(finishedRoute);
+    if (!writeTitleSelection(nextChapterId, finishedRoute))
+      setStorageWarning(storageUnavailableMessage);
   };
 
   /** Offers a safe replay without silently replacing the finished chapter save. */
@@ -1352,10 +1429,7 @@ function App() {
                           className={`chapter-choice ${selected ? "selected" : ""}`}
                           data-episode-id={episode.id}
                           type="button"
-                          onClick={() => {
-                            setEpisodeId(episode.id);
-                            setSaveOutdated(false);
-                          }}
+                          onClick={() => chooseEpisode(episode.id)}
                           aria-pressed={selected}
                         >
                           <span className="chapter-index" aria-hidden="true">
@@ -1466,7 +1540,7 @@ function App() {
                 <button
                   className={`route-choice ${route === "historical" ? "selected" : ""}`}
                   type="button"
-                  onClick={() => setRoute("historical")}
+                  onClick={() => chooseRoute("historical")}
                   aria-pressed={route === "historical"}
                 >
                   <span className="route-index">I</span>
@@ -1481,7 +1555,7 @@ function App() {
                 <button
                   className={`route-choice ${route === "drama" ? "selected" : ""}`}
                   type="button"
-                  onClick={() => setRoute("drama")}
+                  onClick={() => chooseRoute("drama")}
                   aria-pressed={route === "drama"}
                 >
                   <span className="route-index">II</span>
