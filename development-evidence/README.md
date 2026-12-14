@@ -1,5 +1,7 @@
 # Development evidence
 
+- `records/2026-12-14-a-deterministic-text-framing.md` records the intent-matching regression fix, exhaustive authored-alias coverage across public chapters and both routes, full local checks and remaining limits of deterministic text interpretation.
+
 - `records/2026-12-13-before-the-next-envoy.md` documents chapter 46's December 1522 escort proposal, its distinction between approval and an unrecorded journey, full local checks, browser coverage and retained mobile captures.
 
 - `records/2026-12-12-the-kings-account.md` documents chapter 17's source distinctions, unit/browser checks and inspected phone evidence for three dated 1519 entries, including the December dispute over punishment.
