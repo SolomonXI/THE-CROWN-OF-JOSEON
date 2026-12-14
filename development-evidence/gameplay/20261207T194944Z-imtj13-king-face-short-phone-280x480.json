@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T19:49:47.338Z",
+  "author": "Imtj13",
+  "scene": "king-face-short-phone",
+  "why": "King's face between header and panel after my fix. Developer B's Mac, macOS 13: Google Chrome via a local Playwright channel helper that answers only /favicon.ico with an empty 204",
+  "flow": "play",
+  "route": "historical",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Promise to hold your tongue",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 280,
+    "height": 480,
+    "mobileEmulation": true
+  },
+  "codeRevision": "cefef0dc9588b615948b0e71f67eb18d41fde3e1",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261207T194944Z-imtj13-king-face-short-phone-280x480.png"
+}

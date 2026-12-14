@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T22:24:34.603Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-route-prototype-mobile",
+  "why": "Shows that the current playable scene is still a prototype while source-checked Yeonsangun content is in progress; also checks typed dialogue on mobile.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I will bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "44e1526",
+  "workingTree": "clean",
+  "screenshot": "development-evidence/gameplay/20261204T222433Z-solomonxi-yeonsangun-route-prototype-mobile-390x844.png"
+}

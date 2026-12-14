@@ -1,0 +1,27 @@
+{
+  "result": "failure",
+  "capturedAt": "2026-12-12T12:09:36.398Z",
+  "author": "SolomonXI",
+  "scene": "wrong-preview-short-phone-failure",
+  "why": "Checks selected historical chapter summary and primary action on a short phone",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-line-in-the-annals",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "a1b8c4620650d4393224ad28fd64c1dfed75f25f",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "failedAt": "selecting chapter a-line-in-the-annals",
+  "error": "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.chapter-choice[data-episode-id=\"a-line-in-the-annals\"]') to be visible\u001b[22m\n",
+  "diagnosticNote": "This capture accidentally used the default port 5173, which was serving a different worktree and did not contain this chapter. It is retained as a preview-URL setup failure, not as evidence about the 320x568 layout.",
+  "screenshot": "development-evidence/gameplay/20261212T120919Z-solomonxi-wrong-preview-short-phone-failure-320x568.png"
+}

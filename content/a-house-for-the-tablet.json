@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "id": "a-house-for-the-tablet",
+  "sequence": 38,
+  "title": "A House for the Tablet",
+  "startNodeId": "a-house-is-reported-leaking",
+  "speakers": { "narrator": "Narrator", "court_recorder": "Court recorder" },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": { "backgroundImage": "/assets/palace-audience-room.webp" },
+  "historicalContext": {
+    "summary": "On 15 November 1521, Jungjong ordered that a confiscated house belonging to An Cheo-gyeom be given to Lady Shin, Yeonsangun's wife. The entry says he had heard that rain leaked through the house where she kept Yeonsangun's spirit tablet and that there was nowhere else to place it. It records the order, not confirmation that the transfer was completed.",
+    "dramatization": "You are an imagined copyist arranging one court order and the report that preceded it. Your desk and private thoughts are fictional. Your choices alter the heading, not the order or what happened to the house.",
+    "contentNote": "The entry concerns a deposed ruler's household and property confiscated by the state after a criminal judgment. Its official wording is presented as the Annals' wording, not as an independent assessment of guilt. The copyist and private thoughts are fictional.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, eleventh lunar month, day 15, item 1 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11611015_001",
+        "supports": "Records Jungjong's order to give Lady Shin a state-confiscated house belonging to An Cheo-gyeom, after the king says he has heard that rain leaked through the house holding Yeonsangun's spirit tablet and there was nowhere else to place it. The entry records an order, not its completion."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your heading identifies the king's reported order."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your note separates the report, the order and its outcome."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An imagined copyist labels the 15 November 1521 order concerning a house for Lady Shin and the spirit tablet of Yeonsangun.",
+    "what is real": "The Annals record Jungjong's order and what he says he has heard about the house. They do not confirm that the house was transferred. The copyist and private notes are fictional; no choice changes the order or its outcome."
+  },
+  "nodes": [
+    {
+      "id": "a-house-is-reported-leaking",
+      "speaker": "narrator",
+      "text": "Hanseong, 15 November 1521. Jungjong says he has heard that rain leaks through the house of Lady Shin, Yeonsangun's wife. The spirit tablet of the former ruler has nowhere else to be placed, he says. Your first line can keep that report attached to its speaker. How will you write it?",
+      "choices": [
+        {
+          "id": "attribute_the_report",
+          "text": "Record that Jungjong says he has heard the house leaks",
+          "aliases": [
+            "attribute the report to jungjong",
+            "say the king heard the house leaks",
+            "keep the report attached to its speaker",
+            "do not state the leak as independently verified"
+          ],
+          "memory": "Your note keeps the report attributed to the king rather than presenting it as independently inspected. Attribution rose by 1.",
+          "targetNodeId": "the-house-is-ordered-given",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "keep_the_tablet_context",
+          "text": "Note why a different house was being considered: the tablet had nowhere else to go",
+          "aliases": [
+            "note the tablet had nowhere else to go",
+            "keep the reason with the house order",
+            "record the stated reason for another house",
+            "include the spirit tablet context"
+          ],
+          "memory": "Your heading preserves the reason Jungjong gave without adding a scene or an unrecorded response. Distinction rose by 1.",
+          "targetNodeId": "the-house-is-ordered-given",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "the-house-is-ordered-given",
+      "speaker": "court_recorder",
+      "text": "Jungjong says he had wanted to provide a house but none was vacant. He orders that a house belonging to An Cheo-gyeom, which the state had confiscated, be given to Lady Shin. The Annals record this command. They do not say here that the transfer was completed. Which distinction belongs in your register?",
+      "choices": [
+        {
+          "id": "label_it_as_an_order",
+          "text": "Label it as Jungjong's order, not a completed transfer",
+          "aliases": [
+            "label this as an order",
+            "do not claim the house was transferred",
+            "separate the command from its completion",
+            "record what jungjong ordered"
+          ],
+          "memory": "Your register records the order at the point the source stops, without claiming that it was carried out. Distinction rose by 1.",
+          "targetNodeId": "ending_the-order-and-the-record",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "attribute_the_decision",
+          "text": "Keep the decision attributed to Jungjong and the source dated",
+          "aliases": [
+            "attribute the decision to jungjong",
+            "date the source entry",
+            "name the king as the one who ordered it",
+            "keep the order with its dated source"
+          ],
+          "memory": "Your entry names who issued the command and where it is recorded, without turning it into an unverified outcome. Attribution rose by 1.",
+          "targetNodeId": "ending_the-order-and-the-record",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_the-order-and-the-record",
+      "speaker": "narrator",
+      "ending": "the-order-and-the-record",
+      "routes": ["historical", "drama"],
+      "text": "Your heading preserves the sequence: Jungjong says he has heard that Lady Shin's house leaks, then orders a confiscated house given to her so Yeonsangun's spirit tablet has a place. The Annals record the order, not confirmation that the transfer occurred. The copyist's neat line cannot supply what the source leaves unstated."
+    }
+  ]
+}

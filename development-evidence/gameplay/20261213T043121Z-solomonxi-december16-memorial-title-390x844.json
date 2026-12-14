@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T04:31:22.909Z",
+  "author": "SolomonXI",
+  "scene": "december16-memorial-title",
+  "why": "Mobile chapter preview showing the memorial's sourced content note",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-memorial-answers-the-winter",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:54032/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "3aeef96ec95a23d29c4487794780e2c9d48ef33f",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 3,
+  "screenshot": "development-evidence/gameplay/20261213T043121Z-solomonxi-december16-memorial-title-390x844.png"
+}

@@ -1,0 +1,28 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T03:41:59.330Z",
+  "author": "SolomonXI",
+  "scene": "landscape-ending-844",
+  "why": "Verify the ending speaker and return action remain visible after keeping transcript follow-scroll inside its own panel",
+  "flow": "play",
+  "route": "drama",
+  "scenario": "dramatic-ending",
+  "scenarioMessages": [
+    "I will write the truth",
+    "The time and who came",
+    "Hand him the draft",
+    "Hide a copy"
+  ],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5197/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "e2646e8dde119af5089ca9a3565907a18e32899d",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 6,
+  "screenshot": "development-evidence/gameplay/20261207T034157Z-solomonxi-landscape-ending-844-844x390.png"
+}

@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-05T00:30:02.794Z",
+  "author": "SolomonXI",
+  "scene": "title-fiction-label-desktop-final",
+  "why": "Shows the final rough-draft title copy: the playable scene is clearly fictional while the Yeonsangun story is still being developed.",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "2592ac2",
+  "workingTree": "clean",
+  "screenshot": "development-evidence/gameplay/20261205T003001Z-solomonxi-title-fiction-label-desktop-final-1440x900.png"
+}

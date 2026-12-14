@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "id": "the-school-is-remembered",
+  "sequence": 21,
+  "title": "The School Is Remembered",
+  "startNodeId": "a-rotation-is-reconsidered",
+  "speakers": {
+    "narrator": "Narrator",
+    "court_recorder": "Court recorder"
+  },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On 16 November 1520, a court speaker revisits how often senior officials should take their turn at Sungkyunkwan. The existing schedule sends the Three Councillors in spring and autumn and other councillors once every three months. Pak Ho fears the students may read those visits as a sign that the court no longer values the school. He proposes that the other councillors attend monthly, and Jungjong agrees. The entry records a proposed schedule and the king's assent, not whether every visit took place.",
+    "dramatization": "You are an imagined copyist arranging one entry about official attendance at Sungkyunkwan. The court conversation is historical; the copyist, desk and private margin are fictional. Your headings can clarify the proposed schedule and the concern behind it, but cannot establish what happened at later visits.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 15, eleventh lunar month, day 16, item 3 (1520)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11511016_003",
+        "supports": "Pak Ho describes the schedule as the Three Councillors attending in spring and autumn and other councillors once every three months. He worries that students may interpret infrequent visits as the court placing less importance on the school, proposes monthly visits by the other councillors and receives the king's agreement. The entry records the decision, not subsequent attendance."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your heading identifies who raises the concern and who agrees to the change."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your heading separates a schedule from proof that its visits took place."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes a November 1520 court entry about revising senior officials' turns at Sungkyunkwan and the concern that students might take infrequent visits as indifference to the school.",
+    "what is real": "The 16 November discussion, the schedule Pak Ho describes, his concern about how students may interpret it and the king's agreement to monthly visits are recorded in the cited Annals entry. The imagined copyist and private margin are fiction. The entry records assent to a schedule, not its later execution."
+  },
+  "nodes": [
+    {
+      "id": "a-rotation-is-reconsidered",
+      "speaker": "narrator",
+      "text": "Hanseong, 16 November 1520. At a night audience, Pak Ho describes the councillors' turns at Sungkyunkwan: the Three Councillors attend in spring and autumn, while the others go once every three months. He worries that students may take the quieter schedule as a sign that their school matters less. The record names Pak Ho's concern and Jungjong's answer. How will you frame the entry?",
+      "choices": [
+        {
+          "id": "name_pak_hos_concern",
+          "text": "Attribute the worry about the school's standing to Pak Ho",
+          "aliases": [
+            "attribute the worry about the school's standing to Pak Ho",
+            "name Pak Ho as the official who raises the concern",
+            "record that Pak Ho fears students will infer neglect",
+            "keep the concern in Pak Ho's voice",
+            "i will attribute the concern to Pak Ho"
+          ],
+          "memory": "Your heading identifies Pak Ho as the speaker raising the concern. Attribution rose by 1.",
+          "targetNodeId": "attendance-and-its-meaning",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "keep_schedule_with_concern",
+          "text": "Keep the attendance schedule beside the students' possible interpretation",
+          "aliases": [
+            "keep the attendance schedule beside the students' possible interpretation",
+            "show why the quarterly turns matter to the students",
+            "record the schedule and the concern together",
+            "keep the practical timetable beside its meaning",
+            "i will place the schedule beside the concern"
+          ],
+          "memory": "Your heading preserves both the practical schedule and the meaning Pak Ho fears students may give it. Distinction rose by 1.",
+          "targetNodeId": "attendance-and-its-meaning",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "attendance-and-its-meaning",
+      "speaker": "court_recorder",
+      "text": "Pak Ho proposes that the other councillors attend every month. Jungjong agrees. The entry records a change to the schedule, but it does not report a year's worth of visits. Your imagined index can hold onto that limit. What should a later reader find in the heading?",
+      "choices": [
+        {
+          "id": "record_the_agreed_schedule",
+          "text": "Record the monthly schedule as the decision reached in court",
+          "aliases": [
+            "record the monthly schedule as the decision reached in court",
+            "note that Jungjong agrees to monthly visits",
+            "write the schedule as a proposal accepted by the king",
+            "show what the entry says was agreed",
+            "i will record the agreed schedule"
+          ],
+          "memory": "Your index records the king's agreement as a decision, not as proof of later attendance. Attribution rose by 1.",
+          "targetNodeId": "what-the-entry-can-show",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "mark_the_limit_of_the_entry",
+          "text": "Separate the agreed timetable from visits the entry does not document",
+          "aliases": [
+            "separate the agreed timetable from visits the entry does not document",
+            "do not treat the king's assent as proof of later visits",
+            "mark what this entry cannot tell us about the following months",
+            "keep the limits of the attendance record visible",
+            "i will separate the decision from what followed"
+          ],
+          "memory": "Your index keeps the proposal, the king's assent and any later execution distinct. Distinction rose by 1.",
+          "targetNodeId": "what-the-entry-can-show",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "what-the-entry-can-show",
+      "speaker": "narrator",
+      "text": "The record leaves a small but important gap between a decision and its later practice. How will your final heading preserve it?",
+      "choices": [
+        {
+          "id": "leave_later_attendance_unclaimed",
+          "text": "Name the monthly turns as agreed and leave later attendance unclaimed",
+          "aliases": [
+            "name the monthly turns as agreed and leave later attendance unclaimed",
+            "say what the record preserves and what it does not establish",
+            "keep the decision without claiming the councillors all attended",
+            "leave the outcome of later visits open",
+            "i will leave later attendance unclaimed"
+          ],
+          "memory": "Your index identifies the recorded agreement without extending it beyond the source. Distinction rose by 1.",
+          "targetNodeId": "ending_the_entry_preserves_the_commitment",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "add_a_margin_on_practice",
+          "text": "Add a fictional margin asking whether the visits continued",
+          "aliases": [
+            "add a fictional margin asking whether the visits continued",
+            "leave a private question about the later visits",
+            "ask whether the monthly turns were kept",
+            "mark the gap between a rule and its practice",
+            "i will ask if the visits continued"
+          ],
+          "memory": "Dramatic route only: your imagined copyist asks whether the visits continued. The Annals entry does not answer that question.",
+          "targetNodeId": "ending_a_margin_asks_about_practice",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_the_entry_preserves_the_commitment",
+      "speaker": "narrator",
+      "ending": "the-entry-preserves-the-commitment",
+      "routes": ["historical", "drama"],
+      "text": "Your index records Pak Ho's concern, the schedule he proposes and the king's agreement. The entry shows officials considering the message their visits might send to the school. It does not establish how faithfully the later turns were kept."
+    },
+    {
+      "id": "ending_a_margin_asks_about_practice",
+      "speaker": "narrator",
+      "ending": "a-margin-asks-about-practice",
+      "routes": ["drama"],
+      "text": "Dramatic route only: your imagined copyist leaves a question beside the agreed timetable: did the visits continue? That private margin is not in the Annals entry, which records the agreement but not its later execution."
+    }
+  ]
+}

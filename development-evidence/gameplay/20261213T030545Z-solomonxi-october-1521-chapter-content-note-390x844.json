@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T03:05:47.083Z",
+  "author": "SolomonXI",
+  "scene": "october-1521-chapter-content-note",
+  "why": "Check the investigation chapter's pre-play disclosure and selected-title layout on a phone",
+  "flow": "title",
+  "route": null,
+  "chapterId": "the-names-under-accusation",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:53912/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "d7e70ca8441ed5a160c6a7c489b04ab1dc06d67c",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261213T030545Z-solomonxi-october-1521-chapter-content-note-390x844.png"
+}

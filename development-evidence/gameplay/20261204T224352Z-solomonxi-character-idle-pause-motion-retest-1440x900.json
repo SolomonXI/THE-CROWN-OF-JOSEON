@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T22:43:52Z",
+  "author": "SolomonXI",
+  "scene": "character-idle-pause-motion-retest",
+  "why": "Retests the desktop character frame after reducing sprite height and anchoring idle scale at the feet; the clip also shows that scene drift and character idle stop when the player pauses.",
+  "flow": "play-and-pause",
+  "route": "historical",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "8d6afad",
+  "workingTree": "has uncommitted changes",
+  "video": "development-evidence/gameplay/20261204T224352Z-solomonxi-character-idle-pause-motion-retest-1440x900.webm",
+  "reviewOutcome": "Visual retest passed: the character stays within the desktop frame and both idle animations pause with the game."
+}

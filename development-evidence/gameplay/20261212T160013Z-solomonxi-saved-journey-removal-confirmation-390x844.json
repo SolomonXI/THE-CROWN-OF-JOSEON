@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T16:00:15.117Z",
+  "author": "SolomonXI",
+  "scene": "saved-journey-removal-confirmation",
+  "why": "Review the confirmation before removing a chapter and route save on mobile",
+  "flow": "delete-confirmation",
+  "route": "historical",
+  "chapterId": "first-encounter",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5198/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "a5e9a5206a002dadfcc74c75d00cec560b9d8bde",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261212T160013Z-solomonxi-saved-journey-removal-confirmation-390x844.png"
+}

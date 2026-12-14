@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-04T23:02:04.643Z",
+  "author": "SolomonXI",
+  "scene": "speaker-handoff-king-sprite-desktop-retest",
+  "why": "Desktop retest of the King character handoff with the interpretive sprite and matching conversation speaker label.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "75825eb",
+  "workingTree": "has uncommitted changes",
+  "screenshot": "development-evidence/gameplay/20261204T230203Z-solomonxi-speaker-handoff-king-sprite-desktop-retest-1440x900.png"
+}

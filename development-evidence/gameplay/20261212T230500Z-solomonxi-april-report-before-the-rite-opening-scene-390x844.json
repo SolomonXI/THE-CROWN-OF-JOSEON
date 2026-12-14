@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T23:05:01.841Z",
+  "author": "SolomonXI",
+  "scene": "April report before the rite · opening scene",
+  "why": "Check the phone-sized chapter opening and its historical framing.",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "the-report-before-the-rite",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5197/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "3c17c3cd1d31ffb2f3c1d8fb1f33ab40b80ae15c",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 6,
+  "screenshot": "development-evidence/gameplay/20261212T230500Z-solomonxi-april-report-before-the-rite-opening-scene-390x844.png"
+}

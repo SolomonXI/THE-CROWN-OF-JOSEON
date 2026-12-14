@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T13:29:40.959Z",
+  "author": "SolomonXI",
+  "scene": "chapter-standing-help-compact",
+  "why": "Chapter-specific standing guidance remains readable and scroll-reachable on a compact phone viewport.",
+  "flow": "help",
+  "route": "historical",
+  "chapterId": "first-encounter",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5177/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "a05a0a9e6b7907cf29748341fb1aa3b023cb91c2",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T132939Z-solomonxi-chapter-standing-help-compact-320x568.png"
+}

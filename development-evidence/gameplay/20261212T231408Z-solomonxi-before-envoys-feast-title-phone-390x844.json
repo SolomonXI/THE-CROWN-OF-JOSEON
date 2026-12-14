@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T23:14:10.225Z",
+  "author": "SolomonXI",
+  "scene": "before-envoys-feast-title-phone",
+  "why": "Check the newly sourced fifth-lunar-month chapter in the mobile chapter picker.",
+  "flow": "title",
+  "route": null,
+  "chapterId": "before-the-envoys-feast",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5198/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "30a21a994f4e03db3a52e18cdb3907faf4317bd5",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T231408Z-solomonxi-before-envoys-feast-title-phone-390x844.png"
+}

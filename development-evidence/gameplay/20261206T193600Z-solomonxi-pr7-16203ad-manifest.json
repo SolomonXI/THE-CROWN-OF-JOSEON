@@ -1,0 +1,26 @@
+{
+  "capturedAt": "2026-12-06T19:36:00Z",
+  "author": "SolomonXI",
+  "candidate": "Imtj13 PR #7",
+  "headSha": "16203ad211f8c5854419225011b4326e591cf740",
+  "baseSha": "a73185d8dea5a8819052e49406a6aee6083c78c8",
+  "route": "History-inspired fiction",
+  "typedTurns": [
+    "Your Majesty, I come to report.",
+    "Say you wrote the hour and who attended",
+    "Hand him the draft",
+    "Record what was said and done"
+  ],
+  "viewports": [
+    { "name": "phone", "width": 390, "height": 844, "returnActionWidth": 328.8125, "textLines": 1 },
+    { "name": "short landscape", "width": 844, "height": 390, "returnActionWidth": 500, "textLines": 1 },
+    { "name": "desktop", "width": 1440, "height": 900, "returnActionWidth": 500, "textLines": 1 }
+  ],
+  "result": "The archive ending rendered, all four decisions remained in the journal, and no page errors occurred at any viewport.",
+  "screenshots": [
+    "20261206T193600Z-solomonxi-pr7-16203ad-phone-ending-390x844-visible.png",
+    "20261206T193600Z-solomonxi-pr7-16203ad-phone-decision-record-390x844-visible.png",
+    "20261206T193600Z-solomonxi-pr7-16203ad-short-landscape-ending-844x390-visible.png",
+    "20261206T193600Z-solomonxi-pr7-16203ad-desktop-ending-1440x900-visible.png"
+  ]
+}

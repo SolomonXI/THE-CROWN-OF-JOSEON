@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T18:34:07.501Z",
+  "author": "SolomonXI",
+  "scene": "shared-court-title-background",
+  "why": "The audience-room fallback keeps the story picker within the Joseon court setting before any episode loads.",
+  "flow": "title",
+  "route": null,
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5198/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "7082ae1cb33ba938ca9267006b482972039a0037",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261207T183406Z-solomonxi-shared-court-title-background-390x844.png"
+}

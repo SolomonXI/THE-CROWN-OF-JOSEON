@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-05T00:40:46.546Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-audience-desktop-reviewed",
+  "why": "Records the final story label and scene description at desktop width for the Yeonsangun draft.",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "883695c4a966f6062dbdbea490bdd5ab84b698ae",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application source matches code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261205T004045Z-solomonxi-yeonsangun-audience-desktop-reviewed-1440x900.png"
+}

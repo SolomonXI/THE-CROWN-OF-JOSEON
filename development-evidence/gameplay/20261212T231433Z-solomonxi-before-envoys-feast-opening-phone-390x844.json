@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T23:14:35.123Z",
+  "author": "SolomonXI",
+  "scene": "before-envoys-feast-opening-phone",
+  "why": "Inspect the mobile opening dialogue for the sourced May 1521 negotiation.",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "before-the-envoys-feast",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5198/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "30a21a994f4e03db3a52e18cdb3907faf4317bd5",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261212T231433Z-solomonxi-before-envoys-feast-opening-phone-390x844.png"
+}

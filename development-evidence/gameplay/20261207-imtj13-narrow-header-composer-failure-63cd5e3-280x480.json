@@ -1,0 +1,10 @@
+{
+  "result": "failure",
+  "author": "Imtj13",
+  "scene": "narrow-header-composer-failure",
+  "why": "Chapter title painted over the stats and the composer was clipped. Developer B's Mac, macOS 13: Google Chrome via a local Playwright channel helper that answers only /favicon.ico with an empty 204",
+  "viewport": { "width": 280, "height": 480 },
+  "codeRevision": "63cd5e3fa000072ce970b40bc6a28ac800c2c836",
+  "manifestWritten": "after capture; the image came from a temporary probe script, so capture time and working tree state were not recorded",
+  "screenshot": "development-evidence/gameplay/20261207-imtj13-narrow-header-composer-failure-63cd5e3-280x480.png"
+}

@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T20:24:24.791Z",
+  "author": "SolomonXI",
+  "scene": "technical-chat-tablet-768x1024",
+  "why": "Checks typed-only game dialogue, authored reply and responsive composition on a tablet viewport",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 768,
+    "height": 1024,
+    "mobileEmulation": false
+  },
+  "codeRevision": "7ba608a7d72eba6e11dbc2de49dbc6fa82f89166",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261206T202423Z-solomonxi-technical-chat-tablet-768x1024-768x1024.png"
+}

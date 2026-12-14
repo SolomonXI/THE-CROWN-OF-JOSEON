@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "id": "before-the-next-envoy",
+  "sequence": 46,
+  "title": "Before the Next Envoy",
+  "startNodeId": "a-dispatch-before-the-new-year",
+  "speakers": { "narrator": "Narrator", "court_recorder": "Court recorder" },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": { "backgroundImage": "/assets/palace-audience-room.webp" },
+  "historicalContext": {
+    "summary": "On 11 December 1522, the Office of Interpreters reported that many Chinese people who had been captured and escaped to Joseon should be sent back. Waiting for the next year's birthday envoy would be too late, it argued, and asked that they travel with an escort official. Jungjong approved the proposal. This entry records the decision, not the later journey or its outcome.",
+    "dramatization": "You are an imagined copyist arranging a dispatch record. The desk, headings and private exchange are fictional. The source does not name the people, describe their individual experiences or record what happened after approval.",
+    "contentNote": "The Annals describe Chinese people who had been captured and escaped to Joseon. The entry does not name them or describe their individual experiences. It records approval of a proposed escort arrangement, not proof that a journey later took place.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 17, twelfth lunar month, day 11, item 1 (1522)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11712011_001",
+        "supports": "The Office of Interpreters reports that many Chinese captives had escaped to Joseon and says they should be sent back. It argues that waiting for the next year's birthday envoy would be too late, asks to attach them to an escort official, and receives Jungjong's approval. The article does not name the people, describe their individual experiences or report a completed journey or its outcome."
+      }
+    ]
+  },
+  "stats": {
+    "urgency": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Urgency",
+      "description": "How clearly your record preserves the office's stated concern about waiting."
+    },
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your account separates the office's proposal from the king's approval and any unrecorded outcome."
+    },
+    "restraint": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Restraint",
+      "description": "How carefully you avoid inventing names or personal accounts absent from the article."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An imagined copyist indexes the Office of Interpreters' proposal to send people who had escaped captivity to Joseon with an escort official rather than wait for next year's envoy.",
+    "what is real": "The Annals record the office's report, its concern about delay, the proposed escort and Jungjong's approval. The article does not name the people or say that their journey took place. The copyist and private exchange are fictional."
+  },
+  "nodes": [
+    {
+      "id": "a-dispatch-before-the-new-year",
+      "speaker": "narrator",
+      "text": "Hanseong, 11 December 1522. The Office of Interpreters reports that many Chinese people who had been captured escaped to Joseon. It says they should be sent back, but waiting for next year's birthday envoy would be too late. You are an imagined copyist preparing the dispatch index. Which part of the office's proposal should your heading bring forward?",
+      "choices": [
+        {
+          "id": "preserve_the_offices_stated_urgency",
+          "text": "Preserve the office's stated concern that waiting would be too late",
+          "aliases": [
+            "preserve the offices stated urgency",
+            "say waiting until next year is too late",
+            "record why the office says not to wait",
+            "keep the dispatch timing in the heading"
+          ],
+          "memory": "Your heading attributes the concern about delay to the Office of Interpreters. Urgency rose by 1.",
+          "targetNodeId": "a-proposal-is-approved",
+          "effects": [{ "stat": "urgency", "add": 1 }]
+        },
+        {
+          "id": "name_the_proposed_escort",
+          "text": "Name the proposed arrangement: attach the group to an escort official",
+          "aliases": [
+            "name the proposed escort",
+            "attach them to an escort official",
+            "record the transport proposal",
+            "say the office proposed an escort"
+          ],
+          "memory": "Your heading records the transport method the office asked the court to approve. Attribution rose by 1.",
+          "targetNodeId": "a-proposal-is-approved",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a-proposal-is-approved",
+      "speaker": "court_recorder",
+      "text": "The office asks that the people travel with an escort official. Jungjong's answer is recorded as approval. This article does not identify the people or tell us whether they later departed. How will you close the index entry?",
+      "choices": [
+        {
+          "id": "record_approval_not_a_completed_journey",
+          "text": "Record the approval, but do not claim the journey was completed",
+          "aliases": [
+            "record approval not a completed journey",
+            "say the king approved the proposal only",
+            "do not claim they travelled",
+            "leave the later outcome unrecorded"
+          ],
+          "memory": "Your closing line distinguishes the recorded approval from a journey the article does not describe. Attribution rose by 1.",
+          "targetNodeId": "ending-a-decision-not-a-journey",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "leave_individual_experiences_unstated",
+          "text": "Leave the people's names and individual experiences unstated",
+          "aliases": [
+            "leave individual experiences unstated",
+            "do not invent names or experiences",
+            "say the article does not name them",
+            "keep the people unnamed in this entry"
+          ],
+          "memory": "Your closing line does not invent names or personal accounts absent from the article. Restraint rose by 1.",
+          "targetNodeId": "ending-a-decision-not-a-journey",
+          "effects": [{ "stat": "restraint", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending-a-decision-not-a-journey",
+      "speaker": "narrator",
+      "ending": "a-decision-not-a-journey",
+      "routes": ["historical", "drama"],
+      "text": "Your index records the Office of Interpreters' concern that waiting for the next year's envoy would be too late, its request to attach the group to an escort official, and Jungjong's approval. The article does not name the people, describe their individual experiences or establish that they later travelled. The entry ends with the decision, not the journey."
+    }
+  ]
+}

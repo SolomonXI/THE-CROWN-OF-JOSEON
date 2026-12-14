@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T14:17:45.129Z",
+  "author": "SolomonXI",
+  "scene": "route-guide-phone-final",
+  "why": "Check the source-grounded and dramatic route explanations on a handset",
+  "flow": "title",
+  "route": null,
+  "chapterId": null,
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5192/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "4e615fdcb10c7f6afaf3a72cc2de6ae9dc1aa806",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 8,
+  "screenshot": "development-evidence/gameplay/20261212T141743Z-solomonxi-route-guide-phone-final-390x844.png"
+}

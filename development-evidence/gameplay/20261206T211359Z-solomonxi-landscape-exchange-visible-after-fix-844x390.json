@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T21:14:00.493Z",
+  "author": "SolomonXI",
+  "scene": "landscape-exchange-visible-after-fix",
+  "why": "After 00482cd, confirms both the player line and character reply fit in the 844x390 short-landscape transcript.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5176/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "00482cd091d4423aff46fbe92316d3ddba844f59",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T211359Z-solomonxi-landscape-exchange-visible-after-fix-844x390.png"
+}

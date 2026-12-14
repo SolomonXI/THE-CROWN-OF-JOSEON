@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T21:10:58.579Z",
+  "author": "SolomonXI",
+  "scene": "charge-record-first-exchange-phone",
+  "why": "Inspect the attributed October 1520 opening scene and its typed-choice state.",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "the-charge-in-the-record",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Name Seohu as the speaker making the allegations",
+  "localPreview": "http://127.0.0.1:5192/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "fb078b32dee17ac993c0d9e6cceb7bbcbf996dc1",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 5,
+  "screenshot": "development-evidence/gameplay/20261212T211057Z-solomonxi-charge-record-first-exchange-phone-390x844.png"
+}

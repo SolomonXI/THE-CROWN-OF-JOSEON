@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "id": "the-arrow-and-its-measure",
+  "sequence": 23,
+  "title": "The Arrow and Its Measure",
+  "startNodeId": "a-bow-made-with-available-wood",
+  "speakers": {
+    "narrator": "Narrator",
+    "court_recorder": "Court recorder"
+  },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On the 16th day of the first lunar month in 1521, Jikjehak Seo Hu presents new bows and reports on other weapons. He says that a crossbow ordered at 300 geun could only be made at 120 because suitable wood was unavailable. He describes the new Kukjeok bow as unable to send an arrow far, and says a whip-branch arrow and thunderbolt cannon are worth trying. Jungjong orders ministers and the Board of War to establish training procedures and directs the Military Equipment Bureau to make the arrow and cannon. The entry records a presentation, the inventor's claims and royal directions, not the result of a trial or combat use.",
+    "dramatization": "You are an imagined copyist arranging one court presentation of new weapons. Seo Hu's account and Jungjong's directions are historical. The copyist, worktable and private margin are fictional. Your headings may separate a command from what available materials allowed, and an order to train from a test that the entry does not record.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, first lunar month, day 16, item 3 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11601016_003",
+        "supports": "Seo Hu presents a 120-geun crossbow after a 300-geun one was ordered but suitable wood could not be found; he also describes a new Kukjeok bow whose arrow did not travel far. He says a whip-branch arrow reached 70 steps and a thunderbolt cannon was for naval use, and considers both worth trying. Jungjong orders officials to set training procedures and the Military Equipment Bureau to make the arrow and cannon. No results of a trial are recorded in this entry."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your heading keeps Seo Hu's report and the king's directions in their proper voices."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your heading separates a reported measurement and an order from evidence of a later test."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "A fictional copyist indexes Seo Hu's presentation of bows and weapons in January 1521, keeping material limits, reported claims and the king's orders separate from unrecorded test results.",
+    "what is real": "The cited Annals entry records Seo Hu's weapon presentation and report, the limits he describes, and Jungjong's orders for training procedures and manufacture. The copyist and private margin are fiction. The entry does not report a trial or combat result."
+  },
+  "nodes": [
+    {
+      "id": "a-bow-made-with-available-wood",
+      "speaker": "narrator",
+      "text": "Hanseong, 16th day of the first lunar month, 1521. Jikjehak Seo Hu presents two bows. He says the court had ordered a 300-geun crossbow, but suitable bowwood was unavailable, so he made one of 120 geun. The new Kukjeok bow does not send its arrow far. How will your heading preserve that account?",
+      "choices": [
+        {
+          "id": "attribute_the_material_limit",
+          "text": "Attribute the missing wood and smaller crossbow to Seo Hu's report",
+          "aliases": [
+            "attribute the missing wood and smaller crossbow to Seo Hu's report",
+            "record that Seo Hu could make 120 geun, not the ordered 300",
+            "name the lack of suitable bowwood as Seo Hu's explanation",
+            "keep the material limit in the maker's account",
+            "i will attribute the smaller crossbow to Seo Hu"
+          ],
+          "memory": "Your heading identifies the material shortage and the smaller crossbow as part of Seo Hu's report. Attribution rose by 1.",
+          "targetNodeId": "a-presentation-is-not-a-field-trial",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "separate_order_from_delivery",
+          "text": "Separate the crossbow requested by the court from the one delivered",
+          "aliases": [
+            "separate the crossbow requested by the court from the one delivered",
+            "keep the 300-geun order apart from the 120-geun crossbow",
+            "mark the difference between the instruction and the result",
+            "do not present the requested strength as completed",
+            "i will distinguish the order from what was made"
+          ],
+          "memory": "Your heading separates the court's requested bow from what the available wood allowed Seo Hu to present. Distinction rose by 1.",
+          "targetNodeId": "a-presentation-is-not-a-field-trial",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a-presentation-is-not-a-field-trial",
+      "speaker": "court_recorder",
+      "text": "Seo Hu says his whip-branch arrow reached 70 steps and that the thunderbolt cannon is intended for naval use; he considers both worth trying. Jungjong directs the Board of War and ministers to set training procedures and orders the Military Equipment Bureau to make the arrow and cannon. The entry records those directions, not a later trial. What should the heading claim?",
+      "choices": [
+        {
+          "id": "name_reports_and_orders",
+          "text": "Name Seo Hu's reported range and the king's orders separately",
+          "aliases": [
+            "name Seo Hu's reported range and the king's orders separately",
+            "attribute the 70-step account to Seo Hu and training rules to the king",
+            "record the reported range and the order to make the devices",
+            "keep the inventor's claim distinct from the royal direction",
+            "i will separate the report from the king's order"
+          ],
+          "memory": "Your heading keeps Seo Hu's report apart from Jungjong's directions. Attribution rose by 1.",
+          "targetNodeId": "the-record-stops-before-a-test",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "leave_testing_unconfirmed",
+          "text": "Record that the entry orders training but gives no trial result",
+          "aliases": [
+            "record that the entry orders training but gives no trial result",
+            "do not turn a plan to test into a completed trial",
+            "leave the weapons' practical results unconfirmed",
+            "mark that no later field test appears in this entry",
+            "i will leave the test result open"
+          ],
+          "memory": "Your heading preserves the orders while leaving any later test unrecorded. Distinction rose by 1.",
+          "targetNodeId": "the-record-stops-before-a-test",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "the-record-stops-before-a-test",
+      "speaker": "narrator",
+      "text": "The entry ends with instructions for training and manufacture. It does not tell us whether the new weapons were later tried, how they performed or whether they were used. What will your final heading preserve?",
+      "choices": [
+        {
+          "id": "preserve_the_unfinished_record",
+          "text": "Preserve the report and orders without claiming a later test",
+          "aliases": [
+            "preserve the report and orders without claiming a later test",
+            "record the presentation and leave subsequent trials unclaimed",
+            "keep the report and directions within this entry's limits",
+            "say what was ordered but not whether the weapons worked",
+            "i will leave the later test unclaimed"
+          ],
+          "memory": "Your index records a presentation and royal directions without supplying an unrecorded outcome. Distinction rose by 1.",
+          "targetNodeId": "ending_the-order-is-not-the-outcome",
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "ask_if_the_bow_was_tested",
+          "text": "Add a fictional margin asking whether the arrow flew as reported",
+          "aliases": [
+            "add a fictional margin asking whether the arrow flew as reported",
+            "leave a private question about the reported 70 steps",
+            "ask whether anyone tested Seo Hu's weapon",
+            "mark the unrecorded trial as a question, not an answer",
+            "i will ask whether the arrow was tested"
+          ],
+          "memory": "Dramatic route only: your imagined copyist questions the reported range. The Annals entry does not give a trial result.",
+          "targetNodeId": "ending_a-margin-asks-about-the-test",
+          "routes": ["drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_the-order-is-not-the-outcome",
+      "speaker": "narrator",
+      "ending": "the-order-is-not-the-outcome",
+      "routes": ["historical", "drama"],
+      "text": "Your index records Seo Hu's presentation, the measurements he reports and Jungjong's orders for training and manufacture. The entry does not document a later trial or combat use, so the weapons' performance remains outside this record."
+    },
+    {
+      "id": "ending_a-margin-asks-about-the-test",
+      "speaker": "narrator",
+      "ending": "a-margin-asks-about-the-test",
+      "routes": ["drama"],
+      "text": "Dramatic route only: your imagined copyist asks whether the reported arrow was tested. That private question is fiction. The Annals entry records Seo Hu's presentation and the king's directions, but no later trial result."
+    }
+  ]
+}

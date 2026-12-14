@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T15:40:02.027Z",
+  "author": "SolomonXI",
+  "scene": "The Day Was Kept source panel",
+  "why": "Verify the new 1505 chapter's historical context and direct primary-source citation on a mobile screen before play",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "the-day-was-kept",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5198/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "a91c2ffa2a006ed9312d08e13e6199d786b96c7c",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T154000Z-solomonxi-the-day-was-kept-source-panel-390x844.png"
+}

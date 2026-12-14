@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T18:01:06.042Z",
+  "author": "SolomonXI",
+  "scene": "short-portrait-title-scroll",
+  "why": "Confirm the title route controls remain reachable on a 320 by 568 handset viewport.",
+  "flow": "title",
+  "route": null,
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5177/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "b08fdbb1f29dd125063c0757a50536bfeb21fa76",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261207T180104Z-solomonxi-short-portrait-title-scroll-320x568.png"
+}

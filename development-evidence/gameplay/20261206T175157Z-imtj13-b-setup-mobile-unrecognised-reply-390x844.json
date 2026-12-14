@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-06T17:52:03.249Z",
+  "author": "Imtj13",
+  "scene": "b-setup-mobile-unrecognised-reply",
+  "why": "Checks typed dialogue on a phone viewport at PR #7 head ee7c8a7: the line 'I can bring the ledger' (the evidence README's example) is not understood by the Yeonsangun eunuch, which shows the fallback reply. No speaker hand-off occurs. (Developer B's Mac, macOS 13: Google Chrome via a local Playwright channel helper; the helper answers only /favicon.ico with an empty 204 because the app has no icon)",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "ee7c8a74a9b96650e0169ec8b9a05064ce89ecdb",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261206T175157Z-imtj13-b-setup-mobile-unrecognised-reply-390x844.png"
+}

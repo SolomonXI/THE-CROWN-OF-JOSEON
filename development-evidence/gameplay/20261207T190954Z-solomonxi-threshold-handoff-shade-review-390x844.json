@@ -1,0 +1,25 @@
+{
+  "author": "SolomonXI",
+  "timestamp": "2026-12-07T19:09:56.608Z",
+  "purpose": "Visually check shade layering and the retained threshold scene halfway through the responsive crossfade.",
+  "codeRevision": "20acf933bdb87aa176ba345a16c8a0d92c01b084",
+  "applicationWorkingTree": "contains uncommitted hand-off layering and browser-flow fixes",
+  "previewUrl": "http://127.0.0.1:5339/",
+  "route": "historical",
+  "action": "Typed the authored report to move from the attendant at n01_door into Yeonsangun’s n02_room.",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 1
+  },
+  "reducedMotion": "no-preference",
+  "capturePhase": "transition paused at 366.59899999573844ms",
+  "layerCheck": {
+    "currentTime": 366.59899999573844,
+    "shadePaintsAfterHandoff": true,
+    "backgroundImage": "url(\"http://127.0.0.1:5339/assets/yeonsangun-threshold.webp\")",
+    "shadeBackground": "linear-gradient(rgba(10, 11, 15, 0.4) 0%, rgba(0, 0, 0, 0) 32%, rgba(10, 10, 14, 0.48) 50%, rgba(10, 10, 14, 0.97) 100%)"
+  },
+  "pageErrors": [],
+  "screenshot": "development-evidence/gameplay/20261207T190954Z-solomonxi-threshold-handoff-shade-review-390x844.png"
+}

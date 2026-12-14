@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T20:34:55.999Z",
+  "author": "SolomonXI",
+  "scene": "the-kings-account-three-sources-phone",
+  "why": "Inspect all three directly linked 1519 primary entries and the source distinction on a phone.",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "the-kings-account",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5182/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "e691722ddb48d1bf0a767603a950f62d58760b96",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 1,
+  "screenshot": "development-evidence/gameplay/20261212T203454Z-solomonxi-the-kings-account-three-sources-phone-390x844.png"
+}

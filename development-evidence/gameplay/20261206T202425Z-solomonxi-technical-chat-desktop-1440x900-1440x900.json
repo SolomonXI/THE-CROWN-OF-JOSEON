@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T20:24:26.902Z",
+  "author": "SolomonXI",
+  "scene": "technical-chat-desktop-1440x900",
+  "why": "Checks typed-only game dialogue, authored reply and game-stage composition on a desktop viewport",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "7ba608a7d72eba6e11dbc2de49dbc6fa82f89166",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261206T202425Z-solomonxi-technical-chat-desktop-1440x900-1440x900.png"
+}

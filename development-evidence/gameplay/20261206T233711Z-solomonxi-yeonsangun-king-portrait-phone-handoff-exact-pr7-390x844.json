@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T23:37:13.429Z",
+  "author": "SolomonXI",
+  "scene": "Yeonsangun audience after typed hand-off, showing the kitchen fallback",
+  "why": "This phone capture checks the king portrait and typed hand-off on PR #7. It also exposes a setting mismatch: n02_room has no scene or episode background, so the game shows palace-kitchen.webp during the king's audience. The capture code is pinned to 070f3d0; the same missing-background content is present on PR #7 head 0e973a9.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5180/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "070f3d0953217e4df05e4027db431c84c733840c",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T233711Z-solomonxi-yeonsangun-king-portrait-phone-handoff-exact-pr7-390x844.png"
+}

@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "id": "the-day-and-the-night",
+  "sequence": 37,
+  "title": "The Day and the Night",
+  "startNodeId": "a-direction-for-the-household",
+  "speakers": {
+    "narrator": "Narrator",
+    "court_recorder": "Court recorder"
+  },
+  "portraits": {
+    "court_recorder": "/assets/senior-historiographer-interpretive.webp"
+  },
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "On 11 November 1521, the Annals record Jungjong telling Kim An-ro to pass on advice about a princess's future household role to his son, who was to marry Princess Hyo Hye. A separate, brief entry says an earthquake occurred in the capital that night. The source does not connect the instruction and the earthquake.",
+    "dramatization": "You are an imagined copyist making headings for two entries dated the same day. Your desk and private thoughts are fictional. Your choices change the index, not the instruction or the recorded event.",
+    "contentNote": "The first entry reflects historical gendered expectations about a princess's household role. The chapter attributes that advice to the king and does not endorse it or claim it was delivered to the princess. The earthquake entry gives no details beyond its occurrence in the capital that night.",
+    "sources": [
+      {
+        "title": "Annals of King Jungjong, year 16, eleventh lunar month, day 11, item 1 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11611011_001",
+        "supports": "Records Jungjong's instruction to Kim An-ro to give his son guidance about the conduct expected of Princess Hyo Hye after marriage; the article notes that An-ro's son was to marry her."
+      },
+      {
+        "title": "Annals of King Jungjong, year 16, eleventh lunar month, day 11, item 3 (1521)",
+        "publisher": "National Institute of Korean History; Korean translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kka_11611011_003",
+        "supports": "Records, in a separate night entry, that an earthquake occurred in the capital. It gives no further description and does not link the event to the earlier instruction."
+      }
+    ]
+  },
+  "stats": {
+    "attribution": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Attribution",
+      "description": "How clearly your headings identify the source of each entry."
+    },
+    "distinction": {
+      "min": 0,
+      "max": 4,
+      "initial": 2,
+      "label": "Distinction",
+      "description": "How carefully your index keeps separate entries and source limits visible."
+    }
+  },
+  "flags": [],
+  "help": {
+    "what is this story about": "An imagined copyist indexes two entries from 11 November 1521: Jungjong's instruction about a princess's future household, and a separate one-line notice of an earthquake in the capital that night.",
+    "what is real": "The Annals record Jungjong's instruction to Kim An-ro and separately record a night earthquake. They do not say the advice reached the princess or connect the two entries. The copyist and private thoughts are fictional."
+  },
+  "nodes": [
+    {
+      "id": "a-direction-for-the-household",
+      "speaker": "narrator",
+      "text": "Hanseong, 11 November 1521. The first entry records Jungjong telling Kim An-ro to give his son guidance about the conduct expected of Princess Hyo Hye after marriage. The article says An-ro's son was to marry her. You are an imagined copyist. What will your heading make clear?",
+      "choices": [
+        {
+          "id": "attribute_the_instruction",
+          "text": "Name Jungjong as the speaker and Kim An-ro as the recipient",
+          "aliases": [
+            "attribute the instruction to jungjong",
+            "name kim anro as the recipient",
+            "record that the king instructed kim anro",
+            "keep the speaker and recipient clear"
+          ],
+          "memory": "Your heading identifies who gave the instruction and who was asked to carry it. Attribution rose by 1.",
+          "targetNodeId": "a_separate_night_notice",
+          "effects": [{ "stat": "attribution", "add": 1 }]
+        },
+        {
+          "id": "mark_the_advice_as_recorded",
+          "text": "Describe the advice as an instruction in the Annals, not as the princess's own words",
+          "aliases": [
+            "do not speak for the princess",
+            "call it an instruction in the annals",
+            "do not claim the advice reached her",
+            "attribute the advice without inventing her response"
+          ],
+          "memory": "Your note records the king's instruction without inventing a reply from the princess. Distinction rose by 1.",
+          "targetNodeId": "a_separate_night_notice",
+          "effects": [{ "stat": "distinction", "add": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "a_separate_night_notice",
+      "speaker": "court_recorder",
+      "text": "The same date has a separate final item: at night, an earthquake occurred in the capital. This one-line notice gives no account of damage, duration, cause or response. The Annals do not connect it to the earlier instruction. How will you file the two entries?",
+      "choices": [
+        {
+          "id": "keep_the_entries_separate",
+          "text": "Keep the household instruction and night event under separate headings",
+          "aliases": [
+            "separate the daytime instruction and the night event",
+            "keep both entries separate",
+            "do not link the earthquake and instruction",
+            "give the two items distinct headings"
+          ],
+          "memory": "Your index preserves the source's separate entries and makes no causal link. Distinction rose by 1.",
+          "targetNodeId": "ending_two_entries",
+          "effects": [{ "stat": "distinction", "add": 1 }],
+          "routes": ["historical", "drama"]
+        },
+        {
+          "id": "preserve_the_short_notice",
+          "text": "Keep the earthquake notice brief and leave its missing details unstated",
+          "aliases": [
+            "leave the earthquake details unstated",
+            "record only that an earthquake occurred",
+            "do not invent damage or a cause",
+            "preserve the brief night notice"
+          ],
+          "memory": "Your copy keeps to the single fact the night notice records. Attribution rose by 1.",
+          "targetNodeId": "ending_two_entries",
+          "effects": [{ "stat": "attribution", "add": 1 }],
+          "routes": ["historical", "drama"]
+        }
+      ]
+    },
+    {
+      "id": "ending_two_entries",
+      "speaker": "narrator",
+      "ending": "separate-entries",
+      "routes": ["historical", "drama"],
+      "text": "Your index keeps the entries distinct: Jungjong's recorded instruction to Kim An-ro, followed by the brief notice that an earthquake occurred in the capital that night. The Annals do not say the advice reached the princess or connect the earthquake with the instruction."
+    }
+  ]
+}

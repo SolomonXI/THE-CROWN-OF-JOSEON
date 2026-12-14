@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T21:50:11.488Z",
+  "author": "SolomonXI",
+  "scene": "arrow-source-mobile",
+  "why": "Chapter 23 lunar date and exact primary-source citation at phone size",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "the-arrow-and-its-measure",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5195/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "deaf83d57846f5653557e18dfc22d78cecbab145",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T215009Z-solomonxi-arrow-source-mobile-390x844.png"
+}

@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T21:27:12.743Z",
+  "author": "SolomonXI",
+  "scene": "landscape-character-stage-844x390",
+  "why": "At code head cecd755, confirms the typed player line and king reply fit at 844x390 beside an uncropped character stage. The later 667x375 composer issue is recorded separately.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5176/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "cecd755c628345ab5238bae48e196731da060090",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T212710Z-solomonxi-landscape-character-stage-844x390-844x390.png"
+}

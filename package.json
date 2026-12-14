@@ -1,0 +1,48 @@
+{
+  "name": "the-crown-of-joseon",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web"
+  ],
+  "packageManager": "npm@11.19.0",
+  "engines": {
+    "node": "26.14.0"
+  },
+  "scripts": {
+    "test:unit": "vitest run packages/shared/test",
+    "test:api": "vitest run apps/api/test",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc && npm run build --workspace=@joseon/web",
+    "dev": "concurrently -k -n API,WEB \"npm run dev:api\" \"npm run dev:web\"",
+    "test:browser": "node tools/verify-browser-flow.mjs",
+    "dev:api": "tsx apps/api/src/server.ts",
+    "dev:web": "npm run dev --workspace=@joseon/web",
+    "evidence:capture": "node tools/capture-evidence.mjs",
+    "evidence:install-browser": "playwright install chromium",
+    "lint": "eslint packages apps tools",
+    "format": "prettier --write packages apps tools content *.json *.mjs *.ts",
+    "format:check": "prettier --check packages apps tools content *.json *.mjs *.ts",
+    "validate:content": "tsx tools/validate-content.ts"
+  },
+  "dependencies": {
+    "express": "5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "26.6.11",
+    "@types/supertest": "7.2.1",
+    "concurrently": "^10.1.0",
+    "eslint": "10.16.0",
+    "playwright": "^1.65.2",
+    "prettier": "3.10.2",
+    "supertest": "7.3.2",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

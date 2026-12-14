@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-06T18:41:47.188Z",
+  "author": "Imtj13",
+  "scene": "short-landscape-844x390-play",
+  "why": "Exact-head 844x390 capture at e5b9e44 in Developer B's Mac, macOS 13: Google Chrome via a local Playwright channel helper that answers only /favicon.ico with an empty 204",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "e5b9e443e96eefd5f326a96e3dba8d5fc6e0d591",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261206T184142Z-imtj13-short-landscape-844x390-play-844x390.png"
+}

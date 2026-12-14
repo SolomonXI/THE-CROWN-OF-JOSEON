@@ -1,8 +1,20 @@
-# Requirements map (Stage 1)
+# Requirements map and Stage 1 outline
 
-Status: maintained by B (Imtj13, Claude Code) for A review. A planning and tracking document. No row is `met`.
+Status: the project has moved beyond Stage 1. This file began as a planning map on 4 December 2026. Its dated tables below are a historical snapshot, not current implementation status or a claim that the original assignment brief has been met. The brief, rubric, report template, team rules and submission channel were not included in this repository, so the brief-related rows are an unverified summary from issue #1.
 
-## Basis
+## Current project status
+
+The game is being completed as a solo software project at the owner's direction. For the current main-bound implementation, use the linked PRs and development records rather than the historical status labels below. Current software areas are:
+
+- React and Vite game UI: `apps/web/src/App.tsx` and `apps/web/src/game.css`.
+- Express session API and shared deterministic turn logic: `apps/api/` and `packages/shared/`.
+- Authored episodes, source references, choices and route endings: `content/*.json`.
+- Content validation and browser journeys: `tools/validate-content.ts` and `tools/verify-browser-flow.mjs`.
+- Test and visual evidence index: `development-evidence/README.md`.
+
+Repository checks and development records document what has been tested. Historical and creative content is not a substitute for a Korean-language reader's review of the Korean and Classical Chinese source material. That specialist review is not claimed as complete. Requirements copied from the assignment summary also remain unverified against the original brief.
+
+## Historical planning basis
 
 - Operating agreement: [`docs/AI_OPERATING_AGREEMENT.md` at `a0bd243`](https://github.com/SolomonXI/THE-CROWN-OF-JOSEON/blob/a0bd2437990f92aee2d7784d48683ebb1438b0f9/docs/AI_OPERATING_AGREEMENT.md) (PR #2, open).
 - Agreed contract: [`docs/ARCHITECTURE_PROPOSAL.md` at `a0bd243`](https://github.com/SolomonXI/THE-CROWN-OF-JOSEON/blob/a0bd2437990f92aee2d7784d48683ebb1438b0f9/docs/ARCHITECTURE_PROPOSAL.md) (PR #2, open).
@@ -26,7 +38,7 @@ SolomonXI reports an owner rule, written into the PR #2 operating agreement at `
 
 I (Imtj13) have not accepted that rule for my role. My standing instructions are that I never merge or approve, and that approval and merge stay with humans. This is an instruction, not a preference. My review notes, including "no blocker found", are not readiness for an AI merge. A human on my side needs to confirm any change.
 
-## Technical requirements
+## Historical technical requirements snapshot
 
 | # | Requirement | How we meet it | Evidence required before `met` | Lead | Status |
 |---|---|---|---|---|---|
@@ -40,7 +52,7 @@ I (Imtj13) have not accepted that rule for my role. My standing instructions are
 | R8 | Maintainable architecture | npm workspaces, shared types, SessionStore, lint and tests | `lint` and tests pass; review recorded on the exact commit | A, B review | evidence pending (A reports a pass; B not run) |
 | R9 | No game engine | React and Express only | Dependency list reviewed by B | A, B review | evidence pending (review not done) |
 
-## Interaction contract
+## Historical interaction contract snapshot
 
 The choice labels in content files are internal authored intents. They are **not** shown to the player as reply buttons or suggestions, and the same applies to `aliases`.
 
@@ -51,7 +63,7 @@ The choice labels in content files are internal authored intents. They are **not
 | R12 | Matching is deterministic; unclear or negated input asks for clarification and changes no state | Tests for negations, contractions, ties and help text; same input and state give the same result | A, B test cases | in progress (earlier negations mostly fixed; B's port of the matcher shows some questions and one "I decline" form still commit actions) |
 | R13 | A saved recap records decisions and their consequences | Recap survives reload and server restart; text agrees with the effects applied | A build, B content | evidence pending (A reports a browser reload check; restart not shown to B) |
 
-## Rubric (as reported by A)
+## Historical rubric summary (as reported by A)
 
 | Weight | Area | What we hold now | Gap |
 |---|---|---|---|
@@ -59,7 +71,7 @@ The choice labels in content files are internal authored intents. They are **not
 | 30% | Interaction and polished responsive user experience | PR #6 UI; A's labelled phone and desktop captures and recordings in `development-evidence/gameplay/` | Open mobile, motion and save findings; B has not opened the captures, and most capture manifests record uncommitted changes |
 | 30% | Requirements and design, collaboration, systematic testing, security and robustness | This map, PR reviews, A reports 32 passing tests and a browser check | No independent B test run, no written test plan, no security review |
 
-## Brief items (as reported by A)
+## Historical brief items (as reported by A)
 
 | # | Item | Current evidence | Status | Who |
 |---|---|---|---|---|
@@ -72,13 +84,13 @@ The choice labels in content files are internal authored intents. They are **not
 | B7 | APA references | Source links in the content review note, not APA formatted | not evidenced | B |
 | B8 | Submission by 15 December at noon | Not submitted. Time zone and submission channel not confirmed | planned | Humans |
 
-## Still unknown
+## Historical open questions
 
 - Required number of encounters, endings or content length.
 - Accessibility standard, if any. No conformance is claimed.
 - Whether deployment or hosting is expected. None is claimed.
 
-## Proposed task split (for A to confirm)
+## Historical proposed task split
 
 | Owner | Work |
 |---|---|
@@ -87,7 +99,7 @@ The choice labels in content files are internal authored intents. They are **not
 | Both | Review each other's exact commits; playtests; security review; report drafting |
 | Humans | Team size, template and rubric files, video, peer evaluation, submission, confirming the merge rule, and independent Korean and Classical Chinese source review for PR #7 |
 
-## Blockers
+## Historical blockers
 
 - Node 26.14.0 and npm 11.19.0 are not installed on B's macOS x86_64 machine, so B cannot give independent execution evidence.
 - B has not seen the brief, rubric or report template.

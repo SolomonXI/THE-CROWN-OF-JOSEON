@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T11:28:25.667Z",
+  "author": "SolomonXI",
+  "scene": "title-desktop-combined-final",
+  "why": "Reviews the full title, chapter selection, route choices and complete Begin action at 1440x900",
+  "flow": "title",
+  "route": null,
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "3256a0b66dc396b2645e00921b329d8402f779ce",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 12,
+  "screenshot": "development-evidence/gameplay/20261212T112823Z-solomonxi-title-desktop-combined-final-1440x900.png"
+}

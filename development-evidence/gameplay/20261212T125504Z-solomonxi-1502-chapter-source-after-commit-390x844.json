@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T12:55:05.511Z",
+  "author": "SolomonXI",
+  "scene": "1502-chapter-source-after-commit",
+  "why": "Check the primary source and invention boundary in the title source panel at the exact feature commit",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "five-hundred-for-the-hall",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5176/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "8abdcd23379c761e356b91478d8ab975329558db",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 10,
+  "screenshot": "development-evidence/gameplay/20261212T125504Z-solomonxi-1502-chapter-source-after-commit-390x844.png"
+}

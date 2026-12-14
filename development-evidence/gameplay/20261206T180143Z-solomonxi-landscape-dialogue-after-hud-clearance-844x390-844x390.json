@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-06T18:01:44.423Z",
+  "author": "SolomonXI",
+  "scene": "landscape-dialogue-after-hud-clearance-844x390",
+  "why": "Confirms the speaker header and status HUD stay above the conversation panel on a short landscape screen",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I can bring the ledger",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "0a26ec1332f413c1533a519ca88ebe0ff25861b4",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted project files",
+  "pendingEvidenceFiles": 1,
+  "screenshot": "development-evidence/gameplay/20261206T180143Z-solomonxi-landscape-dialogue-after-hud-clearance-844x390-844x390.png"
+}

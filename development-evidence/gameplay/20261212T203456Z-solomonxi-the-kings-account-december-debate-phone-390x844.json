@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T20:34:58.052Z",
+  "author": "SolomonXI",
+  "scene": "the-kings-account-december-debate-phone",
+  "why": "Review the attributed 14 December disagreement about extending punishment after the November appeal.",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "the-kings-account",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Mark the grave penalty as proposed under a legal analogy, not as the outcome recorded here",
+  "localPreview": "http://127.0.0.1:5182/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "e691722ddb48d1bf0a767603a950f62d58760b96",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 3,
+  "screenshot": "development-evidence/gameplay/20261212T203456Z-solomonxi-the-kings-account-december-debate-phone-390x844.png"
+}

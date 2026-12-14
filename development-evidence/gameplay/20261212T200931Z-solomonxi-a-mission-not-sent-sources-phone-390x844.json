@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T20:09:32.896Z",
+  "author": "SolomonXI",
+  "scene": "a-mission-not-sent-sources-phone",
+  "why": "Verify the two primary-source links and chapter provenance panel remain usable on a narrow phone.",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "a-mission-not-sent",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5182/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "fb6a343023ee793aa3f5819d0fcc0ef2c759f0d7",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T200931Z-solomonxi-a-mission-not-sent-sources-phone-390x844.png"
+}

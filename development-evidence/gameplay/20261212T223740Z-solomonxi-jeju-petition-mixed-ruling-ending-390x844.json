@@ -1,0 +1,30 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T22:37:42.472Z",
+  "author": "SolomonXI",
+  "scene": "jeju-petition-mixed-ruling-ending",
+  "why": "Check the sourced mixed March 1521 reply and its evidence boundary on a phone",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "when-the-petition-reached-hujo",
+  "scenario": "jeju-petition-mixed-ruling-historical",
+  "scenarioMessages": [
+    "Name Lee Un's petition, then identify the ministry as respondent",
+    "Record that reconsideration awaits household and grain records",
+    "Keep the ministry, not the king's assent, as the source of this reply",
+    "Name the unpaid goods and the two-year half reduction separately",
+    "Close with the mixed decisions and leave later effects unclaimed"
+  ],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5196/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "62edf3c4f003dbf57e6617e8c9d9d3d7e3486437",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261212T223740Z-solomonxi-jeju-petition-mixed-ruling-ending-390x844.png"
+}

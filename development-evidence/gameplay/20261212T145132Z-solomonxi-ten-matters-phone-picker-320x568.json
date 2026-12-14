@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T14:51:33.917Z",
+  "author": "SolomonXI",
+  "scene": "ten-matters-phone-picker",
+  "why": "Check the added sixth chapter stays reachable with route choices and Start on a compact phone",
+  "flow": "title",
+  "route": null,
+  "chapterId": "ten-matters-before-the-throne",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5195/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "ab3f556915125aa0d93d40168767724dc371ae90",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261212T145132Z-solomonxi-ten-matters-phone-picker-320x568.png"
+}

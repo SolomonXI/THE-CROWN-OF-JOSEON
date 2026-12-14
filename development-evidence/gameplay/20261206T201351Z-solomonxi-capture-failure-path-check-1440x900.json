@@ -1,0 +1,23 @@
+{
+  "result": "failure",
+  "capturedAt": "2026-12-06T20:14:07.652Z",
+  "author": "SolomonXI",
+  "scene": "capture-failure-path-check",
+  "why": "Intentional plain-page test confirming failed captures save a failure manifest and diagnostic image",
+  "flow": "title",
+  "route": null,
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5299/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "f45ddc2bfb585575ec644bdae0017e93c10907a3",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted project files",
+  "pendingEvidenceFiles": 0,
+  "failedAt": "opening the local preview",
+  "error": "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.game-shell') to be visible\u001b[22m\n",
+  "screenshot": "development-evidence/gameplay/20261206T201351Z-solomonxi-capture-failure-path-check-1440x900.png"
+}

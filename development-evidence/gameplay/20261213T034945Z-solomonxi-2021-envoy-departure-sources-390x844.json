@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T03:49:46.554Z",
+  "author": "SolomonXI",
+  "scene": "2021-envoy-departure-sources",
+  "why": "Check the translated Annals citation on a narrow phone",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "a-poem-before-the-envoys-departure",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:53932/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "64d6965af3f31788be4f228a1f75bb79165b3aa5",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 5,
+  "screenshot": "development-evidence/gameplay/20261213T034945Z-solomonxi-2021-envoy-departure-sources-390x844.png"
+}

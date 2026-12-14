@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-06T18:40:22.417Z",
+  "author": "SolomonXI",
+  "scene": "pr7-e5b9e44-phone-handoff",
+  "why": "Checks the exact combined Yeonsangun story head after A mobile transcript fix: authored eunuch-to-king hand-off, current speaker and readable phone conversation.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Promise to hold your tongue",
+  "localPreview": "http://127.0.0.1:5174/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "e5b9e443e96eefd5f326a96e3dba8d5fc6e0d591",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted project files",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261206T184021Z-solomonxi-pr7-e5b9e44-phone-handoff-390x844.png"
+}

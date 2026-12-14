@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-06T20:14:21.281Z",
+  "author": "SolomonXI",
+  "scene": "typed-chat-clarification-current-preview",
+  "why": "Verified phone viewport showing player-authored free text and a deterministic clarification when wording does not match an authored action; checks the responsive composer, visible transcript and 240-character counter",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "Record what was said and done",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "f45ddc2bfb585575ec644bdae0017e93c10907a3",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted project files",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261206T201420Z-solomonxi-typed-chat-clarification-current-preview-390x844.png"
+}

@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T21:10:56.549Z",
+  "author": "SolomonXI",
+  "scene": "charge-record-sources-phone",
+  "why": "Check that both dated Annals entries are directly linked before play.",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "the-charge-in-the-record",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5192/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "fb078b32dee17ac993c0d9e6cceb7bbcbf996dc1",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 3,
+  "screenshot": "development-evidence/gameplay/20261212T211055Z-solomonxi-charge-record-sources-phone-390x844.png"
+}

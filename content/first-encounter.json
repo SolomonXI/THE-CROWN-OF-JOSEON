@@ -1,0 +1,694 @@
+{
+  "schemaVersion": 1,
+  "id": "first-encounter",
+  "sequence": 1,
+  "title": "The recorder and the king",
+  "startNodeId": "n01_door",
+  "presentation": {
+    "backgroundImage": "/assets/palace-audience-room.webp"
+  },
+  "historicalContext": {
+    "summary": "The Annals record Yeonsangun's order that palace eunuchs wear a wooden plaque with a four-line warning. Institutional histories also document his reign and the political purges of 1498 and 1504.",
+    "dramatization": "The junior recorder, the eunuch's meeting with the king, this audience and every line of dialogue are invented. No dialogue is a historical quotation.",
+    "sources": [
+      {
+        "title": "Annals of King Yeonsangun, year 10, 3rd lunar month, day 13, item 8 (1504)",
+        "publisher": "National Institute of Korean History; translation by the Institute for the Translation of Korean Classics",
+        "url": "https://sillok.history.go.kr/id/kja_11003013_008",
+        "supports": "Records the four-line warning carved on a wooden plaque and ordered for palace eunuchs to wear."
+      },
+      {
+        "title": "Annals of King Yeonsangun, year 4, 7th lunar month, day 11 (1498)",
+        "publisher": "National Institute of Korean History",
+        "url": "https://sillok.history.go.kr/id/kja_10407011_001",
+        "supports": "Records the order to bring Kim Il-son's draft records into the palace and officials' objection."
+      },
+      {
+        "title": "Yeonsangun (연산군)",
+        "publisher": "Academy of Korean Studies, Encyclopedia of Korean Culture",
+        "url": "https://encykorea.aks.ac.kr/Article/E0036803",
+        "supports": "Documents the king's reign from 1494 to 1506 and the purges of 1498 and 1504."
+      },
+      {
+        "title": "The literati purge of 1498 (무오사화)",
+        "publisher": "Academy of Korean Studies, Encyclopedia of Korean Culture",
+        "url": "https://encykorea.aks.ac.kr/Article/E0019174",
+        "supports": "Provides context for the 1498 purge and its connection to Kim Il-son's draft record."
+      }
+    ]
+  },
+  "speakers": {
+    "narrator": "Narrator",
+    "attendant": "Palace eunuch",
+    "yeonsangun": "King Yeonsangun"
+  },
+  "portraits": {
+    "attendant": "/assets/palace-eunuch-attendant-interpretive.webp",
+    "yeonsangun": "/assets/yeonsangun-king-interpretive.webp"
+  },
+  "stats": {
+    "favour": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Royal favour",
+      "description": "How the king regards your conduct in this imagined audience."
+    },
+    "honesty": {
+      "min": 0,
+      "max": 5,
+      "initial": 2,
+      "label": "Candour",
+      "description": "Whether your answers keep faith with what you recorded."
+    }
+  },
+  "flags": ["gaveDraft"],
+  "help": {
+    "help": "Type what you want to say or do in your own words, in 240 characters or fewer. You can also ask: who am i, where am i, what do i do, who is the king, what is the token, what is real. Asking changes nothing.",
+    "who am i": "You are a junior court recorder on your first audience. You are an invented character.",
+    "where am i": "A palace in Hanseong, the Joseon capital. This invented meeting is set later in 1504, after the king ordered a warning plaque for palace eunuchs.",
+    "what do i do": "Answer the people in front of you, then decide what goes into your record.",
+    "who is the king": "Yeonsangun, who ruled Joseon until he was deposed in 1506. He was a real person. His lines here are invented.",
+    "what is the token": "In 1504 Yeonsangun ordered the palace eunuchs to wear a wooden plaque warning them to guard their speech. This eunuch and this moment are invented.",
+    "what is real": "The king, the 1498 and 1504 purges, the eunuchs' warning plaque and his 1506 removal come from reference sources. You, the eunuch, this meeting, the king asking to read your draft and every spoken line are invented."
+  },
+  "nodes": [
+    {
+      "id": "n01_door",
+      "speaker": "attendant",
+      "presentation": {
+        "backgroundImage": "/assets/yeonsangun-threshold.webp"
+      },
+      "text": "Wait. Before the door opens, look at what hangs on my chest. It tells me to guard my mouth, and His Majesty means it. You are the new recorder. What will you do in there?",
+      "choices": [
+        {
+          "id": "promise_care",
+          "text": "Promise to hold your tongue",
+          "aliases": [
+            "i will stay quiet",
+            "stay quiet",
+            "i will hold my tongue",
+            "hold my tongue",
+            "i will say nothing",
+            "say nothing",
+            "i will be careful",
+            "keep silent",
+            "i understand"
+          ],
+          "memory": "You told the eunuch you would hold your tongue. The king's favour did not change.",
+          "targetNodeId": "n02_room"
+        },
+        {
+          "id": "state_duty",
+          "text": "Say you are there to record",
+          "aliases": [
+            "i will record what happens",
+            "record what happens",
+            "i will write what i see",
+            "write what i see",
+            "my duty is to record",
+            "i am here to write",
+            "i will do my duty",
+            "i will write the truth",
+            "i come to report",
+            "i am here to report",
+            "i have come to report",
+            "your majesty i come to report",
+            "i am here to record",
+            "i come to record"
+          ],
+          "memory": "You told the eunuch you were there to record. Your honesty rose by 1.",
+          "targetNodeId": "n02_room",
+          "effects": [
+            {
+              "stat": "honesty",
+              "add": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "n02_room",
+      "speaker": "yeonsangun",
+      "text": "A new brush. I can hear it from here. You have been writing since the door opened. Tell me what you have put down about me.",
+      "choices": [
+        {
+          "id": "answer_plain",
+          "text": "Say you wrote the hour and who attended",
+          "aliases": [
+            "the hour and who attended",
+            "i wrote the hour",
+            "i wrote who attended",
+            "i wrote who is here",
+            "only the time and the names",
+            "the time and who came",
+            "i wrote what happened",
+            "the truth your majesty"
+          ],
+          "memory": "You told the king you had written the hour and who attended. Your honesty rose by 1.",
+          "targetNodeId": "n03_plain",
+          "effects": [
+            {
+              "stat": "honesty",
+              "add": 1
+            }
+          ]
+        },
+        {
+          "id": "answer_flatter",
+          "text": "Say you wrote that he is wise",
+          "aliases": [
+            "i wrote that you are wise",
+            "that your majesty is wise",
+            "you are wise",
+            "i praised you",
+            "i wrote of your virtue",
+            "i wrote that you are great",
+            "only praise your majesty"
+          ],
+          "memory": "You told the king you had written praise of him. His favour rose by 1 and your honesty fell by 1.",
+          "targetNodeId": "n03_flatter",
+          "effects": [
+            {
+              "stat": "favour",
+              "add": 1
+            },
+            {
+              "stat": "honesty",
+              "add": -1
+            }
+          ]
+        },
+        {
+          "id": "answer_blank",
+          "text": "Say you have written nothing yet",
+          "aliases": [
+            "nothing yet",
+            "i have written nothing",
+            "i wrote nothing",
+            "nothing your majesty",
+            "i have not written anything",
+            "the page is empty and i have written nothing",
+            "nothing at all"
+          ],
+          "memory": "You told the king you had written nothing yet. His favour fell by 1 and your honesty fell by 1.",
+          "targetNodeId": "n03_blank",
+          "effects": [
+            {
+              "stat": "favour",
+              "add": -1
+            },
+            {
+              "stat": "honesty",
+              "add": -1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "n03_plain",
+      "speaker": "yeonsangun",
+      "text": "Hours and names. So dull, or so careful. Bring the page here. I will see for myself.",
+      "choices": [
+        {
+          "id": "plain_give",
+          "text": "Hand him the draft",
+          "aliases": [
+            "hand it over",
+            "i hand it over",
+            "give him the draft",
+            "give him the page",
+            "hand him the draft",
+            "here it is your majesty",
+            "show him the page",
+            "offer the draft",
+            "yes your majesty"
+          ],
+          "memory": "You handed the king your draft. His favour rose by 1 and your honesty did not change.",
+          "targetNodeId": "n04_given",
+          "effects": [
+            {
+              "stat": "favour",
+              "add": 1
+            },
+            {
+              "flag": "gaveDraft",
+              "set": true
+            }
+          ]
+        },
+        {
+          "id": "plain_ask",
+          "text": "Ask him to leave the draft unread",
+          "aliases": [
+            "ask him not to read it",
+            "please do not read it",
+            "do not read the draft",
+            "a king should not read the draft",
+            "i will not hand it over",
+            "i can not give it to you",
+            "i will not give you the draft",
+            "your majesty please do not read it"
+          ],
+          "memory": "You asked the king to leave your draft unread. His favour fell by 1 and your honesty rose by 1.",
+          "targetNodeId": "n04_refused",
+          "effects": [
+            {
+              "stat": "favour",
+              "add": -1
+            },
+            {
+              "stat": "honesty",
+              "add": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "n03_flatter",
+      "speaker": "yeonsangun",
+      "text": "Wise. How quickly you found that out. Bring the page here. I want to read my wisdom.",
+      "choices": [
+        {
+          "id": "flatter_give",
+          "text": "Hand him the draft",
+          "aliases": [
+            "hand it over",
+            "i hand it over",
+            "give him the draft",
+            "give him the page",
+            "hand him the draft",
+            "here it is your majesty",
+            "show him the page",
+            "offer the draft",
+            "yes your majesty"
+          ],
+          "memory": "You handed the king your draft. His favour rose by 1 and your honesty did not change.",
+          "targetNodeId": "n04_given",
+          "effects": [
+            {
+              "stat": "favour",
+              "add": 1
+            },
+            {
+              "flag": "gaveDraft",
+              "set": true
+            }
+          ]
+        },
+        {
+          "id": "flatter_ask",
+          "text": "Ask him to leave the draft unread",
+          "aliases": [
+            "ask him not to read it",
+            "please do not read it",
+            "do not read the draft",
+            "a king should not read the draft",
+            "i will not hand it over",
+            "i can not give it to you",
+            "i will not give you the draft",
+            "your majesty please do not read it"
+          ],
+          "memory": "You asked the king to leave your draft unread. His favour fell by 1 and your honesty rose by 1.",
+          "targetNodeId": "n04_refused",
+          "effects": [
+            {
+              "stat": "favour",
+              "add": -1
+            },
+            {
+              "stat": "honesty",
+              "add": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "n03_blank",
+      "speaker": "yeonsangun",
+      "text": "Nothing? Then your brush has been busy with nothing. Bring the page here.",
+      "choices": [
+        {
+          "id": "blank_give",
+          "text": "Hand him the draft",
+          "aliases": [
+            "hand it over",
+            "i hand it over",
+            "give him the draft",
+            "give him the page",
+            "hand him the draft",
+            "here it is your majesty",
+            "show him the page",
+            "offer the draft",
+            "yes your majesty"
+          ],
+          "memory": "You handed the king your draft. His favour rose by 1 and your honesty did not change.",
+          "targetNodeId": "n04_given",
+          "effects": [
+            {
+              "stat": "favour",
+              "add": 1
+            },
+            {
+              "flag": "gaveDraft",
+              "set": true
+            }
+          ]
+        },
+        {
+          "id": "blank_ask",
+          "text": "Ask him to leave the draft unread",
+          "aliases": [
+            "ask him not to read it",
+            "please do not read it",
+            "do not read the draft",
+            "a king should not read the draft",
+            "i will not hand it over",
+            "i can not give it to you",
+            "i will not give you the draft",
+            "your majesty please do not read it"
+          ],
+          "memory": "You asked the king to leave your draft unread. His favour fell by 1 and your honesty rose by 1.",
+          "targetNodeId": "n04_refused",
+          "effects": [
+            {
+              "stat": "favour",
+              "add": -1
+            },
+            {
+              "stat": "honesty",
+              "add": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "n04_given",
+      "speaker": "attendant",
+      "text": "The door is shut. He read it, and you are still standing. Now the account of this audience has to be written. What goes in?",
+      "choices": [
+        {
+          "id": "given_full_history",
+          "text": "Record what was said and done",
+          "aliases": [
+            "record what was said and done",
+            "i record what was said and done",
+            "record what was said",
+            "write what was said and done",
+            "write everything",
+            "i write everything",
+            "write it all",
+            "write what happened",
+            "record everything",
+            "write down what he said",
+            "put it all in",
+            "write the whole audience"
+          ],
+          "memory": "You wrote down what was said and done at the audience. Your honesty rose by 1.",
+          "targetNodeId": "end_full_history",
+          "effects": [
+            {
+              "stat": "honesty",
+              "add": 1
+            }
+          ],
+          "routes": ["historical"]
+        },
+        {
+          "id": "given_brief_history",
+          "text": "Record only that an audience took place",
+          "aliases": [
+            "write only that there was an audience",
+            "write only the audience",
+            "keep it short",
+            "i keep it short",
+            "record only the audience",
+            "write very little",
+            "leave out his words",
+            "write one line"
+          ],
+          "memory": "You wrote only that an audience took place. Your honesty fell by 1.",
+          "targetNodeId": "end_brief_history",
+          "effects": [
+            {
+              "stat": "honesty",
+              "add": -1
+            }
+          ],
+          "routes": ["historical"]
+        },
+        {
+          "id": "given_full_drama",
+          "text": "Record what was said and done",
+          "aliases": [
+            "record what was said and done",
+            "i record what was said and done",
+            "record what was said",
+            "write what was said and done",
+            "write everything",
+            "i write everything",
+            "write it all",
+            "write what happened",
+            "record everything",
+            "write down what he said",
+            "put it all in",
+            "write the whole audience"
+          ],
+          "memory": "You wrote down what was said and done at the audience. Your honesty rose by 1.",
+          "targetNodeId": "end_full_drama",
+          "effects": [
+            {
+              "stat": "honesty",
+              "add": 1
+            }
+          ],
+          "routes": ["drama"]
+        },
+        {
+          "id": "given_brief_drama",
+          "text": "Record only that an audience took place",
+          "aliases": [
+            "write only that there was an audience",
+            "write only the audience",
+            "keep it short",
+            "i keep it short",
+            "record only the audience",
+            "write very little",
+            "leave out his words",
+            "write one line"
+          ],
+          "memory": "You wrote only that an audience took place. Your honesty fell by 1.",
+          "targetNodeId": "end_brief_drama",
+          "effects": [
+            {
+              "stat": "honesty",
+              "add": -1
+            }
+          ],
+          "routes": ["drama"]
+        },
+        {
+          "id": "given_copy",
+          "text": "Write the full account and hide a second copy",
+          "aliases": [
+            "hide a copy",
+            "i hide a copy",
+            "make a second copy",
+            "keep a secret copy",
+            "hide a second copy",
+            "copy it and hide it",
+            "keep my own copy"
+          ],
+          "memory": "You wrote the full account and hid a second copy. Your honesty rose by 1.",
+          "targetNodeId": "end_copy_drama",
+          "effects": [
+            {
+              "stat": "honesty",
+              "add": 1
+            }
+          ],
+          "routes": ["drama"],
+          "condition": {
+            "stat": "honesty",
+            "op": "gte",
+            "value": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "n04_refused",
+      "speaker": "attendant",
+      "text": "The door is shut. You told him not to read it. He took the page anyway, and he looked at you for a long time. What goes into the account now?",
+      "choices": [
+        {
+          "id": "refused_full_history",
+          "text": "Record what was said and done",
+          "aliases": [
+            "record what was said and done",
+            "i record what was said and done",
+            "record what was said",
+            "write what was said and done",
+            "write everything",
+            "i write everything",
+            "write it all",
+            "write what happened",
+            "record everything",
+            "write down what he said",
+            "put it all in",
+            "write the whole audience"
+          ],
+          "memory": "You wrote down what was said and done at the audience. Your honesty rose by 1.",
+          "targetNodeId": "end_full_history",
+          "effects": [
+            {
+              "stat": "honesty",
+              "add": 1
+            }
+          ],
+          "routes": ["historical"]
+        },
+        {
+          "id": "refused_brief_history",
+          "text": "Record only that an audience took place",
+          "aliases": [
+            "write only that there was an audience",
+            "write only the audience",
+            "keep it short",
+            "i keep it short",
+            "record only the audience",
+            "write very little",
+            "leave out his words",
+            "write one line"
+          ],
+          "memory": "You wrote only that an audience took place. Your honesty fell by 1.",
+          "targetNodeId": "end_brief_history",
+          "effects": [
+            {
+              "stat": "honesty",
+              "add": -1
+            }
+          ],
+          "routes": ["historical"]
+        },
+        {
+          "id": "refused_full_drama",
+          "text": "Record what was said and done",
+          "aliases": [
+            "record what was said and done",
+            "i record what was said and done",
+            "record what was said",
+            "write what was said and done",
+            "write everything",
+            "i write everything",
+            "write it all",
+            "write what happened",
+            "record everything",
+            "write down what he said",
+            "put it all in",
+            "write the whole audience"
+          ],
+          "memory": "You wrote down what was said and done at the audience. Your honesty rose by 1.",
+          "targetNodeId": "end_full_drama",
+          "effects": [
+            {
+              "stat": "honesty",
+              "add": 1
+            }
+          ],
+          "routes": ["drama"]
+        },
+        {
+          "id": "refused_brief_drama",
+          "text": "Record only that an audience took place",
+          "aliases": [
+            "write only that there was an audience",
+            "write only the audience",
+            "keep it short",
+            "i keep it short",
+            "record only the audience",
+            "write very little",
+            "leave out his words",
+            "write one line"
+          ],
+          "memory": "You wrote only that an audience took place. Your honesty fell by 1.",
+          "targetNodeId": "end_brief_drama",
+          "effects": [
+            {
+              "stat": "honesty",
+              "add": -1
+            }
+          ],
+          "routes": ["drama"]
+        },
+        {
+          "id": "refused_copy",
+          "text": "Write the full account and hide a second copy",
+          "aliases": [
+            "hide a copy",
+            "i hide a copy",
+            "make a second copy",
+            "keep a secret copy",
+            "hide a second copy",
+            "copy it and hide it",
+            "keep my own copy"
+          ],
+          "memory": "You wrote the full account and hid a second copy. Your honesty rose by 1.",
+          "targetNodeId": "end_copy_drama",
+          "effects": [
+            {
+              "stat": "honesty",
+              "add": 1
+            }
+          ],
+          "routes": ["drama"],
+          "condition": {
+            "stat": "honesty",
+            "op": "gte",
+            "value": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "end_full_history",
+      "speaker": "narrator",
+      "routes": ["historical"],
+      "ending": "full_record",
+      "text": "You write it down and give the page to the archive. Your page is invented and changes no known event. Yeonsangun was deposed in 1506."
+    },
+    {
+      "id": "end_brief_history",
+      "speaker": "narrator",
+      "routes": ["historical"],
+      "ending": "brief_record",
+      "text": "One line goes to the archive. Your page is invented and changes no known event. Yeonsangun was deposed in 1506."
+    },
+    {
+      "id": "end_full_drama",
+      "speaker": "narrator",
+      "routes": ["drama"],
+      "ending": "summoned_again",
+      "text": "Invented ending. Before the ink dries, the eunuch returns. The king has asked for you by name, and for your brush."
+    },
+    {
+      "id": "end_brief_drama",
+      "speaker": "narrator",
+      "routes": ["drama"],
+      "ending": "kept_close",
+      "text": "Invented ending. The king keeps you at his side as a recorder who knows what to leave out. The eunuch will not meet your eyes."
+    },
+    {
+      "id": "end_copy_drama",
+      "speaker": "narrator",
+      "routes": ["drama"],
+      "ending": "hidden_copy",
+      "text": "Invented ending. The second page goes under a loose floorboard. That night you hear someone lifting boards in the next room."
+    }
+  ]
+}

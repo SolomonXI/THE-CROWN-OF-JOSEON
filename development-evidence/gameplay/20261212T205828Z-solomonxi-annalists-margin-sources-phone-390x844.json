@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T20:58:30.043Z",
+  "author": "SolomonXI",
+  "scene": "annalists-margin-sources-phone",
+  "why": "Check the source note's distinction between court debate and historian's later assessment",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "the-annalists-margin",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5183/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "9674022dfc5885f26f729733b87a09780803768b",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261212T205828Z-solomonxi-annalists-margin-sources-phone-390x844.png"
+}

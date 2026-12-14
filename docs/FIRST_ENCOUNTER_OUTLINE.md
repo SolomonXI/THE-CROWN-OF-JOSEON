@@ -1,6 +1,6 @@
 # First encounter outline: "The Relief Memorial"
 
-Status: earlier planning outline, kept for its worked state checks. It is not the content being built: the current candidate for the first encounter is the Yeonsangun recorder scene in PR #7 (`content/first-encounter.json`), which supersedes the kitchen scene in PR #5. Uses the agreed contract in [`docs/ARCHITECTURE_PROPOSAL.md` at `a0bd243`](https://github.com/SolomonXI/THE-CROWN-OF-JOSEON/blob/a0bd2437990f92aee2d7784d48683ebb1438b0f9/docs/ARCHITECTURE_PROPOSAL.md) (PR #2, open).
+Status: archived fictional planning exercise. The game uses the separately authored episode files under `content/`; this outline is not a playable episode and does not describe a specific historical monarch or event. It is retained only for its worked state checks. Its implementation contract is in [`docs/ARCHITECTURE_PROPOSAL.md`](./ARCHITECTURE_PROPOSAL.md), now part of the repository.
 
 **Interaction:** the action labels and IDs below are internal authored intents. They are not displayed as selectable replies. The player types their own message, up to 240 characters.
 
@@ -8,7 +8,7 @@ Status: earlier planning outline, kept for its worked state checks. It is not th
 
 The player is a newly appointed junior inspector at a Joseon-period court. A provincial governor's report claims famine relief grain was fully distributed. The King summons the player to an audience to ask whether the report is true. A senior minister who sponsored the governor is present.
 
-All characters in this technical-slice fixture are fictional. "The King" in this outline is not a specific historical monarch, and no historical-accuracy claim is made for it. A reports that the owner chose Yeonsangun for the first playable historical story. That story is the separate draft in PR #7, which B researches and sources and which still has open fact checks.
+All characters in this technical-slice fixture are fictional. "The King" in this outline is not a specific historical monarch, and no historical-accuracy claim is made for it. Consult the episode content and source notes for the current playable historical stories.
 
 ## Declared state
 

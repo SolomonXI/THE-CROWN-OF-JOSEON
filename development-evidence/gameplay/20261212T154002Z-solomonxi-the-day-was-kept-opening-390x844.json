@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-12T15:40:03.994Z",
+  "author": "SolomonXI",
+  "scene": "The Day Was Kept opening",
+  "why": "Check the new sourced 1505 court chapter in its playable mobile state",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "the-day-was-kept",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Lead with the question of virtue",
+  "localPreview": "http://127.0.0.1:5198/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "a91c2ffa2a006ed9312d08e13e6199d786b96c7c",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261212T154002Z-solomonxi-the-day-was-kept-opening-390x844.png"
+}

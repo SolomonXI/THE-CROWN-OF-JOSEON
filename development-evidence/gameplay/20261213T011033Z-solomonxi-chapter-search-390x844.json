@@ -1,0 +1,18 @@
+{
+  "author": "SolomonXI",
+  "name": "Chapter search by historical date",
+  "why": "Check a narrow-phone chapter search result, original campaign index, selected state and summary.",
+  "url": "http://127.0.0.1:53432/",
+  "capturedAt": "2026-12-13T01:10:34.477Z",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "query": "27 September",
+  "matchingChapters": 1,
+  "selectedChapter": "Two Questions Before Court",
+  "branch": "solo/title-screen-play-guide-20261212",
+  "revision": "17c3cc7afb5f26e5ff44f9e9a492bc51a5d582f2",
+  "applicationWorkingTree": "dirty: chapter-search feature in progress",
+  "screenshot": "20261213T011033Z-solomonxi-chapter-search-390x844.png"
+}

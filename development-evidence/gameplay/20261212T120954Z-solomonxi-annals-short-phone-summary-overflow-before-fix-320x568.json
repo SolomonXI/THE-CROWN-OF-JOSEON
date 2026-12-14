@@ -1,0 +1,26 @@
+{
+  "result": "failure",
+  "capturedAt": "2026-12-12T12:09:55.836Z",
+  "author": "SolomonXI",
+  "scene": "annals-short-phone-summary-overflow-before-fix",
+  "why": "Preserves the short-phone layout failure found while reviewing the selected chapter summary",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-line-in-the-annals",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5174/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "a1b8c4620650d4393224ad28fd64c1dfed75f25f",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "failedAt": "visual review after capture",
+  "error": "The selected summary occupies three lines and pushes the Begin journey button below the 568px viewport.",
+  "screenshot": "development-evidence/gameplay/20261212T120954Z-solomonxi-annals-short-phone-summary-overflow-before-fix-320x568.png"
+}

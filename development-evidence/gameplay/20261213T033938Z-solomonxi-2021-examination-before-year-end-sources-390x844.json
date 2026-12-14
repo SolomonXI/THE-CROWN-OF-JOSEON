@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T03:39:40.362Z",
+  "author": "SolomonXI",
+  "scene": "2021-examination-before-year-end-sources",
+  "why": "Verify the primary Annals citation opens from the mobile chapter preview",
+  "flow": "sources",
+  "route": null,
+  "chapterId": "an-examination-before-year-end",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:53932/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "dfdd1ffbe91ff1ae681bfe3b16b448bdcd61976d",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261213T033938Z-solomonxi-2021-examination-before-year-end-sources-390x844.png"
+}

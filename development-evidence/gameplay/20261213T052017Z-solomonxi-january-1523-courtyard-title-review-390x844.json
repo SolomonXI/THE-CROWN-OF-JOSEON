@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-13T05:20:18.905Z",
+  "author": "SolomonXI",
+  "scene": "january-1523-courtyard-title-review",
+  "why": "Verify the selected chapter note, routes and primary action fit after mobile selection",
+  "flow": "title",
+  "route": null,
+  "chapterId": "a-meal-in-the-courtyard",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5177/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "c99644140653ef317caf834fe36202e9925604d1",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261213T052017Z-solomonxi-january-1523-courtyard-title-review-390x844.png"
+}

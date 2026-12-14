@@ -1,0 +1,28 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T03:37:46.740Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-short-landscape-ending",
+  "why": "Checks the complete ending, decision-record affordance and responsive dialogue layout at 667x375",
+  "flow": "play",
+  "route": "drama",
+  "scenario": "dramatic-ending",
+  "scenarioMessages": [
+    "I will write the truth",
+    "The time and who came",
+    "Hand him the draft",
+    "Hide a copy"
+  ],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5197/",
+  "viewport": {
+    "width": 667,
+    "height": 375,
+    "mobileEmulation": false
+  },
+  "codeRevision": "e2646e8dde119af5089ca9a3565907a18e32899d",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261207T033744Z-solomonxi-yeonsangun-short-landscape-ending-667x375.png"
+}
