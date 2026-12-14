@@ -264,3 +264,4 @@ After capture, review the image and manifest, then commit and push both together
 - `records/2026-12-14-a-pr27-main-sync-verification.md` records merging the reading-size feature with current `main`, resolving its browser assertion conflict, and local full-suite verification.
 - `records/2026-12-14-a-pr25-main-sync-verification.md` records synchronizing the chapter-progress feature with current `main`, retaining the browser fixes, and its local app, content and browser checks.
 - `records/2026-12-14-a-pr30-main-sync-verification.md` records the campaign PR's main sync, README history-index conflict resolution, local checks and full browser run.
+- `records/2026-12-14-a-pr31-main-sync-verification.md` records PR #31's campaign sync and local 430-test, content, build and browser verification, with the outstanding language-review limit stated.
