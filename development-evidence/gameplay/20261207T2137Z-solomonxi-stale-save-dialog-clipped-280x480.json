@@ -1,0 +1,23 @@
+{
+  "result": "failure",
+  "capturedAt": "2026-12-07T21:37:39Z",
+  "author": "SolomonXI",
+  "scene": "stale-save-dialog-clipped-before-scroll-fix",
+  "why": "I reproduced the 280x480 modal clipping on PR #12's exact application code. The final dialog action extended below the viewport and the shade had overflow-y: visible.",
+  "flow": "title",
+  "route": "historical",
+  "scenario": "A saved journey returns 409 content_changed; the player opens the replacement dialog.",
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5187/",
+  "viewport": {
+    "width": 280,
+    "height": 480,
+    "mobileEmulation": true
+  },
+  "codeRevision": "e86ce17b460b5b9220c026fe639f70e1a2f598c7",
+  "workingTree": "dialog CSS was temporarily matched to the exact PR #12 head for this baseline capture",
+  "applicationWorkingTree": "App and content match PR #12 head; local dialog CSS change was disabled for baseline measurement",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261207T2137Z-solomonxi-stale-save-dialog-clipped-280x480.png"
+}

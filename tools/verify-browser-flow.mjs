@@ -449,7 +449,7 @@ try {
   await page.setViewportSize({ width: 360, height: 640 });
   assert.match(
     await historicalRoute.innerText(),
-    /A fictional court encounter/i,
+    /A fictional audience set in Yeonsangun's reign/i,
   );
   await page.getByRole("button", { name: "Begin journey" }).click();
   await page.locator(".dialogue-scene").waitFor();

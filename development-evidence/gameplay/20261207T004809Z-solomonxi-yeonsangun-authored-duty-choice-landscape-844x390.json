@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T00:48:10.877Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-authored-duty-choice-landscape",
+  "why": "Capture the same authored duty choice in short landscape; verify the player line and king response remain readable beside the character stage.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I will record what happens.",
+  "localPreview": "http://127.0.0.1:5181/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "928f9a22b9f6496002096a528bb73b17d0db1d62",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 6,
+  "screenshot": "development-evidence/gameplay/20261207T004809Z-solomonxi-yeonsangun-authored-duty-choice-landscape-844x390.png"
+}

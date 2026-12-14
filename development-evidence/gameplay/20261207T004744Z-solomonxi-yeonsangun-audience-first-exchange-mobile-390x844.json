@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T00:47:46.449Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-audience-first-exchange-mobile",
+  "why": "Capture the first authored Yeonsangun scene after the player sends a free-text line; verify the attendant portrait, speaker label, player line, character reply, and decision HUD fit a phone viewport.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I came to hear your account before advising the court.",
+  "localPreview": "http://127.0.0.1:5181/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "928f9a22b9f6496002096a528bb73b17d0db1d62",
+  "workingTree": "clean",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261207T004744Z-solomonxi-yeonsangun-audience-first-exchange-mobile-390x844.png"
+}

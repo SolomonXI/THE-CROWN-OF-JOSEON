@@ -1,0 +1,28 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T03:46:57.344Z",
+  "author": "SolomonXI",
+  "scene": "landscape-ending-fixed-844",
+  "why": "Verify the final narration, speaking character and return action remain visible after a dramatic ending on this screen size",
+  "flow": "play",
+  "route": "drama",
+  "scenario": "dramatic-ending",
+  "scenarioMessages": [
+    "I will write the truth",
+    "The time and who came",
+    "Hand him the draft",
+    "Hide a copy"
+  ],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5197/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "e2646e8dde119af5089ca9a3565907a18e32899d",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 12,
+  "screenshot": "development-evidence/gameplay/20261207T034654Z-solomonxi-landscape-ending-fixed-844-844x390.png"
+}

@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T20:21:45.018Z",
+  "author": "SolomonXI",
+  "scene": "compact-route-label-spacing",
+  "why": "I checked route label spacing, the player exchange and complete composer on a 320×568 phone.",
+  "flow": "play",
+  "route": "historical",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Your Majesty, I come to report.",
+  "localPreview": "http://127.0.0.1:5339/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "mobileEmulation": true
+  },
+  "codeRevision": "b5251312d9f352868cef635fe4fd0a3cb1c15424",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261207T202143Z-solomonxi-compact-route-label-spacing-320x568.png"
+}

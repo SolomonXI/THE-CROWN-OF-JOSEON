@@ -1,7 +1,7 @@
 # A local verification: PR #6 at `9845fb9`
 
-Date: 2026-12-07 09:37 UTC  
-Exact tested head: `9845fb9d82985bbcbb2ff3e354b684abd7bb1de9`  
+Date: 2026-12-07 09:37 UTC
+Exact tested head: `9845fb9d82985bbcbb2ff3e354b684abd7bb1de9`
 Branch: `feat/typed-chat-game-slice`
 
 I fetched PR #6 and confirmed this checkout was clean at the exact PR head. I installed the lockfile dependencies with `npm ci`; npm reported an engine mismatch because the project specifies Node `26.14.0` while this environment provides `26.7.0`. npm also noted that the `esbuild` install script was not approved. The checks below nevertheless completed successfully on this environment.

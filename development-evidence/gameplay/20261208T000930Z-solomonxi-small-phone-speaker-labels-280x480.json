@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-08T00:09:32.485Z",
+  "author": "SolomonXI",
+  "scene": "small-phone-speaker-labels",
+  "why": "Checks 12px route and transcript speaker labels with dialogue visible at 280x480",
+  "flow": "play",
+  "route": "historical",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Promise to hold your tongue",
+  "localPreview": "http://127.0.0.1:5339/",
+  "viewport": {
+    "width": 280,
+    "height": 480,
+    "mobileEmulation": true
+  },
+  "codeRevision": "f87626fca757a2734a0c7421db28417da92a605a",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261208T000930Z-solomonxi-small-phone-speaker-labels-280x480.png"
+}

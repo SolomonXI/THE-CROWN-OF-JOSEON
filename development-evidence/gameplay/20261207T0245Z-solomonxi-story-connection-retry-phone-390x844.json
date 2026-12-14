@@ -1,0 +1,17 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T02:46:49.787Z",
+  "author": "SolomonXI",
+  "scene": "story-connection-retry-phone",
+  "why": "Shows the title screen after story-list requests fail, with clear error feedback and a visible retry action instead of an indefinite loading state.",
+  "injectedFailure": "The first two /api/episodes requests were aborted to model React development StrictMode effect replay while offline.",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "099ed629be2e41a79fe6dc170227596cd3f2771e",
+  "workingTree": "has uncommitted evidence changes",
+  "applicationWorkingTree": "application files match code revision",
+  "screenshot": "development-evidence/gameplay/20261207T0245Z-solomonxi-story-connection-retry-phone-390x844.png"
+}

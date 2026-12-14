@@ -1,0 +1,21 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T00:47:48.608Z",
+  "author": "SolomonXI",
+  "scene": "yeonsangun-audience-first-exchange-landscape",
+  "why": "Capture the same first authored story exchange in compact landscape; verify the character stage remains beside the chat and the input remains visible.",
+  "flow": "play",
+  "route": "historical",
+  "typedMessage": "I came to hear your account before advising the court.",
+  "localPreview": "http://127.0.0.1:5181/",
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "mobileEmulation": false
+  },
+  "codeRevision": "928f9a22b9f6496002096a528bb73b17d0db1d62",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "project files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261207T004747Z-solomonxi-yeonsangun-audience-first-exchange-landscape-844x390.png"
+}

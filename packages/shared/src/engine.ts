@@ -104,6 +104,10 @@ const negationWords = new Set([
   "without",
   "wont",
 ]);
+/**
+ * Scores free text against one authored alias using deterministic word overlap.
+ * Negation mismatch always rejects a match before overlap is considered.
+ */
 function intentScore(query: string, phrase: string): number {
   const normalQuery = normalise(query);
   const normalPhrase = normalise(phrase);
@@ -132,6 +136,7 @@ function intentScore(query: string, phrase: string): number {
   if (coverage < 0.67 || precision < 0.18) return 0;
   return coverage * 0.72 + precision * 0.28;
 }
+/** Validates one recursive choice condition and enforces the schema's depth limit. */
 function condition(v: unknown, e: Episode, depth = 0): void {
   if (depth > 12) bad("Condition depth limit");
   const c = object(v);
@@ -165,6 +170,7 @@ function condition(v: unknown, e: Episode, depth = 0): void {
   )
     bad("Invalid flag condition");
 }
+/** Validates a state effect, including the target stat or declared flag. */
 function effect(v: unknown, e: Episode): void {
   const a = object(v);
   if (Object.keys(a).length !== 2) bad("Ambiguous effect");
@@ -328,7 +334,7 @@ export function validateEpisode(input: unknown): Episode {
   return structuredClone(e);
 }
 
-// Report scenes that would otherwise fall through to the web app's generic backdrop.
+/** Returns nodes that rely on the web app's generic backdrop instead of authored art. */
 export function findNodesWithoutBackground(episode: Episode): string[] {
   return episode.nodes
     .filter(
@@ -348,6 +354,7 @@ function validateRoutes(value: unknown): asserts value is Route[] {
   )
     bad("Invalid routes");
 }
+/** Evaluates one already-validated recursive condition against saved state. */
 function test(c: Condition, s: StoryState): boolean {
   if ("all" in c) return c.all.every((x) => test(x, s));
   if ("any" in c) return c.any.some((x) => test(x, s));
@@ -363,6 +370,7 @@ function test(c: Condition, s: StoryState): boolean {
 function node(e: Episode, s: StoryState) {
   return e.nodes.find((n) => n.id === s.nodeId) ?? bad("Unknown saved node");
 }
+/** Selects actions allowed by route, condition and ending-route constraints. */
 function eligible(e: Episode, s: StoryState): Choice[] {
   return (node(e, s).choices ?? []).filter((c) => {
     const target = e.nodes.find((n) => n.id === c.targetNodeId)!;
@@ -417,6 +425,7 @@ export function view(e: Episode, s: StoryState): SceneView {
     choices: eligible(e, s).map((c) => ({ id: c.id, text: c.text })),
   };
 }
+/** Clones state, clamps authored stat effects, records memory and advances revision. */
 function apply(e: Episode, s: StoryState, c: Choice): StoryState {
   const next = structuredClone(s);
   for (const a of c.effects ?? []) {
@@ -561,6 +570,7 @@ export function turn(
   return result("commitment", node(e, next).text, next);
 }
 
+/** Avoids committing likely questions when the player has not chosen an action. */
 function isQuestion(query: string): boolean {
   const normalQuery = normalise(query);
   return (

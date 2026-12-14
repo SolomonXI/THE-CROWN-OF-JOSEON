@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T19:20:52.803Z",
+  "author": "SolomonXI",
+  "scene": "narrow-speaker-wrap-follow-up",
+  "why": "Verify the historical-fiction route label wraps inside the 280px speaker row after the narrow layout fix.",
+  "flow": "play",
+  "route": "historical",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": null,
+  "localPreview": "http://127.0.0.1:5339/",
+  "viewport": {
+    "width": 280,
+    "height": 480,
+    "mobileEmulation": true
+  },
+  "codeRevision": "8c16fb1ea6c6238000cc52efacdd1e341d790644",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261207T192051Z-solomonxi-narrow-speaker-wrap-follow-up-280x480.png"
+}

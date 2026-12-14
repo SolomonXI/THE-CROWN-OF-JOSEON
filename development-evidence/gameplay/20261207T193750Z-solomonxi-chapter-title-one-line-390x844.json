@@ -1,0 +1,23 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-07T19:37:52.486Z",
+  "author": "SolomonXI",
+  "scene": "chapter-title-one-line",
+  "why": "Verify the chapter heading and character clearance at the upper narrow-phone breakpoint.",
+  "flow": "play",
+  "route": "historical",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "I bring word from the road.",
+  "localPreview": "http://127.0.0.1:5178/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "40248596387464e3926eb3132814f8253e1ba2e1",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261207T193750Z-solomonxi-chapter-title-one-line-390x844.png"
+}
