@@ -1886,6 +1886,14 @@ function App() {
               <p className="title-line">
                 A story shaped by the choices you make.
               </p>
+              <p className="navigation-hint">
+                Start: choose a chapter, choose a version, then begin. To
+                continue a saved journey, select its chapter and version, then
+                resume.
+              </p>
+              <a className="navigation-jump" href="#route-selection">
+                Go to route and begin <span aria-hidden="true">↓</span>
+              </a>
               <details className="title-play-guide">
                 <summary>How your words shape the story</summary>
                 <div>
@@ -1908,7 +1916,9 @@ function App() {
                   role="group"
                   aria-label="Choose a chapter"
                 >
-                  <p className="chapter-picker-label">Choose a chapter</p>
+                  <p className="chapter-picker-label">
+                    <span aria-hidden="true">1 / 3</span> Choose a chapter
+                  </p>
                   <div className="campaign-progress">
                     <div className="campaign-progress-copy">
                       <span>Campaign progress</span>
@@ -2147,11 +2157,34 @@ function App() {
                   )}
                 </div>
               )}
+              {(!isOnline || catalogueIsCached) && (
+                <p className="connection-note" role="status" aria-live="polite">
+                  {catalogueIsCached
+                    ? "You are browsing the last story catalogue saved on this device. Reconnect and retry to begin or resume a scene."
+                    : "You are offline. Your saved journeys remain on this device; reconnect to begin or resume a scene."}
+                </p>
+              )}
+              {catalogueIsCached && (
+                <button
+                  className="pause-link"
+                  type="button"
+                  disabled={!isOnline || loadingEpisodes}
+                  onClick={() => void loadEpisodes()}
+                >
+                  {loadingEpisodes
+                    ? "Checking connection…"
+                    : "Retry connection"}
+                </button>
+              )}
               <div
+                id="route-selection"
                 className="route-selection"
                 role="group"
                 aria-label="Choose a story route"
               >
+                <p className="route-selection-label">
+                  <span aria-hidden="true">2 / 3</span> Choose a story version
+                </p>
                 <button
                   className={`route-choice ${route === "historical" ? "selected" : ""}`}
                   type="button"
@@ -2232,7 +2265,7 @@ function App() {
                             ? "Begin journey"
                             : "Story unavailable"}
                 </span>
-                <span aria-hidden="true">↗</span>
+                <span aria-hidden="true">3 / 3&nbsp; ↗</span>
               </button>
               <p className="route-note">
                 {routeNames[route]} · Choices are remembered as you play.
@@ -2303,25 +2336,6 @@ function App() {
                 <p className="game-warning" role="status">
                   {storageWarning}
                 </p>
-              )}
-              {(!isOnline || catalogueIsCached) && (
-                <p className="connection-note" role="status" aria-live="polite">
-                  {catalogueIsCached
-                    ? "You are browsing the last story catalogue saved on this device. Reconnect and retry to begin or resume a scene."
-                    : "You are offline. Your saved journeys remain on this device; reconnect to begin or resume a scene."}
-                </p>
-              )}
-              {catalogueIsCached && (
-                <button
-                  className="pause-link"
-                  type="button"
-                  disabled={!isOnline || loadingEpisodes}
-                  onClick={() => void loadEpisodes()}
-                >
-                  {loadingEpisodes
-                    ? "Checking connection…"
-                    : "Retry connection"}
-                </button>
               )}
               {error && (
                 <p className="game-error" role="alert">

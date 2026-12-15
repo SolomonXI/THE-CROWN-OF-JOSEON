@@ -877,6 +877,48 @@ try {
     10,
     "Every available episode must appear as an explicit chapter choice.",
   );
+  const chapterPageViewport = chapterPage.viewportSize();
+  await chapterPage.setViewportSize({ width: 1024, height: 704 });
+  const shortTitleLayout = await chapterPage.evaluate(() => {
+    const shell = document.querySelector(".game-shell.is-title");
+    const title = document.querySelector("#game-title");
+    const picker = document.querySelector(".chapter-picker");
+    if (!shell || !title || !picker) return null;
+    return {
+      shellOverflowY: getComputedStyle(shell).overflowY,
+      titleTop: title.getBoundingClientRect().top,
+      pickerClientHeight: picker.clientHeight,
+      pickerScrollHeight: picker.scrollHeight,
+    };
+  });
+  assert.ok(
+    shortTitleLayout &&
+      shortTitleLayout.shellOverflowY === "auto" &&
+      shortTitleLayout.titleTop >= 0 &&
+      shortTitleLayout.pickerScrollHeight <=
+        shortTitleLayout.pickerClientHeight + 1,
+    "At short desktop heights the title remains visible and the chapter picker does not create a second clipped scroll area.",
+  );
+  const navigationJump = chapterPage.getByRole("link", {
+    name: "Go to route and begin",
+  });
+  assert.equal(
+    await navigationJump.isVisible(),
+    true,
+    "Short-window title screens must offer a direct route-and-begin link.",
+  );
+  await navigationJump.click();
+  assert.equal(
+    await chapterPage.evaluate(() => location.hash),
+    "#route-selection",
+    "The navigation link must move directly to the route and start controls.",
+  );
+  await chapterPage.evaluate(() => {
+    history.replaceState(null, "", location.pathname);
+    window.scrollTo(0, 0);
+  });
+  if (chapterPageViewport)
+    await chapterPage.setViewportSize(chapterPageViewport);
   const chapterSearch = chapterPage.getByRole("searchbox", {
     name: "Find a chapter",
   });
