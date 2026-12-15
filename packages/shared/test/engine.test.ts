@@ -212,6 +212,28 @@ describe("authored engine", () => {
     );
     expect(() => turn(e, s, { choiceId: "show" })).toThrow();
   });
+  it("does not let unrelated words hitch a ride on a recognised phrase", () => {
+    const e = validateEpisode(fixture());
+    const start = initialState(e, "historical");
+
+    for (const text of [
+      "KFC",
+      "KFC, I can bring the ledger",
+      "I can bring the ledger, KFC",
+      "KFC I come to report",
+    ]) {
+      const result = turn(e, start, { text });
+      expect(result.kind, text).toBe("clarification");
+      expect(result.state, text).toEqual(start);
+      expect(result.scene.stats, text).toEqual(view(e, start).stats);
+      expect(result.reply, text).toMatch(/Nothing has changed/);
+    }
+
+    const natural = turn(e, start, {
+      text: "I intend to bring the ledger with me.",
+    });
+    expect(natural.kind).toBe("commitment");
+  });
   it("understands varied typed wording, blocks negated guesses and saves a short recap", () => {
     const e = validateEpisode(fixture());
     const start = initialState(e, "historical");

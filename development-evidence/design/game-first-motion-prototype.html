@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Crown of Joseon · game-first motion study</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --font-ui:
+          "Noto Sans", "Noto Sans CJK KR", "Segoe UI", system-ui, sans-serif;
+        --font-period:
+          "Noto Serif CJK KR", "Noto Serif", "Batang", Georgia,
+          "Times New Roman", serif;
+        font-family: var(--font-ui);
+        background: #111116;
+        color: #f5eee1;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        min-width: 320px;
+        min-height: 100svh;
+        margin: 0;
+        background: #111116;
+      }
+      button,
+      textarea,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button:focus-visible,
+      textarea:focus-visible,
+      input:focus-visible {
+        outline: 2px solid #f1c578;
+        outline-offset: 4px;
+      }
+      .game {
+        position: relative;
+        isolation: isolate;
+        width: 100%;
+        min-height: 100svh;
+        overflow: hidden;
+        background: #17161a;
+      }
+      .world,
+      .shade,
+      .focus-light {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .world {
+        z-index: -3;
+        background: #17161a
+          url("/apps/web/public/assets/yeonsangun-threshold.webp") center 43% /
+          cover no-repeat;
+        transform: scale(1.015);
+        transition:
+          background-position 700ms ease,
+          transform 700ms ease;
+      }
+      .shade {
+        z-index: -2;
+        background:
+          linear-gradient(90deg, rgb(12 13 18 / 42%), transparent 70%),
+          linear-gradient(
+            180deg,
+            rgb(12 13 18 / 35%) 0%,
+            transparent 35%,
+            rgb(10 10 14 / 12%) 54%,
+            rgb(10 10 14 / 94%) 100%
+          );
+      }
+      .focus-light {
+        z-index: -1;
+        inset: 12% auto 33% 2%;
+        width: 44%;
+        background: radial-gradient(
+          ellipse,
+          rgb(246 205 137 / 22%),
+          rgb(246 205 137 / 0%) 70%
+        );
+        filter: blur(12px);
+        transition: inset 700ms cubic-bezier(0.2, 0.72, 0.22, 1);
+      }
+      .game::after {
+        position: absolute;
+        z-index: 5;
+        inset: 9px;
+        border: 1px solid rgb(240 201 135 / 20%);
+        content: "";
+        pointer-events: none;
+      }
+      .hud {
+        position: absolute;
+        z-index: 3;
+        top: max(24px, env(safe-area-inset-top));
+        left: max(34px, env(safe-area-inset-left));
+        right: max(34px, env(safe-area-inset-right));
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        text-shadow: 0 2px 8px #000b;
+      }
+      .chapter {
+        display: grid;
+        gap: 4px;
+      }
+      .chapter small {
+        color: #e2bd7e;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+      .chapter strong {
+        font: 18px var(--font-period);
+      }
+      .hud-actions {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+      }
+      .hud-actions button {
+        border: 0;
+        padding: 9px 2px;
+        background: transparent;
+        color: #f4ead8;
+        font-size: 13px;
+        cursor: pointer;
+        text-underline-offset: 4px;
+      }
+      .hud-actions button:hover {
+        color: #f1c578;
+        text-decoration: underline;
+      }
+      .hud-actions .pause {
+        width: 44px;
+        height: 44px;
+        border: 1px solid rgb(238 204 149 / 64%);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+      }
+      .character {
+        --portrait-x: 0%;
+        position: absolute;
+        z-index: 0;
+        right: clamp(22px, 9vw, 145px);
+        bottom: clamp(300px, 36vh, 380px);
+        height: min(63vh, 680px);
+        max-width: 43vw;
+        object-fit: contain;
+        object-position: bottom;
+        filter: drop-shadow(0 17px 30px rgb(0 0 0 / 50%));
+        transform: translateX(var(--portrait-x));
+        transform-origin: 50% 100%;
+        transition:
+          opacity 220ms ease,
+          transform 360ms ease;
+      }
+      .dialogue {
+        position: absolute;
+        z-index: 2;
+        left: max(5vw, 34px);
+        right: max(31vw, 320px);
+        bottom: max(26px, env(safe-area-inset-bottom));
+        min-height: 295px;
+        max-height: 48vh;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid rgb(219 179 111 / 55%);
+        background: linear-gradient(
+          112deg,
+          rgb(15 15 19 / 97%),
+          rgb(18 17 20 / 94%)
+        );
+        box-shadow: 0 22px 60px #0007;
+      }
+      .dialogue::before {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(#d3a35c, #8f3f35);
+        content: "";
+      }
+      .dialogue-head {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 22px 26px 14px;
+        border-bottom: 1px solid rgb(230 211 175 / 20%);
+      }
+      .seal {
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        color: #f0d5a7;
+      }
+      .seal svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .seal-face {
+        fill: #913e35;
+        stroke: #e6c183;
+        stroke-width: 1.2;
+      }
+      .seal-frame {
+        fill: none;
+        stroke: #f0d8ad;
+        stroke-width: 0.85;
+      }
+      .seal-mark {
+        fill: none;
+        stroke: #fff0d3;
+        stroke-linecap: square;
+        stroke-width: 1.6;
+      }
+      .speaker-label {
+        display: grid;
+        gap: 3px;
+      }
+      .speaker-label small {
+        color: #dbb975;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.19em;
+      }
+      .speaker-label strong {
+        font: 21px var(--font-period);
+        font-weight: 400;
+      }
+      .route {
+        margin-left: auto;
+        color: #c3b39d;
+        font-size: 11px;
+        letter-spacing: 0.07em;
+      }
+      .transcript {
+        min-height: 94px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: end;
+        overflow: auto;
+        padding: 18px 26px 15px;
+      }
+      .line-name {
+        margin-bottom: 5px;
+        color: #d7ad67;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.15em;
+      }
+      .line {
+        max-width: 72ch;
+        margin: 0;
+        color: #f2eadc;
+        font: clamp(17px, 1.55vw, 22px)/1.5 var(--font-period);
+      }
+      .composer {
+        display: grid;
+        grid-template-columns: 1fr 45px;
+        gap: 12px;
+        align-items: end;
+        margin: 0 24px 17px;
+        border-bottom: 1px solid rgb(222 193 145 / 54%);
+      }
+      .composer textarea {
+        width: 100%;
+        min-height: 43px;
+        max-height: 90px;
+        resize: vertical;
+        border: 0;
+        padding: 10px 4px;
+        background: transparent;
+        color: #f4ead8;
+        font-size: 14px;
+      }
+      .composer textarea::placeholder {
+        color: #b6aa99;
+        opacity: 1;
+      }
+      .composer button {
+        width: 42px;
+        height: 40px;
+        margin-bottom: 5px;
+        border: 1px solid #a55041;
+        background: #913e35;
+        color: #fff4e2;
+        cursor: pointer;
+      }
+      .composer button svg {
+        width: 21px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.5;
+      }
+      .composer button:disabled {
+        cursor: wait;
+        opacity: 0.65;
+      }
+      .composer-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        grid-column: 1 / -1;
+        margin-bottom: 8px;
+        color: #a99f92;
+        font-size: 10px;
+      }
+      .study-tag {
+        position: absolute;
+        z-index: 3;
+        right: max(5vw, 34px);
+        bottom: 28px;
+        color: #baab95;
+        font-size: 10px;
+        letter-spacing: 0.04em;
+      }
+      .help {
+        position: absolute;
+        z-index: 6;
+        top: max(82px, calc(env(safe-area-inset-top) + 65px));
+        right: max(34px, env(safe-area-inset-right));
+        width: min(355px, calc(100vw - 32px));
+        border: 1px solid rgb(229 196 142 / 68%);
+        padding: 20px 22px;
+        background: #151418f5;
+        box-shadow: 0 18px 48px #0009;
+      }
+      .help[hidden] {
+        display: none;
+      }
+      .help h2 {
+        margin: 0 0 12px;
+        color: #eac779;
+        font: 21px var(--font-period);
+        font-weight: 400;
+      }
+      .help p {
+        margin: 0 0 12px;
+        color: #e1d7c8;
+        font: 14px/1.6 var(--font-period);
+      }
+      .help a {
+        color: #f2c578;
+      }
+      .help button {
+        border: 0;
+        border-bottom: 1px solid #d1a35e;
+        padding: 7px 0;
+        background: transparent;
+        color: #e8c27d;
+        cursor: pointer;
+      }
+      .game.is-shifting .focus-light {
+        inset: 12% 2% 33% auto;
+      }
+      .game.is-shifting .character {
+        opacity: 0.16;
+        transform: translateX(calc(var(--portrait-x) + 13px));
+      }
+      .game.is-arriving .character {
+        animation: speaker-arrive 480ms cubic-bezier(0.2, 0.72, 0.24, 1) both;
+      }
+      .game.is-arriving .dialogue {
+        animation: panel-arrive 340ms ease-out both;
+      }
+      .game.is-shifting .world {
+        background-position: 54% 45%;
+        transform: scale(1.035);
+      }
+      @keyframes speaker-arrive {
+        from {
+          opacity: 0.18;
+          transform: translateX(calc(var(--portrait-x) - 12px));
+        }
+        to {
+          opacity: 1;
+          transform: translateX(var(--portrait-x));
+        }
+      }
+      @keyframes panel-arrive {
+        from {
+          opacity: 0.84;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      .reduce *,
+      .reduce *::before,
+      .reduce *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      @media (max-width: 760px) {
+        .hud {
+          top: max(16px, env(safe-area-inset-top));
+          left: max(17px, env(safe-area-inset-left));
+          right: max(17px, env(safe-area-inset-right));
+          gap: 8px;
+        }
+        .chapter strong {
+          font-size: 15px;
+          white-space: nowrap;
+        }
+        .chapter small {
+          font-size: 8px;
+        }
+        .hud-actions {
+          gap: 9px;
+        }
+        .hud-actions button {
+          font-size: 11px;
+        }
+        .hud-actions .pause {
+          width: 38px;
+          height: 38px;
+        }
+        .character {
+          --portrait-x: -50%;
+          left: 50%;
+          right: auto;
+          bottom: 42vh;
+          height: 49vh;
+          max-width: 76vw;
+        }
+        .dialogue {
+          left: max(14px, env(safe-area-inset-left));
+          right: max(14px, env(safe-area-inset-right));
+          bottom: max(14px, env(safe-area-inset-bottom));
+          min-height: 285px;
+          max-height: 49vh;
+        }
+        .dialogue-head {
+          padding: 14px 17px 11px;
+          gap: 10px;
+        }
+        .speaker-label strong {
+          font-size: 18px;
+        }
+        .route {
+          max-width: 72px;
+          font-size: 9px;
+          line-height: 1.4;
+          text-align: right;
+        }
+        .transcript {
+          padding: 14px 18px 12px;
+        }
+        .line {
+          font-size: 17px;
+          line-height: 1.42;
+        }
+        .composer {
+          margin: 0 15px 12px;
+        }
+        .composer textarea {
+          min-height: 40px;
+          font-size: 14px;
+        }
+        .study-tag {
+          right: 17px;
+          bottom: calc(49vh + 26px);
+          font-size: 9px;
+        }
+        .help {
+          top: max(66px, calc(env(safe-area-inset-top) + 56px));
+          right: 14px;
+        }
+      }
+      @media (max-height: 650px) and (orientation: landscape) {
+        .dialogue {
+          min-height: 220px;
+          max-height: 55vh;
+        }
+        .character {
+          right: 8vw;
+          bottom: 215px;
+          height: 60vh;
+        }
+        .dialogue-head {
+          padding-top: 12px;
+          padding-bottom: 8px;
+        }
+        .transcript {
+          padding-top: 10px;
+          padding-bottom: 9px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="game" id="game">
+      <div class="world" aria-hidden="true"></div>
+      <div class="shade" aria-hidden="true"></div>
+      <div class="focus-light" aria-hidden="true"></div>
+      <header class="hud">
+        <div class="chapter">
+          <small>Chapter 01</small><strong>The recorder and the king</strong>
+        </div>
+        <nav class="hud-actions" aria-label="Game controls">
+          <button
+            id="help-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="help-panel"
+          >
+            Help
+          </button>
+          <label
+            for="reduce-motion"
+            style="
+              display: flex;
+              align-items: center;
+              gap: 5px;
+              font-size: 10px;
+            "
+            ><input id="reduce-motion" type="checkbox" /> Reduce movement</label
+          >
+          <button
+            class="pause"
+            id="pause"
+            type="button"
+            aria-label="Pause preview"
+          >
+            Ⅱ
+          </button>
+        </nav>
+      </header>
+      <img
+        id="portrait"
+        class="character"
+        src="/apps/web/public/assets/palace-eunuch-attendant-interpretive.webp"
+        alt="Interpretive portrait of a palace attendant"
+      />
+      <section class="dialogue" aria-label="Conversation scene">
+        <header class="dialogue-head">
+          <span class="seal" aria-hidden="true"
+            ><svg viewBox="0 0 40 40">
+              <path class="seal-face" d="M8 4h24l4 4v24l-4 4H8l-4-4V8l4-4Z" />
+              <path class="seal-frame" d="M11 10h18v20H11zM14 14h12v12H14z" />
+              <path class="seal-mark" d="M16 17h8M16 20h5M16 23h8" /></svg
+          ></span>
+          <div class="speaker-label">
+            <small>Now speaking</small
+            ><strong id="speaker">The Attendant</strong>
+          </div>
+          <span class="route">Historical record</span>
+        </header>
+        <div class="transcript" role="log" aria-live="polite">
+          <div id="line-name" class="line-name">THE ATTENDANT</div>
+          <p id="line" class="line">
+            Wait. Before the door opens, look at what hangs on my chest. It
+            tells me to guard my mouth, and His Majesty means it. You are the
+            new recorder. What will you do in there?
+          </p>
+        </div>
+        <form class="composer" id="composer">
+          <label for="reply" hidden>Write your message</label
+          ><textarea
+            id="reply"
+            maxlength="240"
+            placeholder="Write what you want to say…"
+          ></textarea
+          ><button type="submit" aria-label="Send your message">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="m5 19 1.2-4.1L17.8 3.4l3 3L9.2 18zM14.7 6.5l3 3M5 19l5-.9"
+              />
+            </svg>
+          </button>
+          <div class="composer-meta">
+            <span>Your words are matched to this chapter's authored story</span
+            ><span id="count">0/240</span>
+          </div>
+        </form>
+      </section>
+      <p class="study-tag">
+        Motion preview only · typed text is not sent or saved
+      </p>
+      <aside
+        class="help"
+        id="help-panel"
+        hidden
+        aria-labelledby="help-title"
+        role="dialog"
+        aria-modal="false"
+      >
+        <h2 id="help-title">A little context</h2>
+        <p>
+          You are an invented junior recorder at the Joseon court. You do not
+          need prior knowledge to take part: answer the person in front of you
+          in your own words.
+        </p>
+        <p>
+          The Annals record a 1504 order for palace eunuchs to wear a wooden
+          warning plaque. This meeting and all dialogue are imagined. If the
+          game does not understand your words, it asks you to clarify without
+          changing your standing or progress.
+        </p>
+        <p>
+          <a
+            href="https://sillok.history.go.kr/id/kja_11003013_008"
+            target="_blank"
+            rel="noreferrer"
+            >Read the cited Annals entry</a
+          >
+        </p>
+        <button type="button" id="help-close">Return to the audience</button>
+      </aside>
+    </main>
+    <script>
+      const game = document.querySelector("#game"),
+        speaker = document.querySelector("#speaker"),
+        name = document.querySelector("#line-name"),
+        line = document.querySelector("#line"),
+        portrait = document.querySelector("#portrait"),
+        reply = document.querySelector("#reply"),
+        count = document.querySelector("#count");
+      const help = document.querySelector("#help-panel"),
+        helpToggle = document.querySelector("#help-toggle");
+      let king = false,
+        timer = 0,
+        request = 0;
+      const scenes = [
+        {
+          speaker: "The Attendant",
+          name: "THE ATTENDANT",
+          line: "Wait. Before the door opens, look at what hangs on my chest. It tells me to guard my mouth, and His Majesty means it. You are the new recorder. What will you do in there?",
+          portrait:
+            "/apps/web/public/assets/palace-eunuch-attendant-interpretive.webp",
+          alt: "Interpretive portrait of a palace attendant",
+        },
+        {
+          speaker: "King Yeonsangun",
+          name: "KING YEONSANGUN",
+          line: "A new brush. I can hear it from here. You have been writing since the door opened. Tell me what you have put down about me.",
+          portrait: "/apps/web/public/assets/yeonsangun-king-interpretive.webp",
+          alt: "Interpretive portrait of King Yeonsangun",
+        },
+      ];
+      reply.addEventListener(
+        "input",
+        () => (count.textContent = `${reply.value.length}/240`),
+      );
+      document
+        .querySelector("#reduce-motion")
+        .addEventListener("change", (event) =>
+          game.classList.toggle("reduce", event.currentTarget.checked),
+        );
+      document.querySelector("#help-toggle").addEventListener("click", () => {
+        help.hidden = !help.hidden;
+        helpToggle.setAttribute("aria-expanded", String(!help.hidden));
+        if (!help.hidden) document.querySelector("#help-close").focus();
+        else helpToggle.focus();
+      });
+      document.querySelector("#help-close").addEventListener("click", () => {
+        help.hidden = true;
+        helpToggle.setAttribute("aria-expanded", "false");
+        helpToggle.focus();
+      });
+      document.querySelector("#pause").addEventListener("click", (event) => {
+        const paused =
+          event.currentTarget.getAttribute("aria-pressed") === "true";
+        event.currentTarget.setAttribute("aria-pressed", String(!paused));
+        event.currentTarget.setAttribute(
+          "aria-label",
+          paused ? "Pause preview" : "Resume preview",
+        );
+        event.currentTarget.textContent = paused ? "Ⅱ" : "▶";
+        reply.disabled = !paused;
+      });
+      const openingIntents = new Set([
+        "i will stay quiet",
+        "stay quiet",
+        "i will hold my tongue",
+        "hold my tongue",
+        "i will say nothing",
+        "say nothing",
+        "i will be careful",
+        "keep silent",
+        "i understand",
+        "i will record what happens",
+        "record what happens",
+        "i will write what i see",
+        "write what i see",
+        "my duty is to record",
+        "i am here to write",
+        "i will do my duty",
+        "i will write the truth",
+        "i come to report",
+        "i am here to report",
+        "i have come to report",
+        "your majesty i come to report",
+        "i am here to record",
+        "i come to record",
+      ]);
+      document
+        .querySelector("#composer")
+        .addEventListener("submit", (event) => {
+          event.preventDefault();
+          const words = reply.value
+            .normalize("NFKC")
+            .toLocaleLowerCase("en-GB")
+            .replace(/[^\p{L}\p{N}]+/gu, " ")
+            .trim();
+          if (!words) return;
+          if (!openingIntents.has(words)) {
+            line.textContent =
+              "That does not tell me what you intend in this matter. Nothing has changed. Please rephrase what you wish to do.";
+            name.textContent = speaker.textContent.toLocaleUpperCase("en-GB");
+            return;
+          }
+          reply.value = "";
+          count.textContent = "0/240";
+          king = true;
+          const scene = scenes[1],
+            id = ++request;
+          game.classList.remove("is-arriving");
+          game.classList.add("is-shifting");
+          window.clearTimeout(timer);
+          timer = window.setTimeout(
+            () => {
+              if (id !== request) return;
+              speaker.textContent = scene.speaker;
+              name.textContent = scene.name;
+              line.textContent = scene.line;
+              portrait.src = scene.portrait;
+              portrait.alt = scene.alt;
+              game.classList.remove("is-shifting");
+              game.classList.add("is-arriving");
+            },
+            document.querySelector("#reduce-motion").checked ? 0 : 300,
+          );
+        });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          window.clearTimeout(timer);
+          request += 1;
+          game.classList.remove("is-shifting", "is-arriving");
+        }
+      });
+    </script>
+  </body>
+</html>

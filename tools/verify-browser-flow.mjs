@@ -553,11 +553,9 @@ try {
     "PASS: title selection, saved journeys and chapter completion sync across tabs while the active conversation stays in place.",
   );
   assert.equal(
-    await readerPage
-      .locator(".choice-list")
-      .evaluate((choices) => choices.open),
-    false,
-    "The response list must start collapsed when the short phone viewport needs transcript space.",
+    await readerPage.locator(".dialogue-scene .game-choice").count(),
+    0,
+    "Dialogue responses must be typed, not displayed as selectable options.",
   );
   const readerInput = readerPage.getByRole("textbox", {
     name: "Write your message to Attendant",
@@ -646,8 +644,9 @@ try {
   );
   await assertSpeakerAndReplyFit(readerPage, "largest reading phone");
   await readerPage.setViewportSize({ width: 844, height: 390 });
-  await readerPage.waitForFunction(
-    () => document.querySelector(".choice-list")?.open === false,
+  assert.equal(
+    await readerPage.locator(".dialogue-scene .game-choice").count(),
+    0,
   );
   await assertSpeakerAndReplyFit(readerPage, "largest reading landscape");
   await readerPage.getByRole("button", { name: "Pause game" }).click();
@@ -1389,38 +1388,28 @@ try {
   const docketInput = docketPage.getByRole("textbox", {
     name: /Write your message to/,
   });
-  const authoredResponses = docketPage.locator(".choice-list");
   assert.equal(
-    await authoredResponses.evaluate((choices) => choices.open),
-    true,
-    "The response list must stay open on a phone viewport with enough panel height.",
+    await docketPage.locator(".dialogue-scene .game-choice").count(),
+    0,
+    "The player must compose every story reply as free text.",
   );
-  assert.equal(
-    await authoredResponses.getByRole("button").count(),
-    2,
-    "Every available authored choice must also be available as a direct button.",
-  );
-  const firstAuthoredResponse = authoredResponses.getByRole("button").first();
-  const firstAuthoredResponseText = await firstAuthoredResponse
-    .locator("span")
-    .nth(1)
-    .innerText();
   const firstChoiceSubmission = docketPage.waitForRequest(
     (request) =>
       request.url().includes("/turns") && request.method() === "POST",
   );
   const firstResponseLines = await docketPage.locator(".chat-line").count();
-  await firstAuthoredResponse.click();
+  await docketInput.fill("I will keep the matters distinct");
+  await docketInput.press("Enter");
   const firstChoicePayload = (await firstChoiceSubmission).postDataJSON();
   assert.equal(
-    firstChoicePayload.choiceId,
-    "keep_the_matters_distinct",
-    "Selecting an authored response must send its stable choice id to the API.",
+    firstChoicePayload.text,
+    "I will keep the matters distinct",
+    "The API must receive the player's own typed words.",
   );
   assert.equal(
-    firstChoicePayload.text,
+    firstChoicePayload.choiceId,
     undefined,
-    "A direct response must not depend on fuzzy matching its display text.",
+    "The dialogue UI must not submit a preselected choice id.",
   );
   await docketPage.waitForFunction(
     (count) => document.querySelectorAll(".chat-line").length >= count + 2,
@@ -1428,8 +1417,8 @@ try {
   );
   assert.equal(
     await docketPage.locator(".chat-line.from-player p").last().innerText(),
-    firstAuthoredResponseText,
-    "A direct choice must be recorded in the transcript with its authored label.",
+    "I will keep the matters distinct",
+    "The transcript must show the player's typed message.",
   );
   for (const [phrase, step] of [
     [
@@ -2993,15 +2982,10 @@ try {
   );
   await landscapeSafeAreaStyle.evaluate((style) => style.remove());
   await page.setViewportSize({ width: 360, height: 640 });
-  const responseChoices = page.locator(".choice-list button");
   assert.equal(
-    await responseChoices.count(),
-    2,
-    "The conversation must expose the two authored responses as direct choices.",
-  );
-  assert.ok(
-    (await responseChoices.first().getAttribute("data-choice-id"))?.length,
-    "Each response button must submit an authored choice id.",
+    await page.locator(".dialogue-scene .game-choice").count(),
+    0,
+    "The conversation must not expose authored response buttons.",
   );
   const initialSpriteBox = await page
     .locator(".character-sprite")
@@ -3098,8 +3082,8 @@ try {
   );
   assert.match(
     await helpDialog.innerText(),
-    /select a listed action to take that authored path directly, or write your own words below/i,
-    "The help panel must explain both direct choices and custom phrases.",
+    /type what you want to say or do\. There are no reply options to select/i,
+    "The help panel must explain that all dialogue is written by the player.",
   );
   assert.equal(
     await input.inputValue(),
@@ -3197,9 +3181,9 @@ try {
     "Unrecognised free text must ask for clarification without advancing the story.",
   );
   assert.equal(
-    await page.locator(".choice-list button").count(),
-    2,
-    "Clarification must keep the scene's two authored responses available alongside typed input.",
+    await page.locator(".dialogue-scene .game-choice").count(),
+    0,
+    "Clarification must preserve typed-only dialogue without showing response options.",
   );
   await input.fill("I can bring the ledger");
   await input.press("Enter");
@@ -3268,22 +3252,6 @@ try {
       height: viewport.height,
     });
     await assertSpeakerAndReplyFit(page, viewport.name);
-    if (viewport.height <= 700 && viewport.height > 400) {
-      assert.equal(
-        await page.locator(".choice-list").evaluate((list) => list.open),
-        false,
-        `Authored choices must collapse by default when the ${viewport.name} needs transcript room.`,
-      );
-    }
-    if (viewport.height <= 400) {
-      assert.equal(
-        await page
-          .locator(".choice-list")
-          .evaluate((list) => getComputedStyle(list).display),
-        "none",
-        `Quick responses must yield space to the readable exchange on ${viewport.name}; free-text play remains available.`,
-      );
-    }
     if (viewport.width <= 400) {
       const chapterTitle = page.locator(".chapter-mark strong");
       const titleLineCount = await chapterTitle.evaluate((title) => {
@@ -4627,15 +4595,56 @@ try {
       "The opening scene must display the threshold setting.",
     );
     assert.equal(
-      await storyPage.locator(".choice-list button").count(),
-      2,
-      "The Yeonsangun story must expose both authored responses alongside free-text input.",
+      await storyPage.locator(".dialogue-scene .game-choice").count(),
+      0,
+      "The Yeonsangun story must provide typed dialogue without selectable responses.",
     );
     const storyInput = storyPage.getByRole("textbox", {
       name: /Write your message/,
     });
     assert.equal(await storyInput.getAttribute("maxlength"), "240");
-    await storyInput.fill("Your Majesty, I come to report.");
+    const openingStats = await storyPage.locator(".stat-strip").innerText();
+    const openingLines = await storyPage.locator(".chat-line").count();
+    const unrelatedTurn = storyPage.waitForResponse(
+      (response) =>
+        response.url().includes("/turns") &&
+        response.request().method() === "POST",
+    );
+    await storyInput.fill("KFC, I come to report");
+    await storyInput.press("Enter");
+    const unrelatedResult = await (await unrelatedTurn).json();
+    assert.equal(
+      unrelatedResult.kind,
+      "clarification",
+      "Unrelated text must not borrow a recognised phrase and commit a story action.",
+    );
+    assert.equal(
+      unrelatedResult.scene.nodeId,
+      "n01_door",
+      "Unrelated text must leave the opening scene unchanged.",
+    );
+    assert.equal(unrelatedResult.scene.stats.honesty, 2);
+    assert.equal(unrelatedResult.scene.memories.length, 0);
+    await storyPage
+      .getByText(/I could not make out what you mean/)
+      .last()
+      .waitFor();
+    assert.equal(
+      await storyPage.locator(".chat-line").count(),
+      openingLines + 2,
+      "The rejected message and the attendant's clarification must both appear in the transcript.",
+    );
+    assert.equal(
+      await storyPage.locator(".stat-strip").innerText(),
+      openingStats,
+      "A clarification must not change the visible character standing.",
+    );
+    assert.equal(
+      await storyPage.locator(".active-speaker").innerText(),
+      "Palace eunuch",
+      "The attendant must remain the speaker after unrelated input.",
+    );
+    await storyInput.fill("I come to report");
     await storyInput.press("Enter");
     await storyPage
       .getByText(/A new brush\. I can hear it from here/)
@@ -6497,7 +6506,7 @@ try {
     );
   }
   console.log(
-    "PASS: latest player/reply exchange fits at 280x480, 360x640, 390x844, 375x667, 768x1024, 667x375, 844x390 and 1440x900; the title remains reachable at 280x480; landscape portraits have an uncropped stage beside dialogue; short-landscape title clears at 390/560/600px; authored-response controls collapse when transcript space is tight; free-text remains available; unrecognised-text clarification; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
+    "PASS: latest player/reply exchange fits at 280x480, 360x640, 390x844, 375x667, 768x1024, 667x375, 844x390 and 1440x900; the title remains reachable at 280x480; landscape portraits have an uncropped stage beside dialogue; short-landscape title clears at 390/560/600px; dialogue stays free-text-only; unrelated and unclear text is clarified without a story change; 240-character composer; 44px phone/tablet controls; authored episode title; episode-driven multi-stat HUD; help clarification; content-authored portraits; character handoff; saved decision recap; save recovery; keyboard-safe resume; in-flight draft retention; reduced-motion scene; character idle; and pause interruption.",
   );
   await context.close();
 
@@ -7750,9 +7759,7 @@ try {
   const chronicleInput = chroniclePage.getByRole("textbox", {
     name: /Write your message/,
   });
-  await chronicleInput.fill(
-    "I will write the truth [draft](https://example.invalid)",
-  );
+  await chronicleInput.fill("[I will write the truth](#)");
   await chronicleInput.press("Enter");
   await chroniclePage
     .getByText(/A new brush\. I can hear it from here/)
@@ -7796,9 +7803,7 @@ try {
   assert.match(chronicleMarkdown, /## The recorder and the king/);
   assert.match(chronicleMarkdown, /Route: History-inspired fiction/);
   assert.ok(
-    chronicleMarkdown.includes(
-      "I will write the truth \\[draft\\]\\(https://example.invalid\\)",
-    ),
+    chronicleMarkdown.includes("\\[I will write the truth\\]\\(\\#\\)"),
     "Player text must be escaped so it cannot inject Markdown links into an exported record.",
   );
   assert.match(chronicleMarkdown, /Your honesty rose by 1/);

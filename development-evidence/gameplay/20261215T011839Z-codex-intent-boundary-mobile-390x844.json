@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-15T01:18:40.807Z",
+  "author": "Codex",
+  "scene": "intent-boundary-mobile",
+  "why": "Check free-text clarification and transcript fit on a phone",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "first-encounter",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "KFC, I come to report",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "fe10ef23a01f976252dffa29236e3b33ae74d43d",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 6,
+  "screenshot": "development-evidence/gameplay/20261215T011839Z-codex-intent-boundary-mobile-390x844.png"
+}

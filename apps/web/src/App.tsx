@@ -49,7 +49,7 @@ type TurnResult = {
   reply: string;
   scene: Scene;
 };
-type TurnCommand = { text: string } | { choiceId: string; displayText: string };
+type TurnCommand = { text: string };
 
 const SAVE_KEY = "joseon-game-session";
 const SAVES_KEY = "joseon-game-chapter-sessions";
@@ -62,7 +62,6 @@ const EPISODE_CATALOGUE_KEY = "joseon-game-episode-catalogue";
 const CAMPAIGN_BACKUP_FORMAT = "the-crown-of-joseon-campaign";
 const CAMPAIGN_BACKUP_VERSION = 1;
 const CAMPAIGN_BACKUP_LIMIT = 2 * 1024 * 1024;
-const COMPACT_CHOICES_MEDIA_QUERY = "(max-height: 700px)";
 const MESSAGE_LIMIT = 240;
 type ChatLine = { speaker: "player" | "character"; name: string; text: string };
 type ReadingScale = "standard" | "large" | "largest";
@@ -726,8 +725,9 @@ function Seal() {
   return (
     <span className="game-seal" aria-hidden="true">
       <svg viewBox="0 0 40 40" fill="none">
-        <path d="M20 4 24 13 34 9 30 19 38 24 28 27 29 37 20 31 11 37 12 27 2 24 10 19 6 9 16 13 20 4Z" />
-        <circle cx="20" cy="21" r="4" />
+        <path className="seal-face" d="M8 4h24l4 4v24l-4 4H8l-4-4V8l4-4Z" />
+        <path className="seal-frame" d="M11 10h18v20H11zM14 14h12v12H14z" />
+        <path className="seal-mark" d="M16 17h8M16 20h5M16 23h8" />
       </svg>
     </span>
   );
@@ -808,11 +808,6 @@ function App() {
   );
   const [readingScale, setReadingScale] =
     useState<ReadingScale>(readReadingScale);
-  const [compactChoiceList, setCompactChoiceList] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia(COMPACT_CHOICES_MEDIA_QUERY).matches,
-  );
   const [showLatestTranscript, setShowLatestTranscript] = useState(false);
   const [saveOutdated, setSaveOutdated] = useState(false);
   const [checkingSave, setCheckingSave] = useState(true);
@@ -865,15 +860,6 @@ function App() {
     window.addEventListener("storage", syncSavedCampaign);
     return () => window.removeEventListener("storage", syncSavedCampaign);
   }, [episodes, session]);
-
-  useEffect(() => {
-    const compactViewport = window.matchMedia(COMPACT_CHOICES_MEDIA_QUERY);
-    const updateChoicePresentation = () =>
-      setCompactChoiceList(compactViewport.matches);
-    compactViewport.addEventListener("change", updateChoicePresentation);
-    return () =>
-      compactViewport.removeEventListener("change", updateChoicePresentation);
-  }, []);
 
   const chooseReadingScale = (scale: ReadingScale) => {
     setReadingScale(scale);
@@ -1411,8 +1397,7 @@ function App() {
     setBusy(true);
     setError("");
     const previousTurn = pendingTurn.current;
-    const actionKey =
-      "text" in turn ? `text:${turn.text}` : `choice:${turn.choiceId}`;
+    const actionKey = `text:${turn.text}`;
     const requestId =
       previousTurn?.sessionId === session.id &&
       previousTurn.expectedRevision === session.scene.revision &&
@@ -1431,9 +1416,7 @@ function App() {
         {
           method: "POST",
           body: JSON.stringify({
-            ...("text" in turn
-              ? { text: turn.text }
-              : { choiceId: turn.choiceId }),
+            text: turn.text,
             expectedRevision: session.scene.revision,
             requestId,
           }),
@@ -1451,7 +1434,7 @@ function App() {
       const playerLine: ChatLine = {
         speaker: "player",
         name: "You",
-        text: "text" in turn ? turn.text : turn.displayText,
+        text: turn.text,
       };
       const replyLine: ChatLine = {
         speaker: "character",
@@ -1510,24 +1493,6 @@ function App() {
         setMessage((current) => (current.trim() === text ? "" : current));
       }
     });
-  };
-
-  const chooseAuthoredResponse = (choice: Scene["choices"][number]) => {
-    if (!session) return;
-    const submittedDraft = readSavedDraft(session.id).draft;
-    const submittedSessionId = session.id;
-    transcriptWasAtBottom.current = true;
-    void makeTurn({ choiceId: choice.id, displayText: choice.text }).then(
-      (sent) => {
-        if (!sent || !submittedDraft) return;
-        const currentDraft = readSavedDraft(submittedSessionId).draft;
-        if (currentDraft?.token !== submittedDraft.token) return;
-        removeStoredValue(`${DRAFT_KEY}:${submittedSessionId}`);
-        setMessage((current) =>
-          current === submittedDraft.text ? "" : current,
-        );
-      },
-    );
   };
 
   const backToTitle = () => {
@@ -1859,7 +1824,13 @@ function App() {
               aria-label={`Open decision record, ${session.scene.memories.length} decisions`}
               onClick={() => setShowMemory(true)}
             >
-              <span aria-hidden="true">▤</span>
+              <span className="record-glyph" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M7 3.5h12v17H7zM5 6H4v15h12v-1" />
+                  <path d="M10 8h6M10 11h6M10 14h4" />
+                  <path className="record-stamp" d="M16.5 16.5h2v2h-2z" />
+                </svg>
+              </span>
               <span>RECORD</span>
               <strong>
                 {String(session.scene.memories.length).padStart(2, "0")}
@@ -2493,29 +2464,6 @@ function App() {
                 </div>
               ) : (
                 <>
-                  {session.scene.choices.length > 0 && (
-                    <details className="choice-list" open={!compactChoiceList}>
-                      <summary>Choose a response</summary>
-                      {session.scene.choices.map((choice, index) => (
-                        <button
-                          className="game-choice"
-                          data-choice-id={choice.id}
-                          disabled={busy || !canReachGameServer}
-                          key={choice.id}
-                          type="button"
-                          onClick={() => chooseAuthoredResponse(choice)}
-                        >
-                          <span className="choice-number" aria-hidden="true">
-                            {String(index + 1).padStart(2, "0")}
-                          </span>
-                          <span>{choice.text}</span>
-                          <span className="choice-arrow" aria-hidden="true">
-                            ›
-                          </span>
-                        </button>
-                      ))}
-                    </details>
-                  )}
                   <div className="player-input-row">
                     <button
                       className="help-button"
@@ -2575,7 +2523,7 @@ function App() {
                         aria-label="Send phrase"
                       >
                         <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M4 12h15M13 5l7 7-7 7" />
+                          <path d="m5 19 1.2-4.1L17.8 3.4l3 3L9.2 18zM14.7 6.5l3 3M5 19l5-.9" />
                         </svg>
                       </button>
                     </form>
@@ -2597,7 +2545,8 @@ function App() {
                       aria-live="polite"
                     >
                       You are offline. Your unsent message stays in the draft;
-                      reconnect to send it or choose a response.
+                      reconnect to send it or write a response in your own
+                      words.
                     </p>
                   )}
                 </>
@@ -2685,7 +2634,7 @@ function App() {
             aria-labelledby="delete-save-title"
             tabIndex={-1}
           >
-            <div className="pause-menu">
+            <div className="pause-menu save-removal">
               <Seal />
               <h2 id="delete-save-title">Remove this saved journey?</h2>
               <p>
@@ -2999,10 +2948,11 @@ function App() {
                   </li>
                 )}
                 <li>
-                  <strong>Choose a response</strong>
+                  <strong>Write your response</strong>
                   <p>
-                    Select a listed action to take that authored path directly,
-                    or write your own words below.
+                    Type what you want to say or do. There are no reply options
+                    to select. If the meaning is unclear, the character will ask
+                    you to rephrase without changing the story.
                   </p>
                 </li>
                 <li>

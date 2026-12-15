@@ -65,6 +65,8 @@ export const normalise = (v: string) =>
   v
     .normalize("NFKC")
     .toLocaleLowerCase("en-GB")
+    // Apostrophes are useful while expanding contractions, then are removed
+    // so possessives such as "king's" compare as one word with "kings".
     .replace(/[’']/g, "'")
     .replace(/\bwon't\b/g, "will not")
     .replace(/\bwont\b/g, "will not")
@@ -87,10 +89,14 @@ export const normalise = (v: string) =>
     .replace(/\bhadnt\b/g, "had not")
     .replace(/\bmustnt\b/g, "must not")
     .replace(/\b([a-z]+)n't\b/g, "$1 not")
+    .replace(/'/g, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
+const authoredPhrases = (choice: Choice) => [
+  ...new Set([choice.text, ...choice.aliases]),
+];
 const ignoredWords = new Set(
-  "a an and are as at be but by can could did do does for from had has have he her here how i in is it its me might my of on or our please should that the their them there they this to was we were what when where which who will with would you your".split(
+  "a an and are as at be but by can could did do does for from had has have he her here how i in is it its me might my of on or our please should that the their them there they this to was we were what when where which who will with would you your after ask considering matter response choose intend like plan want wish".split(
     " ",
   ),
 );
@@ -112,6 +118,13 @@ const negationWords = new Set([
   "without",
   "wont",
 ]);
+const contentWords = (value: string) => [
+  ...new Set(
+    normalise(value)
+      .split(" ")
+      .filter((word) => !ignoredWords.has(word) && !negationWords.has(word)),
+  ),
+];
 const actionFamilies = [
   ["record", "write", "note", "mark", "enter", "list", "document"],
   ["combine", "merge", "add", "total", "join", "pool"],
@@ -129,6 +142,20 @@ const actionFamilies = [
   ["invent", "fabricate", "make up"],
   ["attribute", "credit", "name"],
 ];
+
+function contentWordMatches(
+  word: string,
+  candidates: string[],
+  allowActionSynonyms: boolean,
+): boolean {
+  if (candidates.includes(word)) return true;
+  if (!allowActionSynonyms) return false;
+  const family = actionFamilies.findIndex((verbs) => verbs.includes(word));
+  return (
+    family >= 0 &&
+    candidates.some((candidate) => actionFamilies[family]?.includes(candidate))
+  );
+}
 
 /** Returns a small, conservative action family for polarity-sensitive matches. */
 function actionFamily(value: string): number | undefined {
@@ -181,22 +208,27 @@ function intentScore(query: string, phrase: string): number {
     negationWords.has(word),
   ).length;
   if (queryNegations !== phraseNegations) return 0;
-  const contentWords = (words: string[]) => [
-    ...new Set(
-      words.filter(
-        (word) => !ignoredWords.has(word) && !negationWords.has(word),
-      ),
-    ),
-  ];
-  const queryContent = contentWords(queryWords);
-  const phraseContent = contentWords(phraseWords);
+  const allowActionSynonyms = queryNegations === 0;
+  const queryContent = contentWords(normalQuery);
+  const phraseContent = contentWords(normalPhrase);
   if (!queryContent.length || !phraseContent.length) return 0;
+  // Fuzzy overlap must not silently discard meaningful words from the
+  // player's message. Variants belong in the authored alias list; unknown
+  // concepts are clarified instead of being ignored as noise.
+  if (
+    queryContent.some(
+      (word) => !contentWordMatches(word, phraseContent, allowActionSynonyms),
+    )
+  )
+    return 0;
   const matched = phraseContent.filter((word) =>
-    queryContent.includes(word),
+    queryContent.some((queryWord) =>
+      contentWordMatches(queryWord, [word], allowActionSynonyms),
+    ),
   ).length;
   const coverage = matched / phraseContent.length;
   const precision = matched / queryContent.length;
-  if (coverage < 0.67 || precision < 0.18) return 0;
+  if (coverage < 0.67 || precision < 1) return 0;
   return coverage * 0.72 + precision * 0.28;
 }
 
@@ -242,6 +274,15 @@ function containsFramedAlias(query: string, alias: string): boolean {
   const queryNegations = normalQuery
     .split(" ")
     .filter((word) => negationWords.has(word)).length;
+  const allowActionSynonyms = queryNegations === 0;
+  const queryContent = contentWords(normalQuery);
+  const aliasContent = contentWords(normalAlias);
+  if (
+    queryContent.some(
+      (word) => !contentWordMatches(word, aliasContent, allowActionSynonyms),
+    )
+  )
+    return false;
   const aliasNegations = normalAlias
     .split(" ")
     .filter((word) => negationWords.has(word)).length;
@@ -654,7 +695,9 @@ export function turn(
     );
     if (exactHelp) return result("help", exactHelp[1]);
     const exactChoices = available.filter((candidate) =>
-      candidate.aliases.some((alias) => normalise(alias) === normalise(query)),
+      authoredPhrases(candidate).some(
+        (phrase) => normalise(phrase) === normalise(query),
+      ),
     );
     if (exactChoices.length > 1) {
       return result(
@@ -666,7 +709,9 @@ export function turn(
       choice = exactChoices[0]!;
     } else {
       const framedChoices = available.filter((candidate) =>
-        candidate.aliases.some((alias) => containsFramedAlias(query, alias)),
+        authoredPhrases(candidate).some((phrase) =>
+          containsFramedAlias(query, phrase),
+        ),
       );
       if (framedChoices.length > 1) {
         return result(
@@ -680,8 +725,11 @@ export function turn(
       const rankedChoices = available
         .map((candidate) => ({
           candidate,
-          matches: candidate.aliases
-            .map((alias) => ({ alias, score: intentScore(query, alias) }))
+          matches: authoredPhrases(candidate)
+            .map((phrase) => ({
+              alias: phrase,
+              score: intentScore(query, phrase),
+            }))
             .sort((left, right) => right.score - left.score),
         }))
         .map(({ candidate, matches }) => ({
@@ -743,7 +791,9 @@ export function turn(
           kind: "choice" as const,
           candidate,
           score: Math.max(
-            ...candidate.aliases.map((alias) => intentScore(query, alias)),
+            ...authoredPhrases(candidate).map((phrase) =>
+              intentScore(query, phrase),
+            ),
           ),
         })),
         ...Object.entries(e.help)
@@ -766,7 +816,7 @@ export function turn(
       if (!best || best.score < 0.63)
         return result(
           "clarification",
-          "I could not make out what you mean. Please say it another way, or type help.",
+          "I could not make out what you mean. Nothing has changed. Please rephrase or type help.",
         );
       if (runnerUp && best.score - runnerUp.score < 0.13)
         return result(
