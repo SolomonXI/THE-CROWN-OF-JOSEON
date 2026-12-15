@@ -870,7 +870,7 @@ export function turn(
     // mistaken for hypothetical choices.
     if (!choice && lookupPeriodTerm(query))
       return result("help", answerQuestion(e, s, query));
-    if (!choice && matchQuestionIntent(query))
+    if (!choice && !isQuestion(query) && matchQuestionIntent(query))
       return result("help", answerQuestion(e, s, query));
     if (!choice && isQuestion(query)) {
       const rankedChoices = available
@@ -930,6 +930,8 @@ export function turn(
         ) {
           return result("help", bestHelp.reply);
         }
+        const questionIntent = matchQuestionIntent(query);
+        if (questionIntent) return result("help", answerQuestion(e, s, query));
         // If a question talks about an available action, it is not a request
         // for the guide to choose or interpret that action. Ask the player to
         // state what they intend instead. This also keeps hypotheticals from
