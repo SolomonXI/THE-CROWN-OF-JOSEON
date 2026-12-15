@@ -36,7 +36,18 @@ describe("The Recorder and the King free-text intent boundary", () => {
       const result = turn(episode, start, { text });
       expect(result.kind, text).toBe("clarification");
       expect(result.state, text).toEqual(start);
-      expect(result.reply, text).toMatch(/Nothing has changed/);
+      expect(result.reply, text).toMatch(
+        /nothing (?:has been )?changed|nothing changes|no choice (?:is recorded|yet)/i,
+      );
+      if (text.length <= 36) expect(result.reply, text).toContain(text);
+      else if (text.length <= 96)
+        expect(result.reply, text).toContain(text.slice(0, 20));
+      expect(result.reply, text).toMatch(
+        /Palace eunuch|question still waiting|court/i,
+      );
+      expect(result.reply, text).not.toMatch(
+        /could not make out what you mean/i,
+      );
     }
   });
 

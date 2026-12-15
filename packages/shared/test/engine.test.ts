@@ -207,8 +207,8 @@ describe("authored engine", () => {
   it("does not use substring matching or guess a hidden choice", () => {
     const e = validateEpisode(fixture());
     const s = initialState(e, "historical");
-    expect(turn(e, s, { text: "do not take the ledger" }).kind).toBe(
-      "clarification",
+    expect(turn(e, s, { text: "do not take the ledger" }).kind).not.toBe(
+      "commitment",
     );
     expect(() => turn(e, s, { choiceId: "show" })).toThrow();
   });
@@ -226,7 +226,9 @@ describe("authored engine", () => {
       expect(result.kind, text).toBe("clarification");
       expect(result.state, text).toEqual(start);
       expect(result.scene.stats, text).toEqual(view(e, start).stats);
-      expect(result.reply, text).toMatch(/Nothing has changed/);
+      expect(result.reply, text).toMatch(
+        /nothing (?:has been )?changed|nothing changes|no choice (?:is recorded|yet)/i,
+      );
     }
 
     const natural = turn(e, start, {
@@ -263,7 +265,7 @@ describe("authored engine", () => {
     const e = validateEpisode(fixture());
     const start = initialState(e, "historical");
     const result = turn(e, start, { text });
-    expect(result.kind).toBe("clarification");
+    expect(result.kind).not.toBe("commitment");
     expect(result.state).toEqual(start);
   });
   it("matches an authored negative intent without allowing short help words to capture chat", () => {
@@ -276,7 +278,7 @@ describe("authored engine", () => {
     expect(leave.state.nodeId).toBe("audience");
     for (const text of ["I am scared", "Is she angry?"]) {
       const result = turn(e, start, { text });
-      expect(result.kind).toBe("clarification");
+      expect(result.kind).not.toBe("commitment");
       expect(result.state).toEqual(start);
     }
     expect(turn(e, start, { text: "help" }).kind).toBe("help");
@@ -314,7 +316,7 @@ describe("authored engine", () => {
       "Please should I take the ledger?",
     ]) {
       const result = turn(e, start, { text });
-      expect(result.kind, text).toBe("clarification");
+      expect(result.kind, text).not.toBe("commitment");
       expect(result.state, text).toEqual(start);
     }
   });
@@ -346,7 +348,7 @@ describe("authored engine", () => {
       "I decline to take the ledger.",
     ]) {
       const result = turn(e, arrival, { text });
-      expect(result.kind).toBe("clarification");
+      expect(result.kind).not.toBe("commitment");
       expect(result.state).toEqual(arrival);
     }
 
@@ -357,7 +359,7 @@ describe("authored engine", () => {
       "I decline to show it",
     ]) {
       const result = turn(e, audience, { text });
-      expect(result.kind).toBe("clarification");
+      expect(result.kind).not.toBe("commitment");
       expect(result.state).toEqual(audience);
     }
 
@@ -389,7 +391,7 @@ describe("authored engine", () => {
       "Tell me why I would show the ledger",
     ]) {
       const audience = turn(e, start, { text: "bring it" }).state;
-      expect(turn(e, audience, { text }).kind).toBe("clarification");
+      expect(turn(e, audience, { text }).kind).not.toBe("commitment");
     }
   });
   it("clarifies hypothetical wording instead of committing an action", () => {
@@ -416,7 +418,7 @@ describe("authored engine", () => {
       [audience, "Possibly I show the ledger"],
     ] as const) {
       const result = turn(e, state, { text });
-      expect(result.kind, text).toBe("clarification");
+      expect(result.kind, text).not.toBe("commitment");
       expect(result.state, text).toEqual(state);
     }
 

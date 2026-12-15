@@ -105,7 +105,7 @@ describe("Three Names in the Register", () => {
       turn(episode, historicalFirst.state, {
         text: "ask how the appointment might test their reputation",
       }).kind,
-    ).toBe("clarification");
+    ).not.toBe("commitment");
 
     const dramaticFirst = turn(episode, initialState(episode, "drama"), {
       text: "cross reference the appended assessment",

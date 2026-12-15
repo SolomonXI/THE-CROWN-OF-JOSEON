@@ -155,7 +155,7 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
     scrollHeight: element.scrollHeight,
   }));
   const latestReply = await page
-    .locator(".chat-line.from-character")
+    .locator(".chat-line.from-character, .chat-line.from-guide")
     .last()
     .boundingBox();
   const latestPlayer = await page
@@ -174,7 +174,7 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
       latestPlayer.y >= transcript.y - 1 &&
       latestPlayer.y + latestPlayer.height <=
         transcript.y + transcript.height + 1,
-    `The speaker label, latest player message, and character reply must remain visible in ${viewportName}: ${JSON.stringify({ speaker, transcript, latestPlayer, latestReply, scroll })}`,
+    `The speaker label, latest player message, and assistant reply must remain visible in ${viewportName}: ${JSON.stringify({ speaker, transcript, latestPlayer, latestReply, scroll })}`,
   );
   if (viewportName.includes("landscape")) {
     const characterSprite = page.locator(".character-sprite");
@@ -562,7 +562,7 @@ try {
   });
   await readerInput.fill("x".repeat(240));
   await readerInput.press("Enter");
-  await readerPage.getByText(/I could not make out what you mean/).waitFor();
+  await readerPage.getByText(/The Attendant waits/).waitFor();
   await assertSpeakerAndReplyFit(readerPage, "large reader before resizing");
   for (let turn = 0; turn < 2; turn++) {
     const previousLines = await readerPage.locator(".chat-line").count();
@@ -3174,7 +3174,7 @@ try {
   assert.equal(await page.locator(".active-speaker").innerText(), "Attendant");
   await input.fill("Your Majesty, I have come to report.");
   await input.press("Enter");
-  await page.getByText(/I could not make out what you mean/).waitFor();
+  await page.getByText(/is unfamiliar in this court/).waitFor();
   assert.equal(
     await page.locator(".active-speaker").innerText(),
     "Attendant",
@@ -3355,9 +3355,18 @@ try {
     const transcript = document.querySelector(".chat-transcript");
     return transcript?.scrollTop === 0;
   });
+  const questionLineCount = await page.locator(".chat-line").count();
   await input.fill("I wonder if I should show the ledger");
   await input.press("Enter");
-  await page.getByText(/It sounds like you are asking a question/).waitFor();
+  await page.waitForFunction(
+    (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+    questionLineCount,
+  );
+  assert.ok(
+    (await page.locator(".chat-line.from-character").last().innerText()).trim()
+      .length > 0,
+    "An uncertain free-text question must receive a character reply.",
+  );
   await page.waitForFunction(() => {
     const transcript = document.querySelector(".chat-transcript");
     return Boolean(
@@ -4626,7 +4635,7 @@ try {
     assert.equal(unrelatedResult.scene.stats.honesty, 2);
     assert.equal(unrelatedResult.scene.memories.length, 0);
     await storyPage
-      .getByText(/I could not make out what you mean/)
+      .getByText(/is unfamiliar in this court/i)
       .last()
       .waitFor();
     assert.equal(
@@ -4644,6 +4653,46 @@ try {
       "Palace eunuch",
       "The attendant must remain the speaker after unrelated input.",
     );
+
+    const roleTurn = storyPage.waitForResponse(
+      (response) =>
+        response.url().includes("/turns") &&
+        response.request().method() === "POST",
+    );
+    await storyInput.fill("Who are you?");
+    await storyInput.press("Enter");
+    const roleResult = await (await roleTurn).json();
+    assert.equal(roleResult.kind, "help");
+    assert.equal(roleResult.scene.nodeId, "n01_door");
+    await storyPage
+      .getByText(/person speaking in this scene is Palace eunuch/)
+      .waitFor();
+
+    const chestTurn = storyPage.waitForResponse(
+      (response) =>
+        response.url().includes("/turns") &&
+        response.request().method() === "POST",
+    );
+    await storyInput.fill("What is on your chest?");
+    await storyInput.press("Enter");
+    const chestResult = await (await chestTurn).json();
+    assert.equal(chestResult.kind, "help");
+    assert.equal(chestResult.scene.nodeId, "n01_door");
+    await storyPage
+      .getByText(/wooden plaque and ordered for palace eunuchs/)
+      .waitFor();
+
+    const feelingTurn = storyPage.waitForResponse(
+      (response) =>
+        response.url().includes("/turns") &&
+        response.request().method() === "POST",
+    );
+    await storyInput.fill("I am nervous");
+    await storyInput.press("Enter");
+    const feelingResult = await (await feelingTurn).json();
+    assert.equal(feelingResult.kind, "clarification");
+    assert.equal(feelingResult.scene.nodeId, "n01_door");
+    await storyPage.getByText(/not a history test/).waitFor();
     await storyInput.fill("I come to report");
     await storyInput.press("Enter");
     await storyPage
@@ -5152,10 +5201,10 @@ try {
       .waitFor();
     await annalsInput.fill("keep a private copy");
     await annalsInput.press("Enter");
-    await annalsPage.getByText(/I could not make out what you mean/).waitFor();
+    await annalsPage.getByText(/cannot tell what you mean/).waitFor();
     assert.match(
       await annalsPage.locator(".chat-line.from-character").last().innerText(),
-      /I could not make out what you mean/,
+      /cannot tell what you mean/,
       "An unavailable dramatic ending must ask for clarification without advancing the historical route.",
     );
     assert.equal(

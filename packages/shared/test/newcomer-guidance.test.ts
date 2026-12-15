@@ -80,6 +80,58 @@ describe("newcomer question guidance", () => {
     expect(result.reply).toMatch(/source|chapter/i);
   });
 
+  it("answers a plain-language question about the object in the current scene", () => {
+    const start = initialState(episode, "historical");
+    const result = turn(episode, start, { text: "What is on your chest?" });
+
+    expect(result.kind).toBe("help");
+    expect(result.state).toEqual(start);
+    expect(result.reply).toMatch(/wooden plaque/i);
+    expect(result.reply).toMatch(/Annals of King Yeonsangun/i);
+    expect(result.reply).toMatch(/not a historical quotation/i);
+  });
+
+  it.each([
+    "KFC",
+    "I am nervous",
+    "I miss my family",
+    "That is a strange thing to wear",
+    "I think this is funny",
+    "I do not know what to say",
+  ])("responds to ordinary free text in the active scene: %s", (text) => {
+    const start = initialState(episode, "historical");
+    const result = turn(episode, start, { text });
+
+    expect(result.kind).not.toBe("commitment");
+    expect(result.state).toEqual(start);
+    expect(result.reply).toContain(text);
+    expect(result.reply).toMatch(/Palace eunuch|scene|question|court/i);
+    expect(result.reply).toMatch(
+      /Nothing has changed|been recorded or changed|no decision or standing has changed|question has not changed|no decision (?:has been|was) made|no choice (?:is recorded|yet)|nothing changes/i,
+    );
+    expect(result.reply).not.toMatch(/could not make out what you mean/i);
+  });
+
+  it("answers a conversational question without pretending it is a historical fact", () => {
+    const start = initialState(episode, "historical");
+    const result = turn(episode, start, { text: "Can you hear me?" });
+
+    expect(result.kind).toBe("help");
+    expect(result.state).toEqual(start);
+    expect(result.reply).toContain("Can you hear me?");
+    expect(result.reply).toContain("Palace eunuch");
+    expect(result.reply).toMatch(/question before you/i);
+  });
+
+  it("keeps replies to the maximum-length message concise and unchanged", () => {
+    const start = initialState(episode, "historical");
+    const result = turn(episode, start, { text: "x".repeat(240) });
+
+    expect(result.kind).not.toBe("commitment");
+    expect(result.state).toEqual(start);
+    expect(result.reply.length).toBeLessThan(220);
+  });
+
   it.each([
     ["What's a historiographer?", /official.*history|state records/i],
     ["What is a eunuch?", /conveying royal orders|palace service/i],
