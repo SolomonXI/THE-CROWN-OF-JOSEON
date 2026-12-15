@@ -7,6 +7,8 @@ import type {
   SceneView,
   Choice,
 } from "./types.js";
+import { matchQuestionIntent } from "./question-bank.js";
+import { lookupPeriodTerm } from "./period-glossary.js";
 export type { Episode, StoryState, Route } from "./types.js";
 const bad = (message: string): never => {
   throw new Error(message);
@@ -651,6 +653,341 @@ function apply(e: Episode, s: StoryState, c: Choice): StoryState {
   next.revision++;
   return next;
 }
+
+const questionTopicFillers = new Set(
+  "happen happens happened happening mean means meant called say says said tell tells told recorded record source sources real really historical history documented know known person people character character is are was were do does did who what when where why how the this that these those a an to me in on at of for about with from does can could should would please explain give show tell happening actually here there".split(
+    " ",
+  ),
+);
+
+function firstQuestion(value: string): string | undefined {
+  const questions = value
+    .split(/(?<=[.!?])\s+/)
+    .filter((sentence) => sentence.includes("?"));
+  return questions.at(-1)?.trim();
+}
+
+/** Keeps an echoed sample legible; the full player message remains in chat. */
+function quotePlayerText(value: string, limit = 36): string {
+  const clean = value.trim();
+  return clean.length > limit
+    ? `${clean.slice(0, limit - 1).trimEnd()}…`
+    : clean;
+}
+
+function factWords(value: string): Set<string> {
+  return new Set(
+    normalise(value)
+      .split(" ")
+      .filter(Boolean)
+      .map((word) =>
+        word.length > 3 && word.endsWith("s") ? word.slice(0, -1) : word,
+      ),
+  );
+}
+
+function answerFromChapterSources(
+  e: Episode,
+  query: string,
+  s?: StoryState,
+): string {
+  const context = e.historicalContext;
+  if (!context) {
+    return `This chapter has no historical source notes, so I cannot confirm “${query}” as history. I will not invent an answer. Asking has not advanced or changed the scene.`;
+  }
+
+  let queryTerms = [...new Set(contentWords(query))].filter(
+    (word) => !questionTopicFillers.has(word),
+  );
+  if (s) queryTerms = sceneGroundedQuestionTerms(e, s, queryTerms);
+  const evidence = context.sources.flatMap((source) =>
+    source.supports
+      .split(/(?<=[.!?])\s+/)
+      .map((sentence) => ({ source, sentence })),
+  );
+  const summaryEvidence = context.summary
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => ({ source: undefined, sentence }));
+  const evidenceWithSummary = [...evidence, ...summaryEvidence];
+  const matchingEvidence = evidenceWithSummary.find(({ sentence }) => {
+    const words = factWords(sentence);
+    return queryTerms.length > 0 && queryTerms.every((word) => words.has(word));
+  });
+
+  if (matchingEvidence) {
+    const attribution = matchingEvidence.source
+      ? `The cited source, “${matchingEvidence.source.title},” supports this: `
+      : "The chapter's documented context says: ";
+    return `${attribution}“${matchingEvidence.sentence}” The sources may not establish more than this; the dramatised dialogue is not a historical quotation.`;
+  }
+
+  return `I cannot confirm “${quotePlayerText(query)}” from this chapter's cited material, so I will not guess. The chapter records: ${context.summary} Asking has not advanced or changed the scene.`;
+}
+
+/**
+ * Resolve a plain-language reference to an object described by the active
+ * scene. This is deliberately evidence-led: the alias is usable only when the
+ * current scene itself supplies the clue and this chapter's sources name the
+ * documented object.
+ */
+function sceneGroundedQuestionTerms(
+  e: Episode,
+  s: StoryState,
+  queryTerms: string[],
+): string[] {
+  const sceneText = node(e, s).text;
+  const sourceText = [
+    e.historicalContext?.summary ?? "",
+    ...(e.historicalContext?.sources.map((source) => source.supports) ?? []),
+  ].join(" ");
+  const aliases: { words: string[]; concept: string }[] = [
+    {
+      words: ["chest", "hanging", "hangs", "wear", "wearing"],
+      concept: "plaque",
+    },
+  ];
+  const result = new Set(queryTerms);
+  for (const alias of aliases) {
+    if (
+      alias.words.some((word) => queryTerms.includes(word)) &&
+      alias.words.some((word) => factWords(sceneText).has(word)) &&
+      factWords(sourceText).has(alias.concept)
+    ) {
+      alias.words.forEach((word) => result.delete(word));
+      result.add(alias.concept);
+    }
+  }
+  return [...result];
+}
+
+function answerUnknownQuestion(
+  e: Episode,
+  s: StoryState,
+  query: string,
+): string {
+  const scene = node(e, s);
+  const prompt = firstQuestion(scene.text);
+  const speaker = e.speakers[scene.speaker];
+  const normalQuery = normalise(query);
+  const quotedQuery = quotePlayerText(query);
+  if (
+    !query.trim().endsWith("?") &&
+    /^(?:i think|i feel|i believe|i am|im|i miss|i want|maybe|perhaps|i might|i could)\b/.test(
+      normalQuery,
+    )
+  )
+    return respondToUnmatchedStatement(e, s, query);
+  if (!isQuestion(query)) return respondToUnmatchedStatement(e, s, query);
+  if (
+    /\b(?:can you hear me|are you listening|are you there)\b/.test(normalQuery)
+  ) {
+    return `The ${speaker} hears “${quotedQuery}”. ${prompt ? `“${prompt}” is still the question before you.` : "The scene remains open."} Nothing changes.`;
+  }
+  if (
+    /\b(?:are you okay|are you all right|how are you feeling|are you afraid|are you scared)\b/.test(
+      normalQuery,
+    )
+  ) {
+    return `The chapter does not tell us the ${speaker}'s private feelings. ${prompt ? `“${prompt}” still awaits.` : "The scene remains open."} No choice is made.`;
+  }
+  const outsideWords = outsideChapterWords(e, query);
+  if (outsideWords.length) {
+    const unfamiliar = quotePlayerText(outsideWords[0], 20);
+    return `The ${speaker} cannot place “${unfamiliar}” in this chapter. ${prompt ? `“${prompt}” still awaits.` : "The scene remains open."} No choice yet.`;
+  }
+  return `The ${speaker} cannot confirm that from this chapter's sources. ${prompt ? `“${prompt}” still awaits.` : "The scene remains open."} No choice yet.`;
+}
+
+function chapterVocabulary(e: Episode): Set<string> {
+  const authoredText = [
+    e.title,
+    ...Object.values(e.speakers),
+    ...Object.entries(e.help).flatMap(([alias, reply]) => [alias, reply]),
+    ...e.nodes.flatMap((storyNode) => [
+      storyNode.text,
+      ...(storyNode.choices ?? []).flatMap((choice) => [
+        choice.text,
+        ...choice.aliases,
+      ]),
+    ]),
+    e.historicalContext?.summary ?? "",
+    e.historicalContext?.dramatization ?? "",
+    ...(e.historicalContext?.sources.flatMap((source) => [
+      source.title,
+      source.publisher,
+      source.supports,
+    ]) ?? []),
+  ].join(" ");
+  return new Set(contentWords(authoredText));
+}
+
+function outsideChapterWords(e: Episode, query: string): string[] {
+  const vocabulary = chapterVocabulary(e);
+  return contentWords(query).filter(
+    (word) => !questionTopicFillers.has(word) && !vocabulary.has(word),
+  );
+}
+
+/** Gives every unmatched statement a scene-aware reply without treating it as an action. */
+function respondToUnmatchedStatement(
+  e: Episode,
+  s: StoryState,
+  query: string,
+): string {
+  const scene = node(e, s);
+  const speaker = e.speakers[scene.speaker];
+  const prompt = firstQuestion(scene.text);
+  const quotedQuery = quotePlayerText(query);
+  const words = normalise(query);
+
+  if (
+    /\b(?:nervous|anxious|afraid|scared|worried|uneasy|frightened|fear)\b/.test(
+      words,
+    )
+  ) {
+    return `The ${speaker} hears “${quotedQuery}” and gives you a moment. This is not a history test. ${prompt ? `“${prompt}” awaits you.` : "The scene waits."} Nothing changes.`;
+  }
+  if (
+    /\b(?:family|home|homesick|miss|lonely|alone|mother|father|sister|brother|child|children)\b/.test(
+      words,
+    )
+  ) {
+    return `The ${speaker} hears “${quotedQuery}”. Your character may speak from what matters; no choice is recorded.`;
+  }
+  if (
+    /\b(?:hello|hi|greetings|good morning|good evening|thank you|thanks)\b/.test(
+      words,
+    )
+  ) {
+    return `The ${speaker} returns “${quotedQuery}” with a formal nod. ${prompt ? `“${prompt}” still awaits you.` : "The scene remains open."} Nothing changes.`;
+  }
+  if (/\b(?:sorry|apologise|apologize|forgive me|my mistake)\b/.test(words)) {
+    return `The ${speaker} hears “${quotedQuery}” and lets you finish. ${prompt ? `“${prompt}” awaits you.` : "The scene remains open."} Nothing changes.`;
+  }
+  if (
+    /\b(?:joke|funny|kidding|ridiculous|silly|laugh|laughing)\b/.test(words)
+  ) {
+    return `The ${speaker} catches “${quotedQuery}”, though the court is serious. ${prompt ? `“${prompt}” awaits you.` : "The scene remains open."} Nothing changes.`;
+  }
+  if (/\b(?:disagree|wrong|unfair|not true|i object|i protest)\b/.test(words)) {
+    return `The ${speaker} hears an objection. Explain what seems wrong or ask what the sources say; no choice was recorded.`;
+  }
+  if (
+    /\b(?:confused|confusing|lost|dont understand|do not understand|dont know what to say|do not know what to say|what do i do|help)\b/.test(
+      words,
+    )
+  ) {
+    return `The ${speaker} hears “${quotedQuery}”. This is not a history test; ask about the scene if unsure. No choice is recorded.`;
+  }
+
+  if (query.trim().length > 96) {
+    return `The ${speaker} waits. What matters most? No choice is recorded until you answer.`;
+  }
+
+  const outsideWords = outsideChapterWords(e, query);
+  if (outsideWords.length) {
+    return `“${quotedQuery}” is unfamiliar in this court. The court waits; no choice yet.`;
+  }
+
+  return `The ${speaker} cannot tell what you mean. ${prompt ? `“${prompt}” still awaits.` : "The scene remains open."} Clarify or answer in your own words; no choice yet.`;
+}
+
+function answerQuestion(e: Episode, s: StoryState, query: string): string {
+  const periodTerm = lookupPeriodTerm(query);
+  if (periodTerm)
+    return `${periodTerm.explanation} Source: ${periodTerm.source} (${periodTerm.url}). This definition adds context only; it does not change the scene.`;
+
+  const intent = matchQuestionIntent(query);
+  const context = e.historicalContext;
+  const scene = node(e, s);
+  const sourceSummary = context?.summary;
+
+  switch (intent) {
+    case "orientation":
+      return `You do not need prior knowledge of this period to play. ${sourceSummary ? `The documented starting point is: ${sourceSummary} ` : "This is a fictional practice scene. "}The chapter marks its imagined role and dialogue separately from the history. Ask about a person, place, date, word, or the question in front of you whenever you need context. Questions do not advance the story. When ready, describe what you want to say or do in your own words.`;
+    case "role": {
+      const authoredRole = Object.entries(e.help).find(([alias]) =>
+        /^(who am i|what is my role)/.test(normalise(alias)),
+      )?.[1];
+      if (authoredRole) return authoredRole;
+      return `You are playing the imagined role introduced by this chapter. ${context?.dramatization ?? "The people and dialogue in this practice encounter are fictional."} You do not need to know the period in advance.`;
+    }
+    case "speaker": {
+      const speakerQuery = normalise(query);
+      const matchingHelp = Object.entries(e.help).find(([alias]) => {
+        const aliasTerms = contentWords(alias);
+        const askedTerms = contentWords(query).filter(
+          (word) => !questionTopicFillers.has(word),
+        );
+        return (
+          askedTerms.length > 0 &&
+          askedTerms.every((word) => aliasTerms.includes(word))
+        );
+      })?.[1];
+      if (matchingHelp) return matchingHelp;
+      if (/\b(?:king|queen|ruler|monarch)\b/.test(speakerQuery))
+        return answerFromChapterSources(e, query);
+      return `The person speaking in this scene is ${e.speakers[scene.speaker]}. That is the name or role the chapter gives them; ask about a specific person if you want to check what the sources say.`;
+    }
+    case "place":
+    case "date": {
+      const opening = node(e, { ...s, nodeId: e.startNodeId });
+      const setting = opening.text.split(/(?<=[.!?])\s+/)[0];
+      return `The chapter introduces its setting this way: “${setting}” ${sourceSummary ? `Its documented context is: ${sourceSummary}` : "The setting is part of a fictional practice encounter."} This is orientation only; the story has not moved.`;
+    }
+    case "scene": {
+      const prompt = firstQuestion(scene.text);
+      const immediate = prompt
+        ? `The question put to you in this scene is: “${prompt}” `
+        : `The scene says: “${scene.text}” `;
+      return `${immediate}It is asking for your response as the imagined character, not testing your knowledge of history. You can ask about a person or term before deciding. This explanation leaves the scene unchanged.`;
+    }
+    case "chapter":
+      return context
+        ? `${context.summary} ${context.dramatization} The chapter's cited sources are listed in the history panel. Asking about them does not change the recorded events or advance this scene.`
+        : `This is a fictional practice chapter rather than a historical claim. Its people and dialogue are not presented as source quotations. Asking for context has not changed the scene.`;
+    case "sources":
+      return context
+        ? `This chapter's cited material includes: ${context.sources
+            .slice(0, 3)
+            .map(
+              (source) =>
+                `“${source.title}” (${source.publisher}), which supports ${source.supports}`,
+            )
+            .join(
+              " ",
+            )} ${context.sources.length > 3 ? "The history panel lists the remaining references." : "The history panel shows the full reference details."} A source supports only the claim described beside it; it is not a quotation of the dramatised dialogue.`
+        : `This practice chapter does not cite a historical source. It is a fictional encounter, not a claim about a documented event.`;
+    case "play":
+      return "There are no reply options to pick. Ask questions in your own words about the people, setting, terms, events, or sources; I will answer from this chapter's written material or say when it does not establish an answer. To continue the story, describe an action you want to take. The deterministic engine advances only when your meaning matches an action authored for this exact scene. Unclear or unrelated text leaves the story and your standing unchanged.";
+    case "consequences": {
+      const standings = Object.entries(e.stats)
+        .map(([name, definition]) => {
+          const label = definition.label ?? name;
+          const value = s.stats[name];
+          return `${label}${value === undefined ? "" : ` is ${value} of ${definition.max}`}: ${definition.description ?? "a chapter-specific measure of your imagined conduct"}`;
+        })
+        .join(" ");
+      return `Your words change the imagined character's decisions and these chapter-specific standings, not the historical record. ${standings || "This chapter tracks the remembered actions you take."} Asking what a value means does not change it.`;
+    }
+    case "recap":
+      return s.memories.length
+        ? `So far in this chapter: ${s.memories.join(" ")} These are the decisions remembered for your imagined character. They do not change the cited historical events, and asking for this recap has not moved the scene.`
+        : "You have not made a story decision in this chapter yet. You can ask for context as often as you need; those questions do not move the scene or change your standing.";
+    default: {
+      const terms = [...new Set(contentWords(query))].filter(
+        (word) => !questionTopicFillers.has(word),
+      );
+      const groundedTerms = sceneGroundedQuestionTerms(e, s, terms);
+      const groundedQuery = groundedTerms.join(" ");
+      if (groundedQuery && groundedQuery !== terms.join(" "))
+        return answerFromChapterSources(e, groundedQuery);
+      if (/^(?:who|what|when|where|why|how)\b/.test(normalise(query)))
+        return answerFromChapterSources(e, query);
+      return answerUnknownQuestion(e, s, query);
+    }
+  }
+}
 /**
  * Interprets one player message or authored choice and returns the next scene.
  * Text is matched deterministically against available authored aliases; an
@@ -688,7 +1025,7 @@ export function turn(
     if (normalise(query) === "help")
       return result(
         "help",
-        "Type a short message saying what you want to do. If your meaning is uncertain, I will ask you to clarify.",
+        "There are no reply options to choose. Ask about a person, place, term, event, or what is happening; I will answer from this chapter's sources or say when they do not establish something. Questions do not change the scene. To continue, describe the action you want in your own words. Only a clear action written for this scene advances it; if I cannot match your meaning, nothing changes.",
       );
     const exactHelp = Object.entries(e.help).find(
       ([alias]) => normalise(alias) === normalise(query),
@@ -721,6 +1058,13 @@ export function turn(
       }
       if (framedChoices.length === 1) choice = framedChoices[0]!;
     }
+    // A complete glossary-term question is unambiguous, source-backed help.
+    // Resolve it before action-overlap checks so ordinary definitions are not
+    // mistaken for hypothetical choices.
+    if (!choice && lookupPeriodTerm(query))
+      return result("help", answerQuestion(e, s, query));
+    if (!choice && !isQuestion(query) && matchQuestionIntent(query))
+      return result("help", answerQuestion(e, s, query));
     if (!choice && isQuestion(query)) {
       const rankedChoices = available
         .map((candidate) => ({
@@ -779,10 +1123,30 @@ export function turn(
         ) {
           return result("help", bestHelp.reply);
         }
-        return result(
-          "clarification",
-          "It sounds like you are asking a question. I will not choose an action for you. Tell me what you would like to do.",
+        const questionIntent = matchQuestionIntent(query);
+        if (questionIntent) return result("help", answerQuestion(e, s, query));
+        // If a question talks about an available action, it is not a request
+        // for the guide to choose or interpret that action. Ask the player to
+        // state what they intend instead. This also keeps hypotheticals from
+        // being mistaken for either a decision or a generic FAQ.
+        const overlapsAuthoredAction = available.some((candidate) =>
+          authoredPhrases(candidate).some(
+            (alias) => intentScore(query, alias) >= 0.63,
+          ),
         );
+        if (overlapsAuthoredAction)
+          return result(
+            "clarification",
+            "It sounds like you are asking a question about an action. I will not choose it for you. Nothing has changed.",
+          );
+
+        // Open factual questions can receive a cited answer or a clear
+        // statement that this chapter does not establish the requested fact.
+        // Any question can receive a scene-aware answer or a clear statement
+        // of what the chapter cannot establish. No question chooses an action.
+        if (/^(?:who|what|when|where)\b/.test(normalise(query)))
+          return result("help", answerQuestion(e, s, query));
+        return result("help", answerUnknownQuestion(e, s, query));
       }
     }
     if (!choice) {
@@ -816,7 +1180,7 @@ export function turn(
       if (!best || best.score < 0.63)
         return result(
           "clarification",
-          "I could not make out what you mean. Nothing has changed. Please rephrase or type help.",
+          respondToUnmatchedStatement(e, s, query),
         );
       if (runnerUp && best.score - runnerUp.score < 0.13)
         return result(

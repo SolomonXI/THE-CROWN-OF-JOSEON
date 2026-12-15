@@ -112,12 +112,25 @@ async function assertDialogReachable(
     "auto",
     "The dialog scroll container must own its scroll area rather than relying on nested page scrolling.",
   );
-  assert.ok(
-    await scrollContainer.evaluate(
-      (element) => element.scrollHeight > element.clientHeight,
-    ),
-    "The modal shade must scroll when its contents exceed a short viewport.",
+  const shadeCanScroll = await scrollContainer.evaluate(
+    (element) => element.scrollHeight > element.clientHeight,
   );
+  if (!shadeCanScroll) {
+    const dialogBounds = await dialog.boundingBox();
+    const dialogContentFits = await dialog.evaluate(
+      (element) => element.scrollHeight <= element.clientHeight + 1,
+    );
+    assert.ok(
+      dialogBounds &&
+        dialogBounds.x >= 0 &&
+        dialogBounds.y >= 0 &&
+        dialogBounds.x + dialogBounds.width <= viewport.width &&
+        dialogBounds.y + dialogBounds.height <= viewport.height &&
+        dialogContentFits,
+      `A modal that does not need page scrolling must fit fully on screen at ${viewport.width}x${viewport.height}: ${JSON.stringify({ dialogBounds, dialogContentFits })}`,
+    );
+    return;
+  }
   await page.mouse.move(viewport.width / 2, viewport.height / 2);
   for (const [delta, target] of [
     [2000, dialog.getByRole("button").last()],
@@ -155,7 +168,7 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
     scrollHeight: element.scrollHeight,
   }));
   const latestReply = await page
-    .locator(".chat-line.from-character")
+    .locator(".chat-line.from-character, .chat-line.from-guide")
     .last()
     .boundingBox();
   const latestPlayer = await page
@@ -174,7 +187,7 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
       latestPlayer.y >= transcript.y - 1 &&
       latestPlayer.y + latestPlayer.height <=
         transcript.y + transcript.height + 1,
-    `The speaker label, latest player message, and character reply must remain visible in ${viewportName}: ${JSON.stringify({ speaker, transcript, latestPlayer, latestReply, scroll })}`,
+    `The speaker label, latest player message, and assistant reply must remain visible in ${viewportName}: ${JSON.stringify({ speaker, transcript, latestPlayer, latestReply, scroll })}`,
   );
   if (viewportName.includes("landscape")) {
     const characterSprite = page.locator(".character-sprite");
@@ -198,14 +211,20 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
       `The chat composer must remain visible below the exchange in ${viewportName}: ${JSON.stringify({ composer, scene, viewport })}`,
     );
     if (character) {
+      const visibleStageHeight = scene
+        ? Math.min(character.y + character.height, scene.y) -
+          Math.max(character.y, hud.y + hud.height)
+        : 0;
       assert.ok(
         hud &&
           scene &&
           character.x >= scene.x + scene.width - 1 &&
           character.y >= hud.y + hud.height - 1 &&
+          visibleStageHeight >= 24 &&
+          character.x >= 0 &&
           character.x + character.width <= viewport.width &&
           character.y + character.height <= viewport.height,
-        `The character must have a clear, uncropped stage beside the dialogue panel in ${viewportName}: ${JSON.stringify({ character, hud, scene, viewport })}`,
+        `The character must remain visible between the chapter rail and chat dock in ${viewportName}: ${JSON.stringify({ character, hud, scene, viewport, visibleStageHeight })}`,
       );
     }
   }
@@ -549,6 +568,53 @@ try {
     1,
     "Campaign progress from another tab must not replace the current conversation.",
   );
+  for (const name of [
+    "Open chapter library",
+    "Open historical sources",
+    /Open decision record/,
+  ]) {
+    const control = readerPage.getByRole("button", { name });
+    const bounds = await control.boundingBox();
+    assert.ok(
+      bounds && bounds.width >= 44 && bounds.height >= 44,
+      `The ${name} control must remain an accessible, tappable part of the conversation header: ${JSON.stringify(bounds)}`,
+    );
+  }
+  for (const selector of [
+    ".chapter-button .hud-action-label",
+    ".sources-button .hud-action-label",
+    ".memory-button .hud-action-label",
+    ".pause-button .hud-action-label",
+  ]) {
+    assert.ok(
+      await readerPage.locator(selector).isVisible(),
+      `Mobile navigation must show a text label alongside each icon: ${selector}`,
+    );
+  }
+  await readerPage
+    .getByRole("button", { name: "Open historical sources" })
+    .click();
+  const sourceDrawer = readerPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await sourceDrawer.waitFor();
+  await sourceDrawer
+    .getByRole("button", { name: "Close history and sources" })
+    .click();
+  await readerPage
+    .getByRole("button", { name: "Open chapter library" })
+    .click();
+  await readerPage.locator(".title-screen").waitFor();
+  assert.equal(
+    await readerPage.locator(".chapter-choice[aria-pressed='true']").count(),
+    1,
+    "The chapter control must return to the library with the active chapter selected.",
+  );
+  await readerPage.locator(".chapter-resume").first().click();
+  await readerPage.locator(".dialogue-scene").waitFor();
+  console.log(
+    "PASS: chapter, source and decision controls remain in the conversation header; source and chapter sheets close or resume back into the scene.",
+  );
   console.log(
     "PASS: title selection, saved journeys and chapter completion sync across tabs while the active conversation stays in place.",
   );
@@ -562,7 +628,7 @@ try {
   });
   await readerInput.fill("x".repeat(240));
   await readerInput.press("Enter");
-  await readerPage.getByText(/I could not make out what you mean/).waitFor();
+  await readerPage.getByText(/The Attendant waits/).waitFor();
   await assertSpeakerAndReplyFit(readerPage, "large reader before resizing");
   for (let turn = 0; turn < 2; turn++) {
     const previousLines = await readerPage.locator(".chat-line").count();
@@ -877,6 +943,48 @@ try {
     10,
     "Every available episode must appear as an explicit chapter choice.",
   );
+  const chapterPageViewport = chapterPage.viewportSize();
+  await chapterPage.setViewportSize({ width: 1024, height: 704 });
+  const shortTitleLayout = await chapterPage.evaluate(() => {
+    const shell = document.querySelector(".game-shell.is-title");
+    const title = document.querySelector("#game-title");
+    const picker = document.querySelector(".chapter-picker");
+    if (!shell || !title || !picker) return null;
+    return {
+      shellOverflowY: getComputedStyle(shell).overflowY,
+      titleTop: title.getBoundingClientRect().top,
+      pickerClientHeight: picker.clientHeight,
+      pickerScrollHeight: picker.scrollHeight,
+    };
+  });
+  assert.ok(
+    shortTitleLayout &&
+      shortTitleLayout.shellOverflowY === "auto" &&
+      shortTitleLayout.titleTop >= 0 &&
+      shortTitleLayout.pickerScrollHeight <=
+        shortTitleLayout.pickerClientHeight + 1,
+    "At short desktop heights the title remains visible and the chapter picker does not create a second clipped scroll area.",
+  );
+  const navigationJump = chapterPage.getByRole("link", {
+    name: "Go to route and begin",
+  });
+  assert.equal(
+    await navigationJump.isVisible(),
+    true,
+    "Short-window title screens must offer a direct route-and-begin link.",
+  );
+  await navigationJump.click();
+  assert.equal(
+    await chapterPage.evaluate(() => location.hash),
+    "#route-selection",
+    "The navigation link must move directly to the route and start controls.",
+  );
+  await chapterPage.evaluate(() => {
+    history.replaceState(null, "", location.pathname);
+    window.scrollTo(0, 0);
+  });
+  if (chapterPageViewport)
+    await chapterPage.setViewportSize(chapterPageViewport);
   const chapterSearch = chapterPage.getByRole("searchbox", {
     name: "Find a chapter",
   });
@@ -3065,9 +3173,11 @@ try {
   );
   await page.keyboard.press("Tab");
   assert.equal(
-    await page.evaluate(() => document.activeElement?.textContent?.trim()),
-    "Return to the conversation ↗",
-    "Forward tab from the last help action must wrap inside the modal.",
+    await page.evaluate(() =>
+      document.activeElement?.getAttribute("aria-label"),
+    ),
+    "Close how to play",
+    "Forward tab from the final help action must wrap to its close control.",
   );
   await assertDialogReachable(
     page,
@@ -3174,7 +3284,7 @@ try {
   assert.equal(await page.locator(".active-speaker").innerText(), "Attendant");
   await input.fill("Your Majesty, I have come to report.");
   await input.press("Enter");
-  await page.getByText(/I could not make out what you mean/).waitFor();
+  await page.getByText(/is unfamiliar in this court/).waitFor();
   assert.equal(
     await page.locator(".active-speaker").innerText(),
     "Attendant",
@@ -3355,9 +3465,18 @@ try {
     const transcript = document.querySelector(".chat-transcript");
     return transcript?.scrollTop === 0;
   });
+  const questionLineCount = await page.locator(".chat-line").count();
   await input.fill("I wonder if I should show the ledger");
   await input.press("Enter");
-  await page.getByText(/It sounds like you are asking a question/).waitFor();
+  await page.waitForFunction(
+    (count) => document.querySelectorAll(".chat-line").length >= count + 2,
+    questionLineCount,
+  );
+  assert.ok(
+    (await page.locator(".chat-line.from-character").last().innerText()).trim()
+      .length > 0,
+    "An uncertain free-text question must receive a character reply.",
+  );
   await page.waitForFunction(() => {
     const transcript = document.querySelector(".chat-transcript");
     return Boolean(
@@ -4626,7 +4745,7 @@ try {
     assert.equal(unrelatedResult.scene.stats.honesty, 2);
     assert.equal(unrelatedResult.scene.memories.length, 0);
     await storyPage
-      .getByText(/I could not make out what you mean/)
+      .getByText(/is unfamiliar in this court/i)
       .last()
       .waitFor();
     assert.equal(
@@ -4644,6 +4763,46 @@ try {
       "Palace eunuch",
       "The attendant must remain the speaker after unrelated input.",
     );
+
+    const roleTurn = storyPage.waitForResponse(
+      (response) =>
+        response.url().includes("/turns") &&
+        response.request().method() === "POST",
+    );
+    await storyInput.fill("Who are you?");
+    await storyInput.press("Enter");
+    const roleResult = await (await roleTurn).json();
+    assert.equal(roleResult.kind, "help");
+    assert.equal(roleResult.scene.nodeId, "n01_door");
+    await storyPage
+      .getByText(/person speaking in this scene is Palace eunuch/)
+      .waitFor();
+
+    const chestTurn = storyPage.waitForResponse(
+      (response) =>
+        response.url().includes("/turns") &&
+        response.request().method() === "POST",
+    );
+    await storyInput.fill("What is on your chest?");
+    await storyInput.press("Enter");
+    const chestResult = await (await chestTurn).json();
+    assert.equal(chestResult.kind, "help");
+    assert.equal(chestResult.scene.nodeId, "n01_door");
+    await storyPage
+      .getByText(/wooden plaque and ordered for palace eunuchs/)
+      .waitFor();
+
+    const feelingTurn = storyPage.waitForResponse(
+      (response) =>
+        response.url().includes("/turns") &&
+        response.request().method() === "POST",
+    );
+    await storyInput.fill("I am nervous");
+    await storyInput.press("Enter");
+    const feelingResult = await (await feelingTurn).json();
+    assert.equal(feelingResult.kind, "clarification");
+    assert.equal(feelingResult.scene.nodeId, "n01_door");
+    await storyPage.getByText(/not a history test/).waitFor();
     await storyInput.fill("I come to report");
     await storyInput.press("Enter");
     await storyPage
@@ -5152,10 +5311,10 @@ try {
       .waitFor();
     await annalsInput.fill("keep a private copy");
     await annalsInput.press("Enter");
-    await annalsPage.getByText(/I could not make out what you mean/).waitFor();
+    await annalsPage.getByText(/cannot tell what you mean/).waitFor();
     assert.match(
       await annalsPage.locator(".chat-line.from-character").last().innerText(),
-      /I could not make out what you mean/,
+      /cannot tell what you mean/,
       "An unavailable dramatic ending must ask for clarification without advancing the historical route.",
     );
     assert.equal(

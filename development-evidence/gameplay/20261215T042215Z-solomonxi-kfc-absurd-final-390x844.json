@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-15T04:22:17.643Z",
+  "author": "SolomonXI",
+  "scene": "kfc-absurd-final",
+  "why": "An absurd off-topic message gets a court-aware reply without recording a choice",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "first-encounter",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "KFC",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "1ec3cbe825fd3607f512c0a98fbec1a9ecb1b5ce",
+  "workingTree": "clean",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 0,
+  "screenshot": "development-evidence/gameplay/20261215T042215Z-solomonxi-kfc-absurd-final-390x844.png"
+}

@@ -1,5 +1,7 @@
 # Development evidence
 
+- [2026-12-15 free-text interaction and browser fix](records/2026-12-15-free-text-interaction-and-browser-fix.md) records the old live response, deterministic in-scene fallback and cited question changes, phone clipping fixes, test outcomes and screenshots.
+
 - `records/2026-12-14-a-pr21-main-sync-verification.md` records syncing the PR #21 exact-head validation evidence with current `main` and checking its documentation-only diff.
 
 - `records/2026-12-14-a-pr3-current-map-sync.md` records the planning-document refresh and sync with the final campaign main tree.

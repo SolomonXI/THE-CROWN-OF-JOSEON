@@ -16,6 +16,7 @@ import {
   useState,
 } from "react";
 import type { HistoricalContext } from "../../../packages/shared/src/types.js";
+import { questionBankPhraseCount } from "../../../packages/shared/src/question-bank.js";
 
 type Route = "historical" | "drama";
 type Scene = {
@@ -63,7 +64,11 @@ const CAMPAIGN_BACKUP_FORMAT = "the-crown-of-joseon-campaign";
 const CAMPAIGN_BACKUP_VERSION = 1;
 const CAMPAIGN_BACKUP_LIMIT = 2 * 1024 * 1024;
 const MESSAGE_LIMIT = 240;
-type ChatLine = { speaker: "player" | "character"; name: string; text: string };
+type ChatLine = {
+  speaker: "player" | "character" | "guide";
+  name: string;
+  text: string;
+};
 type ReadingScale = "standard" | "large" | "largest";
 type TitleSelection = { episodeId: string; route: Route };
 type ChapterProgressFilter =
@@ -363,7 +368,9 @@ function validateCampaignBackup(value: unknown): CampaignBackup | null {
           !parsed.every(
             (line) =>
               isRecord(line) &&
-              (line.speaker === "player" || line.speaker === "character") &&
+              (line.speaker === "player" ||
+                line.speaker === "character" ||
+                line.speaker === "guide") &&
               typeof line.name === "string" &&
               typeof line.text === "string",
           )
@@ -507,7 +514,8 @@ function readSavedChat(sessionId: string, openingLine: ChatLine[]): ChatLine[] {
           typeof line === "object" &&
           !Array.isArray(line) &&
           ((line as ChatLine).speaker === "player" ||
-            (line as ChatLine).speaker === "character") &&
+            (line as ChatLine).speaker === "character" ||
+            (line as ChatLine).speaker === "guide") &&
           typeof (line as ChatLine).name === "string" &&
           typeof (line as ChatLine).text === "string",
       )
@@ -1437,11 +1445,13 @@ function App() {
         text: turn.text,
       };
       const replyLine: ChatLine = {
-        speaker: "character",
+        speaker: result.kind === "help" ? "guide" : "character",
         name:
-          result.kind === "commitment"
-            ? result.scene.speaker
-            : session.scene.speaker,
+          result.kind === "help"
+            ? "Chapter guide"
+            : result.kind === "commitment"
+              ? result.scene.speaker
+              : session.scene.speaker,
         text: result.reply,
       };
       const next = [...chat, playerLine, replyLine];
@@ -1774,7 +1784,10 @@ function App() {
           />
         )}
 
-        <div className="game-hud" aria-label="Game status">
+        <div
+          className={`game-hud${session && historicalContext ? " has-source-control" : ""}`}
+          aria-label="Game status"
+        >
           <div className="chapter-mark">
             <Seal />
             <div>
@@ -1790,6 +1803,37 @@ function App() {
               </strong>
             </div>
           </div>
+          {session && (
+            <button
+              className="hud-action chapter-button"
+              type="button"
+              aria-label="Open chapter library"
+              onClick={backToTitle}
+            >
+              <span className="hud-action-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 5.5c3.3-.9 6-.2 8 1.5v13c-2-1.7-4.7-2.4-8-1.5zM20 5.5c-3.3-.9-6-.2-8 1.5v13c2-1.7 4.7-2.4 8-1.5z" />
+                </svg>
+              </span>
+              <span className="hud-action-label">Chapters</span>
+            </button>
+          )}
+          {session && historicalContext && (
+            <button
+              className="hud-action sources-button"
+              type="button"
+              ref={historicalSourcesTrigger}
+              aria-label="Open historical sources"
+              onClick={() => setShowHistoricalSources(true)}
+            >
+              <span className="hud-action-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M5 4.5h14v15H5zM8 8h8M8 11h8M8 14h5" />
+                </svg>
+              </span>
+              <span className="hud-action-label">Sources</span>
+            </button>
+          )}
           {session && (
             <div
               className="stat-strip"
@@ -1818,7 +1862,7 @@ function App() {
           )}
           {session && (
             <button
-              className="memory-button"
+              className="memory-button hud-action"
               type="button"
               ref={memoryTrigger}
               aria-label={`Open decision record, ${session.scene.memories.length} decisions`}
@@ -1831,7 +1875,7 @@ function App() {
                   <path className="record-stamp" d="M16.5 16.5h2v2h-2z" />
                 </svg>
               </span>
-              <span>RECORD</span>
+              <span className="hud-action-label">Record</span>
               <strong>
                 {String(session.scene.memories.length).padStart(2, "0")}
               </strong>
@@ -1843,6 +1887,7 @@ function App() {
               type="button"
               ref={pauseTrigger}
               aria-label={paused ? "Resume game" : "Pause game"}
+              title={paused ? "Resume game" : "Pause and open settings"}
               onClick={() => setPaused((value) => !value)}
             >
               {paused ? (
@@ -1850,6 +1895,7 @@ function App() {
               ) : (
                 <span className="pause-glyph" />
               )}
+              <span className="hud-action-label">Pause</span>
             </button>
           )}
         </div>
@@ -1874,8 +1920,14 @@ function App() {
                 of Joseon
               </h1>
               <p className="title-line">
-                A story shaped by the choices you make.
+                Enter the palace. Speak freely. Change what happens next.
               </p>
+              <p className="navigation-hint">
+                Choose a chapter to begin, or resume a saved conversation.
+              </p>
+              <a className="navigation-jump" href="#route-selection">
+                Go to route and begin <span aria-hidden="true">↓</span>
+              </a>
               <details className="title-play-guide">
                 <summary>How your words shape the story</summary>
                 <div>
@@ -1898,7 +1950,9 @@ function App() {
                   role="group"
                   aria-label="Choose a chapter"
                 >
-                  <p className="chapter-picker-label">Choose a chapter</p>
+                  <p className="chapter-picker-label">
+                    <span aria-hidden="true">1 / 3</span> Choose a chapter
+                  </p>
                   <div className="campaign-progress">
                     <div className="campaign-progress-copy">
                       <span>Campaign progress</span>
@@ -2137,11 +2191,34 @@ function App() {
                   )}
                 </div>
               )}
+              {(!isOnline || catalogueIsCached) && (
+                <p className="connection-note" role="status" aria-live="polite">
+                  {catalogueIsCached
+                    ? "You are browsing the last story catalogue saved on this device. Reconnect and retry to begin or resume a scene."
+                    : "You are offline. Your saved journeys remain on this device; reconnect to begin or resume a scene."}
+                </p>
+              )}
+              {catalogueIsCached && (
+                <button
+                  className="pause-link"
+                  type="button"
+                  disabled={!isOnline || loadingEpisodes}
+                  onClick={() => void loadEpisodes()}
+                >
+                  {loadingEpisodes
+                    ? "Checking connection…"
+                    : "Retry connection"}
+                </button>
+              )}
               <div
+                id="route-selection"
                 className="route-selection"
                 role="group"
                 aria-label="Choose a story route"
               >
+                <p className="route-selection-label">
+                  <span aria-hidden="true">2 / 3</span> Choose a story version
+                </p>
                 <button
                   className={`route-choice ${route === "historical" ? "selected" : ""}`}
                   type="button"
@@ -2222,7 +2299,7 @@ function App() {
                             ? "Begin journey"
                             : "Story unavailable"}
                 </span>
-                <span aria-hidden="true">↗</span>
+                <span aria-hidden="true">3 / 3&nbsp; ↗</span>
               </button>
               <p className="route-note">
                 {routeNames[route]} · Choices are remembered as you play.
@@ -2293,25 +2370,6 @@ function App() {
                 <p className="game-warning" role="status">
                   {storageWarning}
                 </p>
-              )}
-              {(!isOnline || catalogueIsCached) && (
-                <p className="connection-note" role="status" aria-live="polite">
-                  {catalogueIsCached
-                    ? "You are browsing the last story catalogue saved on this device. Reconnect and retry to begin or resume a scene."
-                    : "You are offline. Your saved journeys remain on this device; reconnect to begin or resume a scene."}
-                </p>
-              )}
-              {catalogueIsCached && (
-                <button
-                  className="pause-link"
-                  type="button"
-                  disabled={!isOnline || loadingEpisodes}
-                  onClick={() => void loadEpisodes()}
-                >
-                  {loadingEpisodes
-                    ? "Checking connection…"
-                    : "Retry connection"}
-                </button>
               )}
               {error && (
                 <p className="game-error" role="alert">
@@ -2385,7 +2443,13 @@ function App() {
                 >
                   {chat.map((line, index) => (
                     <motion.div
-                      className={`chat-line ${line.speaker === "player" ? "from-player" : "from-character"}`}
+                      className={`chat-line ${
+                        line.speaker === "player"
+                          ? "from-player"
+                          : line.speaker === "guide"
+                            ? "from-guide"
+                            : "from-character"
+                      }`}
                       key={`${index}-${line.speaker}`}
                       initial={
                         reducedMotion
@@ -2509,7 +2573,7 @@ function App() {
                         }}
                         maxLength={MESSAGE_LIMIT}
                         rows={1}
-                        placeholder="Your reply…"
+                        placeholder="Ask or reply…"
                         autoComplete="off"
                       />
                       <span className="character-count" aria-live="off">
@@ -2528,6 +2592,10 @@ function App() {
                       </button>
                     </form>
                   </div>
+                  <p className="composer-guide">
+                    Ask about a name, place, term, or source. Questions do not
+                    move the scene.
+                  </p>
                   {error && (
                     <p className="game-error" role="alert">
                       {error}
@@ -2830,6 +2898,14 @@ function App() {
               <div className="memory-book-top">
                 <Seal />
                 <span>HISTORICAL NOTE</span>
+                <button
+                  className="drawer-close"
+                  type="button"
+                  aria-label="Close history and sources"
+                  onClick={closeHistoricalSources}
+                >
+                  <span aria-hidden="true">×</span> Close
+                </button>
               </div>
               <h2 id="historical-sources-title">History and sources</h2>
               <p className="source-summary">{historicalContext.summary}</p>
@@ -2878,6 +2954,14 @@ function App() {
               <div className="memory-book-top">
                 <Seal />
                 <span>THE COURT'S RECORD</span>
+                <button
+                  className="drawer-close"
+                  type="button"
+                  aria-label="Close decision record"
+                  onClick={closeMemory}
+                >
+                  <span aria-hidden="true">×</span> Close
+                </button>
               </div>
               <h2 id="memory-title">What they remember</h2>
               <p className="memory-intro">
@@ -2920,6 +3004,14 @@ function App() {
               <div className="memory-book-top">
                 <Seal />
                 <span>HOW TO PLAY</span>
+                <button
+                  className="drawer-close"
+                  type="button"
+                  aria-label="Close how to play"
+                  onClick={closeHelp}
+                >
+                  <span aria-hidden="true">×</span> Close
+                </button>
               </div>
               <h2 id="help-title" tabIndex={-1}>
                 Your words guide the scene.
@@ -2958,8 +3050,21 @@ function App() {
                 <li>
                   <strong>Write naturally</strong>
                   <p>
-                    Your message is matched against actions written for this
-                    chapter. It does not call a conversational AI.
+                    The guide recognises {questionBankPhraseCount} common ways
+                    to ask about the story, people, setting, sources, or how to
+                    play. It answers from this chapter's material and says when
+                    the record does not establish something. It does not call a
+                    conversational AI.
+                  </p>
+                </li>
+                <li>
+                  <strong>Ask before you act</strong>
+                  <p>
+                    Try a question such as “Who is speaking?”, “What is
+                    happening here?”, or “What does the source say?”. These are
+                    questions for the chapter guide, not reply options. You can
+                    ask in your own wording; the scene and your standing stay as
+                    they are.
                   </p>
                 </li>
                 <li>
