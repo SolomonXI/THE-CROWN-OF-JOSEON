@@ -944,7 +944,7 @@ export function turn(
         if (overlapsAuthoredAction)
           return result(
             "clarification",
-            "I can explain the scene, but I cannot decide that action for you. Tell me what you want to do in your own words. Nothing has changed.",
+            "It sounds like you are asking a question about an action. I will not choose it for you. Nothing has changed.",
           );
 
         // Open factual questions can receive a cited answer or a clear
