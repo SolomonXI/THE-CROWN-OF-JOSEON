@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-15T04:22:19.993Z",
+  "author": "SolomonXI",
+  "scene": "who-are-you-final",
+  "why": "A newcomer asks who is speaking and gets an in-scene answer without advancing",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "first-encounter",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "Who are you?",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobileEmulation": true
+  },
+  "codeRevision": "1ec3cbe825fd3607f512c0a98fbec1a9ecb1b5ce",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "application files match code revision",
+  "pendingEvidenceFiles": 2,
+  "screenshot": "development-evidence/gameplay/20261215T042218Z-solomonxi-who-are-you-final-390x844.png"
+}
