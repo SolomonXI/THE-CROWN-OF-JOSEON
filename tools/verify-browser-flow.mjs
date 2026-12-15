@@ -112,12 +112,25 @@ async function assertDialogReachable(
     "auto",
     "The dialog scroll container must own its scroll area rather than relying on nested page scrolling.",
   );
-  assert.ok(
-    await scrollContainer.evaluate(
-      (element) => element.scrollHeight > element.clientHeight,
-    ),
-    "The modal shade must scroll when its contents exceed a short viewport.",
+  const shadeCanScroll = await scrollContainer.evaluate(
+    (element) => element.scrollHeight > element.clientHeight,
   );
+  if (!shadeCanScroll) {
+    const dialogBounds = await dialog.boundingBox();
+    const dialogContentFits = await dialog.evaluate(
+      (element) => element.scrollHeight <= element.clientHeight + 1,
+    );
+    assert.ok(
+      dialogBounds &&
+        dialogBounds.x >= 0 &&
+        dialogBounds.y >= 0 &&
+        dialogBounds.x + dialogBounds.width <= viewport.width &&
+        dialogBounds.y + dialogBounds.height <= viewport.height &&
+        dialogContentFits,
+      `A modal that does not need page scrolling must fit fully on screen at ${viewport.width}x${viewport.height}: ${JSON.stringify({ dialogBounds, dialogContentFits })}`,
+    );
+    return;
+  }
   await page.mouse.move(viewport.width / 2, viewport.height / 2);
   for (const [delta, target] of [
     [2000, dialog.getByRole("button").last()],
@@ -198,14 +211,20 @@ async function assertSpeakerAndReplyFit(page, viewportName) {
       `The chat composer must remain visible below the exchange in ${viewportName}: ${JSON.stringify({ composer, scene, viewport })}`,
     );
     if (character) {
+      const visibleStageHeight = scene
+        ? Math.min(character.y + character.height, scene.y) -
+          Math.max(character.y, hud.y + hud.height)
+        : 0;
       assert.ok(
         hud &&
           scene &&
           character.x >= scene.x + scene.width - 1 &&
           character.y >= hud.y + hud.height - 1 &&
+          visibleStageHeight >= 24 &&
+          character.x >= 0 &&
           character.x + character.width <= viewport.width &&
           character.y + character.height <= viewport.height,
-        `The character must have a clear, uncropped stage beside the dialogue panel in ${viewportName}: ${JSON.stringify({ character, hud, scene, viewport })}`,
+        `The character must remain visible between the chapter rail and chat dock in ${viewportName}: ${JSON.stringify({ character, hud, scene, viewport, visibleStageHeight })}`,
       );
     }
   }
@@ -548,6 +567,53 @@ try {
     await readerPage.locator(".dialogue-scene").count(),
     1,
     "Campaign progress from another tab must not replace the current conversation.",
+  );
+  for (const name of [
+    "Open chapter library",
+    "Open historical sources",
+    /Open decision record/,
+  ]) {
+    const control = readerPage.getByRole("button", { name });
+    const bounds = await control.boundingBox();
+    assert.ok(
+      bounds && bounds.width >= 44 && bounds.height >= 44,
+      `The ${name} control must remain an accessible, tappable part of the conversation header: ${JSON.stringify(bounds)}`,
+    );
+  }
+  for (const selector of [
+    ".chapter-button .hud-action-label",
+    ".sources-button .hud-action-label",
+    ".memory-button .hud-action-label",
+    ".pause-button .hud-action-label",
+  ]) {
+    assert.ok(
+      await readerPage.locator(selector).isVisible(),
+      `Mobile navigation must show a text label alongside each icon: ${selector}`,
+    );
+  }
+  await readerPage
+    .getByRole("button", { name: "Open historical sources" })
+    .click();
+  const sourceDrawer = readerPage.getByRole("dialog", {
+    name: "History and sources",
+  });
+  await sourceDrawer.waitFor();
+  await sourceDrawer
+    .getByRole("button", { name: "Close history and sources" })
+    .click();
+  await readerPage
+    .getByRole("button", { name: "Open chapter library" })
+    .click();
+  await readerPage.locator(".title-screen").waitFor();
+  assert.equal(
+    await readerPage.locator(".chapter-choice[aria-pressed='true']").count(),
+    1,
+    "The chapter control must return to the library with the active chapter selected.",
+  );
+  await readerPage.locator(".chapter-resume").first().click();
+  await readerPage.locator(".dialogue-scene").waitFor();
+  console.log(
+    "PASS: chapter, source and decision controls remain in the conversation header; source and chapter sheets close or resume back into the scene.",
   );
   console.log(
     "PASS: title selection, saved journeys and chapter completion sync across tabs while the active conversation stays in place.",
@@ -3107,9 +3173,11 @@ try {
   );
   await page.keyboard.press("Tab");
   assert.equal(
-    await page.evaluate(() => document.activeElement?.textContent?.trim()),
-    "Return to the conversation ↗",
-    "Forward tab from the last help action must wrap inside the modal.",
+    await page.evaluate(() =>
+      document.activeElement?.getAttribute("aria-label"),
+    ),
+    "Close how to play",
+    "Forward tab from the final help action must wrap to its close control.",
   );
   await assertDialogReachable(
     page,

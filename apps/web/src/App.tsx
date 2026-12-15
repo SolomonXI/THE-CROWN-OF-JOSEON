@@ -1784,7 +1784,10 @@ function App() {
           />
         )}
 
-        <div className="game-hud" aria-label="Game status">
+        <div
+          className={`game-hud${session && historicalContext ? " has-source-control" : ""}`}
+          aria-label="Game status"
+        >
           <div className="chapter-mark">
             <Seal />
             <div>
@@ -1800,6 +1803,37 @@ function App() {
               </strong>
             </div>
           </div>
+          {session && (
+            <button
+              className="hud-action chapter-button"
+              type="button"
+              aria-label="Open chapter library"
+              onClick={backToTitle}
+            >
+              <span className="hud-action-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 5.5c3.3-.9 6-.2 8 1.5v13c-2-1.7-4.7-2.4-8-1.5zM20 5.5c-3.3-.9-6-.2-8 1.5v13c2-1.7 4.7-2.4 8-1.5z" />
+                </svg>
+              </span>
+              <span className="hud-action-label">Chapters</span>
+            </button>
+          )}
+          {session && historicalContext && (
+            <button
+              className="hud-action sources-button"
+              type="button"
+              ref={historicalSourcesTrigger}
+              aria-label="Open historical sources"
+              onClick={() => setShowHistoricalSources(true)}
+            >
+              <span className="hud-action-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M5 4.5h14v15H5zM8 8h8M8 11h8M8 14h5" />
+                </svg>
+              </span>
+              <span className="hud-action-label">Sources</span>
+            </button>
+          )}
           {session && (
             <div
               className="stat-strip"
@@ -1828,7 +1862,7 @@ function App() {
           )}
           {session && (
             <button
-              className="memory-button"
+              className="memory-button hud-action"
               type="button"
               ref={memoryTrigger}
               aria-label={`Open decision record, ${session.scene.memories.length} decisions`}
@@ -1841,7 +1875,7 @@ function App() {
                   <path className="record-stamp" d="M16.5 16.5h2v2h-2z" />
                 </svg>
               </span>
-              <span>RECORD</span>
+              <span className="hud-action-label">Record</span>
               <strong>
                 {String(session.scene.memories.length).padStart(2, "0")}
               </strong>
@@ -1853,6 +1887,7 @@ function App() {
               type="button"
               ref={pauseTrigger}
               aria-label={paused ? "Resume game" : "Pause game"}
+              title={paused ? "Resume game" : "Pause and open settings"}
               onClick={() => setPaused((value) => !value)}
             >
               {paused ? (
@@ -1860,6 +1895,7 @@ function App() {
               ) : (
                 <span className="pause-glyph" />
               )}
+              <span className="hud-action-label">Pause</span>
             </button>
           )}
         </div>
@@ -1884,12 +1920,10 @@ function App() {
                 of Joseon
               </h1>
               <p className="title-line">
-                A story shaped by the choices you make.
+                Enter the palace. Speak freely. Change what happens next.
               </p>
               <p className="navigation-hint">
-                Start: choose a chapter, choose a version, then begin. To
-                continue a saved journey, select its chapter and version, then
-                resume.
+                Choose a chapter to begin, or resume a saved conversation.
               </p>
               <a className="navigation-jump" href="#route-selection">
                 Go to route and begin <span aria-hidden="true">↓</span>
@@ -2864,6 +2898,14 @@ function App() {
               <div className="memory-book-top">
                 <Seal />
                 <span>HISTORICAL NOTE</span>
+                <button
+                  className="drawer-close"
+                  type="button"
+                  aria-label="Close history and sources"
+                  onClick={closeHistoricalSources}
+                >
+                  <span aria-hidden="true">×</span> Close
+                </button>
               </div>
               <h2 id="historical-sources-title">History and sources</h2>
               <p className="source-summary">{historicalContext.summary}</p>
@@ -2912,6 +2954,14 @@ function App() {
               <div className="memory-book-top">
                 <Seal />
                 <span>THE COURT'S RECORD</span>
+                <button
+                  className="drawer-close"
+                  type="button"
+                  aria-label="Close decision record"
+                  onClick={closeMemory}
+                >
+                  <span aria-hidden="true">×</span> Close
+                </button>
               </div>
               <h2 id="memory-title">What they remember</h2>
               <p className="memory-intro">
@@ -2954,6 +3004,14 @@ function App() {
               <div className="memory-book-top">
                 <Seal />
                 <span>HOW TO PLAY</span>
+                <button
+                  className="drawer-close"
+                  type="button"
+                  aria-label="Close how to play"
+                  onClick={closeHelp}
+                >
+                  <span aria-hidden="true">×</span> Close
+                </button>
               </div>
               <h2 id="help-title" tabIndex={-1}>
                 Your words guide the scene.
