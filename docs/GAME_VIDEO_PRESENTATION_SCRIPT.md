@@ -1,104 +1,120 @@
-# The Crown of Joseon: six-minute demonstration script
+# The Crown of Joseon: one six-minute video, two presenters
 
-**Required runtime:** aim for 5:50, with a hard stop at 6:00. Do not speed through the interaction or source evidence to meet the limit. The timed screen pauses are part of the demonstration, not optional filler.
+**Target runtime:** 5:55. **Absolute maximum:** 6:00, including opening, pauses, screen changes and closing. The timestamps below are the edit points. Keep the screen actions inside their allotted time; do not add a separate title sequence.
 
-**Recording setup:** capture the running application full-screen. Keep captions on. Use the historical route in “The recorder and the king”. Show the live application, including the free-text composer, rather than the motion-study prototype. The script below is written for the completed free-text interface and its deterministic clarification behaviour.
+This is one continuous demonstration with two clearly assigned readouts. Presenter 1 is you; Presenter 2 is your teammate. The two companion files contain each person's lines in order: `GAME_VIDEO_PRESENTER_1_READOUT.md` and `GAME_VIDEO_PRESENTER_2_READOUT.md`.
 
-## 0:00–0:30 | Welcome
+## Recording rules
 
-**On screen:** Open on the game title. Hold long enough to read it.
+- This is a **screen recording of the running website**, not a narrated slide deck. Use the deployed build if it is available; otherwise record the live local game at `http://127.0.0.1:5173/`. Never show the concept board or motion prototype as if it were the finished application.
+- Before recording, confirm the app and API load, start a fresh run of the selected chapter, and verify that the phrases below produce the expected responses. Hide unrelated desktop notifications. Keep captions on.
+- Record the live game at desktop size first. At 4:18, switch the same running build to a 390 x 844 phone viewport or show it on a real phone. Keep the viewport change and resulting responsive reflow in the recording; do not replace it with a phone mock-up.
+- Keep the actual text entry, Enter/send action, in-game reply, changed standing, source details and ending visible. Story replies are typed into the composer; do not use prepared dialogue-choice buttons, splice in another outcome or cut away before a state change can be seen.
+- Aim for a clear, measured delivery near 140 words per minute. The timed actions provide the remaining demonstration time. Rehearse the full run with a stopwatch and keep the export below 6:00, without removing an interaction or its visible result.
 
-**Say:**
+## Timed master script
 
-“Welcome to _The Crown of Joseon_, a historical story game about people, power and the records left behind. Our aim is to let anyone take part without prior history knowledge, while keeping consequences tied to a visible authored story. Curiosity matters more than recall here. I will test an unclear message and show how the game separates evidence from invention.”
+### 0:00-0:25 | Welcome to the live game
 
-## 0:30–1:00 | Find a chapter
+**Screen recording:** Begin on the running website's title screen at desktop size. Keep the cursor and game visible; do not begin on a title card or concept image.
 
-**On screen:** Open chapter selection. Find “The recorder and the king”, show its historical context, choose “Historical record”, and begin.
+**Presenter 1:**
 
-**Say:**
+“Welcome to _The Crown of Joseon_. This is a chat-first historical narrative game. You enter an imagined palace audience and write your own words. Our design goal is to let someone with no prior knowledge understand the situation, act freely, and see exactly what their words change.”
 
-“The chapter shelf is searchable by title, context and source. I am choosing the opening chapter because it asks what a recorder should write when honesty carries a cost. The historical route follows its citations; a dramatic route, where available, makes room for an invented path and labels it clearly.”
+### 0:25-0:55 | Choose a chapter and story version
 
-## 1:00–1:45 | Enter the scene
+**Screen recording:** Open the chapter shelf, search for _The recorder and the king_, open its details and show the context. Select _History-inspired fiction (prototype)_ and click the control that begins the journey.
 
-**On screen:** Show the palace threshold, the attendant’s name, the opening dialogue and the single message field. Do not conceal the interface or display reply options.
+**Presenter 1:**
 
-**Say:**
+“The chapter shelf explains the premise before play and lets you search by title, historical note or source. I choose the history-inspired route. It keeps documented events fixed while our recorder, audience and dialogue are clearly fictional. The dramatic route, where available, allows a labelled imagined ending.”
 
-“I enter as an imagined junior recorder. The attendant points to a wooden warning plaque and asks what I will do. The scene gives enough context to respond, and Help explains names or events. I type every story reply myself.”
+### 0:55-1:25 | Show the Audience Stage and free-text composer
 
-“Noto’s Korean serif fallback and English display serif keep dialogue legible across scripts. The square seal and brush-mark send icon suggest records and writing, but are setting cues, not copies of a historical artefact. The interface frames the scene without turning play into a document.”
+**Screen recording:** Hold on the live Audience Stage. Frame the palace scene and speaking character above the lower conversation dock, with the chapter toolbar still visible. Point to the single free-text composer; show that no story reply options are offered.
 
-## 1:45–2:25 | Test the boundary, then continue
+**Presenter 1:**
 
-**On screen:** At the threshold, type “KFC, I come to report” and submit. Keep the clarification and unchanged attendant scene visible. Replace it with “I come to report”, submit, then show the handoff to King Yeonsangun.
+“The palace remains the stage, the character remains present, and the conversation sits in a dock below. Chapters, sources and the decision record open from the header when needed. There are no selectable replies. I type into this one composer, which accepts up to 240 characters.”
 
-**Say:**
+### 1:25-1:58 | Test an absurd, unrelated message
 
-“I test ‘KFC, I come to report’. Although it contains a recognised phrase, KFC makes my intention unclear. The attendant calls this out. Nothing changes. I replace it with ‘I come to report’, which the chapter recognises, and meet the king. The engine matches curated phrases against this scene, without live AI inventing replies.”
+**Screen recording:** Click the composer, type `KFC, I come to report`, and press Enter. Keep the submitted text, clarification response, same character/scene and unchanged standing values in frame long enough to compare them.
 
-## 2:25–3:00 | Show the first story consequence
+**Presenter 2:**
 
-**On screen:** At the king’s question, type “The hour and who attended”. Submit and show the status change as the scene continues.
+“I deliberately add the absurd, out-of-period phrase ‘KFC’ to a sentence the game would otherwise recognise. The game calls out the unfamiliar part and asks me to clarify. The attendant stays in place, my standing does not change, and the decision record remains untouched. A familiar fragment cannot force an unrelated message through.”
 
-**Say:**
+### 1:58-2:35 | Orient a newcomer, then continue
 
-“The king asks what I recorded. I reply, ‘The hour and who attended.’ The scene recognises that intention and candour rises. That effect is written into this action, not guessed from a keyword. If I ask for clarification instead, the story and standing remain as they were. This makes the boundary visible to the player.”
+**Screen recording:** Type `Who are you?` and submit; leave the reply readable. Then type `What is on your chest?` and submit; show the clue explanation while the scene remains unchanged. Finally type `I come to report` and submit, keeping the real character hand-off visible.
 
-## 3:00–3:50 | Show a consequence
+**Presenter 2:**
 
-**On screen:** At the next scene, type “Hand him the draft”. Show the attendant return, Royal favour changing, and open the decision record.
+“I ask, ‘Who are you?’ and ‘What is on your chest?’ The replies introduce me as a fictional recorder and explain the documented warning plaque. Questions give context without advancing the scene. When ready, I type ‘I come to report’ and meet the king.”
 
-**Say:**
+### 2:35-3:10 | Let the player's meaning change the story
 
-“I choose to hand over the page. This action raises Royal favour and brings the attendant back into the conversation. The decision record lets me review the result. Each new message is checked against the new scene and earlier commitments. This gives my words a traceable effect, without pretending that every possible sentence creates a brand-new branch.”
+**Screen recording:** Type `The hour and who attended` into the same composer and press Enter. Hold on the player's message, the king's answer and the visible Candour change.
 
-## 3:50–4:20 | Help a newcomer
+**Presenter 1:**
 
-**On screen:** Open Help and show “Who am I?”, “Where am I?”, “What is the token?” and “What is real?”. Return to the conversation.
+“The king asks what I wrote. I answer in my own words: ‘The hour and who attended.’ This matches an authored action for the current scene. The king responds to it, Candour rises, and the conversation moves forward. The same phrase in another scene would not automatically have the same effect.”
 
-**Say:**
+### 3:10-3:45 | Show consequence and remembered decisions
 
-“A newcomer can ask questions without leaving the story. Help explains that Yeonsangun was real, the warning plaque is documented, and the recorder and audience are invented. If I am unsure, I can ask the character to clarify and rephrase without losing progress. Players learn as they go; this is not a quiz on dates or names.”
+**Screen recording:** Type `Hand him the draft` and submit; keep the Royal favour change visible. Type `Record what was said and done` and submit. Hold on the ending, then open the decision record and show the actions from this run.
 
-## 4:20–4:50 | Check the evidence
+**Presenter 2:**
 
-**On screen:** Open History and sources. Keep the 1504 citation and the historical-versus-fiction note readable for several seconds.
+“I hand over the draft. Royal favour rises, and that decision is remembered. I finish by asking to record what was said and done. The ending follows the path I actually took. In the decision record, I can review each action and its consequence, so the route is visible rather than an unexplained branch.”
 
-**Say:**
+### 3:45-4:18 | Check the historical evidence and its limits
 
-“The Annals support a 1504 order for palace eunuchs to wear a wooden warning plaque. The recorder, meeting and dialogue are fiction. Showing both the citation and its limits lets us tell a dramatic story without passing it off as a historical quotation. Players can follow the source themselves rather than relying on our summary alone.”
+**Screen recording:** Use the in-game _History and sources_ control. Open the primary Annals citation, scroll only if needed, and hold on the citation, source note and evidence-versus-fiction explanation so the text can be read.
 
-## 4:50–5:10 | Return and continue
+**Presenter 1:**
 
-**On screen:** Show the pause menu, saved journey, reading-size control and a mobile-sized scene or responsive browser view. Return to the chapter.
+“The Annals citation supports a 1504 order for palace eunuchs to wear a wooden warning plaque. It does not prove our fictional recorder, meeting or dialogue. The source panel shows both evidence and limits, so players can inspect the record without mistaking dramatic writing for historical quotation.”
 
-**Say:**
+### 4:18-4:58 | Demonstrate the mobile interface
 
-“Journeys save by chapter and route, and I can revisit the decision record. Reading-size controls, keyboard access and the mobile layout let me continue comfortably.”
+**Screen recording:** Return to the conversation, then show the same running website reflow at 390 x 844 or on a real phone. Keep the character and lower chat visible. Tap the composer, type `Who are you?`, submit and hold on the reply. Then open and close the labelled source sheet using its visible controls.
 
-## 5:10–5:35 | Future updates
+**Presenter 2:**
 
-**On screen:** Return to the game title. Show a simple end card labelled “Possible future updates”, not a mock screen presented as finished gameplay.
+“On mobile the palace and chat stay together. The composer still accepts free text, while labelled chapter and source sheets keep context close. The layout reflows without losing the story.”
 
-**Say:**
+### 4:58-5:22 | Explain how the application works and is checked
 
-“Future updates could add sourced chapters comparing accounts, a glossary, more Korean language and reading support, and portable saves. We should expand accepted phrasing only with tests that reject irrelevant or mixed messages. These are possibilities, not current features.”
+**Screen recording:** Make one brief, truthful cut from the game to the real project structure and a terminal capture of checks actually run on the submitted revision. Return to the live game before the next segment; do not present a fabricated test result or spend longer than this segment away from the interface.
 
-## 5:35–5:50 | Close
+**Presenter 1:**
 
-**On screen:** Hold the title and project link for the final ten seconds: <https://github.com/SolomonXI/THE-CROWN-OF-JOSEON>.
+“React presents the game, Express manages sessions, and the shared TypeScript engine applies each turn. Chapter JSON stores scenes, accepted phrases, conditions, effects, sources and endings. Unit, API and browser checks test paths, clarification, persistence and responsive layouts.”
 
-**Say:**
+### 5:22-5:42 | Future development
 
-“That is _The Crown of Joseon_: shaped by what you say, grounded in sources, and clear about what is imagined. Thank you.”
+**Screen:** Return to the live game title or hold the completed ending. If using text, label it _Possible future work_.
 
-## Timing and capture checks
+**Presenter 2:**
 
-- Target 5:50. Keep total length under 6:00, including pauses, loading, captions and the closing card.
-- Rehearse with a stopwatch. If the read is long, shorten pauses only after the interaction result and citation have been legible; do not remove the KFC clarification demonstration.
-- Record a real relevant input and a real unrelated input. Confirm that the unrelated input leaves the node, revision and stats unchanged before filming.
-- Leave chapter selection, the composer, the clarification, a meaningful consequence, Help and at least one source visible long enough to understand.
-- Keep the screen capture truthful: do not hide reply controls, stage fake outcomes, or present future ideas as shipped functionality.
-- Use the live app for all interactions. The motion study is a visual prototype and is not gameplay evidence.
+“Next, we could add more sourced chapters, reviewed Korean translations, portable saves and more accessibility options. We would grow the phrase library with tests for ambiguous and unrelated messages. These are future plans, not current features.”
+
+### 5:42-5:55 | Close together
+
+**Screen:** Hold the real game title and the project address for thirteen seconds: <https://github.com/SolomonXI/THE-CROWN-OF-JOSEON>.
+
+**Presenter 1:** “Our aim is a story shaped by what you say, with the evidence kept in view.”
+
+**Presenter 2:** “Thank you for playing _The Crown of Joseon_.”
+
+## Final recording checklist
+
+- Rehearse both readouts and every screen action together against the timestamps; keep the final export below 6:00.
+- Use the live site for every interaction, including the absurd-message clarification, newcomer questions, meaningful actions, ending and source inspection.
+- Keep the unclear message, unchanged state, accepted message, consequence and source readable long enough to see. Do not cut away before an outcome appears.
+- Verify the mobile view is the same running build and show the actual reflow, a typed message, its reply and a panel opening and closing.
+- If the project has a deployed address, use that address in the recording and final card. The local URL above is a recording fallback, not a production deployment claim.
+- Show only checks actually run on the code being submitted. The detailed logs, repository activity and development evidence belong in the written submission; do not imply the video alone proves every rubric item.
