@@ -2044,16 +2044,19 @@ textarea:focus-visible {
         max(0.75rem, var(--safe-area-bottom))
     );
     min-height: 0;
-    padding: 0.65rem 0.9rem 0.5rem;
+    padding: 0.65rem 0.9rem 0.1rem;
     overflow-y: auto;
   }
   .game-shell.is-playing .chat-transcript {
-    max-height: min(50vh, 190px);
+    max-height: min(51vh, 200px);
     min-height: 80px;
     gap: 0.45rem;
   }
   .game-shell.is-playing .transcript-frame {
-    max-height: calc(min(50vh, 190px) + 3.2rem);
+    max-height: calc(min(51vh, 200px) + 3.2rem);
+  }
+  .game-shell.is-playing .composer-guide {
+    display: none;
   }
   .game-shell.is-playing .dialogue-scene.is-ending .chat-transcript {
     max-height: min(29vh, 108px);
@@ -2086,7 +2089,7 @@ textarea:focus-visible {
   }
   .game-shell.is-playing .player-input-row {
     width: 100%;
-    margin: 0.2rem 0 0;
+    margin: 0;
   }
   .game-shell.is-title {
     height: auto;

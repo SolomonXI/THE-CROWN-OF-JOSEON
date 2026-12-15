@@ -954,7 +954,7 @@ export function turn(
           return result("help", answerQuestion(e, s, query));
         return result(
           "clarification",
-          "I could not match that to a question covered by this chapter. Try asking about a person, place, term, scene, decision, or source. Nothing has changed.",
+          "It sounds like you are asking a question I cannot answer here. I will not choose for you. Nothing has changed.",
         );
       }
     }
