@@ -987,7 +987,7 @@ export function turn(
       if (!best || best.score < 0.63)
         return result(
           "clarification",
-          "I could not make out what you mean. Nothing has changed. Please rephrase the action or type help. You can also ask about a person, place, term, event, or source; questions will not advance the story.",
+          "I could not make out what you mean. Nothing has changed. Rephrase your action, or ask for context.",
         );
       if (runnerUp && best.score - runnerUp.score < 0.13)
         return result(
