@@ -1028,6 +1028,14 @@ textarea:focus-visible {
   );
   text-align: right;
 }
+.chat-line.from-guide {
+  border-left-style: dotted;
+  border-left-color: #9db29a;
+  background: linear-gradient(100deg, rgb(157 178 154 / 9%), transparent);
+}
+.chat-line.from-guide .chat-speaker {
+  color: #b9c9b2;
+}
 .chat-speaker {
   display: block;
   margin-bottom: 0.2rem;
@@ -1110,6 +1118,13 @@ textarea:focus-visible {
   align-items: center;
   gap: 1rem;
   margin: 0.8rem 0 0 2.4rem;
+}
+.composer-guide {
+  width: min(850px, 74%);
+  margin: 0.1rem 0 0 calc(2.4rem + 60px);
+  color: #bcb2a5;
+  font-size: 0.66rem;
+  line-height: 1.4;
 }
 .help-button,
 .pause-link {
@@ -1601,6 +1616,10 @@ textarea:focus-visible {
     width: 100%;
     margin-left: 0;
   }
+  .composer-guide {
+    width: 100%;
+    margin-left: 0;
+  }
   .game-choice {
     min-height: 46px;
     font-size: 0.87rem;
@@ -1907,6 +1926,12 @@ textarea:focus-visible {
 
 /* Below 360px the stats and buttons leave no room beside the chapter title. */
 @media (max-width: 359px) {
+  /* The pause guide and text-field placeholder carry this instruction on
+     narrow phones; keep the conversation viewport tall enough for a complete
+     player/reply exchange at the largest reading size. */
+  .game-shell.is-playing .composer-guide {
+    display: none;
+  }
   .game-hud {
     grid-template-columns: minmax(0, 1fr) auto auto;
   }

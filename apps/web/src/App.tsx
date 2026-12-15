@@ -16,6 +16,7 @@ import {
   useState,
 } from "react";
 import type { HistoricalContext } from "../../../packages/shared/src/types.js";
+import { questionBankPhraseCount } from "../../../packages/shared/src/question-bank.js";
 
 type Route = "historical" | "drama";
 type Scene = {
@@ -63,7 +64,11 @@ const CAMPAIGN_BACKUP_FORMAT = "the-crown-of-joseon-campaign";
 const CAMPAIGN_BACKUP_VERSION = 1;
 const CAMPAIGN_BACKUP_LIMIT = 2 * 1024 * 1024;
 const MESSAGE_LIMIT = 240;
-type ChatLine = { speaker: "player" | "character"; name: string; text: string };
+type ChatLine = {
+  speaker: "player" | "character" | "guide";
+  name: string;
+  text: string;
+};
 type ReadingScale = "standard" | "large" | "largest";
 type TitleSelection = { episodeId: string; route: Route };
 type ChapterProgressFilter =
@@ -363,7 +368,9 @@ function validateCampaignBackup(value: unknown): CampaignBackup | null {
           !parsed.every(
             (line) =>
               isRecord(line) &&
-              (line.speaker === "player" || line.speaker === "character") &&
+              (line.speaker === "player" ||
+                line.speaker === "character" ||
+                line.speaker === "guide") &&
               typeof line.name === "string" &&
               typeof line.text === "string",
           )
@@ -507,7 +514,8 @@ function readSavedChat(sessionId: string, openingLine: ChatLine[]): ChatLine[] {
           typeof line === "object" &&
           !Array.isArray(line) &&
           ((line as ChatLine).speaker === "player" ||
-            (line as ChatLine).speaker === "character") &&
+            (line as ChatLine).speaker === "character" ||
+            (line as ChatLine).speaker === "guide") &&
           typeof (line as ChatLine).name === "string" &&
           typeof (line as ChatLine).text === "string",
       )
@@ -1437,11 +1445,13 @@ function App() {
         text: turn.text,
       };
       const replyLine: ChatLine = {
-        speaker: "character",
+        speaker: result.kind === "help" ? "guide" : "character",
         name:
-          result.kind === "commitment"
-            ? result.scene.speaker
-            : session.scene.speaker,
+          result.kind === "help"
+            ? "Chapter guide"
+            : result.kind === "commitment"
+              ? result.scene.speaker
+              : session.scene.speaker,
         text: result.reply,
       };
       const next = [...chat, playerLine, replyLine];
@@ -2385,7 +2395,13 @@ function App() {
                 >
                   {chat.map((line, index) => (
                     <motion.div
-                      className={`chat-line ${line.speaker === "player" ? "from-player" : "from-character"}`}
+                      className={`chat-line ${
+                        line.speaker === "player"
+                          ? "from-player"
+                          : line.speaker === "guide"
+                            ? "from-guide"
+                            : "from-character"
+                      }`}
                       key={`${index}-${line.speaker}`}
                       initial={
                         reducedMotion
@@ -2509,7 +2525,7 @@ function App() {
                         }}
                         maxLength={MESSAGE_LIMIT}
                         rows={1}
-                        placeholder="Your reply…"
+                        placeholder="Ask or reply…"
                         autoComplete="off"
                       />
                       <span className="character-count" aria-live="off">
@@ -2528,6 +2544,10 @@ function App() {
                       </button>
                     </form>
                   </div>
+                  <p className="composer-guide">
+                    Ask about a name, place, term, or source. Questions do not
+                    move the scene.
+                  </p>
                   {error && (
                     <p className="game-error" role="alert">
                       {error}
@@ -2958,8 +2978,21 @@ function App() {
                 <li>
                   <strong>Write naturally</strong>
                   <p>
-                    Your message is matched against actions written for this
-                    chapter. It does not call a conversational AI.
+                    The guide recognises {questionBankPhraseCount} common ways
+                    to ask about the story, people, setting, sources, or how to
+                    play. It answers from this chapter's material and says when
+                    the record does not establish something. It does not call a
+                    conversational AI.
+                  </p>
+                </li>
+                <li>
+                  <strong>Ask before you act</strong>
+                  <p>
+                    Try a question such as “Who is speaking?”, “What is
+                    happening here?”, or “What does the source say?”. These are
+                    questions for the chapter guide, not reply options. You can
+                    ask in your own wording; the scene and your standing stay as
+                    they are.
                   </p>
                 </li>
                 <li>
