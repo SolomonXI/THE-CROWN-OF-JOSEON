@@ -115,7 +115,8 @@
             "i have come to report",
             "your majesty i come to report",
             "i am here to record",
-            "i come to record"
+            "i come to record",
+            "i will faithfully record everything that happens at this audience"
           ],
           "memory": "You told the eunuch you were there to record. Your honesty rose by 1.",
           "targetNodeId": "n02_room",

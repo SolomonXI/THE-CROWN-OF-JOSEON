@@ -1,0 +1,24 @@
+{
+  "result": "success",
+  "capturedAt": "2026-12-15T01:02:57.774Z",
+  "author": "Codex",
+  "scene": "intent-boundary",
+  "why": "Verify that an irrelevant word is called out without changing the current scene",
+  "flow": "play",
+  "route": "historical",
+  "chapterId": "first-encounter",
+  "scenario": null,
+  "scenarioMessages": [],
+  "typedMessage": "KFC, I come to report",
+  "localPreview": "http://127.0.0.1:5173/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "mobileEmulation": false
+  },
+  "codeRevision": "fe10ef23a01f976252dffa29236e3b33ae74d43d",
+  "workingTree": "has uncommitted changes",
+  "applicationWorkingTree": "has uncommitted application files",
+  "pendingEvidenceFiles": 4,
+  "screenshot": "development-evidence/gameplay/20261215T010255Z-codex-intent-boundary-1440x900.png"
+}

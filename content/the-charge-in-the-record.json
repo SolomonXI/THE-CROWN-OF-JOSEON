@@ -82,6 +82,7 @@
             "record that Jungjong says the dispute cannot be settled at once",
             "preserve the king's reply without erasing Seohu's accusation",
             "keep the answer beside the allegations",
+            "keep the king's reply beside the allegations",
             "i will index the king's caution beside the charge"
           ],
           "memory": "Your heading keeps the king's response beside, rather than inside, Seohu's argument. Distinction rose by 1.",
